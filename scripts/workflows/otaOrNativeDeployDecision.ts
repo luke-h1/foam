@@ -1,6 +1,7 @@
 import { appendVariant } from './variant';
 
 export type DeployType = 'ota' | 'build';
+export type Platform = 'ios' | 'android' | 'all';
 export type ManualDeployType = DeployType | 'auto';
 
 export type Fingerprints = {
@@ -58,6 +59,14 @@ export function parseManualDeployType(value: string): ManualDeployType {
   throw new Error(`Unsupported manual deploy type: ${value}`);
 }
 
+export function parsePlatform(value: string): Platform {
+  if (value === 'ios' || value === 'android' || value === 'all') {
+    return value;
+  }
+
+  throw new Error(`Unsupported platform: ${value}`);
+}
+
 export function parseDeployType(value: string): DeployType {
   if (value === 'ota' || value === 'build') {
     return value;
@@ -85,30 +94,54 @@ export function getPreliminaryReleaseTag(
   deployType: DeployType,
   variant = 'production',
 ): string {
-  return deployType === 'ota' ? 'ota-pending' : appendVariant(version, variant);
+  return deployType === 'ota'
+    ? 'ota-pending'
+    : getNativeReleaseTag(version, variant, 'ios');
 }
 
 export function getFinalReleaseTag(input: {
   deployType: DeployType;
   variant: string;
   version: string;
-  runNumber: number;
+  platform: Platform;
 }): string {
   if (input.deployType === 'ota') {
     return 'ota-pending';
   }
 
-  return appendVariant(input.version, input.variant);
+  return getNativeReleaseTag(input.version, input.variant, input.platform);
 }
 
-const VERSION_LINE = /^const VERSION = '(\d+\.\d+\.\d+)';$/m;
+function getNativeReleaseTag(
+  version: string,
+  variant: string,
+  platform: Platform,
+): string {
+  const tag = appendVariant(version, variant);
 
-export function readAppVersion(appConfig: string): string {
-  const version = VERSION_LINE.exec(appConfig)?.[1];
+  return platform === 'android' ? `android-${tag}` : tag;
+}
+
+function versionConstant(platform: Platform): string {
+  return platform === 'android' ? 'ANDROID_VERSION' : 'IOS_VERSION';
+}
+
+function versionLine(platform: Platform): RegExp {
+  return new RegExp(
+    `^const ${versionConstant(platform)} = '(\\d+\\.\\d+\\.\\d+)';$`,
+    'm',
+  );
+}
+
+export function readAppVersion(
+  appConfig: string,
+  platform: Platform = 'ios',
+): string {
+  const version = versionLine(platform).exec(appConfig)?.[1];
 
   if (version == null) {
     throw new Error(
-      "Could not find a line like `const VERSION = '1.0.0';` in app.config.ts",
+      `Could not find a line like \`const ${versionConstant(platform)} = '1.0.0';\` in app.config.ts`,
     );
   }
 

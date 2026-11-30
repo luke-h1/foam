@@ -12,7 +12,7 @@ sentry_has_auth_token() {
 
 sentry_app_version() {
   local version
-  version="$(sed -n "s/^const VERSION = '\([^']*\)';/\1/p" app.config.ts | head -n 1)"
+  version="$(sed -n "s/^const IOS_VERSION = '\([^']*\)';/\1/p" app.config.ts | head -n 1)"
 
   if [ -n "$version" ]; then
     printf '%s\n' "$version"

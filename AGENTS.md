@@ -63,13 +63,13 @@ uses the app. The `Changesets` check fails a pull request that adds no
 `.changeset/*.md` file (it looks for an added file, so a CI-only change is not
 exempt) or that changes the package with no note; `bunx changeset --empty`
 is the answer for a change with nothing to tell a user. `major`, `minor` and `patch` select the heading (Breaking changes, New,
-Fixed). They never change a version: `VERSION` in `app.config.ts` is the EAS
-runtime version, so a bump there cuts installed builds off from OTA updates,
-and only a person bumps it.
+Fixed). They never change a version: `IOS_VERSION` and `ANDROID_VERSION` in
+`app.config.ts` are the EAS runtime versions, so a bump there cuts installed
+builds off from OTA updates, and only a person bumps them.
 
 `scripts/release-notes.ts` renders the files. `pending` prints what is waiting
-and is what an internal, TestFlight or OTA release gets as its GitHub release
-notes. A production native build runs `release --version <VERSION>`: it writes
+and is what an internal, TestFlight, Android or OTA release gets as its GitHub
+release notes. A production iOS build runs `release --version <IOS_VERSION>`: it writes
 the notes into `CHANGELOG.md` under that version, deletes the files and commits
 to `main` before the tag. git-cliff is gone.
 

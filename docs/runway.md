@@ -113,7 +113,8 @@ below.
      `platform=android`, `deploy_type=build`). Leave the release workflow
      empty; the same workflow produces the store build.
    - App settings > General > Version files in codebase: `app.config.ts`,
-     field `VERSION` (the line `const VERSION = '1.0.9';`).
+     field `IOS_VERSION` on the iOS app (the line `const IOS_VERSION = '1.0.9';`)
+     and `ANDROID_VERSION` on the Android app.
 3. Decide on the plan. The REST API, MCP server and outgoing webhooks need the
    Enterprise plan. The banner in the web app offers a free 3 week trial of
    every feature. Activating it is a plan change, so it was left to you. With
