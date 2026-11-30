@@ -163,6 +163,7 @@ const androidConfig: AndroidConfig = {
     'android.permission.RECORD_AUDIO',
     'android.permission.SYSTEM_ALERT_WINDOW',
     'android.permission.ACCESS_MEDIA_LOCATION',
+    'android.permission.ACTIVITY_RECOGNITION',
   ],
   intentFilters: [
     {
@@ -327,6 +328,7 @@ const config: ExpoConfig = {
       {
         photosPermission:
           '$(PRODUCT_NAME) accesses your photos so you can upload an image to chat.',
+        cameraPermission: false,
       },
     ],
     [

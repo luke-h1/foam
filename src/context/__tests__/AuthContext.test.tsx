@@ -725,6 +725,35 @@ describe('AuthContext', () => {
       });
     });
 
+    test('replaces an invalid anon token when validation answers before React commits', async () => {
+      await storeToken('V1_foam-anon', {
+        accessToken: 'invalid_anon_access_token',
+        expiresIn: 3600,
+        tokenType: 'bearer',
+        expiresAt: NOW + HOUR_MS,
+      });
+
+      twitch.invalidTokens.add('invalid_anon_access_token');
+      twitch.anonToken = () => anonTokenResponse('new_anon_access_token');
+
+      jest.mocked(fetch).mockImplementation((input, init) => {
+        const url = new URL(String(input));
+        const authorization = readHeader(init?.headers, 'authorization');
+
+        return Promise.resolve(routeRequest(url, authorization));
+      });
+
+      render(
+        <AuthContextProvider>
+          <TestComponent />
+        </AuthContextProvider>,
+      );
+
+      await waitFor(() =>
+        expect(twitchApi.getAuthToken()).toBe('new_anon_access_token'),
+      );
+    });
+
     test('checks if auth token is valid and sets the right state if valid', async () => {
       const storedToken: TwitchToken = {
         accessToken: 'auth_access_token',

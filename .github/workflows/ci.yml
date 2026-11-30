@@ -192,10 +192,10 @@ jobs:
             run: |
               set -euo pipefail
               if [ -z "$(git diff --name-only --diff-filter=A "origin/${BASE_REF}...HEAD" -- '.changeset/*.md' | grep -v '/README.md$')" ]; then
-                echo "::error title=Changeset present::This pull request adds no .changeset/*.md file. Run bun run changeset, or bun run changeset -- --empty when there is nothing to tell a user."
+                echo "::error title=Changeset present::This pull request adds no .changeset/*.md file. Run bunx changeset, or bunx changeset --empty when there is nothing to tell a user."
                 exit 1
               fi
-              bun run changeset -- status --since="origin/${BASE_REF}" || { echo "::error title=Changeset present::bun run changeset status failed"; exit 1; }
+              bunx changeset status --since="origin/${BASE_REF}" || { echo "::error title=Changeset present::changeset status failed"; exit 1; }
 
       - name: 🔒 Keep react-doctor's base fetch from shallowing the repo
         if: ${{ !cancelled() }}

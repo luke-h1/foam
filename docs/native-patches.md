@@ -25,8 +25,8 @@ before restoring an iOS hunk.
 
 `package.json` sets `expo.autolinking.android.buildFromSource: ["^expo-image$", "^expo-ui$"]`. Each entry makes Android compile that package from source instead of using the RNRepo prebuilt, which is the only way a patch to its native code reaches the build.
 
-- `^expo-ui$` lets `patches/@expo%2Fui@58.0.23.patch` apply. The patch adds `icon = {}` to `SegmentedButtonView.kt`. Without it, the Compose segmented control shows a checkmark that pushes the label off centre.
-- `^expo-image$` lets the Android hunks of `patches/expo-image@58.0.17.patch` apply. That patch keeps the shared animation clock, and it also stops a remote image over 5 MB from failing to decode. APNG4Android's animated WebP, APNG and AVIF checks read the whole stream, which invalidates Glide's 5 MB mark. The patch turns those checks off and finds the same formats with a bounded read, so animated emotes still play. The decoder class sits in `GlideExtensions.kt` because a bun patch cannot add a new file more than two directories deep.
+- `^expo-ui$` lets `patches/@expo%2Fui@58.0.30.patch` apply. The patch adds `icon = {}` to `SegmentedButtonView.kt`. Without it, the Compose segmented control shows a checkmark that pushes the label off centre.
+- `^expo-image$` lets the Android hunks of `patches/expo-image@58.0.19.patch` apply. That patch keeps the shared animation clock, and it also stops a remote image over 5 MB from failing to decode. APNG4Android's animated WebP, APNG and AVIF checks read the whole stream, which invalidates Glide's 5 MB mark. The patch turns those checks off and finds the same formats with a bounded read, so animated emotes still play. The decoder class sits in `GlideExtensions.kt` because a bun patch cannot add a new file more than two directories deep.
 
 `patches/react-native-screens@4.30.1.patch` is iOS only, so it does not need a `buildFromSource` entry. The iOS build compiles the patched files from `node_modules`. Two fixes:
 

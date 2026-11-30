@@ -516,14 +516,14 @@ function useAuthContextValue(): AuthContextState {
 
     twitchApi.setAuthToken(token.accessToken);
 
-    setState({
-      ready: true,
-      authState: {
-        isAnonAuth: true,
-        isLoggedIn: false,
-        token: tokenWithExpiration,
-      },
-    });
+    const anonAuthState: AuthState = {
+      isAnonAuth: true,
+      isLoggedIn: false,
+      token: tokenWithExpiration,
+    };
+
+    setState({ ready: true, authState: anonAuthState });
+    authStateRef.current = anonAuthState;
 
     if (!token.expiresAt) {
       void SecureStore.setItemAsync(
