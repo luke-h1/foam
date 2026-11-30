@@ -32,10 +32,12 @@ against the previous run's cached fingerprint to decide native-vs-OTA. On a pull
 request, `detect-fp-changes.yml` compares it against the PR base and comments
 whether the PR is OTA compatible.
 
-**Release version** — the `VERSION` a deploy ships under. Bump it by hand in
-`app.config.ts` before a native build. `deploy-ota-or-native` reads it for the
-release tag, Sentry release, and changelog. `fingerprint.config.js` skips the
-version, so a bump never changes the fingerprint.
+**Release version** — the `IOS_VERSION` or `ANDROID_VERSION` a deploy ships
+under. Bump it by hand in `app.config.ts` before a native build.
+`deploy-ota-or-native` reads the one for its platform for the release tag,
+Sentry release, and (iOS only) the changelog. An Android tag carries an
+`android-` prefix. `fingerprint.config.js` skips both versions, so a bump never
+changes the fingerprint.
 
 **Changeset** — one release note, written for the user by the pull request that
 makes the change. A production native build records the pending changesets in

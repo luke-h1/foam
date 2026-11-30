@@ -2,22 +2,25 @@
 set -euo pipefail
 
 # Local equivalent of .github/actions/create-release: renders the release notes
-# from the changesets, cuts CHANGELOG.md for a production build, then
+# from the changesets, cuts CHANGELOG.md for a production iOS build, then
 # creates/updates the native GitHub release.
 #
 #  ./scripts/release-github.sh internal
 #  ./scripts/release-github.sh production --dry-run
 #  ./scripts/release-github.sh internal --no-push
+#  ./scripts/release-github.sh production --android
 
 variant="${1:-}"
 dry_run="false"
 no_push="false"
+platform="ios"
 shift || true
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --dry-run) dry_run="true" ;;
     --no-push) no_push="true" ;;
+    --android) platform="android" ;;
     *)
       echo "Unknown argument: $1"
       exit 1
@@ -29,7 +32,7 @@ done
 case "$variant" in
   internal | testflight | production) ;;
   *)
-    echo "Usage: ./scripts/release-github.sh <internal|testflight|production> [--dry-run]"
+    echo "Usage: ./scripts/release-github.sh <internal|testflight|production> [--dry-run] [--no-push] [--android]"
     exit 1
     ;;
 esac
@@ -45,13 +48,20 @@ if [ "$dry_run" = "false" ] && [ "$no_push" = "false" ] && [ -z "${GITHUB_RELEAS
 fi
 
 repository="$(git remote get-url origin | sed -E 's#(git@github.com:|https://github.com/)##; s#\.git$##')"
-version="$(grep "const VERSION = " app.config.ts | sed "s/const VERSION = '//g" | sed "s/';//g" | tr -d ' ')"
+version_constant="IOS_VERSION"
+tag_prefix=""
+if [ "$platform" = "android" ]; then
+  version_constant="ANDROID_VERSION"
+  tag_prefix="android-"
+fi
+
+version="$(sed -n "s/^const ${version_constant} = '\([^']*\)';/\1/p" app.config.ts | head -n 1)"
 
 if [ "$variant" = "production" ]; then
-  tag="$version"
+  tag="${tag_prefix}${version}"
   variant_label="Production"
 else
-  tag="${version}-${variant}"
+  tag="${tag_prefix}${version}-${variant}"
   case "$variant" in
     internal) variant_label="Internal" ;;
     testflight) variant_label="TestFlight" ;;
@@ -59,7 +69,7 @@ else
 fi
 
 cut_release="false"
-if [ "$variant" = "production" ]; then
+if [ "$variant" = "production" ] && [ "$platform" != "android" ]; then
   cut_release="true"
 fi
 
@@ -108,7 +118,7 @@ if [ "$cut_release" = "true" ] && [ "$tag_exists" = "true" ]; then
   if notes="$(release_notes show --version "$version" --changelog "$main_changelog")"; then
     echo "Tag $tag exists; reusing the notes recorded for $version in CHANGELOG.md on main"
   else
-    echo "Tag $tag exists and CHANGELOG.md on main has no section for $version. Bump VERSION in app.config.ts before the next production build. Rendering the pending notes without consuming them."
+    echo "Tag $tag exists and CHANGELOG.md on main has no section for $version. Bump ${version_constant} in app.config.ts before the next production build. Rendering the pending notes without consuming them."
     notes="$(release_notes pending)"
   fi
   rm -f "$main_changelog"

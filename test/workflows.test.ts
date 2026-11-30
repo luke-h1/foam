@@ -184,7 +184,7 @@ describe('otaOrNativeDeployDecision', () => {
           deployType: 'ota',
           variant: 'production',
           version: '1.2.3',
-          runNumber: 45,
+          platform: 'ios',
         }),
       ).toBe('ota-pending');
     });
@@ -195,7 +195,7 @@ describe('otaOrNativeDeployDecision', () => {
           deployType: 'ota',
           variant: 'internal',
           version: '1.2.3',
-          runNumber: 45,
+          platform: 'ios',
         }),
       ).toBe('ota-pending');
     });
@@ -206,7 +206,7 @@ describe('otaOrNativeDeployDecision', () => {
           deployType: 'build',
           variant: 'production',
           version: '1.2.3',
-          runNumber: 45,
+          platform: 'ios',
         }),
       ).toBe('1.2.3');
     });
@@ -217,24 +217,71 @@ describe('otaOrNativeDeployDecision', () => {
           deployType: 'build',
           variant: 'testflight',
           version: '1.2.3',
-          runNumber: 45,
+          platform: 'ios',
         }),
       ).toBe('1.2.3-testflight');
+    });
+
+    test('prefixes an Android build tag', () => {
+      expect(
+        getFinalReleaseTag({
+          deployType: 'build',
+          variant: 'production',
+          version: '1.0.0',
+          platform: 'android',
+        }),
+      ).toBe('android-1.0.0');
+    });
+
+    test('prefixes an Android build tag and keeps the variant suffix', () => {
+      expect(
+        getFinalReleaseTag({
+          deployType: 'build',
+          variant: 'internal',
+          version: '1.0.0',
+          platform: 'android',
+        }),
+      ).toBe('android-1.0.0-internal');
+    });
+
+    test('does not prefix a tag for a release on both platforms', () => {
+      expect(
+        getFinalReleaseTag({
+          deployType: 'build',
+          variant: 'production',
+          version: '1.2.3',
+          platform: 'all',
+        }),
+      ).toBe('1.2.3');
     });
   });
 
   describe('app version', () => {
     const appConfig =
-      "const variant = 'production';\nconst VERSION = '1.0.12';\n";
+      "const variant = 'production';\nconst IOS_VERSION = '1.0.12';\nconst ANDROID_VERSION = '1.0.0';\n";
 
-    test('reads the version from app.config.ts', () => {
+    test('reads the iOS version from app.config.ts', () => {
       expect(readAppVersion(appConfig)).toBe('1.0.12');
     });
 
-    test('throws when app.config.ts has no VERSION line', () => {
+    test('reads the Android version for an Android release', () => {
+      expect(readAppVersion(appConfig, 'android')).toBe('1.0.0');
+    });
+
+    test('reads the iOS version for a release on both platforms', () => {
+      expect(readAppVersion(appConfig, 'all')).toBe('1.0.12');
+    });
+
+    test('throws when app.config.ts has no IOS_VERSION line', () => {
       expect(() => readAppVersion("const variant = 'production';")).toThrow(
-        'Could not find',
+        'IOS_VERSION',
       );
+    });
+
+    test('throws when app.config.ts has no ANDROID_VERSION line', () => {
+      expect(() =>
+        readAppVersion("const IOS_VERSION = '1.0.12';", 'android'),
+      ).toThrow('ANDROID_VERSION');
     });
   });
 

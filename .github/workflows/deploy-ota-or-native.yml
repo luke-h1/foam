@@ -158,7 +158,9 @@ jobs:
 
       - name: 📌 Read app version
         id: version
-        run: bunx tsx scripts/workflows/deploy-ota-or-native.ts release-version
+        run: >
+          bunx tsx scripts/workflows/deploy-ota-or-native.ts release-version
+          --platform "${{ inputs.platform || 'ios' }}"
 
       - name: 📊 Summary
         run: |
@@ -419,8 +421,8 @@ jobs:
           bunx tsx scripts/workflows/deploy-ota-or-native.ts final-tag
           --deploy-type "${NEEDS_DETECT_CHANGES_OUTPUTS_DEPLOY_TYPE}"
           --version "${NEEDS_DETECT_CHANGES_OUTPUTS_VERSION}"
-          --run-number "${{ github.run_number }}"
           --variant "${{ inputs.variant || 'production' }}"
+          --platform "${{ inputs.platform || 'ios' }}"
         env:
           NEEDS_DETECT_CHANGES_OUTPUTS_DEPLOY_TYPE: ${{ needs['detect-changes'].outputs['deploy-type'] }}
           NEEDS_DETECT_CHANGES_OUTPUTS_VERSION: ${{ needs['detect-changes'].outputs.version }}
@@ -435,7 +437,7 @@ jobs:
           version: ${{ needs['detect-changes'].outputs.version }}
           tag: ${{ steps.release_tag.outputs.tag }}
           deployment_type: ${{ needs['detect-changes'].outputs['deploy-type'] == 'ota' && 'ota' || 'native' }}
-          commit_changelog: 'true'
+          commit_changelog: ${{ (inputs.platform || 'ios') != 'android' }}
 
       - name: 📊 Summary
         run: |

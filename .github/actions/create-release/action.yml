@@ -120,7 +120,7 @@ runs:
           if RELEASE_NOTES="$(bun scripts/release-notes.ts show --version "$INPUTS_VERSION" --changelog "$RUNNER_TEMP/CHANGELOG.md")"; then
             echo "Tag ${INPUTS_TAG} exists; reusing the notes recorded for ${INPUTS_VERSION} in CHANGELOG.md on main"
           else
-            echo "::warning::Tag ${INPUTS_TAG} exists and CHANGELOG.md on main has no section for ${INPUTS_VERSION}. Bump VERSION in app.config.ts before the next production build. Rendering the pending notes without consuming them."
+            echo "::warning::Tag ${INPUTS_TAG} exists and CHANGELOG.md on main has no section for ${INPUTS_VERSION}. Bump IOS_VERSION in app.config.ts before the next production build. Rendering the pending notes without consuming them."
             RELEASE_NOTES="$(bun scripts/release-notes.ts pending)"
           fi
         elif [ "$CUT_RELEASE" = true ]; then

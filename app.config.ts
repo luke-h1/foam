@@ -80,11 +80,12 @@ export const VARIANT_CONFIG = {
 const variant =
   (process.env.EXPO_PUBLIC_APP_VARIANT as Variant) || 'development';
 
-const VERSION = '1.0.16';
+const IOS_VERSION = '1.0.16';
+const ANDROID_VERSION = '1.0.0';
 
 const appConfig: AppVariantConfig = VARIANT_CONFIG[variant];
 const twitchClientId = process.env.EXPO_PUBLIC_TWITCH_CLIENT_ID;
-const sentryRelease = process.env.EXPO_PUBLIC_SENTRY_RELEASE ?? VERSION;
+const sentryRelease = process.env.EXPO_PUBLIC_SENTRY_RELEASE ?? IOS_VERSION;
 
 const sentryDist =
   process.env.EXPO_PUBLIC_SENTRY_DIST ??
@@ -114,7 +115,7 @@ const appIconBadgeConfig: AppIconBadgeConfig = {
       background: '#FF0000',
     },
     {
-      text: VERSION,
+      text: IOS_VERSION,
       type: 'ribbon',
     },
   ],
@@ -155,6 +156,7 @@ type AndroidConfig = NonNullable<ExpoConfig['android']> & {
 };
 
 const androidConfig: AndroidConfig = {
+  version: ANDROID_VERSION,
   package: appConfig.androidPackageName,
   predictiveBackGestureEnabled: true,
   allowBackup: false,
@@ -235,7 +237,7 @@ if (enableICloudEntitlements) {
 const config: ExpoConfig = {
   name: appConfig.name,
   slug: 'foam',
-  version: VERSION,
+  version: IOS_VERSION,
   scheme: 'foam',
   owner: 'lukehowsam123',
   platforms: ['android', 'ios', 'web'],

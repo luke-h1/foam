@@ -9,6 +9,7 @@ import {
   getPreliminaryReleaseTag,
   parseDeployType,
   parseManualDeployType,
+  parsePlatform,
   parsePublishedUpdateJson,
   readAppVersion,
 } from './otaOrNativeDeployDecision';
@@ -345,7 +346,7 @@ function finalTagCommand(args: string[]): void {
     deployType: parseDeployType(getRequiredArg(args, 'deploy-type')),
     variant: getRequiredArg(args, 'variant', 'production'),
     version: getRequiredArg(args, 'version'),
-    runNumber: Number.parseInt(getRequiredArg(args, 'run-number'), 10),
+    platform: parsePlatform(getRequiredArg(args, 'platform', 'ios')),
   });
 
   console.log(`🏷️ Release tag: ${tag}`);
@@ -355,6 +356,7 @@ function finalTagCommand(args: string[]): void {
 function releaseVersionCommand(args: string[]): void {
   const version = readAppVersion(
     readFileSync(getRequiredArg(args, 'config', 'app.config.ts'), 'utf8'),
+    parsePlatform(getRequiredArg(args, 'platform', 'ios')),
   );
 
   console.log(`📌 App version: ${version}`);
