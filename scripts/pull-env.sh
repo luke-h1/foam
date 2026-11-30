@@ -98,6 +98,19 @@ printf '%s' "$output" >"$env_file"
 chmod 600 "$env_file"
 
 echo "Wrote $env_file"
+
+# eas.json reads the Play service account key from this gitignored path for
+# every Android submit. The 1Password item is a document, referenced by UUID
+# because the parentheses in its title are invalid in an op:// reference.
+play_key_file="$repo_root/playstore-service-account.json"
+play_key_item="vdltoyj5que6xz3gg3qwihr4wm"
+if op document get "$play_key_item" --vault "$vault" --out-file "$play_key_file" --force >/dev/null 2>&1; then
+  chmod 600 "$play_key_file"
+  echo "Wrote $play_key_file"
+else
+  echo "⚠️  Could not read the Play service account document ($play_key_item) from vault '$vault'; Android submit needs it." >&2
+fi
+
 echo
 echo "Filled from 1Password (${#filled[@]}):"
 printf '  - %s\n' "${filled[@]}"

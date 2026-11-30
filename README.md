@@ -697,12 +697,34 @@ The public app is distributed via the stores and is not in wide release yet. Shi
 
 1. **Merge to `main`** — [`deploy-ota-or-native.yml`](.github/workflows/deploy-ota-or-native.yml) runs automatically. Use **Run workflow** on that file to force **OTA** or **build**, pick **platform**, or set **dry run** (skips release creation).
 2. **Manual cloud build + submit** — GitHub → **Actions** → **EAS app deployment** ([`eas-deploy.yml`](.github/workflows/eas-deploy.yml)).
-3. **From your machine** (uses EAS cloud builders, non-blocking with `--no-wait` as in npm scripts):
+3. **From your machine** (local `eas build --local`, then `eas submit`):
 
-- `bun run build:production:android` — Android production build and auto-submit to Google Play
-- `bun run build:production:ios` — iOS production build and auto-submit to App Store Connect
-- `bun run build:internal:ios` / `build:internal:android` / `build:internal` — internal QA distribution builds
-- `bun run build:testflight:ios` / `build:testflight` — public TestFlight invite builds
+- `bun run deploy -- production android` — build the production app bundle, submit it to Google Play, tag and cut the changelog
+- `bun run deploy -- production ios` — the same for the App Store
+- `bun run build:local -- <variant> <platform>` then `bun run submit -- <variant> <platform>` — the two halves on their own
+- `bun run build:local -- internal android --upload` — an installable APK uploaded to builds.tightlog.com
+
+## Google Play
+
+`eas submit -p android` authenticates with a Play service account. Every
+Android submit profile in [`eas.json`](eas.json) reads its key from
+`./playstore-service-account.json`, which is gitignored.
+
+- Locally, `bun run env:pull` writes the file from the 1Password `ci-cd` vault
+  (item `foam playstore service account (foam-android-testtrack)`). CI writes
+  the same file in `load-native-deploy-secrets`.
+- The `production` profile submits `com.lhowsam.foam_tv` to the **internal**
+  track as a completed release. Play returns `FAILED_PRECONDITION` on the
+  production track until the store listing setup is complete and a release has
+  been promoted from a test track, so promote by hand in Play Console
+  (Releases → Production) for now. When Play accepts the production track,
+  change the profile to `"track": "production"` and `"releaseStatus": "draft"`
+  so a release still waits for a person to start the rollout.
+- The `internal` profile submits the `com.lhowsam.foam.internal` app to its
+  own internal track. The `testflight` variant is iOS only.
+- Testers are an email list on the internal track in Play Console. The Play
+  API cannot read that list, so check it there before a release (see
+  [Android internal testers](#android-internal-testers)).
 
 You can inspect build history on the [EAS Builds dashboard](https://expo.dev/accounts/lukehowsam123/projects/foam/builds), submissions on [EAS Submissions](https://expo.dev/accounts/lukehowsam123/projects/foam/submissions), production performance in [EAS Observe](https://docs.expo.dev/eas/observe/introduction/), and the queue on [EAS build status](https://expo.dev/eas-build-status).
 
