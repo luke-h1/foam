@@ -1,5 +1,5 @@
 name: "Twick: Watch Twitch & Kick"
-pulledAt: 2026-11-29
+pulledAt: 2026-11-30
 country: us
 stores:
   app-store:
@@ -27,37 +27,9 @@ stores:
       • Cha…
     ranks:
       - keyword: twitch emote chat app
-        rank: 2
-        popularity: 20
-        trend: stable
-      - keyword: twitch chat with emotes
-        rank: 3
-        popularity: 20
-        trend: improving
-      - keyword: chat app for twitch emotes
         rank: 4
         popularity: 20
-        trend: improving
-      - keyword: emote chat for twitch
-        rank: 5
-        popularity: 20
-        trend: improving
-      - keyword: foam streams chat emotes
-        rank: 5
-        popularity: 20
-        trend: stable
-      - keyword: twitch emotes for chat
-        rank: 6
-        popularity: 20
-        trend: improving
-      - keyword: foam streams chat
-        rank: 6
-        popularity: 20
-        trend: improving
-      - keyword: stream chat with custom emotes
-        rank: 7
-        popularity: 20
-        trend: stable
+        trend: declining
       - keyword: twitch chat client
         rank: 7
         popularity: 20
@@ -65,13 +37,28 @@ stores:
       - keyword: kick
         rank: 7
         popularity: 20
-        trend: stable
+      - keyword: chat app for twitch emotes
+        rank: 8
+        popularity: 20
+        trend: declining
+      - keyword: twitch chat with emotes
+        rank: 8
+        popularity: 20
+        trend: declining
+      - keyword: emote chat for twitch
+        rank: 8
+        popularity: 20
+        trend: declining
+      - keyword: foam streams chat emotes
+        rank: 8
+        popularity: 20
+        trend: declining
       - keyword: watch streams with chat
         rank: 8
         popularity: 20
         trend: stable
-      - keyword: 7tv emote app
-        rank: 9
+      - keyword: twitch emotes for chat
+        rank: 10
         popularity: 20
         trend: declining
       - keyword: twitch chat overlay
@@ -82,14 +69,18 @@ stores:
         rank: 10
         popularity: 20
         trend: stable
-      - keyword: find twitch emotes for chat
-        rank: 11
+      - keyword: stream chat with custom emotes
+        rank: 12
         popularity: 20
         trend: declining
-      - keyword: twitch emotes
+      - keyword: 7tv emote app
         rank: 12
-        popularity: 22
-        trend: stable
+        popularity: 20
+        trend: declining
+      - keyword: find twitch emotes for chat
+        rank: 13
+        popularity: 20
+        trend: declining
       - keyword: mobile twitch chat
         rank: 13
         popularity: 20
@@ -98,25 +89,29 @@ stores:
         rank: 13
         popularity: 20
         trend: stable
-      - keyword: emote chat for streams
-        rank: 16
-        popularity: 20
-        trend: declining
-      - keyword: streams chat emotes
-        rank: 16
-        popularity: 20
+      - keyword: twitch emotes
+        rank: 15
+        popularity: 22
         trend: declining
       - keyword: twitch emote viewer
         rank: 16
         popularity: 20
         trend: stable
-      - keyword: chat for twitch viewers
+      - keyword: foam streams chat
+        rank: 17
+        popularity: 20
+        trend: declining
+      - keyword: streams chat emotes
+        rank: 19
+        popularity: 20
+        trend: declining
+      - keyword: emote chat for streams
         rank: 20
         popularity: 20
         trend: declining
     yourTargets:
       - keyword: twitch emotes
-        rank: 12
+        rank: 15
     recentReviews:
       count: 14
       average: 4

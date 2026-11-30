@@ -1,5 +1,5 @@
 name: Frosty for Twitch
-pulledAt: 2026-11-29
+pulledAt: 2026-11-30
 country: us
 stores:
   app-store:
@@ -7,7 +7,7 @@ stores:
     title: Frosty for Twitch
     developer: Tommy Chow
     rating: 4.63
-    ratings: 2577
+    ratings: 2579
     version: 5.2.0
     updated: 2026-08-17
     releaseNotes: See full release notes at https://github.com/tommyxchow/frosty/releases
@@ -27,111 +27,111 @@ stores:
       • Theater and fullscreen mode
       • Wa…
     ranks:
-      - keyword: twitch emotes
-        rank: 1
-        popularity: 0
-        trend: improving
-      - keyword: emote support for chat
-        rank: 1
-        popularity: 0
-        trend: improving
-      - keyword: chat app for twitch emotes
-        rank: 1
-        popularity: 0
-        trend: stable
-      - keyword: emote chat for twitch
-        rank: 1
-        popularity: 0
-        trend: stable
-      - keyword: chat for twitch viewers
-        rank: 1
-        popularity: 0
-        trend: stable
       - keyword: twitch emote chat app
         rank: 1
-        popularity: 0
+        popularity: 20
         trend: stable
       - keyword: twitch emotes for chat
         rank: 1
-        popularity: 0
-        trend: stable
-      - keyword: emote chat for streams
-        rank: 1
-        popularity: 0
-        trend: stable
-      - keyword: twitch chat with emotes
-        rank: 1
-        popularity: 0
-        trend: stable
-      - keyword: 7tv emote app
-        rank: 1
-        popularity: 0
-        trend: stable
-      - keyword: find twitch emotes for chat
-        rank: 1
-        popularity: 0
-        trend: stable
-      - keyword: stream chat with custom emotes
-        rank: 1
-        popularity: 0
+        popularity: 20
         trend: stable
       - keyword: animated emotes in chat
         rank: 1
-        popularity: 0
+        popularity: 20
+        trend: improving
+      - keyword: stream chat with custom emotes
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: chat app for twitch emotes
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: emote chat for streams
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: emote chat for twitch
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: twitch chat with emotes
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: 7tv emote app
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: find twitch emotes for chat
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: twitch emotes
+        rank: 1
+        popularity: 22
         trend: improving
       - keyword: twitch chat client
         rank: 1
-        popularity: 0
+        popularity: 20
         trend: stable
       - keyword: twitch chat alternative
         rank: 1
-        popularity: 0
+        popularity: 20
         trend: stable
       - keyword: twitch chat with badges
         rank: 1
-        popularity: 0
+        popularity: 20
         trend: stable
       - keyword: twitch emote viewer
         rank: 1
-        popularity: 0
+        popularity: 20
         trend: stable
       - keyword: twitch chat overlay
         rank: 1
-        popularity: 0
+        popularity: 20
         trend: stable
       - keyword: see animated emotes twitch
         rank: 1
-        popularity: 0
+        popularity: 20
         trend: stable
-      - keyword: twitch chat app
+      - keyword: emote support for chat
         rank: 2
-        popularity: 0
+        popularity: 20
+        trend: improving
+      - keyword: streams chat emotes
+        rank: 2
+        popularity: 20
+        trend: stable
+      - keyword: chat for twitch viewers
+        rank: 2
+        popularity: 20
+        trend: declining
+      - keyword: foam streams chat emotes
+        rank: 2
+        popularity: 20
         trend: stable
       - keyword: foam streams chat
         rank: 2
-        popularity: 0
-        trend: stable
-      - keyword: foam streams chat emotes
-        rank: 2
-        popularity: 0
-        trend: stable
-      - keyword: twitch chat
-        rank: 2
-        popularity: 0
-        trend: stable
-      - keyword: streams chat emotes
-        rank: 2
-        popularity: 0
+        popularity: 20
         trend: stable
       - keyword: twitch app
         rank: 2
-        popularity: 0
+        popularity: 20
+        trend: stable
+      - keyword: mobile twitch chat
+        rank: 2
+        popularity: 20
+        trend: stable
+      - keyword: use emotes in chat
+        rank: 2
+        popularity: 20
         trend: stable
     yourTargets:
       - keyword: twitch emotes
         rank: 1
       - keyword: twitch chat
-        rank: 2
+        rank: 3
       - keyword: twitch
         rank: 13
     recentReviews:
