@@ -1,5 +1,4 @@
 export {
-  clearAllMockStorages,
-  createAsyncStorage,
   default,
-} from '@react-native-async-storage/async-storage/jest';
+  useAsyncStorage,
+} from '@react-native-async-storage/async-storage/jest/async-storage-mock';

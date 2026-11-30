@@ -1,5 +1,5 @@
 diff --git a/android/src/main/java/expo/modules/image/ExpoImageModule.kt b/android/src/main/java/expo/modules/image/ExpoImageModule.kt
-index e097d5b7..23f97eb8 100644
+index e097d5b74157be5b9995bb9c545e553c62157804..23f97eb8f0f60947993651e46f53d796bd0c6803 100644
 --- a/android/src/main/java/expo/modules/image/ExpoImageModule.kt
 +++ b/android/src/main/java/expo/modules/image/ExpoImageModule.kt
 @@ -93,6 +93,7 @@ class ExpoImageModule : Module() {
@@ -22,7 +22,7 @@ index e097d5b7..23f97eb8 100644
        val activity = appContext.currentActivity ?: return@AsyncFunction false
        activity.let {
 diff --git a/android/src/main/java/expo/modules/image/ExpoImageViewWrapper.kt b/android/src/main/java/expo/modules/image/ExpoImageViewWrapper.kt
-index e0689c97..0e766d05 100644
+index e0689c97e05316b83fdf2f1b1b190dd07f899daa..0e766d058b6802a2fa1044b57d21819dbe3c85c6 100644
 --- a/android/src/main/java/expo/modules/image/ExpoImageViewWrapper.kt
 +++ b/android/src/main/java/expo/modules/image/ExpoImageViewWrapper.kt
 @@ -9,6 +9,9 @@ import android.graphics.drawable.Animatable
@@ -288,7 +288,7 @@ index e0689c97..0e766d05 100644
 +  }
 +}
 diff --git a/android/src/main/java/expo/modules/image/GlideExtensions.kt b/android/src/main/java/expo/modules/image/GlideExtensions.kt
-index eb678bca..97fff7f2 100644
+index eb678bca922d5e476e97b1bc559130b939d1dfae..97fff7f26cd087df8c61999d6f23f288e017e2f9 100644
 --- a/android/src/main/java/expo/modules/image/GlideExtensions.kt
 +++ b/android/src/main/java/expo/modules/image/GlideExtensions.kt
 @@ -1,7 +1,26 @@
@@ -426,7 +426,7 @@ index eb678bca..97fff7f2 100644
 +  return false
 +}
 diff --git a/android/src/main/java/expo/modules/image/ImageLoadTask.kt b/android/src/main/java/expo/modules/image/ImageLoadTask.kt
-index 8274fb6c..deec6208 100644
+index 8274fb6c6223e304448ef5ea610d4426682ba69f..deec620819827829bddf13020ea1516426f1c302 100644
 --- a/android/src/main/java/expo/modules/image/ImageLoadTask.kt
 +++ b/android/src/main/java/expo/modules/image/ImageLoadTask.kt
 @@ -30,6 +30,7 @@ open class ImageLoadTask(
@@ -438,7 +438,7 @@ index 8274fb6c..deec6208 100644
            .customize(`when` = options.maxWidth <= 0 && options.maxHeight <= 0) {
              downsample(SafeDownsampleStrategy(DecodeFormat.ARGB_8888))
 diff --git a/ios/AnimatedImage.swift b/ios/AnimatedImage.swift
-index 350c9e4d..2fedf130 100644
+index 350c9e4d90680baf8370e49b3529f6e45781244e..2fedf13088fd7aadb851717710e9fb1acd630b13 100644
 --- a/ios/AnimatedImage.swift
 +++ b/ios/AnimatedImage.swift
 @@ -8,16 +8,68 @@ internal import SDWebImage
@@ -515,7 +515,7 @@ index 350c9e4d..2fedf130 100644
  
    // MARK: - SDAnimatedImage
 diff --git a/ios/Coders/WebPCoder.swift b/ios/Coders/WebPCoder.swift
-index 785effb8..804672e9 100644
+index 785effb851802a339f159fb1189b092b84a949b7..804672e98c2bf367a7dd1ebfeedc0b1085d1681f 100644
 --- a/ios/Coders/WebPCoder.swift
 +++ b/ios/Coders/WebPCoder.swift
 @@ -40,6 +40,16 @@ internal final class WebPCoder: NSObject, SDAnimatedImageCoder {
@@ -536,7 +536,7 @@ index 785effb8..804672e9 100644
    }
  
 diff --git a/ios/Image.swift b/ios/Image.swift
-index 5c92efa2..2c2dd898 100644
+index 5c92efa2ec1ca32fc4c49b0e30f3f809259508f3..2c2dd898a9b5721ac16738640a06d80ebf259190 100644
 --- a/ios/Image.swift
 +++ b/ios/Image.swift
 @@ -8,6 +8,9 @@ internal final class Image: SharedRef<UIImage> {
@@ -550,7 +550,7 @@ index 5c92efa2..2c2dd898 100644
    }
  
 diff --git a/ios/ImageLoader.swift b/ios/ImageLoader.swift
-index a89f1b57..1af4f1d8 100644
+index a89f1b572837b2d39875cedf106a01fca01c6b33..1af4f1d86c9993e86f9824939c4080693158372e 100644
 --- a/ios/ImageLoader.swift
 +++ b/ios/ImageLoader.swift
 @@ -26,7 +26,10 @@ internal final class ImageLoader {
@@ -566,7 +566,7 @@ index a89f1b57..1af4f1d8 100644
      if let maxSize = options.getMaxSize() {
        // Note that setting the thumbnail size rasterizes vector images into a bitmap.
 diff --git a/ios/ImageModule.swift b/ios/ImageModule.swift
-index c480af35..cfe91f72 100644
+index c480af35f737fcfbea1b77cd40a9ff348db15821..cfe91f72c25aef42ba5d00e0669082df62da27a1 100644
 --- a/ios/ImageModule.swift
 +++ b/ios/ImageModule.swift
 @@ -37,6 +37,11 @@ public final class ImageModule: Module {
@@ -623,10 +623,10 @@ index c480af35..cfe91f72 100644
        var context = SDWebImageContext()
        let sdCacheType = cachePolicy.toSdCacheType().rawValue
 diff --git a/ios/ImageView.swift b/ios/ImageView.swift
-index a1f94fe8..9b84c687 100644
+index 23bc920731a129090d9b451c0e1005aac8f0ae89..a651f5f4005413e4566ffa51825452f09fc76e87 100644
 --- a/ios/ImageView.swift
 +++ b/ios/ImageView.swift
-@@ -82,13 +82,29 @@ public final class ImageView: ExpoView {
+@@ -107,13 +107,29 @@ public final class ImageView: ExpoView {
    var recyclingKey: String? {
      didSet {
        if oldValue != nil && recyclingKey != oldValue {
@@ -657,7 +657,7 @@ index a1f94fe8..9b84c687 100644
    var autoplay: Bool = true
  
    var sfEffect: [SFSymbolEffect]?
-@@ -166,6 +182,22 @@ public final class ImageView: ExpoView {
+@@ -196,6 +212,22 @@ public final class ImageView: ExpoView {
    // MARK: - Implementation
  
    func reload(force: Bool = false) {
@@ -680,7 +680,7 @@ index a1f94fe8..9b84c687 100644
      if lockResource && !force {
        return
      }
-@@ -659,11 +691,17 @@ public final class ImageView: ExpoView {
+@@ -744,11 +776,17 @@ public final class ImageView: ExpoView {
    private func setImage(_ image: UIImage?, contentFit: ContentFit, isPlaceholder: Bool) {
      sdImageView.contentMode = contentFit.toContentMode()
  
@@ -699,7 +699,7 @@ index a1f94fe8..9b84c687 100644
  
      // Remove any existing symbol effects before setting new image
      if #available(iOS 17.0, tvOS 17.0, *) {
-@@ -709,6 +747,118 @@ public final class ImageView: ExpoView {
+@@ -794,6 +832,118 @@ public final class ImageView: ExpoView {
  #endif
    }
  
@@ -818,9 +818,9 @@ index a1f94fe8..9b84c687 100644
    // MARK: - Symbol Effects
  
    @available(iOS 17.0, tvOS 17.0, *)
-diff --git a/ios/SharedAnimationDriver.swift b/ios/SharedAnimationDriver.swift
+diff --git a/node_modules/expo-image/ios/SharedAnimationDriver.swift b/ios/SharedAnimationDriver.swift
 new file mode 100644
-index 00000000..18578e78
+index 0000000000000000000000000000000000000000..18578e7842dcc48cbfe7bb3e56986a4c85d59af5
 --- /dev/null
 +++ b/ios/SharedAnimationDriver.swift
 @@ -0,0 +1,530 @@
