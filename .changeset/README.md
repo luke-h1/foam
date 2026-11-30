@@ -4,7 +4,7 @@ Each file in this directory is one release note. A pull request that changes
 the app adds one with:
 
 ```sh
-bun run changeset
+bunx changeset
 ```
 
 Write one or two sentences for the person who uses the app. The bump type sets
@@ -20,7 +20,7 @@ A change with nothing to tell a user (a refactor, a test, CI) still has to pass
 the check. Add an empty note:
 
 ```sh
-bun run changeset -- --empty
+bunx changeset --empty
 ```
 
 The notes stay here until a production native build ships. The release job

@@ -19,7 +19,6 @@
     "build:debug:android": "cd android && ./gradlew assembleDebug -DtestBuildType=debug -Dorg.gradle.jvmargs=-Xmx4g",
     "build:debug:ios": "cd ios && DISABLE_RNREPO=true pod install && cd .. && xcodebuild ONLY_ACTIVE_ARCH=YES -workspace ios/Foam.xcworkspace -UseNewBuildSystem=YES -scheme Foam -configuration Debug -sdk iphonesimulator -derivedDataPath ios/build -quiet",
     "build:local": "./scripts/build.sh",
-    "changeset": "changeset",
     "build:local:production:ios": "DISABLE_RNREPO=true EXPO_PUBLIC_APP_VARIANT=production expo prebuild && DISABLE_RNREPO=true EXPO_PUBLIC_APP_VARIANT=production expo run:ios",
     "ci:local": "./scripts/ci-local.sh",
     "clean": "rm -rf ios android .expo node_modules",
