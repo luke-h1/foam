@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { RefObject } from 'react';
 import { WebView, type WebViewProps } from 'react-native-webview';
 import type {
@@ -116,69 +116,81 @@ export const StreamPlayerWebView = memo(function StreamPlayerWebView({
     });
   };
 
+  // RN only honours `pointerEvents` on its own ReactViewGroup. The WebView's
+  // Android wrapper is a plain FrameLayout, so touches reach Twitch's page
+  // through the prop below unless a View above it blocks them.
   return (
-    <WebView
-      key={webViewKey}
-      ref={webViewRef}
-      allowsFullscreenVideo={false}
-      allowsInlineMediaPlayback
-      allowsAirPlayForMediaPlayback={false}
-      allowsPictureInPictureMediaPlayback={PIP_ENABLED}
-      cacheEnabled
-      domStorageEnabled
-      javaScriptEnabled
-      javaScriptCanOpenWindowsAutomatically
-      mediaPlaybackRequiresUserAction={false}
-      mixedContentMode='never'
-      nestedScrollEnabled={false}
-      overScrollMode='never'
-      // When foam draws its own controls, ignore touches so WKWebView's gesture recognisers
-      // don't delay the overlay's tap.
+    <View
       pointerEvents={allowsTwitchInteraction ? 'auto' : 'none'}
-      scrollEnabled={allowsTwitchInteraction}
-      // Baked into the WKWebView config at creation, so these can't track the
-      // live allowsTwitchInteraction. Kept permissive so the content gate's
-      // login form is typeable; pointerEvents='none' keeps playback inert.
-      keyboardDisplayRequiresUserAction={false}
-      setBuiltInZoomControls={false}
-      setDisplayZoomControls={false}
-      setSupportMultipleWindows={false}
-      sharedCookiesEnabled
-      thirdPartyCookiesEnabled
-      textInteractionEnabled
-      originWhitelist={['*']}
-      {...{
-        source,
-        injectedJavaScript,
-        injectedJavaScriptBeforeContentLoaded,
-        onMessage,
-      }}
-      injectedJavaScriptBeforeContentLoadedForMainFrameOnly={false}
-      injectedJavaScriptForMainFrameOnly={false}
       style={[
         styles.webView,
         allowsTwitchInteraction && styles.webViewScrollable,
         !opaque && styles.webViewTransparent,
       ]}
-      onContentProcessDidTerminate={() =>
-        handleWebViewProcessGone('content_process_terminated')
-      }
-      onError={handleWebViewError}
-      onHttpError={handleWebViewHttpError}
-      onNavigationStateChange={(event: WebViewNavigation) => {
-        if (isTwitchPassportCallbackUrl(event.url)) {
-          scheduleAuthCompletionReload();
+    >
+      <WebView
+        key={webViewKey}
+        ref={webViewRef}
+        allowsFullscreenVideo={false}
+        allowsInlineMediaPlayback
+        allowsAirPlayForMediaPlayback={false}
+        allowsPictureInPictureMediaPlayback={PIP_ENABLED}
+        cacheEnabled
+        domStorageEnabled
+        javaScriptEnabled
+        javaScriptCanOpenWindowsAutomatically
+        mediaPlaybackRequiresUserAction={false}
+        mixedContentMode='never'
+        nestedScrollEnabled={false}
+        overScrollMode='never'
+        // When foam draws its own controls, ignore touches so WKWebView's gesture recognisers
+        // don't delay the overlay's tap.
+        pointerEvents={allowsTwitchInteraction ? 'auto' : 'none'}
+        scrollEnabled={allowsTwitchInteraction}
+        // Baked into the WKWebView config at creation, so these can't track the
+        // live allowsTwitchInteraction. Kept permissive so the content gate's
+        // login form is typeable; pointerEvents='none' keeps playback inert.
+        keyboardDisplayRequiresUserAction={false}
+        setBuiltInZoomControls={false}
+        setDisplayZoomControls={false}
+        setSupportMultipleWindows={false}
+        sharedCookiesEnabled
+        thirdPartyCookiesEnabled
+        textInteractionEnabled
+        originWhitelist={['*']}
+        {...{
+          source,
+          injectedJavaScript,
+          injectedJavaScriptBeforeContentLoaded,
+          onMessage,
+        }}
+        injectedJavaScriptBeforeContentLoadedForMainFrameOnly={false}
+        injectedJavaScriptForMainFrameOnly={false}
+        style={[
+          styles.webView,
+          allowsTwitchInteraction && styles.webViewScrollable,
+          !opaque && styles.webViewTransparent,
+        ]}
+        onContentProcessDidTerminate={() =>
+          handleWebViewProcessGone('content_process_terminated')
         }
-      }}
-      onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
-      onLoadEnd={(event: { nativeEvent: { url: string } }) =>
-        handleLoadEnd(event.nativeEvent.url)
-      }
-      onLoadStart={handleLoadStart}
-      onRenderProcessGone={() =>
-        handleWebViewProcessGone('render_process_gone')
-      }
-    />
+        onError={handleWebViewError}
+        onHttpError={handleWebViewHttpError}
+        onNavigationStateChange={(event: WebViewNavigation) => {
+          if (isTwitchPassportCallbackUrl(event.url)) {
+            scheduleAuthCompletionReload();
+          }
+        }}
+        onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
+        onLoadEnd={(event: { nativeEvent: { url: string } }) =>
+          handleLoadEnd(event.nativeEvent.url)
+        }
+        onLoadStart={handleLoadStart}
+        onRenderProcessGone={() =>
+          handleWebViewProcessGone('render_process_gone')
+        }
+      />
+    </View>
   );
 });
 

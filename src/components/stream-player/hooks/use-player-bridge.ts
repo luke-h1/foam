@@ -22,6 +22,7 @@ import type {
   PlayerStatusState,
   StreamPlayerProps,
   StreamPlayerRef,
+  VodPlayback,
 } from '../types';
 import type { PlayerBridgeAction } from '../util/playerBridgeInterpreter';
 import {
@@ -102,6 +103,7 @@ export function usePlayerBridge({
   );
 
   const [hasContentGate, setHasContentGate] = useState(false);
+  const [vodPlayback, setVodPlayback] = useState<VodPlayback | null>(null);
   const pipActiveRef = useRef(false);
   const userPausedRef = useRef(!autoplay);
 
@@ -189,6 +191,10 @@ export function usePlayerBridge({
 
     userPausedRef.current = !autoplay;
     setPlaybackUi(INITIAL_BRIDGE_PLAYBACK_UI);
+
+    if (sourceChanged) {
+      setVodPlayback(null);
+    }
   }, [autoplay, playerMountedAtRef, sourceKey, stability, webViewKey]);
 
   const clearTransientPauseResume = useCallback(() => {
@@ -272,6 +278,21 @@ export function usePlayerBridge({
     [injectJS],
   );
 
+  const seekTo = useCallback(
+    (seconds: number) => {
+      setVodPlayback(prev =>
+        prev
+          ? { ...prev, currentTime: Math.min(seconds, prev.duration) }
+          : prev,
+      );
+
+      injectJS(
+        `if (window.__foamSeekTo) { window.__foamSeekTo(${Math.max(0, seconds)}); }`,
+      );
+    },
+    [injectJS],
+  );
+
   const togglePictureInPicture = useCallback(() => {
     injectJS(
       'if (window.__foamTogglePictureInPicture) { window.__foamTogglePictureInPicture(); }',
@@ -296,10 +317,11 @@ export function usePlayerBridge({
             'var v = document.querySelector("video"); if (v) { try { v.pause(); v.removeAttribute("src"); v.load(); } catch(e){} }',
         );
       },
+      seekTo,
       syncToLive: () =>
         injectJS('window.__foamSyncToLive && window.__foamSyncToLive();'),
     }),
-    [clearTransientPauseResume, injectJS, pause, play, playerStateRef],
+    [clearTransientPauseResume, injectJS, pause, play, playerStateRef, seekTo],
   );
 
   const executeBridgeAction = (action: PlayerBridgeAction) => {
@@ -380,6 +402,15 @@ export function usePlayerBridge({
           status: { isReady: true, isBuffering: false },
         }));
         break;
+      case 'setVodPlayback':
+        setVodPlayback(prev =>
+          prev &&
+          Math.floor(prev.currentTime) === Math.floor(action.currentTime) &&
+          prev.duration === action.duration
+            ? prev
+            : { currentTime: action.currentTime, duration: action.duration },
+        );
+        break;
       case 'showPipUnavailableToast':
         toast.error('Picture in Picture is not available for this stream');
         break;
@@ -446,7 +477,9 @@ export function usePlayerBridge({
     playerState,
     playerStatus: playbackUi.status,
     resetPlayerStatus,
+    seekTo,
     setMuted: applyMuted,
     togglePictureInPicture,
+    vodPlayback,
   };
 }

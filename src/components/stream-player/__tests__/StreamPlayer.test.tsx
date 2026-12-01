@@ -523,4 +523,60 @@ describe('StreamPlayer component messaging', () => {
 
     expect(shouldStart('https://evil.example/frame', false)).toBe(true);
   });
+  test('seeks a VOD through the injected seek helper', () => {
+    const playerRef = createRef<StreamPlayerRef>();
+
+    render(
+      <StreamPlayer
+        ref={playerRef}
+        height={200}
+        muted
+        showOverlayControls
+        video='2946314423'
+        width={300}
+      />,
+    );
+
+    act(() => {
+      playerRef.current?.seekTo(42);
+    });
+
+    expect(mockInjectJavaScript).toHaveBeenCalledWith(
+      expect.stringContaining('window.__foamSeekTo(42)'),
+    );
+  });
+
+  test('shows the VOD seek bar once the embed reports a duration', () => {
+    jest.useFakeTimers();
+
+    const { getByLabelText, getByText, queryByLabelText } = render(
+      <StreamPlayer
+        height={200}
+        muted
+        showOverlayControls
+        video='2946314423'
+        width={300}
+      />,
+    );
+
+    sendPlayerMessage({ type: 'ready' });
+
+    expect(queryByLabelText('Seek')).toBeNull();
+
+    sendPlayerMessage({
+      type: 'vodProgress',
+      payload: { currentTime: 65, duration: 3600 },
+    });
+
+    expect(getByLabelText('Seek').props['accessibilityValue']).toEqual({
+      max: 3600,
+      min: 0,
+      now: 65,
+      text: '1:05',
+    });
+
+    expect(getByText('1:05')).toBeTruthy();
+
+    expect(getByText('1:00:00')).toBeTruthy();
+  });
 });

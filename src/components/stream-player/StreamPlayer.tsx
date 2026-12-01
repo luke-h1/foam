@@ -233,8 +233,10 @@ export const StreamPlayer = memo(function StreamPlayer({
     playerState,
     playerStatus,
     resetPlayerStatus,
+    seekTo,
     setMuted,
     togglePictureInPicture,
+    vodPlayback,
   } = usePlayerBridge({
     autoplay,
     channel,
@@ -266,14 +268,37 @@ export const StreamPlayer = memo(function StreamPlayer({
     [],
   );
 
-  const { controlsOpacity, controlsVisible, handlePlayPause, videoTapGesture } =
-    useStreamPlayerControls({
-      onVideoAreaPress,
-      onVideoAreaSwipeDown,
-      pause,
-      play,
-      playerIsPaused: playerState.isPaused,
-    });
+  const {
+    controlsOpacity,
+    controlsVisible,
+    handlePlayPause,
+    revealControls,
+    videoTapGesture,
+  } = useStreamPlayerControls({
+    onVideoAreaPress,
+    onVideoAreaSwipeDown,
+    pause,
+    play,
+    playerIsPaused: playerState.isPaused,
+  });
+
+  const handleSeek = useCallback(
+    (seconds: number) => {
+      seekTo(seconds);
+      revealControls();
+    },
+    [revealControls, seekTo],
+  );
+
+  const vod =
+    video && vodPlayback
+      ? {
+          currentTime: vodPlayback.currentTime,
+          duration: vodPlayback.duration,
+          onScrubStart: revealControls,
+          onSeek: handleSeek,
+        }
+      : undefined;
 
   const handleRefresh = useCallback(() => {
     resetPlayerStatus();
@@ -384,6 +409,7 @@ export const StreamPlayer = memo(function StreamPlayer({
         streamInfo={streamInfo}
         togglePictureInPicture={togglePictureInPicture}
         videoTapGesture={videoTapGesture}
+        vod={vod}
       />
     </View>
   );

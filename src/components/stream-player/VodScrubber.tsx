@@ -1,0 +1,187 @@
+import { useState } from 'react';
+import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+
+import { Text } from '@app/components/ui/text/Text';
+import { impact } from '@app/lib/haptics';
+import { theme } from '@app/styles/themes';
+import { formatClockDuration } from '@app/utils/date-time/formatClockDuration';
+
+const THUMB_SIZE = 14;
+const KEYBOARD_SEEK_STEP_SECONDS = 10;
+
+export interface VodScrubberProps {
+  currentTime: number;
+  duration: number;
+  onScrubStart: () => void;
+  onSeek: (seconds: number) => void;
+}
+
+function clampFraction(value: number): number {
+  'worklet';
+
+  return Math.min(Math.max(value, 0), 1);
+}
+
+export function VodScrubber({
+  currentTime,
+  duration,
+  onScrubStart,
+  onSeek,
+}: VodScrubberProps) {
+  const trackWidth = useSharedValue(0);
+  const scrubFraction = useSharedValue(-1);
+  const [scrubSeconds, setScrubSeconds] = useState<number | null>(null);
+
+  const playbackFraction = duration > 0 ? currentTime / duration : 0;
+  const displaySeconds = scrubSeconds ?? Math.floor(currentTime);
+
+  const commitSeek = (fraction: number) => {
+    setScrubSeconds(null);
+    impact('light');
+    onSeek(fraction * duration);
+  };
+
+  const showScrubSeconds = (fraction: number) => {
+    setScrubSeconds(Math.floor(fraction * duration));
+  };
+
+  const pan = Gesture.Pan()
+    .minDistance(1)
+    .hitSlop({ vertical: theme.space12 })
+    .onBegin(event => {
+      'worklet';
+
+      const fraction = clampFraction(event.x / trackWidth.get());
+
+      scrubFraction.set(fraction);
+      scheduleOnRN(onScrubStart);
+      scheduleOnRN(showScrubSeconds, fraction);
+    })
+    .onUpdate(event => {
+      'worklet';
+
+      const fraction = clampFraction(event.x / trackWidth.get());
+
+      scrubFraction.set(fraction);
+      scheduleOnRN(showScrubSeconds, fraction);
+    })
+    .onFinalize(() => {
+      'worklet';
+
+      const fraction = scrubFraction.get();
+
+      scrubFraction.set(-1);
+
+      if (fraction >= 0) {
+        scheduleOnRN(commitSeek, fraction);
+      }
+    });
+
+  const fillStyle = useAnimatedStyle(() => {
+    const scrubbing = scrubFraction.get();
+    const fraction = scrubbing >= 0 ? scrubbing : playbackFraction;
+
+    return { transform: [{ scaleX: fraction }] };
+  });
+
+  const thumbStyle = useAnimatedStyle(() => {
+    const scrubbing = scrubFraction.get();
+    const fraction = scrubbing >= 0 ? scrubbing : playbackFraction;
+
+    return {
+      transform: [
+        { translateX: fraction * trackWidth.get() - THUMB_SIZE / 2 },
+        { scale: scrubbing >= 0 ? 1.3 : 1 },
+      ],
+    };
+  });
+
+  const handleTrackLayout = (event: LayoutChangeEvent) => {
+    trackWidth.set(event.nativeEvent.layout.width);
+  };
+
+  return (
+    <View style={styles.row}>
+      <Text style={styles.time} tabular>
+        {formatClockDuration(displaySeconds)}
+      </Text>
+
+      <GestureDetector gesture={pan}>
+        <View
+          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+          accessibilityLabel='Seek'
+          accessibilityRole='adjustable'
+          accessibilityValue={{
+            max: Math.floor(duration),
+            min: 0,
+            now: displaySeconds,
+            text: formatClockDuration(displaySeconds),
+          }}
+          onAccessibilityAction={event => {
+            const direction =
+              event.nativeEvent.actionName === 'increment' ? 1 : -1;
+
+            onSeek(currentTime + direction * KEYBOARD_SEEK_STEP_SECONDS);
+          }}
+          onLayout={handleTrackLayout}
+          style={styles.trackHitArea}
+        >
+          <View style={styles.track}>
+            <Animated.View style={[styles.fill, fillStyle]} />
+          </View>
+          <Animated.View style={[styles.thumb, thumbStyle]} />
+        </View>
+      </GestureDetector>
+
+      <Text style={styles.time} tabular>
+        {formatClockDuration(Math.floor(duration))}
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  fill: {
+    backgroundColor: theme.colorPrimary,
+    height: '100%',
+    transformOrigin: 'left',
+    width: '100%',
+  },
+  row: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: theme.space8,
+  },
+  thumb: {
+    backgroundColor: theme.colorWhite,
+    borderRadius: theme.radius.full,
+    boxShadow: theme.elevation.floating,
+    height: THUMB_SIZE,
+    position: 'absolute',
+    width: THUMB_SIZE,
+  },
+  time: {
+    color: theme.colorWhite,
+    fontSize: theme.fontSize12,
+    fontWeight: '600',
+    opacity: 0.88,
+  },
+  track: {
+    backgroundColor: 'rgba(255, 255, 255, 0.32)',
+    borderRadius: theme.radius.full,
+    height: 4,
+    overflow: 'hidden',
+    width: '100%',
+  },
+  trackHitArea: {
+    flex: 1,
+    height: 28,
+    justifyContent: 'center',
+  },
+});

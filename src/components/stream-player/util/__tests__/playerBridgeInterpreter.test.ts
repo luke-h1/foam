@@ -613,6 +613,29 @@ describe('interpretPlayerMessage', () => {
       ]);
     });
 
+    test('also updates the seek bar once the duration is known', () => {
+      const actions = interpretPlayerMessage(
+        { type: 'vodProgress', payload: { currentTime: 93.5, duration: 3600 } },
+        createBridgeContext(),
+      );
+
+      expect(actions).toEqual<PlayerBridgeAction[]>([
+        { type: 'recordResumeTime', seconds: 93.5 },
+        { type: 'setVodPlayback', currentTime: 93.5, duration: 3600 },
+      ]);
+    });
+
+    test('ignores a duration that is not a positive number', () => {
+      const actions = interpretPlayerMessage(
+        { type: 'vodProgress', payload: { currentTime: 93.5, duration: 0 } },
+        createBridgeContext(),
+      );
+
+      expect(actions).toEqual<PlayerBridgeAction[]>([
+        { type: 'recordResumeTime', seconds: 93.5 },
+      ]);
+    });
+
     test('ignores a position that is not a finite number', () => {
       const actions = interpretPlayerMessage(
         parsePlayerMessage('{"type":"vodProgress","payload":{}}') ?? {

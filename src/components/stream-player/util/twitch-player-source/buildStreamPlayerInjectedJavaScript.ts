@@ -12,6 +12,7 @@ import { buildTwitchLiveSyncScript } from './buildTwitchLiveSyncScript';
 import { buildTwitchPipBridgeScript } from './buildTwitchPipBridgeScript';
 import { buildTwitchPlayerStateScript } from './buildTwitchPlayerStateScript';
 import { buildTwitchStallRecoveryScript } from './buildTwitchStallRecoveryScript';
+import { buildTwitchVodPlaybackScript } from './buildTwitchVodPlaybackScript';
 
 /**
  * Rewrites `window.open` so the Twitch login popup lands in the same WebView,
@@ -60,28 +61,6 @@ const TWITCH_AUTH_HELPER_SCRIPT = `
 true;
 `;
 
-const VOD_PROGRESS_TRACKER_SCRIPT = `
-(() => {
-  if (window.__foamVodProgressInstalled) {
-    return;
-  }
-  window.__foamVodProgressInstalled = true;
-
-  setInterval(() => {
-    try {
-      const video = document.querySelector('video');
-      const time = video ? video.currentTime : 0;
-      if (Number.isFinite(time) && time > 0) {
-        window.ReactNativeWebView?.postMessage(
-          JSON.stringify({ type: 'vodProgress', payload: { currentTime: time } }),
-        );
-      }
-    } catch {}
-  }, 3000);
-})();
-true;
-`;
-
 interface BuildStreamPlayerInjectedJavaScriptOptions {
   autoplay: boolean;
   clip: string | undefined;
@@ -126,7 +105,7 @@ export function buildStreamPlayerInjectedJavaScript({
         '\n' +
         buildTwitchLiveSyncScript({})
       : '') +
-    (video ? '\n' + VOD_PROGRESS_TRACKER_SCRIPT : '') +
+    (video ? '\n' + buildTwitchVodPlaybackScript() : '') +
     (!clip ? '\n' + buildTwitchStallRecoveryScript({ live: !video }) : '') +
     // iOS-only: WKWebView is the only WebView with a presentation-mode API.
     (PIP_ENABLED && Platform.OS === 'ios' && !clip

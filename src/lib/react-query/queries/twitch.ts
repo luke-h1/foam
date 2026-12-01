@@ -7,7 +7,10 @@ import type { FollowedChannelWithProfile } from '@app/types/twitch/channel';
 import type { TwitchClipsRequestParams } from '@app/types/twitch/clip';
 import type { TwitchStream } from '@app/types/twitch/stream';
 import type { UserBlockList, UserInfoResponse } from '@app/types/twitch/user';
-import type { TwitchVideosRequestParams } from '@app/types/twitch/video';
+import type {
+  TwitchVideo,
+  TwitchVideosRequestParams,
+} from '@app/types/twitch/video';
 import { getNextPageParam } from '@app/utils/pagination/getNextPageParam';
 
 import { twitchKeys } from '../queryKeys';
@@ -137,6 +140,14 @@ export function videosInfiniteQueryOptions(
     initialPageParam: INITIAL_PAGE_CURSOR,
     maxPages: MAX_INFINITE_PAGES,
     getNextPageParam: lastPage => lastPage?.pagination?.cursor || undefined,
+  });
+}
+
+export function videoQueryOptions(id: string) {
+  return queryOptions<TwitchVideo | null>({
+    queryKey: twitchKeys.video(id),
+    staleTime: 5 * 60_000,
+    queryFn: () => twitchService.getVideo(id),
   });
 }
 

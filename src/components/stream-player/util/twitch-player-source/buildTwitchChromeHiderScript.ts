@@ -5,6 +5,8 @@ export function buildTwitchChromeHiderScript(): string {
   window.__foamChromeHiderInstalled = true;
 
   var HIDE_SELECTORS = [
+    '.consent-banner',
+    '[data-a-target="consent-banner"]',
     '.top-bar',
     '.player-controls',
     '.player-overlay-background',
@@ -38,6 +40,8 @@ export function buildTwitchChromeHiderScript(): string {
   }
 
   var SWEEP_SELECTORS = [
+    '.consent-banner',
+    '[data-a-target="consent-banner"]',
     '.persistent-player',
     '.top-bar',
     '.player-controls',

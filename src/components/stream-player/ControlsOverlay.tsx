@@ -35,6 +35,7 @@ import { formatViewCount } from '@app/utils/string/formatViewCount';
 
 import type { StreamInfo } from './types';
 import { formatDuration } from './util/formatStreamDuration';
+import { VodScrubber, type VodScrubberProps } from './VodScrubber';
 
 interface ControlsOverlayProps {
   isVisible: boolean;
@@ -52,6 +53,10 @@ interface ControlsOverlayProps {
   pipActive?: boolean;
   sleepTimerActive?: boolean;
   streamInfo?: StreamInfo;
+  /**
+   * Present for a VOD: the seek bar replaces the live rail.
+   */
+  vod?: VodScrubberProps;
 }
 
 function StreamDurationLabel({
@@ -224,6 +229,7 @@ export function ControlsOverlay({
   pipActive,
   sleepTimerActive,
   streamInfo,
+  vod,
 }: ControlsOverlayProps) {
   const insets = useSafeAreaInsets();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
@@ -359,6 +365,7 @@ export function ControlsOverlay({
           style={[
             styles.headerMetadata,
             isPortrait && styles.headerMetadataPortrait,
+            !onBackPress && styles.headerMetadataBesideExternalBack,
           ]}
         >
           <Text numberOfLines={1} style={styles.streamerNameTop}>
@@ -398,35 +405,45 @@ export function ControlsOverlay({
       <View
         pointerEvents='box-none'
         style={[
-          styles.bottomControls,
-          isPortrait && styles.bottomControlsPortrait,
+          styles.bottomArea,
+          isPortrait && styles.bottomAreaPortrait,
           horizontalInsetStyle,
           { paddingBottom: bottomOffset },
         ]}
       >
-        <StreamMetadataColumn
-          isPortrait={isPortrait}
-          isVisible={isVisible}
-          streamInfo={streamInfo}
-        />
+        {vod ? <VodScrubber {...vod} /> : null}
 
-        <View style={styles.spacer} />
-        <PlayerActionButtons
-          handleSecondaryAction={handleSecondaryAction}
-          muted={muted}
-          onMutePress={onMutePress}
-          secondaryActions={secondaryActions}
-        />
+        <View
+          pointerEvents='box-none'
+          style={[
+            styles.bottomControls,
+            isPortrait && styles.bottomControlsPortrait,
+          ]}
+        >
+          {vod ? null : (
+            <StreamMetadataColumn
+              isPortrait={isPortrait}
+              isVisible={isVisible}
+              streamInfo={streamInfo}
+            />
+          )}
+
+          <View style={styles.spacer} />
+          <PlayerActionButtons
+            handleSecondaryAction={handleSecondaryAction}
+            muted={muted}
+            onMutePress={onMutePress}
+            secondaryActions={secondaryActions}
+          />
+        </View>
       </View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  bottomControls: {
-    alignItems: 'flex-end',
+  bottomArea: {
     bottom: 0,
-    flexDirection: 'row',
     gap: theme.space8,
     left: 0,
     paddingHorizontal: theme.space20,
@@ -435,11 +452,18 @@ const styles = StyleSheet.create({
     right: 0,
     zIndex: 1,
   },
-  bottomControlsPortrait: {
-    alignItems: 'center',
+  bottomAreaPortrait: {
     bottom: theme.space8,
     paddingHorizontal: theme.space12,
     paddingTop: 0,
+  },
+  bottomControls: {
+    alignItems: 'flex-end',
+    flexDirection: 'row',
+    gap: theme.space8,
+  },
+  bottomControlsPortrait: {
+    alignItems: 'center',
   },
   bottomGradient: {
     bottom: 0,
@@ -566,6 +590,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 44,
     minWidth: 0,
+  },
+  headerMetadataBesideExternalBack: {
+    marginLeft: theme.space44,
   },
   headerMetadataPortrait: {
     flex: 0,

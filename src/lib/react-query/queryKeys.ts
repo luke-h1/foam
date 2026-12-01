@@ -37,6 +37,7 @@ export const twitchKeys = {
       params.first ?? 20,
     ] as const,
   videos: () => [...twitchKeys.all, 'videos'] as const,
+  video: (id: string) => [...twitchKeys.videos(), 'byId', id] as const,
   videosInfinite: (params: Omit<TwitchVideosRequestParams, 'after'>) =>
     [
       ...twitchKeys.videos(),

@@ -30,6 +30,7 @@ interface StreamPlayerOverlayStackProps {
   streamInfo: ComponentProps<typeof ControlsOverlay>['streamInfo'];
   togglePictureInPicture: () => void;
   videoTapGesture: ComponentProps<typeof TouchBlockOverlay>['gesture'];
+  vod: ComponentProps<typeof ControlsOverlay>['vod'];
 }
 
 export function StreamPlayerOverlayStack({
@@ -53,6 +54,7 @@ export function StreamPlayerOverlayStack({
   streamInfo,
   togglePictureInPicture,
   videoTapGesture,
+  vod,
 }: StreamPlayerOverlayStackProps) {
   return (
     <>
@@ -86,6 +88,7 @@ export function StreamPlayerOverlayStack({
             pipActive,
             sleepTimerActive,
             streamInfo,
+            vod,
           }}
         />
       )}

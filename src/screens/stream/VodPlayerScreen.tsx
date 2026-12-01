@@ -1,43 +1,53 @@
-import { useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SystemBars } from 'react-native-edge-to-edge';
 
+import { useQuery } from '@tanstack/react-query';
 import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 import { StreamPlayer } from '@app/components/stream-player/StreamPlayer';
 import type { StreamPlayerRef } from '@app/components/stream-player/types';
 import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
-import { PlayerBackButton } from '@app/screens/stream/components/PlayerBackButton';
-import { PlayerIconButton } from '@app/screens/stream/components/PlayerIconButton';
+import { videoQueryOptions } from '@app/lib/react-query/queries/twitch';
 import { theme } from '@app/styles/themes';
 
+import { PlayerFallbackBackButton } from './components/PlayerFallbackBackButton';
 import { useLiveStreamOrientation } from './hooks/use-live-stream-orientation';
 import { useSleepTimer } from './hooks/use-sleep-timer';
 import { useStreamPlayerScreenLifecycle } from './hooks/use-stream-player-screen-lifecycle';
 import { showSleepTimerMenu } from './util/showSleepTimerMenu';
 
+const isAndroid = process.env.EXPO_OS === 'android';
+
 interface VodPlayerScreenProps {
   id: string;
+}
+
+function goBack() {
+  if (router.canGoBack()) {
+    router.back();
+  }
 }
 
 export function VodPlayerScreen({ id }: VodPlayerScreenProps) {
   const streamPlayerRef = useRef<StreamPlayerRef>(null);
 
-  const sleepTimer = useSleepTimer({
-    onExpire: () => {
-      if (router.canGoBack()) {
-        router.back();
-      }
-    },
+  const sleepTimer = useSleepTimer({ onExpire: goBack });
+
+  const handleSleepTimerPress = useCallback(() => {
+    showSleepTimerMenu(sleepTimer);
+  }, [sleepTimer]);
+
+  const { data: video } = useQuery({
+    ...videoQueryOptions(id),
+    enabled: Boolean(id),
   });
 
   const {
     contentWidth: videoWidth,
-    insets,
     isLandscape,
     landscapeInsetLeft,
-    landscapeInsetRight,
     layoutHeight,
     portraitTopInset,
   } = useLiveStreamOrientation();
@@ -86,47 +96,28 @@ export function VodPlayerScreen({ id }: VodPlayerScreenProps) {
           muted={false}
           height='100%'
           width='100%'
+          showOverlayControls
+          onBackPress={isAndroid ? undefined : goBack}
+          onSleepTimerPress={handleSleepTimerPress}
+          sleepTimerActive={sleepTimer.isActive}
+          streamInfo={
+            video
+              ? {
+                  title: video.title,
+                  userLogin: video.user_login,
+                  userName: video.user_name,
+                }
+              : undefined
+          }
         />
-      </View>
 
-      <View
-        style={{
-          position: 'absolute',
-          zIndex: 2,
-          top: insets.top + theme.space12,
-          left: theme.space16 + landscapeInsetLeft,
-        }}
-      >
-        <PlayerBackButton />
-      </View>
-
-      <View
-        style={[
-          styles.closeButtonWrap,
-          {
-            top: insets.top + theme.space12,
-            right: theme.space16 + landscapeInsetRight,
-          },
-        ]}
-      >
-        <PlayerIconButton
-          icon='moon.zzz'
-          label='Sleep timer'
-          active={sleepTimer.isActive}
-          onPress={() => showSleepTimerMenu(sleepTimer)}
-        />
+        {isAndroid ? <PlayerFallbackBackButton onPress={goBack} /> : null}
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  closeButtonWrap: {
-    flexDirection: 'row',
-    gap: theme.space12,
-    position: 'absolute',
-    zIndex: 2,
-  },
   container: {
     backgroundColor: theme.colorBlack,
     flex: 1,

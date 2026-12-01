@@ -11,7 +11,13 @@ export interface StreamPlayerRef {
    * an active AVPlayer wedging the transition.
    */
   releaseMedia: () => void;
+  seekTo: (seconds: number) => void;
   syncToLive: () => void;
+}
+
+export interface VodPlayback {
+  currentTime: number;
+  duration: number;
 }
 
 export interface StreamInfo {
@@ -109,4 +115,7 @@ export type PlayerMessage =
       payload: { message: string; parent: string | null };
     }
   | { type: 'muteState'; payload: { muted: boolean; volume: number } }
-  | { type: 'vodProgress'; payload: { currentTime: number } };
+  | {
+      type: 'vodProgress';
+      payload: { currentTime: number; duration?: number };
+    };

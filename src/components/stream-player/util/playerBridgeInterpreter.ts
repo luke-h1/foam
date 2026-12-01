@@ -49,6 +49,7 @@ export type PlayerBridgeAction =
   | { type: 'setPaused'; isPaused: boolean }
   | { type: 'setPipActive'; active: boolean }
   | { type: 'setPlayerReady' }
+  | { type: 'setVodPlayback'; currentTime: number; duration: number }
   | { type: 'showPipUnavailableToast' }
   | { type: 'unlockOverlay' };
 
@@ -224,10 +225,25 @@ export function interpretPlayerMessage(
     }
     case 'vodProgress': {
       const seconds = message.payload?.currentTime;
+      const duration = message.payload?.duration;
 
-      return Number.isFinite(seconds)
-        ? [{ type: 'recordResumeTime', seconds }]
-        : [];
+      if (!Number.isFinite(seconds)) {
+        return [];
+      }
+
+      const actions: PlayerBridgeAction[] = [
+        { type: 'recordResumeTime', seconds },
+      ];
+
+      if (duration !== undefined && Number.isFinite(duration) && duration > 0) {
+        actions.push({
+          type: 'setVodPlayback',
+          currentTime: seconds,
+          duration,
+        });
+      }
+
+      return actions;
     }
     case 'trace':
       return [

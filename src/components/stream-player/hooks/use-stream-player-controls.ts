@@ -201,6 +201,7 @@ export function useStreamPlayerControls({
     controlsOpacity,
     controlsVisible,
     handlePlayPause,
+    revealControls,
     videoTapGesture,
   };
 }
