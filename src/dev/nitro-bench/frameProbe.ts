@@ -6,6 +6,8 @@ import type { FrameProbeSummary } from './benchProtocol';
  */
 const LONG_FRAME_MS = 25;
 
+const DROPPED_FRAME_MS = 30;
+
 export interface FrameProbe {
   stop: () => FrameProbeSummary;
 }
@@ -35,6 +37,7 @@ export function summariseFrameIntervals(
     p95IntervalMs: round2(sorted[p95Index] ?? 0),
     maxIntervalMs: round2(sorted.at(-1) ?? 0),
     longFrames: longIntervals.length,
+    droppedFrames: intervals.filter(value => value > DROPPED_FRAME_MS).length,
     longFrameTimeMs: round2(
       longIntervals.reduce((total, value) => total + value, 0),
     ),

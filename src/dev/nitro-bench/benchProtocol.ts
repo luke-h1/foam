@@ -70,6 +70,12 @@ export interface FrameProbeSummary {
   maxIntervalMs: number;
   longFrames: number;
   longFrameTimeMs: number;
+  /**
+   * Intervals of two 60 Hz refreshes or more. A long frame at 25 ms can be
+   * a display link tick that lands one 120 Hz refresh late on a ProMotion
+   * panel; a dropped frame is a whole 60 Hz refresh missed.
+   */
+  droppedFrames?: number;
 }
 
 export interface BenchScenarioResult {
