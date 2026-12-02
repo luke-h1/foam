@@ -17,6 +17,7 @@ import type { VodSkipDirection } from './constants';
 import type { VodPlayback } from './types';
 
 const THUMB_SIZE = 14;
+const SCRUB_LABEL_INTERVAL_MS = 100;
 
 export interface VodScrubberProps extends VodPlayback {
   onScrubEnd: () => void;
@@ -42,6 +43,7 @@ export function VodScrubber({
   const trackWidth = useSharedValue(0);
   const scrubFraction = useSharedValue(-1);
   const lastScheduledScrubSecond = useSharedValue(-1);
+  const lastScrubLabelAtMs = useSharedValue(0);
   const [scrubSeconds, setScrubSeconds] = useState<number | null>(null);
 
   const playbackFraction = duration > 0 ? currentTime / duration : 0;
@@ -72,8 +74,14 @@ export function VodScrubber({
 
     scrubFraction.set(fraction);
 
-    if (second !== lastScheduledScrubSecond.get()) {
+    const now = Date.now();
+    const labelIsDue =
+      second !== lastScheduledScrubSecond.get() &&
+      now - lastScrubLabelAtMs.get() >= SCRUB_LABEL_INTERVAL_MS;
+
+    if (labelIsDue) {
       lastScheduledScrubSecond.set(second);
+      lastScrubLabelAtMs.set(now);
       scheduleOnRN(setScrubSeconds, second);
     }
   };
@@ -103,6 +111,7 @@ export function VodScrubber({
 
       scrubFraction.set(-1);
       lastScheduledScrubSecond.set(-1);
+      lastScrubLabelAtMs.set(0);
 
       if (shouldSeek) {
         scheduleOnRN(commitSeek, fraction);

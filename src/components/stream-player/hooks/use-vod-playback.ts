@@ -75,7 +75,7 @@ export function useVodPlayback({
     (playback: VodPlayback) => {
       const canDeferWhileControlsHidden =
         !controlsVisibleRef.current &&
-        vodPlayback?.duration === playback.duration;
+        readLatestPlayback()?.duration === playback.duration;
 
       if (canDeferWhileControlsHidden) {
         latestPlaybackRef.current = { playback, sourceKey };
@@ -84,7 +84,7 @@ export function useVodPlayback({
 
       commitPlayback(playback);
     },
-    [commitPlayback, sourceKey, vodPlayback],
+    [commitPlayback, readLatestPlayback, sourceKey],
   );
 
   const setControlsVisible = useCallback(

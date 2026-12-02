@@ -27,16 +27,24 @@ interface CreateVideoTapGestureOptions {
     tapTime: number,
     side: VideoTapSide,
   ) => void;
+  hasDoubleTap: boolean;
   hasSwipeDown: boolean;
+  lastTapAtMs: SharedValue<number>;
   videoAreaWidth: SharedValue<number>;
 }
 
+/**
+ * Module-level factory so the worklets are not render-scope closures, which
+ * React Compiler would refuse to optimize as an impure render call.
+ */
 function createVideoTapGesture({
   controlsOpacity,
   controlsTarget,
   handleSwipeDown,
   handleTapSettled,
+  hasDoubleTap,
   hasSwipeDown,
+  lastTapAtMs,
   videoAreaWidth,
 }: CreateVideoTapGestureOptions) {
   const tap = Gesture.Tap()
@@ -45,8 +53,13 @@ function createVideoTapGesture({
       'worklet';
 
       const tapTime = Date.now();
+      const isDoubleTap =
+        hasDoubleTap && tapTime - lastTapAtMs.get() < DOUBLE_TAP_WINDOW_MS;
 
-      const nextShown = controlsTarget.get() > 0.5 ? 0 : 1;
+      lastTapAtMs.set(isDoubleTap ? 0 : tapTime);
+
+      const shown = controlsTarget.get() > 0.5;
+      const nextShown = isDoubleTap || !shown ? 1 : 0;
       const side: VideoTapSide =
         event.x < videoAreaWidth.get() / 2 ? 'left' : 'right';
 
@@ -92,6 +105,7 @@ export function useStreamPlayerControls({
   const videoAreaWidth = useSharedValue(0);
 
   const controlsTarget = useSharedValue(0);
+  const lastTapAtMs = useSharedValue(0);
   const [controlsVisible, setControlsVisible] = useState(false);
   const controlsTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTapAtRef = useRef(0);
@@ -197,7 +211,9 @@ export function useStreamPlayerControls({
         controlsTarget,
         handleSwipeDown,
         handleTapSettled,
+        hasDoubleTap: onVideoAreaDoubleTap !== undefined,
         hasSwipeDown: onVideoAreaSwipeDown !== undefined,
+        lastTapAtMs,
         videoAreaWidth,
       }),
     [
@@ -205,6 +221,8 @@ export function useStreamPlayerControls({
       controlsTarget,
       handleSwipeDown,
       handleTapSettled,
+      lastTapAtMs,
+      onVideoAreaDoubleTap,
       onVideoAreaSwipeDown,
       videoAreaWidth,
     ],
