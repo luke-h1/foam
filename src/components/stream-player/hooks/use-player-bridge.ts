@@ -339,6 +339,10 @@ export function usePlayerBridge({
       const targetSeconds = Math.max(0, seconds);
       const latest = latestVodPlaybackRef.current;
 
+      resumeTimeRef.current = latest
+        ? Math.min(targetSeconds, latest.duration)
+        : targetSeconds;
+
       if (latest) {
         latestVodPlaybackRef.current = {
           ...latest,
@@ -362,7 +366,7 @@ export function usePlayerBridge({
         `if (window.__foamSeekTo) { window.__foamSeekTo(${targetSeconds}); }`,
       );
     },
-    [injectJS, updateVodSession],
+    [injectJS, resumeTimeRef, updateVodSession],
   );
 
   const skip = useCallback(

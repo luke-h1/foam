@@ -312,14 +312,6 @@ export const StreamPlayer = memo(function StreamPlayer({
     playerIsPaused: playerState.isPaused,
   });
 
-  useLayoutEffect(() => {
-    controlsVisibleRef.current = controlsVisible;
-
-    if (controlsVisible) {
-      flushVodPlayback();
-    }
-  }, [controlsVisible, flushVodPlayback]);
-
   const handleSkip = useCallback(
     (direction: VodSkipDirection) => {
       skip(direction);
@@ -373,6 +365,16 @@ export const StreamPlayer = memo(function StreamPlayer({
     showOverlayControls,
     video,
   });
+
+  const vodControlsShown = controlsVisible && showNativeControls;
+
+  useLayoutEffect(() => {
+    controlsVisibleRef.current = vodControlsShown;
+
+    if (vodControlsShown) {
+      flushVodPlayback();
+    }
+  }, [flushVodPlayback, vodControlsShown]);
 
   const handleWebViewLoaded = () => {
     if (!awaitBridgePlaybackStart) {

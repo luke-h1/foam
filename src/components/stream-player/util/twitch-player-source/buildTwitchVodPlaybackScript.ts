@@ -56,10 +56,12 @@ export function buildTwitchVodPlaybackScript(): string {
 
   var rateWatchedVideo = null;
 
-  // Twitch resets the element's rate after a seek or a quality switch.
-  function watchForRateReset(video) {
+  // Twitch resets the element's rate after a seek or a quality switch, and a
+  // replacement element starts at 1x.
+  function keepPlaybackRate(video) {
     if (rateWatchedVideo === video) { return; }
     rateWatchedVideo = video;
+    applyPlaybackRate(video);
     ['loadeddata', 'play', 'seeked'].forEach(function(eventName) {
       video.addEventListener(eventName, function() { applyPlaybackRate(video); });
     });
@@ -68,7 +70,7 @@ export function buildTwitchVodPlaybackScript(): string {
   setInterval(function() {
     var video = document.querySelector('video');
     if (!video) { return; }
-    watchForRateReset(video);
+    keepPlaybackRate(video);
     reportProgress(video);
   }, 1000);
   return true;

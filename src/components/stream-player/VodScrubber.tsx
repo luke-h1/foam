@@ -98,11 +98,16 @@ export function VodScrubber({
       'worklet';
 
       const fraction = scrubFraction.get();
+      const seeks = success && fraction >= 0;
+
+      if (seeks) {
+        playbackFractionValue.set(fraction);
+      }
 
       scrubFraction.set(-1);
       shownScrubSecond.set(-1);
 
-      if (success && fraction >= 0) {
+      if (seeks) {
         scheduleOnRN(commitSeek, fraction);
       } else {
         scheduleOnRN(cancelScrub);
@@ -112,7 +117,10 @@ export function VodScrubber({
   const tap = Gesture.Tap().onEnd(event => {
     'worklet';
 
-    scheduleOnRN(commitSeek, clampFraction(event.x / trackWidth.get()));
+    const fraction = clampFraction(event.x / trackWidth.get());
+
+    playbackFractionValue.set(fraction);
+    scheduleOnRN(commitSeek, fraction);
   });
 
   const gesture = Gesture.Exclusive(pan, tap);

@@ -54,6 +54,42 @@ describe('usePlayerBridge handleMessage', () => {
     expect(resumeTimeRef.current).toBe(61);
   });
 
+  test('a seek back to the start resumes from the start', () => {
+    const { result, resumeTimeRef } = renderBridge();
+
+    act(() => {
+      result.current.handleMessage(
+        messageEvent(
+          '{"type":"vodProgress","payload":{"currentTime":61,"duration":3600}}',
+        ),
+      );
+    });
+
+    act(() => {
+      result.current.seekTo(0);
+    });
+
+    expect(resumeTimeRef.current).toBe(0);
+  });
+
+  test('a seek past the end resumes from the end', () => {
+    const { result, resumeTimeRef } = renderBridge();
+
+    act(() => {
+      result.current.handleMessage(
+        messageEvent(
+          '{"type":"vodProgress","payload":{"currentTime":61,"duration":3600}}',
+        ),
+      );
+    });
+
+    act(() => {
+      result.current.seekTo(5000);
+    });
+
+    expect(resumeTimeRef.current).toBe(3600);
+  });
+
   test('ignores a message that is not JSON', () => {
     const { result } = renderBridge();
 

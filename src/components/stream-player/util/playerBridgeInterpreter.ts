@@ -227,7 +227,7 @@ export function interpretPlayerMessage(
       const seconds = message.payload?.currentTime;
       const duration = message.payload?.duration;
 
-      if (!Number.isFinite(seconds)) {
+      if (!Number.isFinite(seconds) || seconds < 0) {
         return [];
       }
 

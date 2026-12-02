@@ -53,6 +53,48 @@ describe('useOverlaySecondaryActions', () => {
     test('lists an entry for each handler it gets', () => {
       const { result } = renderHook(() =>
         useOverlaySecondaryActions({
+          onCreateClipPress: jest.fn(),
+          onPipPress: jest.fn(),
+          onPlaybackRateChange: jest.fn(),
+          onRefresh: jest.fn(),
+          onSharePress: jest.fn(),
+          onSleepTimerPress: jest.fn(),
+          pipActive: true,
+          playbackRate: 1.5,
+          sleepTimerActive: true,
+        }),
+      );
+
+      expect(result.current.actions).toEqual<MenuAction[]>([
+        { id: 'refresh', title: 'Refresh', image: 'arrow.clockwise' },
+        {
+          id: 'speed',
+          title: 'Speed',
+          image: 'speedometer',
+          subactions: [
+            { id: 'speed-0.5', title: '0.5x' },
+            { id: 'speed-0.75', title: '0.75x' },
+            { id: 'speed-1', title: 'Normal' },
+            { id: 'speed-1.25', title: '1.25x' },
+            { id: 'speed-1.5', title: '1.5x', state: 'on' },
+            { id: 'speed-2', title: '2x' },
+          ],
+        },
+        { id: 'pip', title: 'Picture in Picture', image: 'pip', state: 'on' },
+        { id: 'create-clip', title: 'Create clip', image: 'scissors' },
+        {
+          id: 'sleep-timer',
+          title: 'Sleep timer',
+          image: 'moon.zzz',
+          state: 'on',
+        },
+        { id: 'share', title: 'Share', image: 'square.and.arrow.up' },
+      ]);
+    });
+
+    test('leaves out the entries whose handler is missing', () => {
+      const { result } = renderHook(() =>
+        useOverlaySecondaryActions({
           onRefresh: jest.fn(),
           onSharePress: jest.fn(),
           pipActive: true,

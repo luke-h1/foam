@@ -673,9 +673,7 @@ describe('interpretPlayerMessage', () => {
         createBridgeContext(),
       );
 
-      expect(actions).toEqual<PlayerBridgeAction[]>([
-        { type: 'setVodPlayback', currentTime: -1, duration: 3600 },
-      ]);
+      expect(actions).toEqual<PlayerBridgeAction[]>([]);
     });
 
     test('a duration just past zero', () => {
