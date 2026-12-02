@@ -22,4 +22,26 @@ describe('getOverlayLayout', () => {
       isPortrait: false,
     });
   });
+
+  test('landscape clears a top inset', () => {
+    expect(getOverlayLayout({ ...NOTCH_INSETS, top: 59 }, true)).toEqual({
+      bottomOffset: 33,
+      edgePadding: 20,
+      headerTopOffset: 67,
+      edgePaddingStyle: { paddingHorizontal: 20 },
+      isPortrait: false,
+    });
+  });
+
+  test('landscape with no insets', () => {
+    expect(
+      getOverlayLayout({ bottom: 0, left: 0, right: 0, top: 0 }, true),
+    ).toEqual({
+      bottomOffset: 12,
+      edgePadding: 20,
+      headerTopOffset: 8,
+      edgePaddingStyle: { paddingHorizontal: 20 },
+      isPortrait: false,
+    });
+  });
 });

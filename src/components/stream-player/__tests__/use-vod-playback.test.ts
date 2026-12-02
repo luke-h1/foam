@@ -228,6 +228,65 @@ describe('useVodPlayback', () => {
     });
   });
 
+  describe('a report that arrives after a seek', () => {
+    test('one the page posted before the seek', () => {
+      const { report, result, scripts } = setup();
+
+      report({ currentTime: 100, duration: 3600 });
+
+      act(() => {
+        result.current.seekTo(200);
+      });
+
+      report({ currentTime: 101, duration: 3600 });
+
+      act(() => {
+        result.current.skip('forward');
+      });
+
+      expect(scripts).toEqual([seekScript(200), seekScript(210)]);
+    });
+
+    test('one near the target', () => {
+      const { report, result, scripts } = setup();
+
+      report({ currentTime: 100, duration: 3600 });
+
+      act(() => {
+        result.current.seekTo(200);
+      });
+
+      report({ currentTime: 200.4, duration: 3600 });
+
+      act(() => {
+        result.current.skip('forward');
+      });
+
+      expect(scripts).toEqual([seekScript(200), seekScript(210.4)]);
+    });
+
+    test('one far from the target once the settle window has passed', () => {
+      jest.useFakeTimers();
+
+      const { report, result, scripts } = setup();
+
+      report({ currentTime: 100, duration: 3600 });
+
+      act(() => {
+        result.current.seekTo(200);
+      });
+
+      jest.advanceTimersByTime(1600);
+      report({ currentTime: 150, duration: 3600 });
+
+      act(() => {
+        result.current.skip('forward');
+      });
+
+      expect(scripts).toEqual([seekScript(200), seekScript(160)]);
+    });
+  });
+
   describe('skip', () => {
     test('forward from the latest report while the controls are hidden', () => {
       const { report, result, resumeTimeRef, scripts } = setup();

@@ -20,6 +20,20 @@ interface LatestVodPlayback {
   sourceKey: string;
 }
 
+interface PendingSeek {
+  sourceKey: string;
+  target: number;
+  untilMs: number;
+}
+
+/**
+ * A report the page posted before a seek can arrive after it. Until the page
+ * reports a position near the target, or this window passes, such a report is
+ * stale.
+ */
+const SEEK_SETTLE_MS = 1500;
+const SEEK_SETTLE_TOLERANCE_SECONDS = 2;
+
 interface UseVodPlaybackOptions {
   injectJS: (script: string) => void;
   resumeTimeRef: RefObject<number>;
@@ -38,6 +52,7 @@ export function useVodPlayback({
 
   const latestPlaybackRef = useRef<LatestVodPlayback | null>(null);
   const controlsVisibleRef = useRef(false);
+  const pendingSeekRef = useRef<PendingSeek | null>(null);
 
   const readLatestPlayback = useCallback(
     () =>
@@ -71,8 +86,34 @@ export function useVodPlayback({
     [sourceKey, updateSession],
   );
 
+  const isStaleAfterSeek = useCallback(
+    (playback: VodPlayback) => {
+      const pendingSeek = pendingSeekRef.current;
+
+      if (!pendingSeek || pendingSeek.sourceKey !== sourceKey) {
+        return false;
+      }
+
+      const settled =
+        Date.now() > pendingSeek.untilMs ||
+        Math.abs(playback.currentTime - pendingSeek.target) <=
+          SEEK_SETTLE_TOLERANCE_SECONDS;
+
+      if (settled) {
+        pendingSeekRef.current = null;
+      }
+
+      return !settled;
+    },
+    [sourceKey],
+  );
+
   const reportPlayback = useCallback(
     (playback: VodPlayback) => {
+      if (isStaleAfterSeek(playback)) {
+        return;
+      }
+
       const canDeferWhileControlsHidden =
         !controlsVisibleRef.current &&
         readLatestPlayback()?.duration === playback.duration;
@@ -84,7 +125,7 @@ export function useVodPlayback({
 
       commitPlayback(playback);
     },
-    [commitPlayback, readLatestPlayback, sourceKey],
+    [commitPlayback, isStaleAfterSeek, readLatestPlayback, sourceKey],
   );
 
   const setControlsVisible = useCallback(
@@ -111,13 +152,18 @@ export function useVodPlayback({
       const targetSeconds = clampVodSeconds(seconds, latestPlayback.duration);
 
       resumeTimeRef.current = targetSeconds;
+      pendingSeekRef.current = {
+        sourceKey,
+        target: targetSeconds,
+        untilMs: Date.now() + SEEK_SETTLE_MS,
+      };
       commitPlayback({ ...latestPlayback, currentTime: targetSeconds });
 
       injectJS(
         `if (window.__foamSeekTo) { window.__foamSeekTo(${targetSeconds}); }`,
       );
     },
-    [commitPlayback, injectJS, readLatestPlayback, resumeTimeRef],
+    [commitPlayback, injectJS, readLatestPlayback, resumeTimeRef, sourceKey],
   );
 
   const skip = useCallback(

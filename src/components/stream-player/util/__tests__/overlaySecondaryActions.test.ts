@@ -49,6 +49,12 @@ describe('buildOverlaySecondaryActions', () => {
       );
     });
 
+    test('a rate with no rate handler', () => {
+      expect(buildOverlaySecondaryActions({ playbackRate: 1 }).actions).toEqual<
+        MenuAction[]
+      >([]);
+    });
+
     test('every handler, with picture in picture and the sleep timer on', () => {
       const { actions } = buildOverlaySecondaryActions({
         ...createHandlers(),

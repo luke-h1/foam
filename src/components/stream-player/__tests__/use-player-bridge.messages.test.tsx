@@ -65,7 +65,7 @@ describe('usePlayerBridge handleMessage', () => {
     expect(resumeTimeRef.current).toBe(61);
   });
 
-  test('a skip after a remount counts from the pending resume position', () => {
+  test('a skip while the page still reports zero counts from the pending resume position', () => {
     const { result, resumeTimeRef, runJavaScript } = renderBridge();
 
     sendVodProgress(result, { currentTime: 7200, duration: 9000 });
