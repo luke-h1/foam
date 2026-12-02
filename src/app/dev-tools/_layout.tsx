@@ -23,6 +23,10 @@ function DevToolsLayout() {
         options={{ title: 'Chat Perf', headerBackTitle: 'Dev Tools' }}
       />
       <Stack.Screen
+        name='nitro-bench'
+        options={{ headerShown: false, title: 'Nitro UI Bench' }}
+      />
+      <Stack.Screen
         name='env-vars'
         options={{
           title: 'Environment Variables',
