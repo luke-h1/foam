@@ -1,3 +1,5 @@
+import { PixelRatio } from 'react-native';
+
 import {
   createBadge,
   createEmoteData,
@@ -82,6 +84,10 @@ beforeEach(() => {
   jest
     .spyOn(bttvEmoteService, 'getSanitisedGlobalBadges')
     .mockResolvedValue([]);
+});
+
+beforeEach(() => {
+  jest.spyOn(PixelRatio, 'get').mockReturnValue(3);
 });
 
 describe('shouldEnrichMessage', () => {

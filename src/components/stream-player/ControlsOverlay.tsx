@@ -1,29 +1,21 @@
-import {
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { useEffect, useState } from 'react';
 import {
   type StyleProp,
   StyleSheet,
   type TextStyle,
-  useWindowDimensions,
   View,
+  type ViewStyle,
 } from 'react-native';
 import Animated, {
   type SharedValue,
   useAnimatedStyle,
 } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   type MenuAction,
   MenuView,
   type NativeActionEvent,
 } from '@expo/ui/community/menu';
-import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { Button } from '@app/components/button/Button';
@@ -33,11 +25,29 @@ import { Text } from '@app/components/ui/text/Text';
 import { theme } from '@app/styles/themes';
 import { formatViewCount } from '@app/utils/string/formatViewCount';
 
+import {
+  VOD_SKIP_SECONDS,
+  VOD_SKIP_SYMBOLS,
+  type VodPlaybackRate,
+  type VodSkipDirection,
+} from './constants';
+import { GlassButtonSurface } from './GlassButtonSurface';
+import { useOverlayLayout } from './hooks/use-overlay-layout';
+import { OverlayBackButton } from './OverlayBackButton';
 import type { StreamInfo } from './types';
 import { formatDuration } from './util/formatStreamDuration';
+import { buildOverlaySecondaryActions } from './util/overlaySecondaryActions';
+import { VodScrubber, type VodScrubberProps } from './VodScrubber';
+
+export interface VodControls extends VodScrubberProps {
+  onPlaybackRateChange: (rate: VodPlaybackRate) => void;
+  playbackRate: VodPlaybackRate;
+}
 
 interface ControlsOverlayProps {
+  isLandscape: boolean;
   isVisible: boolean;
+  isVod: boolean;
   muted?: boolean;
   opacity: SharedValue<number>;
   onBackPress?: () => void;
@@ -52,6 +62,7 @@ interface ControlsOverlayProps {
   pipActive?: boolean;
   sleepTimerActive?: boolean;
   streamInfo?: StreamInfo;
+  vodControls?: VodControls;
 }
 
 function StreamDurationLabel({
@@ -83,25 +94,8 @@ function StreamDurationLabel({
   return <Text style={style}>{startedAt ? duration : '0:00'}</Text>;
 }
 
-function GlassButtonSurface({ children }: { children: ReactNode }) {
-  if (isLiquidGlassAvailable()) {
-    return (
-      <GlassView
-        colorScheme='dark'
-        glassEffectStyle='regular'
-        isInteractive
-        style={styles.liquidGlassButton}
-      >
-        {children}
-      </GlassView>
-    );
-  }
-
-  return <View style={styles.glassButton}>{children}</View>;
-}
-
 interface PlayerActionButtonsProps {
-  handleSecondaryAction: (event: { nativeEvent: { event: string } }) => void;
+  handleSecondaryAction: (event: NativeActionEvent) => void;
   muted: boolean | undefined;
   onMutePress: ControlsOverlayProps['onMutePress'];
   secondaryActions: MenuAction[];
@@ -201,15 +195,125 @@ function StreamMetadataColumn({
   );
 }
 
-function withOnState(
-  action: MenuAction,
-  isOn: boolean | undefined,
-): MenuAction {
-  return isOn ? { ...action, state: 'on' } : action;
+function SkipButton({
+  direction,
+  onPress,
+}: {
+  direction: VodSkipDirection;
+  onPress: () => void;
+}) {
+  const isBack = direction === 'back';
+
+  return (
+    <GlassButtonSurface>
+      <Button
+        label={`${isBack ? 'Back' : 'Forward'} ${VOD_SKIP_SECONDS} seconds`}
+        style={styles.controlButton}
+        onPress={onPress}
+      >
+        <SymbolView
+          name={VOD_SKIP_SYMBOLS[direction]}
+          size={22}
+          tintColor={theme.colorWhite}
+        />
+      </Button>
+    </GlassButtonSurface>
+  );
+}
+
+interface OverlayHeaderProps {
+  edgePaddingStyle: StyleProp<ViewStyle>;
+  isPortrait: boolean;
+  onBackPress?: () => void;
+  paddingTop: number;
+  streamInfo?: StreamInfo;
+}
+
+function OverlayHeader({
+  edgePaddingStyle,
+  isPortrait,
+  onBackPress,
+  paddingTop,
+  streamInfo,
+}: OverlayHeaderProps) {
+  return (
+    <View
+      pointerEvents='box-none'
+      style={[
+        styles.header,
+        isPortrait && styles.headerPortrait,
+        edgePaddingStyle,
+        { paddingTop },
+      ]}
+    >
+      {onBackPress && <OverlayBackButton onPress={onBackPress} />}
+
+      <View
+        pointerEvents='none'
+        style={[
+          styles.headerMetadata,
+          isPortrait && styles.headerMetadataPortrait,
+          !onBackPress && styles.headerMetadataBesideFallbackBack,
+        ]}
+      >
+        <Text numberOfLines={1} style={styles.streamerNameTop}>
+          {streamInfo?.userName || streamInfo?.userLogin || ''}
+        </Text>
+        {streamInfo?.title && !isPortrait && (
+          <Text numberOfLines={1} style={styles.streamTitleTop}>
+            {streamInfo.title}
+          </Text>
+        )}
+      </View>
+    </View>
+  );
+}
+
+interface CenterControlsProps {
+  isPortrait: boolean;
+  onPlayPausePress: () => void;
+  onSkip?: (direction: VodSkipDirection) => void;
+  paused: boolean;
+}
+
+function CenterControls({
+  isPortrait,
+  onPlayPausePress,
+  onSkip,
+  paused,
+}: CenterControlsProps) {
+  return (
+    <View pointerEvents='box-none' style={styles.centerControls}>
+      {onSkip ? (
+        <SkipButton direction='back' onPress={() => onSkip('back')} />
+      ) : null}
+
+      <Button
+        label={paused ? 'Play' : 'Pause'}
+        style={[
+          styles.playPauseButton,
+          isPortrait && styles.playPauseButtonPortrait,
+        ]}
+        onPress={onPlayPausePress}
+      >
+        <SymbolView
+          name={paused ? 'play.fill' : 'pause.fill'}
+          size={44}
+          tintColor={theme.colorWhite}
+        />
+      </Button>
+
+      {onSkip ? (
+        <SkipButton direction='forward' onPress={() => onSkip('forward')} />
+      ) : null}
+    </View>
+  );
 }
 
 export function ControlsOverlay({
+  isLandscape,
   isVisible,
+  isVod,
   muted,
   opacity,
   onBackPress,
@@ -224,102 +328,31 @@ export function ControlsOverlay({
   pipActive,
   sleepTimerActive,
   streamInfo,
+  vodControls,
 }: ControlsOverlayProps) {
-  const insets = useSafeAreaInsets();
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  const isPortrait = windowHeight >= windowWidth;
-  const headerTopOffset = isPortrait ? theme.space12 : insets.top + 8;
-  const bottomOffset = isPortrait ? theme.space8 : insets.bottom + 12;
-  const edgePad = isPortrait ? theme.space12 : theme.space20;
-  const horizontalInsetStyle = {
-    paddingHorizontal: 0,
-    paddingLeft: edgePad,
-    paddingRight: edgePad,
-  };
+  const { bottomOffset, headerTopOffset, edgePaddingStyle, isPortrait } =
+    useOverlayLayout(isLandscape);
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: opacity.get(),
     pointerEvents: opacity.get() > 0.01 ? 'box-none' : 'none',
   }));
 
-  const secondaryActions = useMemo(() => {
-    const actions: MenuAction[] = [];
-
-    if (onRefresh) {
-      actions.push({
-        id: 'refresh',
-        title: 'Refresh',
-        image: 'arrow.clockwise',
-      });
-    }
-
-    if (onPipPress) {
-      actions.push(
-        withOnState(
-          { id: 'pip', title: 'Picture in Picture', image: 'pip' },
-          pipActive,
-        ),
-      );
-    }
-
-    if (onCreateClipPress) {
-      actions.push({
-        id: 'create-clip',
-        title: 'Create clip',
-        image: 'scissors',
-      });
-    }
-
-    if (onSleepTimerPress) {
-      actions.push(
-        withOnState(
-          { id: 'sleep-timer', title: 'Sleep timer', image: 'moon.zzz' },
-          sleepTimerActive,
-        ),
-      );
-    }
-
-    if (onSharePress) {
-      actions.push({
-        id: 'share',
-        title: 'Share',
-        image: 'square.and.arrow.up',
-      });
-    }
-
-    return actions;
-  }, [
-    onRefresh,
-    onPipPress,
+  const secondaryMenu = buildOverlaySecondaryActions({
     onCreateClipPress,
-    onSleepTimerPress,
+    onPipPress,
+    onPlaybackRateChange: vodControls?.onPlaybackRateChange,
+    onRefresh,
     onSharePress,
+    onSleepTimerPress,
     pipActive,
+    playbackRate: vodControls?.playbackRate,
     sleepTimerActive,
-  ]);
+  });
 
-  const handleSecondaryAction = useCallback(
-    ({ nativeEvent }: NativeActionEvent) => {
-      switch (nativeEvent.event) {
-        case 'refresh':
-          onRefresh?.();
-          return;
-        case 'pip':
-          onPipPress?.();
-          return;
-        case 'create-clip':
-          onCreateClipPress?.();
-          return;
-        case 'sleep-timer':
-          onSleepTimerPress?.();
-          return;
-        case 'share':
-          onSharePress?.();
-          return;
-      }
-    },
-    [onRefresh, onPipPress, onCreateClipPress, onSleepTimerPress, onSharePress],
-  );
+  const handleSecondaryAction = ({ nativeEvent }: NativeActionEvent) => {
+    secondaryMenu.select(nativeEvent.event);
+  };
 
   return (
     <Animated.View style={[styles.controlsOverlay, animatedStyle]}>
@@ -329,65 +362,20 @@ export function ControlsOverlay({
         pointerEvents='none'
       />
 
-      <View
-        pointerEvents='box-none'
-        style={[
-          styles.header,
-          isPortrait && styles.headerPortrait,
-          horizontalInsetStyle,
-          { paddingTop: headerTopOffset },
-        ]}
-      >
-        {onBackPress && (
-          <GlassButtonSurface>
-            <Button
-              label='Back'
-              style={styles.headerButton}
-              onPress={onBackPress}
-            >
-              <SymbolView
-                name='chevron.left'
-                size={24}
-                tintColor={theme.colorWhite}
-              />
-            </Button>
-          </GlassButtonSurface>
-        )}
+      <OverlayHeader
+        edgePaddingStyle={edgePaddingStyle}
+        isPortrait={isPortrait}
+        onBackPress={onBackPress}
+        paddingTop={headerTopOffset}
+        streamInfo={streamInfo}
+      />
 
-        <View
-          pointerEvents='none'
-          style={[
-            styles.headerMetadata,
-            isPortrait && styles.headerMetadataPortrait,
-          ]}
-        >
-          <Text numberOfLines={1} style={styles.streamerNameTop}>
-            {streamInfo?.userName || streamInfo?.userLogin || ''}
-          </Text>
-          {streamInfo?.title && !isPortrait && (
-            <Text numberOfLines={1} style={styles.streamTitleTop}>
-              {streamInfo.title}
-            </Text>
-          )}
-        </View>
-      </View>
-
-      <View pointerEvents='box-none' style={styles.centerControls}>
-        <Button
-          label={paused ? 'Play' : 'Pause'}
-          style={[
-            styles.playPauseButton,
-            isPortrait && styles.playPauseButtonPortrait,
-          ]}
-          onPress={onPlayPausePress}
-        >
-          <SymbolView
-            name={paused ? 'play.fill' : 'pause.fill'}
-            size={44}
-            tintColor={theme.colorWhite}
-          />
-        </Button>
-      </View>
+      <CenterControls
+        isPortrait={isPortrait}
+        onPlayPausePress={onPlayPausePress}
+        onSkip={vodControls?.onSkip}
+        paused={paused}
+      />
 
       <LinearGradient
         colors={['transparent', 'rgba(0,0,0,0.48)', 'rgba(0,0,0,0.92)']}
@@ -398,48 +386,69 @@ export function ControlsOverlay({
       <View
         pointerEvents='box-none'
         style={[
-          styles.bottomControls,
-          isPortrait && styles.bottomControlsPortrait,
-          horizontalInsetStyle,
+          styles.bottomArea,
+          isPortrait && styles.bottomAreaPortrait,
+          edgePaddingStyle,
           { paddingBottom: bottomOffset },
         ]}
       >
-        <StreamMetadataColumn
-          isPortrait={isPortrait}
-          isVisible={isVisible}
-          streamInfo={streamInfo}
-        />
+        {vodControls && !isPortrait ? <VodScrubber {...vodControls} /> : null}
 
-        <View style={styles.spacer} />
-        <PlayerActionButtons
-          handleSecondaryAction={handleSecondaryAction}
-          muted={muted}
-          onMutePress={onMutePress}
-          secondaryActions={secondaryActions}
-        />
+        <View
+          pointerEvents='box-none'
+          style={[
+            styles.bottomControls,
+            isPortrait && styles.bottomControlsPortrait,
+          ]}
+        >
+          {isVod ? null : (
+            <StreamMetadataColumn
+              isPortrait={isPortrait}
+              isVisible={isVisible}
+              streamInfo={streamInfo}
+            />
+          )}
+
+          {vodControls && isPortrait ? (
+            <View style={styles.spacer}>
+              <VodScrubber {...vodControls} />
+            </View>
+          ) : (
+            <View style={styles.spacer} />
+          )}
+          <PlayerActionButtons
+            handleSecondaryAction={handleSecondaryAction}
+            muted={muted}
+            onMutePress={onMutePress}
+            secondaryActions={secondaryMenu.actions}
+          />
+        </View>
       </View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  bottomControls: {
-    alignItems: 'flex-end',
+  bottomArea: {
     bottom: 0,
-    flexDirection: 'row',
     gap: theme.space8,
     left: 0,
-    paddingHorizontal: theme.space20,
     paddingTop: theme.space44,
     position: 'absolute',
     right: 0,
     zIndex: 1,
   },
+  bottomAreaPortrait: {
+    bottom: theme.space8,
+    paddingTop: 0,
+  },
+  bottomControls: {
+    alignItems: 'flex-end',
+    flexDirection: 'row',
+    gap: theme.space8,
+  },
   bottomControlsPortrait: {
     alignItems: 'center',
-    bottom: theme.space8,
-    paddingHorizontal: theme.space12,
-    paddingTop: 0,
   },
   bottomGradient: {
     bottom: 0,
@@ -451,6 +460,8 @@ const styles = StyleSheet.create({
   centerControls: {
     alignItems: 'center',
     bottom: 0,
+    flexDirection: 'row',
+    gap: theme.space20,
     justifyContent: 'center',
     left: 0,
     position: 'absolute',
@@ -459,23 +470,6 @@ const styles = StyleSheet.create({
   },
   controlButton: {
     alignItems: 'center',
-    height: 44,
-    justifyContent: 'center',
-    width: 44,
-  },
-  glassButton: {
-    alignItems: 'center',
-    backgroundColor: theme.color.scrim.dark,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.full,
-    height: 44,
-    justifyContent: 'center',
-    width: 44,
-  },
-  liquidGlassButton: {
-    alignItems: 'center',
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.full,
     height: 44,
     justifyContent: 'center',
     width: 44,
@@ -502,7 +496,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: theme.space12,
     left: 0,
-    paddingHorizontal: theme.space20,
     position: 'absolute',
     right: 0,
     top: 0,
@@ -510,13 +503,6 @@ const styles = StyleSheet.create({
   },
   headerPortrait: {
     alignItems: 'center',
-    paddingHorizontal: theme.space12,
-  },
-  headerButton: {
-    alignItems: 'center',
-    height: 44,
-    justifyContent: 'center',
-    width: 44,
   },
   liveRail: {
     alignItems: 'center',
@@ -566,6 +552,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 44,
     minWidth: 0,
+  },
+  headerMetadataBesideFallbackBack: {
+    marginLeft: theme.space44,
   },
   headerMetadataPortrait: {
     flex: 0,

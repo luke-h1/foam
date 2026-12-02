@@ -6,7 +6,7 @@ import type { AppStateStatus, ViewStyle } from 'react-native';
 import type { WebViewNavigation, WebViewProps } from 'react-native-webview';
 import * as RNWebView from 'react-native-webview';
 
-import { act } from '@testing-library/react-native';
+import { act, fireEvent } from '@testing-library/react-native';
 
 import type { LogMetadata } from '@app/lib/sentry';
 import render from '@app/test/render';
@@ -83,6 +83,12 @@ function sendPlayerMessage(message: PlayerMessage) {
       },
     });
   });
+}
+
+function injectedScripts(name: string) {
+  return mockInjectJavaScript.mock.calls
+    .map(([script]: [string]) => script)
+    .filter(script => script.includes(name));
 }
 
 function webViewNavigation(url: string): WebViewNavigation {
@@ -522,5 +528,177 @@ describe('StreamPlayer component messaging', () => {
     expect(shouldStart('https://id.twitch.tv/oauth2', true)).toBe(true);
 
     expect(shouldStart('https://evil.example/frame', false)).toBe(true);
+  });
+
+  test('never shows the live rail on a VOD, even before the first progress report', () => {
+    jest.useFakeTimers();
+
+    const { getByLabelText, queryByText } = render(
+      <StreamPlayer
+        height={200}
+        muted
+        showOverlayControls
+        video='2946314423'
+        width={300}
+      />,
+    );
+
+    sendPlayerMessage({ type: 'ready' });
+
+    expect(getByLabelText('Pause')).toBeTruthy();
+
+    expect(queryByText('LIVE')).toBeNull();
+  });
+
+  test('shows the VOD seek bar once the embed reports a duration', () => {
+    jest.useFakeTimers();
+
+    const { getByLabelText, queryByLabelText } = render(
+      <StreamPlayer
+        height={200}
+        muted
+        showOverlayControls
+        video='2946314423'
+        width={300}
+      />,
+    );
+
+    sendPlayerMessage({ type: 'ready' });
+
+    expect(queryByLabelText('Seek')).toBeNull();
+
+    sendPlayerMessage({
+      type: 'vodProgress',
+      payload: { currentTime: 65, duration: 3600 },
+    });
+
+    expect(getByLabelText('Seek').props['accessibilityValue']).toEqual({
+      max: 3600,
+      min: 0,
+      now: 65,
+      text: '1:05',
+    });
+  });
+
+  test('drops the seek bar when the player loads another VOD', () => {
+    jest.useFakeTimers();
+
+    const { queryByLabelText, rerender } = render(
+      <StreamPlayer
+        height={200}
+        muted
+        showOverlayControls
+        video='2946314423'
+        width={300}
+      />,
+    );
+
+    sendPlayerMessage({ type: 'ready' });
+    sendPlayerMessage({
+      type: 'vodProgress',
+      payload: { currentTime: 65, duration: 3600 },
+    });
+
+    rerender(
+      <StreamPlayer
+        height={200}
+        muted
+        showOverlayControls
+        video='1111111111'
+        width={300}
+      />,
+    );
+
+    sendPlayerMessage({ type: 'ready' });
+
+    expect(queryByLabelText('Seek')).toBeNull();
+  });
+
+  test('sends the chosen speed again when a remounted WebView becomes ready', () => {
+    jest.useFakeTimers();
+
+    const { getByLabelText } = render(
+      <StreamPlayer
+        height={200}
+        muted
+        showOverlayControls
+        video='2946314423'
+        width={300}
+      />,
+    );
+
+    sendPlayerMessage({ type: 'ready' });
+    sendPlayerMessage({
+      type: 'vodProgress',
+      payload: { currentTime: 65, duration: 3600 },
+    });
+
+    fireEvent(getByLabelText('More'), 'pressAction', {
+      nativeEvent: { event: 'speed-2' },
+    });
+
+    expect(injectedScripts('__foamSetPlaybackRate')).toEqual([
+      'try { if (window.__foamSetPlaybackRate) { window.__foamSetPlaybackRate(2); } } catch(e) {}; true;',
+    ]);
+
+    sendPlayerMessage({ type: 'twitchAuthComplete' });
+    sendPlayerMessage({ type: 'twitchAuthComplete' });
+
+    act(() => {
+      jest.advanceTimersByTime(750);
+    });
+
+    expect(mockWebViewMountCount).toBe(2);
+
+    mockInjectJavaScript.mockClear();
+    sendPlayerMessage({ type: 'ready' });
+
+    expect(injectedScripts('__foamSetPlaybackRate')).toEqual([
+      'try { if (window.__foamSetPlaybackRate) { window.__foamSetPlaybackRate(2); } } catch(e) {}; true;',
+    ]);
+  });
+
+  test('keeps the hidden overlay at its last shown position and skips from the live one', () => {
+    const { getByLabelText } = render(
+      <StreamPlayer
+        height={200}
+        muted
+        showOverlayControls
+        video='2946314423'
+        width={300}
+      />,
+    );
+
+    sendPlayerMessage({ type: 'ready' });
+    sendPlayerMessage({
+      type: 'vodProgress',
+      payload: { currentTime: 65, duration: 3600 },
+    });
+    sendPlayerMessage({
+      type: 'vodProgress',
+      payload: { currentTime: 66, duration: 3600 },
+    });
+
+    expect(getByLabelText('Seek').props['accessibilityValue']).toEqual({
+      max: 3600,
+      min: 0,
+      now: 65,
+      text: '1:05',
+    });
+
+    fireEvent(getByLabelText('Seek'), 'accessibilityAction', {
+      nativeEvent: { actionName: 'increment' },
+    });
+
+    expect(injectedScripts('__foamSeekTo')).toEqual([
+      'try { if (window.__foamSeekTo) { window.__foamSeekTo(76); } } catch(e) {}; true;',
+    ]);
+
+    expect(getByLabelText('Seek').props['accessibilityValue']).toEqual({
+      max: 3600,
+      min: 0,
+      now: 76,
+      text: '1:16',
+    });
   });
 });

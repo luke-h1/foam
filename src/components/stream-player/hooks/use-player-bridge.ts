@@ -33,6 +33,7 @@ import {
   type PlayerContentKind,
 } from '../util/playerTelemetry';
 import { createStabilityRecovery } from '../util/stabilityRecovery';
+import { useVodPlayback } from './use-vod-playback';
 
 interface BridgePlaybackUi {
   overlayUnlocked: boolean;
@@ -102,6 +103,7 @@ export function usePlayerBridge({
   );
 
   const [hasContentGate, setHasContentGate] = useState(false);
+
   const pipActiveRef = useRef(false);
   const userPausedRef = useRef(!autoplay);
 
@@ -272,6 +274,8 @@ export function usePlayerBridge({
     [injectJS],
   );
 
+  const vod = useVodPlayback({ injectJS, resumeTimeRef, sourceKey });
+
   const togglePictureInPicture = useCallback(() => {
     injectJS(
       'if (window.__foamTogglePictureInPicture) { window.__foamTogglePictureInPicture(); }',
@@ -328,7 +332,10 @@ export function usePlayerBridge({
 
         break;
       case 'recordResumeTime':
-        resumeTimeRef.current = action.seconds;
+        if (!vod.isStaleReport(action.seconds)) {
+          resumeTimeRef.current = action.seconds;
+        }
+
         break;
       case 'markFirstPlayingReported':
         reportedFirstPlayingRef.current = true;
@@ -379,6 +386,15 @@ export function usePlayerBridge({
           ...prev,
           status: { isReady: true, isBuffering: false },
         }));
+
+        vod.restorePlaybackRate();
+
+        break;
+      case 'setVodPlayback':
+        vod.reportPlayback({
+          currentTime: action.currentTime,
+          duration: action.duration,
+        });
         break;
       case 'showPipUnavailableToast':
         toast.error('Picture in Picture is not available for this stream');
@@ -410,6 +426,7 @@ export function usePlayerBridge({
         mountedAtMs: playerMountedAtRef.current,
         nowMs: Date.now(),
         reportedFirstPlaying: reportedFirstPlayingRef.current,
+        resumeTime: resumeTimeRef.current,
         userPaused: userPausedRef.current,
       });
     } catch (error) {
@@ -443,10 +460,16 @@ export function usePlayerBridge({
     pause,
     pipActive: playbackUi.pipActive,
     play,
+    playbackRate: vod.playbackRate,
     playerState,
     playerStatus: playbackUi.status,
     resetPlayerStatus,
+    seekTo: vod.seekTo,
     setMuted: applyMuted,
+    setPlaybackRate: vod.setPlaybackRate,
+    setVodControlsVisible: vod.setControlsVisible,
+    skip: vod.skip,
     togglePictureInPicture,
+    vodPlayback: vod.vodPlayback,
   };
 }

@@ -1,3 +1,5 @@
+import { PixelRatio } from 'react-native';
+
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import {
@@ -165,6 +167,7 @@ async function runHydrationPass() {
 describe('useChatMessageProcessing', () => {
   beforeEach(() => {
     jest.restoreAllMocks();
+    jest.spyOn(PixelRatio, 'get').mockReturnValue(3);
     jest.useRealTimers();
     clearMessages();
     clearPersonalEmotesCache();

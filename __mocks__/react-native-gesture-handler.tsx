@@ -23,6 +23,7 @@ const createGesture = () => {
     'failOffsetY',
     'maxDuration',
     'maxPointers',
+    'minDistance',
     'minPointers',
     'numberOfTaps',
     'onBegin',

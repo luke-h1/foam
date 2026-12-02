@@ -613,6 +613,126 @@ describe('interpretPlayerMessage', () => {
       ]);
     });
 
+    test('also updates the seek bar once the duration is known', () => {
+      const actions = interpretPlayerMessage(
+        { type: 'vodProgress', payload: { currentTime: 93.5, duration: 3600 } },
+        createBridgeContext(),
+      );
+
+      expect(actions).toEqual<PlayerBridgeAction[]>([
+        { type: 'recordResumeTime', seconds: 93.5 },
+        { type: 'setVodPlayback', currentTime: 93.5, duration: 3600 },
+      ]);
+    });
+
+    test('a duration of zero', () => {
+      const actions = interpretPlayerMessage(
+        { type: 'vodProgress', payload: { currentTime: 93.5, duration: 0 } },
+        createBridgeContext(),
+      );
+
+      expect(actions).toEqual<PlayerBridgeAction[]>([
+        { type: 'recordResumeTime', seconds: 93.5 },
+      ]);
+    });
+
+    test('updates the seek bar at zero without touching the resume position', () => {
+      const actions = interpretPlayerMessage(
+        { type: 'vodProgress', payload: { currentTime: 0, duration: 3600 } },
+        createBridgeContext(),
+      );
+
+      expect(actions).toEqual<PlayerBridgeAction[]>([
+        { type: 'setVodPlayback', currentTime: 0, duration: 3600 },
+      ]);
+    });
+
+    test('a position at zero while a resume position is pending', () => {
+      const actions = interpretPlayerMessage(
+        { type: 'vodProgress', payload: { currentTime: 0, duration: 3600 } },
+        createBridgeContext({ resumeTime: 1200 }),
+      );
+
+      expect(actions).toEqual<PlayerBridgeAction[]>([
+        { type: 'setVodPlayback', currentTime: 1200, duration: 3600 },
+      ]);
+    });
+
+    test('a position past zero while a resume position is pending', () => {
+      const actions = interpretPlayerMessage(
+        { type: 'vodProgress', payload: { currentTime: 1201, duration: 3600 } },
+        createBridgeContext({ resumeTime: 1200 }),
+      );
+
+      expect(actions).toEqual<PlayerBridgeAction[]>([
+        { type: 'recordResumeTime', seconds: 1201 },
+        { type: 'setVodPlayback', currentTime: 1201, duration: 3600 },
+      ]);
+    });
+
+    test('a position just past zero', () => {
+      const actions = interpretPlayerMessage(
+        { type: 'vodProgress', payload: { currentTime: 0.1 } },
+        createBridgeContext(),
+      );
+
+      expect(actions).toEqual<PlayerBridgeAction[]>([
+        { type: 'recordResumeTime', seconds: 0.1 },
+      ]);
+    });
+
+    test('a position at zero with no duration', () => {
+      const actions = interpretPlayerMessage(
+        { type: 'vodProgress', payload: { currentTime: 0 } },
+        createBridgeContext(),
+      );
+
+      expect(actions).toEqual<PlayerBridgeAction[]>([]);
+    });
+
+    test('a position at zero with no duration while a resume position is pending', () => {
+      const actions = interpretPlayerMessage(
+        { type: 'vodProgress', payload: { currentTime: 0 } },
+        createBridgeContext({ resumeTime: 1200 }),
+      );
+
+      expect(actions).toEqual<PlayerBridgeAction[]>([]);
+    });
+
+    test('a negative position with a duration', () => {
+      const actions = interpretPlayerMessage(
+        { type: 'vodProgress', payload: { currentTime: -1, duration: 3600 } },
+        createBridgeContext(),
+      );
+
+      expect(actions).toEqual<PlayerBridgeAction[]>([]);
+    });
+
+    test('a negative duration', () => {
+      const actions = interpretPlayerMessage(
+        { type: 'vodProgress', payload: { currentTime: 93.5, duration: -1 } },
+        createBridgeContext(),
+      );
+
+      expect(actions).toEqual<PlayerBridgeAction[]>([
+        { type: 'recordResumeTime', seconds: 93.5 },
+      ]);
+    });
+
+    test('an infinite duration', () => {
+      const actions = interpretPlayerMessage(
+        {
+          type: 'vodProgress',
+          payload: { currentTime: 93.5, duration: Number.POSITIVE_INFINITY },
+        },
+        createBridgeContext(),
+      );
+
+      expect(actions).toEqual<PlayerBridgeAction[]>([
+        { type: 'recordResumeTime', seconds: 93.5 },
+      ]);
+    });
+
     test('ignores a position that is not a finite number', () => {
       const actions = interpretPlayerMessage(
         parsePlayerMessage('{"type":"vodProgress","payload":{}}') ?? {

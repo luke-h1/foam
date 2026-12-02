@@ -14,6 +14,11 @@ export interface StreamPlayerRef {
   syncToLive: () => void;
 }
 
+export interface VodPlayback {
+  currentTime: number;
+  duration: number;
+}
+
 export interface StreamInfo {
   gameName?: string;
   profileImageUrl?: string;
@@ -41,6 +46,12 @@ export interface StreamPlayerProps {
   height?: DimensionValue;
 
   deferOverlayUntilUserUnmute?: boolean;
+  /**
+   * The orientation the screen laid out for. The overlay uses it instead of
+   * the window size, which can lag a rotation.
+   * @default false
+   */
+  isLandscape?: boolean;
   /**
    * @default false
    */
@@ -109,4 +120,7 @@ export type PlayerMessage =
       payload: { message: string; parent: string | null };
     }
   | { type: 'muteState'; payload: { muted: boolean; volume: number } }
-  | { type: 'vodProgress'; payload: { currentTime: number } };
+  | {
+      type: 'vodProgress';
+      payload: { currentTime: number; duration?: number };
+    };

@@ -792,6 +792,18 @@ export const twitchService = {
     });
   },
 
+  /**
+   * @see https://dev.twitch.tv/docs/api/reference/#get-videos
+   */
+  getVideo: async (id: string): Promise<TwitchVideo | null> => {
+    const response = await twitchApi.get<PaginatedList<TwitchVideo>>(
+      '/videos',
+      { params: { id } },
+    );
+
+    return response.data?.[0] ?? null;
+  },
+
   getPolls: async ({
     broadcasterId,
     id,

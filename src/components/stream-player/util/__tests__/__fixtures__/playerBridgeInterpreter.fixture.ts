@@ -12,6 +12,7 @@ export function createBridgeContext(
     mountedAtMs: 1000,
     nowMs: 3500,
     reportedFirstPlaying: false,
+    resumeTime: 0,
     userPaused: false,
     ...overrides,
   };

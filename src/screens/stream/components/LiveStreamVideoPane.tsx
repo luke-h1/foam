@@ -3,13 +3,11 @@ import type { ViewStyle } from 'react-native';
 import { SystemBars } from 'react-native-edge-to-edge';
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 
-import { Button } from '@app/components/button/Button';
 import { StreamPlayer } from '@app/components/stream-player/StreamPlayer';
 import type { StreamPlayerRef } from '@app/components/stream-player/types';
-import { BACK_SYMBOL_NAME } from '@app/components/ui/icon/constants';
-import { SymbolView } from '@app/components/ui/icon/Icon';
 import { theme } from '@app/styles/themes';
 
+import { PlayerFallbackBackButton } from './PlayerFallbackBackButton';
 import { StreamUnavailablePanel } from './StreamUnavailablePanel';
 
 const isAndroid = process.env.EXPO_OS === 'android';
@@ -41,25 +39,6 @@ type LiveStreamVideoPaneProps = {
 
 const landscapeOnly = (isLandscape: boolean, handler: () => void) =>
   isLandscape ? handler : undefined;
-
-function FallbackBackButton({ onPress }: { onPress: () => void }) {
-  return (
-    <Button
-      label='Go back'
-      onPress={onPress}
-      style={[
-        styles.fallbackBackButton,
-        { left: theme.space8, top: theme.space8 },
-      ]}
-    >
-      <SymbolView
-        name={BACK_SYMBOL_NAME}
-        size={18}
-        tintColor={theme.colorWhite}
-      />
-    </Button>
-  );
-}
 
 export function LiveStreamVideoPane({
   animatedStyle,
@@ -101,6 +80,7 @@ export function LiveStreamVideoPane({
           {...{
             ref: playerRef,
             channel: resolvedChannelLogin,
+            isLandscape,
             showOverlayControls: true,
             onBackPress: showsOwnBackButton ? onBackPress : undefined,
             onPlay: onPlayerLoaded,
@@ -135,22 +115,14 @@ export function LiveStreamVideoPane({
         <SystemBars hidden={{ navigationBar: true, statusBar: true }} />
       ) : null}
 
-      {showsOwnBackButton ? null : <FallbackBackButton onPress={onBackPress} />}
+      {showsOwnBackButton ? null : (
+        <PlayerFallbackBackButton onPress={onBackPress} />
+      )}
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  fallbackBackButton: {
-    alignItems: 'center',
-    backgroundColor: theme.color.scrim.dark,
-    borderRadius: theme.radius.full,
-    height: 36,
-    justifyContent: 'center',
-    position: 'absolute',
-    width: 36,
-    zIndex: 12,
-  },
   videoContainer: {
     alignItems: 'center',
     backgroundColor: theme.colorBlack,

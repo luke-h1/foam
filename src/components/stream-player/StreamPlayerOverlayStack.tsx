@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import type { ComponentProps } from 'react';
 
 import { ControlsOverlay } from './ControlsOverlay';
+import { StandaloneOverlayBackButton } from './StandaloneOverlayBackButton';
 import { DebugErrorOverlay, TouchBlockOverlay } from './StreamPlayerOverlays';
 import { PIP_ENABLED } from './util/pipFeature';
 
@@ -9,6 +10,8 @@ interface StreamPlayerOverlayStackProps {
   clip: string | undefined;
   controlsOpacity: ComponentProps<typeof ControlsOverlay>['opacity'];
   controlsVisible: boolean;
+  isLandscape: boolean;
+  isVod: boolean;
   lastHttpError: { statusCode: number; url: string } | null;
   muted: boolean;
   onBackPress: ComponentProps<typeof ControlsOverlay>['onBackPress'];
@@ -23,19 +26,24 @@ interface StreamPlayerOverlayStackProps {
   onSleepTimerPress: ComponentProps<
     typeof ControlsOverlay
   >['onSleepTimerPress'];
+  onVideoAreaLayout: ComponentProps<typeof TouchBlockOverlay>['onLayout'];
   paused: boolean;
   pipActive: boolean;
   showNativeControls: boolean;
+  showStandaloneBackButton: boolean;
   sleepTimerActive: ComponentProps<typeof ControlsOverlay>['sleepTimerActive'];
   streamInfo: ComponentProps<typeof ControlsOverlay>['streamInfo'];
   togglePictureInPicture: () => void;
   videoTapGesture: ComponentProps<typeof TouchBlockOverlay>['gesture'];
+  vodControls: ComponentProps<typeof ControlsOverlay>['vodControls'];
 }
 
 export function StreamPlayerOverlayStack({
   clip,
   controlsOpacity,
   controlsVisible,
+  isLandscape,
+  isVod,
   lastHttpError,
   muted,
   onBackPress,
@@ -46,17 +54,32 @@ export function StreamPlayerOverlayStack({
   onRefresh,
   onSharePress,
   onSleepTimerPress,
+  onVideoAreaLayout,
   paused,
   pipActive,
   showNativeControls,
+  showStandaloneBackButton,
   sleepTimerActive,
   streamInfo,
   togglePictureInPicture,
   videoTapGesture,
+  vodControls,
 }: StreamPlayerOverlayStackProps) {
   return (
     <>
-      {showNativeControls && <TouchBlockOverlay gesture={videoTapGesture} />}
+      {showNativeControls && (
+        <TouchBlockOverlay
+          gesture={videoTapGesture}
+          onLayout={onVideoAreaLayout}
+        />
+      )}
+
+      {showStandaloneBackButton && onBackPress && (
+        <StandaloneOverlayBackButton
+          isLandscape={isLandscape}
+          onPress={onBackPress}
+        />
+      )}
 
       {__DEV__ && lastHttpError && (
         <DebugErrorOverlay
@@ -68,7 +91,9 @@ export function StreamPlayerOverlayStack({
       {showNativeControls && (
         <ControlsOverlay
           {...{
+            isLandscape,
             isVisible: controlsVisible,
+            isVod,
             muted,
             opacity: controlsOpacity,
             onBackPress,
@@ -86,6 +111,7 @@ export function StreamPlayerOverlayStack({
             pipActive,
             sleepTimerActive,
             streamInfo,
+            vodControls,
           }}
         />
       )}

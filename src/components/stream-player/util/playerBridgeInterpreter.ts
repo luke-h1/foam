@@ -13,6 +13,11 @@ export interface PlayerBridgeContext {
   mountedAtMs: number;
   nowMs: number;
   reportedFirstPlaying: boolean;
+  /**
+   * The position the player URL asked Twitch to resume at. The element reports
+   * zero until Twitch applies it.
+   */
+  resumeTime: number;
   userPaused: boolean;
 }
 
@@ -49,6 +54,7 @@ export type PlayerBridgeAction =
   | { type: 'setPaused'; isPaused: boolean }
   | { type: 'setPipActive'; active: boolean }
   | { type: 'setPlayerReady' }
+  | { type: 'setVodPlayback'; currentTime: number; duration: number }
   | { type: 'showPipUnavailableToast' }
   | { type: 'unlockOverlay' };
 
@@ -224,10 +230,28 @@ export function interpretPlayerMessage(
     }
     case 'vodProgress': {
       const seconds = message.payload?.currentTime;
+      const duration = message.payload?.duration;
 
-      return Number.isFinite(seconds)
-        ? [{ type: 'recordResumeTime', seconds }]
-        : [];
+      if (!Number.isFinite(seconds) || seconds < 0) {
+        return [];
+      }
+
+      const actions: PlayerBridgeAction[] = [];
+      const awaitingResume = seconds === 0 && context.resumeTime > 0;
+
+      if (seconds > 0) {
+        actions.push({ type: 'recordResumeTime', seconds });
+      }
+
+      if (duration !== undefined && Number.isFinite(duration) && duration > 0) {
+        actions.push({
+          type: 'setVodPlayback',
+          currentTime: awaitingResume ? context.resumeTime : seconds,
+          duration,
+        });
+      }
+
+      return actions;
     }
     case 'trace':
       return [
