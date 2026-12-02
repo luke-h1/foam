@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
+  type SharedValue,
   useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
@@ -32,40 +33,35 @@ function clampFraction(value: number): number {
   return Math.min(Math.max(value, 0), 1);
 }
 
-export function VodScrubber({
-  currentTime,
+interface CreateScrubGestureOptions {
+  cancelScrub: () => void;
+  commitSeek: (fraction: number) => void;
+  duration: number;
+  lastScheduledScrubSecond: SharedValue<number>;
+  lastScrubLabelAtMs: SharedValue<number>;
+  onScrubStart: () => void;
+  playbackFractionValue: SharedValue<number>;
+  scrubFraction: SharedValue<number>;
+  showScrubSeconds: (seconds: number) => void;
+  trackWidth: SharedValue<number>;
+}
+
+/**
+ * Module-level factory so the worklets are not render-scope closures, which
+ * React Compiler would refuse to optimize as an impure render call.
+ */
+function createScrubGesture({
+  cancelScrub,
+  commitSeek,
   duration,
-  onScrubEnd,
+  lastScheduledScrubSecond,
+  lastScrubLabelAtMs,
   onScrubStart,
-  onSeek,
-  onSkip,
-}: VodScrubberProps) {
-  const trackWidth = useSharedValue(0);
-  const scrubFraction = useSharedValue(-1);
-  const lastScheduledScrubSecond = useSharedValue(-1);
-  const lastScrubLabelAtMs = useSharedValue(0);
-  const [scrubSeconds, setScrubSeconds] = useState<number | null>(null);
-
-  const playbackFraction = duration > 0 ? currentTime / duration : 0;
-  const playbackFractionValue = useSharedValue(playbackFraction);
-  const shownSeconds = scrubSeconds ?? Math.floor(currentTime);
-
-  useEffect(() => {
-    playbackFractionValue.set(playbackFraction);
-  }, [playbackFraction, playbackFractionValue]);
-
-  const commitSeek = (fraction: number) => {
-    setScrubSeconds(null);
-    impact('light');
-    onSeek(fraction * duration);
-    onScrubEnd();
-  };
-
-  const cancelScrub = () => {
-    setScrubSeconds(null);
-    onScrubEnd();
-  };
-
+  playbackFractionValue,
+  scrubFraction,
+  showScrubSeconds,
+  trackWidth,
+}: CreateScrubGestureOptions) {
   const moveScrub = (x: number) => {
     'worklet';
 
@@ -82,7 +78,7 @@ export function VodScrubber({
     if (labelIsDue) {
       lastScheduledScrubSecond.set(second);
       lastScrubLabelAtMs.set(now);
-      scheduleOnRN(setScrubSeconds, second);
+      scheduleOnRN(showScrubSeconds, second);
     }
   };
 
@@ -129,7 +125,55 @@ export function VodScrubber({
     scheduleOnRN(commitSeek, fraction);
   });
 
-  const gesture = Gesture.Exclusive(pan, tap);
+  return Gesture.Exclusive(pan, tap);
+}
+
+export function VodScrubber({
+  currentTime,
+  duration,
+  onScrubEnd,
+  onScrubStart,
+  onSeek,
+  onSkip,
+}: VodScrubberProps) {
+  const trackWidth = useSharedValue(0);
+  const scrubFraction = useSharedValue(-1);
+  const lastScheduledScrubSecond = useSharedValue(-1);
+  const lastScrubLabelAtMs = useSharedValue(0);
+  const [scrubSeconds, setScrubSeconds] = useState<number | null>(null);
+
+  const playbackFraction = duration > 0 ? currentTime / duration : 0;
+  const playbackFractionValue = useSharedValue(playbackFraction);
+  const shownSeconds = scrubSeconds ?? Math.floor(currentTime);
+
+  useEffect(() => {
+    playbackFractionValue.set(playbackFraction);
+  }, [playbackFraction, playbackFractionValue]);
+
+  const commitSeek = (fraction: number) => {
+    setScrubSeconds(null);
+    impact('light');
+    onSeek(fraction * duration);
+    onScrubEnd();
+  };
+
+  const cancelScrub = () => {
+    setScrubSeconds(null);
+    onScrubEnd();
+  };
+
+  const gesture = createScrubGesture({
+    cancelScrub,
+    commitSeek,
+    duration,
+    lastScheduledScrubSecond,
+    lastScrubLabelAtMs,
+    onScrubStart,
+    playbackFractionValue,
+    scrubFraction,
+    showScrubSeconds: setScrubSeconds,
+    trackWidth,
+  });
 
   const shownFraction = useDerivedValue(() => {
     const activeScrubFraction = scrubFraction.get();
