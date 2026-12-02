@@ -351,6 +351,146 @@ Hz refresh steps. A long frame on the device can be a lower refresh rate as
 well as a missed frame. The presented frame uses the display link's target
 time, so a lower refresh rate also delays it.
 
+## 1:1 run on the iPhone 17 Pro: delta props, row parity, 60 Hz probe
+
+Date: 2026-12-02. The first device run compared a native row that drew less
+than `ChatRowItem` and a prop contract that sent the whole window on every
+update. This run removes both differences and measures again on the same
+phone (iPhone18,1, iOS 27.2.1, Release build of the development variant,
+over Wi-Fi to the bench server, screen on, nothing else running).
+
+### What changed
+
+- **60 Hz probe.** `BenchProbe` in both apps sets the display link's
+  `preferredFrameRateRange` to 60, 60, 60, so ProMotion cannot step down to
+  48, 40 or 24 Hz. The result payload does not record the rate. It is fixed
+  in the probe code. The display can still run at 120 Hz for other work, and
+  then a probe tick can land one 120 Hz refresh late and read 25 ms. So the
+  probe now also counts dropped frames: intervals over 30 ms, a whole 60 Hz
+  refresh missed. `droppedFrames` is in `FrameProbeSummary` in both copies of
+  `benchProtocol.ts` and `frameProbe.ts`, and the copies are identical.
+- **Delta contract.** The `rows` prop is gone. The view takes one `update`
+  prop: `seq`, `reset`, `trimFront` and `rows`. The first update after a
+  mount, and any window that does not continue the last one, is a reset with
+  the whole window. Every other update carries only the appended rows and the
+  number of rows to drop at the front. Swift applies a delta in one
+  `performBatchUpdates`. If `seq` is not the last `seq` plus one, the view
+  calls `onResync(lastSeq)` and ignores updates until a reset arrives.
+  `NitroBenchList` builds the updates. Nitrogen 0.37.2 regenerated the
+  bindings.
+- **Row parity.** `toNitroChatRow` builds each row with the helpers
+  `ChatRowItem` uses: `deriveChatBody`, `getChatBodyPresentation`,
+  `getReplyFlags`, `resolveCachedSenderColor`, `resolveMentionColor`,
+  `formatMentionContent`, `getChatEmoteDisplayUrl`, `CHAT_NOTICE_ACCENTS` and
+  `getChatScale`. The native row draws a meta line (reply context, first
+  message, Highlight My Message, announcement, subscription, raid) with its SF
+  Symbol, the notice surface tint and 2 pt accent bar, Twitch system notice
+  text, the deleted and timed-out style (muted, struck through, faded badges
+  and a strike line), timestamps, badges, username colour, mention and link
+  colours, and emotes at 30 pt. Fonts are Montserrat Regular, SemiBold and
+  Bold at the `getChatTextStyles` sizes and line heights (14/21 body, 12/18
+  secondary, 34 with emotes), with 8/5 row padding and 8/4 surface padding.
+  The old native row used Montserrat Medium and added a space after every
+  emote, mention and link. Both are fixed.
+- **Fixture mix.** `build-fixture.ts` now keeps the reply context from the
+  IRC fixture and adds notices. 141 messages: 8 replies, 8 deleted or timed
+  out, 2 highlighted, 3 first messages, 2 announcements, 6 subscription
+  notices, 2 Twitch system notices and 1 raid. The Legend List path renders
+  the same messages through the production `ChatRowItem` with timestamps and
+  inline reply context on and alternating rows off, the same flags the
+  native rows get.
+
+Left out on purpose:
+
+- Paints and long press. They do not change list cost in this bench. The
+  fixture has no paints and the bench never presses.
+- Accessibility labels and text selection.
+- Animated emotes on the native row. A bounded frame cache that redraws
+  attachments in a `UILabel` is not a small change, so the native row stays
+  static. The headline comparison is the static Legend List. The animated
+  Legend List ran as well, to show the cost of animation.
+
+Known gaps in parity:
+
+- The native row draws one meta line. Production can stack reply context and
+  the channel points line. The fixture never has both.
+- System, raid and deleted rows flow their text after the timestamp. In
+  production the text is a block next to the timestamp. Wrapping differs on
+  long notices.
+- The month count in a subscription description is not bold.
+- Badges and emotes are centred on the cap height. React Native aligns inline
+  views to the baseline, so some rows can differ by a point or two.
+- The Nitro UI app in `../FoamNitro` gets the new fixture but does not draw
+  the new notice kinds. It was not part of this run.
+
+### Results
+
+Each variant ran twice, interleaved. Messages per second are the same on
+every run (59 and 191). The table shows the second run. The two runs agree on
+every presented frame median within 1.5 ms, except append-1 on the animated
+Legend List (41.8 and 49.6 ms, p95 50.1 and 50.5 ms).
+
+| scenario    | metric                                  | Nitro hybrid list | Legend List static | Legend List animated |
+| ----------- | --------------------------------------- | ----------------: | -----------------: | -------------------: |
+| append-1    | presented frame, median ms              |              25.2 |               42.2 |                 49.6 |
+| burst-20    | presented frame, median ms              |              36.5 |               91.4 |                 92.8 |
+| mount-150   | presented frame, median ms              |              32.5 |              127.6 |                128.8 |
+| stream 60/s | presented frame, median ms              |              33.4 |               50.5 |                 50.4 |
+| stream 60/s | main thread fps / long / dropped frames |     59.8 / 85 / 1 |      60.1 / 15 / 0 |         60.1 / 2 / 0 |
+| raid 191/s  | presented frame, median ms              |              33.5 |               50.2 |                 50.3 |
+| raid 191/s  | presented frame, p95 ms                 |              52.4 |               59.0 |                 61.6 |
+| raid 191/s  | main thread fps / long / dropped frames |    57.9 / 91 / 13 |      59.4 / 23 / 7 |        59.4 / 19 / 3 |
+
+Native mount and JavaScript commit medians:
+
+| scenario  | native mount, Nitro | native mount, Legend static | JS commit, Nitro | JS commit, Legend static |
+| --------- | ------------------: | --------------------------: | ---------------: | -----------------------: |
+| append-1  |                 7.9 |                        26.3 |              4.0 |                      9.1 |
+| burst-20  |                18.2 |                        55.9 |              5.5 |                     10.8 |
+| mount-150 |                12.7 |                       108.1 |              8.9 |                     15.3 |
+| stream    |                11.8 |                        20.4 |              4.4 |                      3.5 |
+| raid      |                14.9 |                        18.6 |              4.9 |                      2.4 |
+
+Dropped frames in the raid over both runs: Nitro 12 and 13, Legend static 3
+and 7, Legend animated 1 and 3.
+
+### Against the first device run
+
+- Presented frame medians did not move on either list. Nitro: append-1 25.3
+  to 25.2 ms, burst-20 41.5 to 36.5 ms, mount-150 32.6 to 32.5 ms, raid 33.9
+  to 33.5 ms. Legend static: 42.1 to 42.2, 92.7 to 91.4, 130.1 to 127.6 and
+  50.5 to 50.2 ms. The richer rows and the notices did not slow either list.
+- The delta contract cut the Nitro JS commit in the raid from 5.9 to 4.9 ms,
+  less than expected. Each delta row is now built with the production helpers,
+  and a reset still builds the whole window (8.9 ms on mount). The Legend
+  List commit is still lower in the stream scenarios, 2.4 ms in the raid.
+- The long frame counts are not comparable with the first run. That run let
+  ProMotion drop the refresh rate. This run fixes it at 60 Hz, and most long
+  frames on the Nitro list are 25 ms ticks, one 120 Hz refresh late. Use the
+  dropped frame count. In the stream neither list drops more than 1 frame. In
+  the raid the Nitro list drops 12 to 13 frames and the Legend List 1 to 7.
+- Emote animation still makes no difference to the Legend List's latency or
+  frame rate on the device.
+
+### Verdict
+
+With the rows at parity and the props as deltas, the Nitro hybrid list still
+presents every update sooner: 17 ms sooner for one row, 55 ms for a 20 row
+burst, 95 ms for a 150 row mount and 17 ms per raid update. Its native mount
+is 1.7 to 8.5 times faster outside the raid.
+
+It is not smoother. Under raid load it drops more 60 Hz frames than the Legend
+List (12 to 13 against 1 to 7) and runs at 57.9 fps against 59.4. The native
+list measures and lays out every new row on the main thread inside the batch
+update. The Legend List spreads its mount work across frames, so each update
+reaches the screen later but the main thread misses fewer refreshes.
+
+So the hybrid list is the better list for latency and the worse list for raid
+smoothness. Before it could replace the Legend List it needs the row
+measurement off the main thread (TextKit layout on a background queue, cached
+heights), animated emotes, and the interaction and accessibility work this
+bench skips.
+
 ## How the Nitro hybrid view sits in the Expo app
 
 This section records what the prototype in `modules/nitro-chat-list` does
