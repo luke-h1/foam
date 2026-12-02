@@ -623,7 +623,7 @@ index c480af3..cfe91f7 100644
        var context = SDWebImageContext()
        let sdCacheType = cachePolicy.toSdCacheType().rawValue
 diff --git a/ios/ImageView.swift b/ios/ImageView.swift
-index 23bc920..530978d 100644
+index 23bc920..c13c609 100644
 --- a/ios/ImageView.swift
 +++ b/ios/ImageView.swift
 @@ -107,13 +107,29 @@ public final class ImageView: ExpoView {
@@ -699,7 +699,7 @@ index 23bc920..530978d 100644
  
      // Remove any existing symbol effects before setting new image
      if #available(iOS 17.0, tvOS 17.0, *) {
-@@ -794,6 +832,120 @@ public final class ImageView: ExpoView {
+@@ -794,6 +832,121 @@ public final class ImageView: ExpoView {
  #endif
    }
  
@@ -755,18 +755,19 @@ index 23bc920..530978d 100644
 +    guard let sharedAnimationImage else {
 +      return
 +    }
-+    if !SharedAnimationDriver.shared.register(self, image: sharedAnimationImage) {
-+      // The driver has no room to hold this image's frames. A player of its own
-+      // would decode every frame per view, so the view keeps the frame it shows
-+      // and the driver retries it once room frees. An explicit JS
-+      // `startAnimating()` call still gets a player.
-+      if autoplay {
-+        SharedAnimationDriver.shared.wait(self)
-+      } else {
-+        leaveSharedAnimation()
-+        sdImageView.startAnimating()
-+      }
++    if SharedAnimationDriver.shared.register(self, image: sharedAnimationImage) {
++      return
 +    }
++    // The driver has no room to hold this image's frames. A player of its own
++    // would decode every frame per view, and chat sends `startAnimating` each
++    // time a row scrolls back in, so the view keeps the frame it shows and the
++    // driver retries it once room frees. Only a driver that is switched off
++    // hands the view a player.
++    if SharedAnimationDriver.shared.wait(self) {
++      return
++    }
++    leaveSharedAnimation()
++    sdImageView.startAnimating()
 +  }
 +
 +  func stopSharedAnimation() {
@@ -822,10 +823,10 @@ index 23bc920..530978d 100644
    @available(iOS 17.0, tvOS 17.0, *)
 diff --git a/ios/SharedAnimationDriver.swift b/ios/SharedAnimationDriver.swift
 new file mode 100644
-index 0000000..9390b3b
+index 0000000..01ace92
 --- /dev/null
 +++ b/ios/SharedAnimationDriver.swift
-@@ -0,0 +1,580 @@
+@@ -0,0 +1,622 @@
 +// Copyright 2022-present 650 Industries. All rights reserved.
 +
 +internal import SDWebImage
@@ -1069,12 +1070,12 @@ index 0000000..9390b3b
 +  }
 +
 +  /**
-+   Unloads every preload no registered view is currently showing. Views that
-+   are still on screen keep their frames so returning to the foreground doesn't
-+   flash them back to frame 0.
++   Unloads every preload no view on screen is showing. Views that are still on
++   screen keep their frames so returning to the foreground doesn't flash them
++   back to frame 0.
 +   */
 +  private func releaseUnusedPreloads() {
-+    let inUse = Set(views.allObjects.compactMap { $0.sharedAnimationImage.map(ObjectIdentifier.init) })
++    let inUse = imagesInUse()
 +    for (key, preload) in preloads where !inUse.contains(key) {
 +      (preload.image as? AnimatedImage)?.unloadSharedFrames()
 +      preloads.removeValue(forKey: key)
@@ -1135,13 +1136,16 @@ index 0000000..9390b3b
 +
 +  /**
 +   Keeps `view` on its current frame until the budget can admit its image.
++   Returns false when the driver is off, so the caller can fall back to a
++   player of its own instead of waiting for a retry that never comes.
 +   */
-+  func wait(_ view: ImageView) {
++  func wait(_ view: ImageView) -> Bool {
 +    guard isEnabled else {
-+      return
++      return false
 +    }
 +    waiting.add(view)
 +    startDisplayLinkIfNeeded()
++    return true
 +  }
 +
 +  func unregister(_ view: ImageView) {
@@ -1152,12 +1156,31 @@ index 0000000..9390b3b
 +
 +  private func retryWaiting() {
 +    for view in waiting.allObjects {
-+      guard view.window != nil, !view.isHidden, view.alpha > 0,
-+        let image = view.sharedAnimationImage else {
++      guard isOnScreen(view), let image = view.sharedAnimationImage else {
 +        continue
 +      }
 +      _ = register(view, image: image)
 +    }
++  }
++
++  private func isOnScreen(_ view: ImageView) -> Bool {
++    return view.window != nil && !view.isHidden && view.alpha > 0
++  }
++
++  /**
++   Images a registered view is showing on screen. A view that left its window
++   stays registered so it resumes in step when it returns, but the budget does
++   not hold frames on its behalf: a chat on a screen lower in the stack could
++   otherwise pin the whole budget while the visible chat waits.
++   */
++  private func imagesInUse() -> Set<ObjectIdentifier> {
++    var inUse = Set<ObjectIdentifier>()
++    for view in views.allObjects where isOnScreen(view) {
++      if let image = view.sharedAnimationImage {
++        inUse.insert(ObjectIdentifier(image))
++      }
++    }
++    return inUse
 +  }
 +
 +  /**
@@ -1215,24 +1238,40 @@ index 0000000..9390b3b
 +      return
 +    }
 +
-+    var scheduled = Set<ObjectIdentifier>()
++    var admitted = [ObjectIdentifier: Bool]()
 +    let now = CACurrentMediaTime()
 +
-+    for view in registered {
-+      guard view.window != nil, !view.isHidden, view.alpha > 0 else {
++    for view in registered where isOnScreen(view) {
++      guard let image = view.sharedAnimationImage as? AnimatedImage else {
 +        continue
 +      }
-+
-+      if let image = view.sharedAnimationImage as? AnimatedImage,
-+        scheduled.insert(ObjectIdentifier(image)).inserted {
-+        preloads[ObjectIdentifier(image)]?.lastUsed = now
-+        scheduleAhead(image)
++      let key = ObjectIdentifier(image)
++      if admitted[key] == nil {
++        admitted[key] = keepResident(image, now: now)
++      }
++      if admitted[key] == false {
++        views.remove(view)
++        waiting.add(view)
 +      }
 +    }
 +
 +    for view in registered {
 +      view.renderSharedAnimationFrame(elapsed: elapsed)
 +    }
++  }
++
++  /**
++   Marks `image` as used this tick and tops up its frames. Frames evicted while
++   every view of the image was off screen are taken again here; false means the
++   budget has no room for them yet.
++   */
++  private func keepResident(_ image: AnimatedImage, now: CFTimeInterval) -> Bool {
++    if let preload = preloads[ObjectIdentifier(image)], preload.image === image {
++      preload.lastUsed = now
++      scheduleAhead(image)
++      return true
++    }
++    return retainPreload(of: image)
 +  }
 +
 +  // MARK: - Preloading
@@ -1351,7 +1390,7 @@ index 0000000..9390b3b
 +  }
 +
 +  /**
-+   Evicts frames for images no registered view is showing, oldest first, until
++   Evicts frames for images no view on screen is showing, oldest first, until
 +   `bytes` fits under the total budget.
 +   */
 +  private func makeRoom(for bytes: Int) -> Bool {
@@ -1364,7 +1403,7 @@ index 0000000..9390b3b
 +      preloadedBytes -= preload.bytes
 +    }
 +
-+    let inUse = Set(views.allObjects.compactMap { $0.sharedAnimationImage.map(ObjectIdentifier.init) })
++    let inUse = imagesInUse()
 +    let now = CACurrentMediaTime()
 +    let evictable = preloads
 +      .filter { !inUse.contains($0.key) && now - $0.value.lastUsed >= Self.evictionGraceSeconds }
@@ -1386,7 +1425,11 @@ index 0000000..9390b3b
 +    for view in views.allObjects {
 +      view.leaveSharedAnimation()
 +    }
++    for view in waiting.allObjects {
++      view.leaveSharedAnimation()
++    }
 +    views.removeAllObjects()
++    waiting.removeAllObjects()
 +    for preload in preloads.values {
 +      (preload.image as? AnimatedImage)?.unloadSharedFrames()
 +    }
