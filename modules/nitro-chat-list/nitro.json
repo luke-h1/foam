@@ -1,0 +1,20 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "cxxNamespace": ["chatlist"],
+  "ios": {
+    "iosModuleName": "NitroChatList"
+  },
+  "android": {
+    "androidNamespace": ["chatlist"],
+    "androidCxxLibName": "NitroChatList"
+  },
+  "autolinking": {
+    "NitroChatListView": {
+      "ios": {
+        "language": "swift",
+        "implementationClassName": "HybridNitroChatListView"
+      }
+    }
+  },
+  "ignorePaths": ["node_modules"]
+}

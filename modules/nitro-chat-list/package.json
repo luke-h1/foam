@@ -1,0 +1,7 @@
+{
+  "name": "nitro-chat-list",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A native UICollectionView chat list for the Nitro hybrid view bench.",
+  "main": "src/index.ts"
+}

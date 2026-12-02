@@ -1,0 +1,11 @@
+{
+  "uiViewClassName": "NitroChatListView",
+  "supportsRawText": false,
+  "bubblingEventTypes": {},
+  "directEventTypes": {},
+  "validAttributes": {
+    "rows": true,
+    "marker": true,
+    "hybridRef": true
+  }
+}
