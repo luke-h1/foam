@@ -62,7 +62,6 @@ export function VodScrubber({
 
   const pan = Gesture.Pan()
     .minDistance(1)
-    .hitSlop({ vertical: theme.space12 })
     .onBegin(event => {
       'worklet';
 
@@ -142,6 +141,7 @@ export function VodScrubber({
             now: displaySeconds,
             text: formatClockDuration(displaySeconds),
           }}
+          hitSlop={{ bottom: theme.space12, top: theme.space12 }}
           onAccessibilityAction={event => {
             const direction =
               event.nativeEvent.actionName === 'increment' ? 1 : -1;

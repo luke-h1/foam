@@ -636,6 +636,17 @@ describe('interpretPlayerMessage', () => {
       ]);
     });
 
+    test('updates the seek bar at zero without touching the resume position', () => {
+      const actions = interpretPlayerMessage(
+        { type: 'vodProgress', payload: { currentTime: 0, duration: 3600 } },
+        createBridgeContext(),
+      );
+
+      expect(actions).toEqual<PlayerBridgeAction[]>([
+        { type: 'setVodPlayback', currentTime: 0, duration: 3600 },
+      ]);
+    });
+
     test('ignores a position that is not a finite number', () => {
       const actions = interpretPlayerMessage(
         parsePlayerMessage('{"type":"vodProgress","payload":{}}') ?? {

@@ -231,9 +231,13 @@ export function interpretPlayerMessage(
         return [];
       }
 
-      const actions: PlayerBridgeAction[] = [
-        { type: 'recordResumeTime', seconds },
-      ];
+      const actions: PlayerBridgeAction[] = [];
+
+      // Zero is what the element reports before Twitch applies the URL's
+      // `time` offset; recording it would lose the position a reload resumes at.
+      if (seconds > 0) {
+        actions.push({ type: 'recordResumeTime', seconds });
+      }
 
       if (duration !== undefined && Number.isFinite(duration) && duration > 0) {
         actions.push({
