@@ -646,7 +646,7 @@ describe('StreamPlayer component messaging', () => {
       skip('increment');
 
       expect(injectedSeeks()).toEqual([
-        'try { if (window.__foamSeekTo) { window.__foamSeekTo(3605); } } catch(e) {}; true;',
+        'try { if (window.__foamSeekTo) { window.__foamSeekTo(3600); } } catch(e) {}; true;',
       ]);
 
       expect(getByLabelText('Seek').props['accessibilityValue']).toEqual({

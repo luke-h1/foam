@@ -57,12 +57,13 @@ export function buildTwitchVodPlaybackScript(): string {
   var rateWatchedVideo = null;
 
   // Twitch resets the element's rate after a seek or a quality switch, and a
-  // replacement element starts at 1x.
+  // replacement element starts at 1x. A quality switch on the same element
+  // fires only ratechange.
   function keepPlaybackRate(video) {
     if (rateWatchedVideo === video) { return; }
     rateWatchedVideo = video;
     applyPlaybackRate(video);
-    ['loadeddata', 'play', 'seeked'].forEach(function(eventName) {
+    ['loadeddata', 'play', 'ratechange', 'seeked'].forEach(function(eventName) {
       video.addEventListener(eventName, function() { applyPlaybackRate(video); });
     });
   }

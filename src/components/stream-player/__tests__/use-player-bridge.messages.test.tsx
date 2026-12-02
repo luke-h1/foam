@@ -18,6 +18,7 @@ function messageEvent(data: string): WebViewMessageEvent {
 
 function renderBridge(onReady?: () => void) {
   const resumeTimeRef = { current: 0 };
+  const runJavaScript = jest.fn();
 
   const { result } = renderHook(() =>
     usePlayerBridge({
@@ -31,14 +32,25 @@ function renderBridge(onReady?: () => void) {
       initialMuted: true,
       onReady,
       resumeTimeRef,
-      runJavaScript: jest.fn(),
+      runJavaScript,
       scheduleAuthCompletionReload: jest.fn(),
       sourceKey: 'foo',
       webViewKey: 0,
     }),
   );
 
-  return { result, resumeTimeRef };
+  return { result, resumeTimeRef, runJavaScript };
+}
+
+function sendVodProgress(
+  result: ReturnType<typeof renderBridge>['result'],
+  payload: { currentTime: number; duration: number },
+) {
+  act(() => {
+    result.current.handleMessage(
+      messageEvent(JSON.stringify({ type: 'vodProgress', payload })),
+    );
+  });
 }
 
 describe('usePlayerBridge handleMessage', () => {
@@ -70,6 +82,39 @@ describe('usePlayerBridge handleMessage', () => {
     });
 
     expect(resumeTimeRef.current).toBe(0);
+  });
+
+  test('ignores a seek that is not a number', () => {
+    const { result, resumeTimeRef, runJavaScript } = renderBridge();
+
+    sendVodProgress(result, { currentTime: 61, duration: 3600 });
+
+    act(() => {
+      result.current.seekTo(Number.NaN);
+    });
+
+    expect(resumeTimeRef.current).toBe(61);
+
+    expect(runJavaScript.mock.calls).toEqual([]);
+  });
+
+  test('a skip after a remount counts from the pending resume position', () => {
+    const { result, resumeTimeRef, runJavaScript } = renderBridge();
+
+    sendVodProgress(result, { currentTime: 7200, duration: 9000 });
+    sendVodProgress(result, { currentTime: 0, duration: 9000 });
+
+    act(() => {
+      result.current.skip('forward');
+    });
+
+    expect(resumeTimeRef.current).toBe(7210);
+
+    expect(runJavaScript.mock.calls).toEqual([
+      [
+        'try { if (window.__foamSeekTo) { window.__foamSeekTo(7210); } } catch(e) {}; true;',
+      ],
+    ]);
   });
 
   test('a seek past the end resumes from the end', () => {

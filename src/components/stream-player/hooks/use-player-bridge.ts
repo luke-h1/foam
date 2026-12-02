@@ -85,6 +85,13 @@ interface UsePlayerBridgeOptions extends Pick<
   webViewKey: number;
 }
 
+function clampSeekTarget(seconds: number, duration?: number): number {
+  const upperBound =
+    duration === undefined ? seconds : Math.min(seconds, duration);
+
+  return Math.max(0, upperBound);
+}
+
 function assertUnreachableAction(action: never): never {
   throw new Error(`Unhandled PlayerBridgeAction: ${JSON.stringify(action)}`);
 }
@@ -137,6 +144,7 @@ export function usePlayerBridge({
           prev?.sourceKey === sourceKey
             ? prev
             : { playback: null, playbackRate: 1, sourceKey };
+
         const next = update(current);
 
         return next === current ? prev : next;
@@ -336,17 +344,19 @@ export function usePlayerBridge({
 
   const seekTo = useCallback(
     (seconds: number) => {
-      const targetSeconds = Math.max(0, seconds);
-      const latest = latestVodPlaybackRef.current;
+      if (!Number.isFinite(seconds)) {
+        return;
+      }
 
-      resumeTimeRef.current = latest
-        ? Math.min(targetSeconds, latest.duration)
-        : targetSeconds;
+      const latest = latestVodPlaybackRef.current;
+      const targetSeconds = clampSeekTarget(seconds, latest?.duration);
+
+      resumeTimeRef.current = targetSeconds;
 
       if (latest) {
         latestVodPlaybackRef.current = {
           ...latest,
-          currentTime: Math.min(targetSeconds, latest.duration),
+          currentTime: targetSeconds,
         };
       }
 
@@ -356,7 +366,10 @@ export function usePlayerBridge({
               ...current,
               playback: {
                 ...current.playback,
-                currentTime: Math.min(targetSeconds, current.playback.duration),
+                currentTime: clampSeekTarget(
+                  seconds,
+                  current.playback.duration,
+                ),
               },
             }
           : current,
@@ -567,6 +580,7 @@ export function usePlayerBridge({
         mountedAtMs: playerMountedAtRef.current,
         nowMs: Date.now(),
         reportedFirstPlaying: reportedFirstPlayingRef.current,
+        resumeSeconds: resumeTimeRef.current,
         userPaused: userPausedRef.current,
       });
     } catch (error) {
