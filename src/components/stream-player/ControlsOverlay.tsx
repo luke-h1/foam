@@ -1,11 +1,21 @@
 import { useEffect, useState } from 'react';
-import { type StyleProp, StyleSheet, type TextStyle, View } from 'react-native';
+import {
+  type StyleProp,
+  StyleSheet,
+  type TextStyle,
+  View,
+  type ViewStyle,
+} from 'react-native';
 import Animated, {
   type SharedValue,
   useAnimatedStyle,
 } from 'react-native-reanimated';
 
-import { MenuView } from '@expo/ui/community/menu';
+import {
+  type MenuAction,
+  MenuView,
+  type NativeActionEvent,
+} from '@expo/ui/community/menu';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { Button } from '@app/components/button/Button';
@@ -15,7 +25,11 @@ import { Text } from '@app/components/ui/text/Text';
 import { theme } from '@app/styles/themes';
 import { formatViewCount } from '@app/utils/string/formatViewCount';
 
-import { VOD_SKIP_SECONDS, type VodPlaybackRate } from './constants';
+import {
+  VOD_SKIP_SECONDS,
+  type VodPlaybackRate,
+  type VodSkipDirection,
+} from './constants';
 import { GlassButtonSurface } from './GlassButtonSurface';
 import { useOverlayLayout } from './hooks/use-overlay-layout';
 import { useOverlaySecondaryActions } from './hooks/use-overlay-secondary-actions';
@@ -26,7 +40,6 @@ import { VodScrubber, type VodScrubberProps } from './VodScrubber';
 
 export interface VodControls extends VodScrubberProps {
   onPlaybackRateChange: (rate: VodPlaybackRate) => void;
-  onSkip: (deltaSeconds: number) => void;
   playbackRate: VodPlaybackRate;
 }
 
@@ -46,10 +59,6 @@ interface ControlsOverlayProps {
   pipActive?: boolean;
   sleepTimerActive?: boolean;
   streamInfo?: StreamInfo;
-  /**
-   * Present for a VOD: the seek bar replaces the live rail, skip buttons
-   * flank play/pause, and the menu gains a speed submenu.
-   */
   vod?: VodControls;
 }
 
@@ -83,12 +92,10 @@ function StreamDurationLabel({
 }
 
 interface PlayerActionButtonsProps {
-  handleSecondaryAction: ReturnType<
-    typeof useOverlaySecondaryActions
-  >['handleAction'];
+  handleSecondaryAction: (event: NativeActionEvent) => void;
   muted: boolean | undefined;
   onMutePress: ControlsOverlayProps['onMutePress'];
-  secondaryActions: ReturnType<typeof useOverlaySecondaryActions>['actions'];
+  secondaryActions: MenuAction[];
 }
 
 function PlayerActionButtons({
@@ -189,7 +196,7 @@ function SkipButton({
   direction,
   onPress,
 }: {
-  direction: 'back' | 'forward';
+  direction: VodSkipDirection;
   onPress: () => void;
 }) {
   const isBack = direction === 'back';
@@ -202,7 +209,11 @@ function SkipButton({
         onPress={onPress}
       >
         <SymbolView
-          name={isBack ? 'gobackward.10' : 'goforward.10'}
+          name={
+            isBack
+              ? (`gobackward.${VOD_SKIP_SECONDS}` as const)
+              : (`goforward.${VOD_SKIP_SECONDS}` as const)
+          }
           size={22}
           tintColor={theme.colorWhite}
         />
@@ -212,9 +223,7 @@ function SkipButton({
 }
 
 interface OverlayHeaderProps {
-  horizontalInsetStyle: ReturnType<
-    typeof useOverlayLayout
-  >['horizontalInsetStyle'];
+  horizontalInsetStyle: StyleProp<ViewStyle>;
   isPortrait: boolean;
   onBackPress?: () => void;
   paddingTop: number;
@@ -245,7 +254,7 @@ function OverlayHeader({
         style={[
           styles.headerMetadata,
           isPortrait && styles.headerMetadataPortrait,
-          !onBackPress && styles.headerMetadataBesideExternalBack,
+          !onBackPress && styles.headerMetadataBesideFallbackBack,
         ]}
       >
         <Text numberOfLines={1} style={styles.streamerNameTop}>
@@ -264,7 +273,7 @@ function OverlayHeader({
 interface CenterControlsProps {
   isPortrait: boolean;
   onPlayPausePress: () => void;
-  onSkip?: (deltaSeconds: number) => void;
+  onSkip?: (direction: VodSkipDirection) => void;
   paused: boolean;
 }
 
@@ -277,10 +286,7 @@ function CenterControls({
   return (
     <View pointerEvents='box-none' style={styles.centerControls}>
       {onSkip ? (
-        <SkipButton
-          direction='back'
-          onPress={() => onSkip(-VOD_SKIP_SECONDS)}
-        />
+        <SkipButton direction='back' onPress={() => onSkip('back')} />
       ) : null}
 
       <Button
@@ -299,10 +305,7 @@ function CenterControls({
       </Button>
 
       {onSkip ? (
-        <SkipButton
-          direction='forward'
-          onPress={() => onSkip(VOD_SKIP_SECONDS)}
-        />
+        <SkipButton direction='forward' onPress={() => onSkip('forward')} />
       ) : null}
     </View>
   );
@@ -544,7 +547,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     minWidth: 0,
   },
-  headerMetadataBesideExternalBack: {
+  headerMetadataBesideFallbackBack: {
     marginLeft: theme.space44,
   },
   headerMetadataPortrait: {

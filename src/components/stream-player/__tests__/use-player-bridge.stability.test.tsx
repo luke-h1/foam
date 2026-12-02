@@ -58,6 +58,7 @@ function renderBridge({
       usePlayerBridge({
         autoplay: true,
         channel: 'foo',
+        controlsVisibleRef: { current: true },
         contentKind: 'live',
         deferOverlayUntilUserUnmute: false,
         enhancedStabilityEnabled,
@@ -138,6 +139,7 @@ describe('usePlayerBridge enhanced stability', () => {
         usePlayerBridge({
           autoplay: true,
           channel: 'foo',
+          controlsVisibleRef: { current: true },
           contentKind: 'live',
           deferOverlayUntilUserUnmute: false,
           enhancedStabilityEnabled: true,

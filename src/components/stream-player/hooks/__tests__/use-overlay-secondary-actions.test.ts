@@ -1,64 +1,143 @@
 import type { MenuAction } from '@expo/ui/community/menu';
 import { renderHook } from '@testing-library/react-native';
 
-import { useOverlaySecondaryActions } from '../use-overlay-secondary-actions';
+import {
+  useOverlaySecondaryActions,
+  type UseOverlaySecondaryActionsOptions,
+} from '../use-overlay-secondary-actions';
+
+function setup() {
+  const handlers = {
+    onCreateClipPress: jest.fn(),
+    onPipPress: jest.fn(),
+    onPlaybackRateChange: jest.fn(),
+    onRefresh: jest.fn(),
+    onSharePress: jest.fn(),
+    onSleepTimerPress: jest.fn(),
+  };
+
+  const options: UseOverlaySecondaryActionsOptions = {
+    ...handlers,
+    playbackRate: 1,
+  };
+
+  const { result } = renderHook(() => useOverlaySecondaryActions(options));
+
+  const press = (event: string) => {
+    result.current.handleAction({ nativeEvent: { event } });
+  };
+
+  const calls = () => ({
+    onCreateClipPress: handlers.onCreateClipPress.mock.calls,
+    onPipPress: handlers.onPipPress.mock.calls,
+    onPlaybackRateChange: handlers.onPlaybackRateChange.mock.calls,
+    onRefresh: handlers.onRefresh.mock.calls,
+    onSharePress: handlers.onSharePress.mock.calls,
+    onSleepTimerPress: handlers.onSleepTimerPress.mock.calls,
+  });
+
+  return { calls, press };
+}
+
+const NO_CALLS = {
+  onCreateClipPress: [],
+  onPipPress: [],
+  onPlaybackRateChange: [],
+  onRefresh: [],
+  onSharePress: [],
+  onSleepTimerPress: [],
+};
 
 describe('useOverlaySecondaryActions', () => {
-  test('adds a speed submenu with the current rate checked for a VOD', () => {
-    const { result } = renderHook(() =>
-      useOverlaySecondaryActions({
-        onPlaybackRateChange: jest.fn(),
-        onRefresh: jest.fn(),
-        playbackRate: 1.5,
-      }),
-    );
+  describe('actions', () => {
+    test('lists an entry for each handler it gets', () => {
+      const { result } = renderHook(() =>
+        useOverlaySecondaryActions({
+          onRefresh: jest.fn(),
+          onSharePress: jest.fn(),
+          pipActive: true,
+          playbackRate: 1.5,
+        }),
+      );
 
-    expect(result.current.actions).toEqual<MenuAction[]>([
-      { id: 'refresh', title: 'Refresh', image: 'arrow.clockwise' },
-      {
-        id: 'speed',
-        title: 'Speed',
-        image: 'speedometer',
-        subactions: [
-          { id: 'speed-0.5', title: '0.5x' },
-          { id: 'speed-0.75', title: '0.75x' },
-          { id: 'speed-1', title: 'Normal' },
-          { id: 'speed-1.25', title: '1.25x' },
-          { id: 'speed-1.5', title: '1.5x', state: 'on' },
-          { id: 'speed-2', title: '2x' },
-        ],
-      },
-    ]);
+      expect(result.current.actions).toEqual<MenuAction[]>([
+        { id: 'refresh', title: 'Refresh', image: 'arrow.clockwise' },
+        { id: 'share', title: 'Share', image: 'square.and.arrow.up' },
+      ]);
+    });
   });
 
-  test('leaves the speed submenu out for a live stream', () => {
-    const { result } = renderHook(() =>
-      useOverlaySecondaryActions({ onSleepTimerPress: jest.fn() }),
-    );
+  describe('handleAction', () => {
+    test('a speed entry', () => {
+      const { calls, press } = setup();
 
-    expect(result.current.actions).toEqual<MenuAction[]>([
-      { id: 'sleep-timer', title: 'Sleep timer', image: 'moon.zzz' },
-    ]);
-  });
+      press('speed-2');
 
-  test('routes a speed press to the rate change and other presses to their handlers', () => {
-    const onPlaybackRateChange = jest.fn();
-    const onSleepTimerPress = jest.fn();
+      expect(calls()).toEqual({ ...NO_CALLS, onPlaybackRateChange: [[2]] });
+    });
 
-    const { result } = renderHook(() =>
-      useOverlaySecondaryActions({
-        onPlaybackRateChange,
-        onSleepTimerPress,
-        playbackRate: 1,
-      }),
-    );
+    test('a speed entry for a rate the menu does not offer', () => {
+      const { calls, press } = setup();
 
-    result.current.handleAction({ nativeEvent: { event: 'speed-2' } });
-    result.current.handleAction({ nativeEvent: { event: 'sleep-timer' } });
-    result.current.handleAction({ nativeEvent: { event: 'speed-9' } });
+      press('speed-9');
 
-    expect(onPlaybackRateChange.mock.calls).toEqual([[2]]);
+      expect(calls()).toEqual(NO_CALLS);
+    });
 
-    expect(onSleepTimerPress).toHaveBeenCalledTimes(1);
+    test('refresh', () => {
+      const { calls, press } = setup();
+
+      press('refresh');
+
+      expect(calls()).toEqual({ ...NO_CALLS, onRefresh: [[]] });
+    });
+
+    test('picture in picture', () => {
+      const { calls, press } = setup();
+
+      press('pip');
+
+      expect(calls()).toEqual({ ...NO_CALLS, onPipPress: [[]] });
+    });
+
+    test('create clip', () => {
+      const { calls, press } = setup();
+
+      press('create-clip');
+
+      expect(calls()).toEqual({ ...NO_CALLS, onCreateClipPress: [[]] });
+    });
+
+    test('sleep timer', () => {
+      const { calls, press } = setup();
+
+      press('sleep-timer');
+
+      expect(calls()).toEqual({ ...NO_CALLS, onSleepTimerPress: [[]] });
+    });
+
+    test('share', () => {
+      const { calls, press } = setup();
+
+      press('share');
+
+      expect(calls()).toEqual({ ...NO_CALLS, onSharePress: [[]] });
+    });
+
+    test('an unknown entry', () => {
+      const { calls, press } = setup();
+
+      press('download');
+
+      expect(calls()).toEqual(NO_CALLS);
+    });
+
+    test('an entry whose handler is missing', () => {
+      const { result } = renderHook(() => useOverlaySecondaryActions({}));
+
+      expect(() => {
+        result.current.handleAction({ nativeEvent: { event: 'share' } });
+      }).not.toThrow();
+    });
   });
 });

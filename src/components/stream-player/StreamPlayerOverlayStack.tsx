@@ -24,14 +24,10 @@ interface StreamPlayerOverlayStackProps {
   onSleepTimerPress: ComponentProps<
     typeof ControlsOverlay
   >['onSleepTimerPress'];
-  onTapAreaLayout: ComponentProps<typeof TouchBlockOverlay>['onLayout'];
+  onVideoAreaLayout: ComponentProps<typeof TouchBlockOverlay>['onLayout'];
   paused: boolean;
   pipActive: boolean;
   showNativeControls: boolean;
-  /**
-   * The overlay is expected but not mounted yet (loading, failed embed or a
-   * content gate), so the back button stands on its own.
-   */
   showStandaloneBackButton: boolean;
   sleepTimerActive: ComponentProps<typeof ControlsOverlay>['sleepTimerActive'];
   streamInfo: ComponentProps<typeof ControlsOverlay>['streamInfo'];
@@ -54,7 +50,7 @@ export function StreamPlayerOverlayStack({
   onRefresh,
   onSharePress,
   onSleepTimerPress,
-  onTapAreaLayout,
+  onVideoAreaLayout,
   paused,
   pipActive,
   showNativeControls,
@@ -70,7 +66,7 @@ export function StreamPlayerOverlayStack({
       {showNativeControls && (
         <TouchBlockOverlay
           gesture={videoTapGesture}
-          onLayout={onTapAreaLayout}
+          onLayout={onVideoAreaLayout}
         />
       )}
 

@@ -23,6 +23,7 @@ function renderBridge(onReady?: () => void) {
     usePlayerBridge({
       autoplay: true,
       channel: 'foo',
+      controlsVisibleRef: { current: true },
       contentKind: 'vod',
       deferOverlayUntilUserUnmute: false,
       enhancedStabilityEnabled: false,

@@ -5,6 +5,7 @@ import type { TwitchCheermote } from '@app/types/twitch/bits';
 import type { FollowedChannel } from '@app/types/twitch/channel';
 import type { TwitchClip, TwitchCreatedClip } from '@app/types/twitch/clip';
 import type { UserInfoResponse } from '@app/types/twitch/user';
+import type { TwitchVideo } from '@app/types/twitch/video';
 
 import { twitchApi } from '../api/clients';
 import { twitchService } from '../twitch-service';
@@ -507,6 +508,65 @@ describe('twitchService.getRefreshToken', () => {
 
     await expect(twitchService.getRefreshToken('refresh')).rejects.toThrow(
       'Auth proxy refresh request failed: HTTP 403 (text/html)',
+    );
+  });
+});
+
+describe('twitchService.getVideo', () => {
+  const video: TwitchVideo = {
+    created_at: '2026-11-30T18:00:00Z',
+    description: '',
+    duration: '1h0m0s',
+    id: '2946314423',
+    language: 'en',
+    muted_segments: null,
+    published_at: '2026-11-30T18:00:00Z',
+    stream_id: '318237497',
+    thumbnail_url:
+      'https://static-cdn.jtvnw.net/cf_vods/%{width}x%{height}.jpg',
+    title: 'Ranked grind',
+    type: 'archive',
+    url: 'https://www.twitch.tv/videos/2946314423',
+    user_id: '100',
+    user_login: 'zoil',
+    user_name: 'Zoil',
+    view_count: 42,
+    viewable: 'public',
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  test('a video Twitch knows', async () => {
+    api.get.mockResolvedValueOnce({ data: [video] });
+
+    const result = await twitchService.getVideo('2946314423');
+
+    expect(result).toEqual<TwitchVideo>(video);
+
+    expect(api.get.mock.calls).toEqual([
+      ['/videos', { params: { id: '2946314423' } }],
+    ]);
+  });
+
+  test('a video Twitch returns no rows for', async () => {
+    api.get.mockResolvedValueOnce({ data: [] });
+
+    expect(await twitchService.getVideo('2946314423')).toEqual(null);
+  });
+
+  test('a response with no data', async () => {
+    api.get.mockResolvedValueOnce({});
+
+    expect(await twitchService.getVideo('2946314423')).toEqual(null);
+  });
+
+  test('the API failing', async () => {
+    api.get.mockRejectedValueOnce(new Error('Request failed with status 404'));
+
+    await expect(twitchService.getVideo('2946314423')).rejects.toEqual(
+      new Error('Request failed with status 404'),
     );
   });
 });

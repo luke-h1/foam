@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -12,16 +12,16 @@ import { impact } from '@app/lib/haptics';
 import { theme } from '@app/styles/themes';
 import { formatClockDuration } from '@app/utils/date-time/formatClockDuration';
 
-import { VOD_SKIP_SECONDS } from './constants';
+import type { VodSkipDirection } from './constants';
+import type { VodPlayback } from './types';
 
 const THUMB_SIZE = 14;
 
-export interface VodScrubberProps {
-  currentTime: number;
-  duration: number;
+export interface VodScrubberProps extends VodPlayback {
   onScrubEnd: () => void;
   onScrubStart: () => void;
   onSeek: (seconds: number) => void;
+  onSkip: (direction: VodSkipDirection) => void;
 }
 
 function clampFraction(value: number): number {
@@ -36,13 +36,20 @@ export function VodScrubber({
   onScrubEnd,
   onScrubStart,
   onSeek,
+  onSkip,
 }: VodScrubberProps) {
   const trackWidth = useSharedValue(0);
   const scrubFraction = useSharedValue(-1);
+  const shownScrubSecond = useSharedValue(-1);
   const [scrubSeconds, setScrubSeconds] = useState<number | null>(null);
 
   const playbackFraction = duration > 0 ? currentTime / duration : 0;
+  const playbackFractionValue = useSharedValue(playbackFraction);
   const displaySeconds = scrubSeconds ?? Math.floor(currentTime);
+
+  useEffect(() => {
+    playbackFractionValue.set(playbackFraction);
+  }, [playbackFraction, playbackFractionValue]);
 
   const commitSeek = (fraction: number) => {
     setScrubSeconds(null);
@@ -56,8 +63,22 @@ export function VodScrubber({
     onScrubEnd();
   };
 
-  const showScrubSeconds = (fraction: number) => {
-    setScrubSeconds(Math.floor(fraction * duration));
+  const showScrubSeconds = (seconds: number) => {
+    setScrubSeconds(seconds);
+  };
+
+  const moveScrub = (x: number) => {
+    'worklet';
+
+    const fraction = clampFraction(x / trackWidth.get());
+    const second = Math.floor(fraction * duration);
+
+    scrubFraction.set(fraction);
+
+    if (second !== shownScrubSecond.get()) {
+      shownScrubSecond.set(second);
+      scheduleOnRN(showScrubSeconds, second);
+    }
   };
 
   const pan = Gesture.Pan()
@@ -65,19 +86,13 @@ export function VodScrubber({
     .onBegin(event => {
       'worklet';
 
-      const fraction = clampFraction(event.x / trackWidth.get());
-
-      scrubFraction.set(fraction);
       scheduleOnRN(onScrubStart);
-      scheduleOnRN(showScrubSeconds, fraction);
+      moveScrub(event.x);
     })
     .onUpdate(event => {
       'worklet';
 
-      const fraction = clampFraction(event.x / trackWidth.get());
-
-      scrubFraction.set(fraction);
-      scheduleOnRN(showScrubSeconds, fraction);
+      moveScrub(event.x);
     })
     .onFinalize((_event, success) => {
       'worklet';
@@ -85,6 +100,7 @@ export function VodScrubber({
       const fraction = scrubFraction.get();
 
       scrubFraction.set(-1);
+      shownScrubSecond.set(-1);
 
       if (success && fraction >= 0) {
         scheduleOnRN(commitSeek, fraction);
@@ -102,20 +118,26 @@ export function VodScrubber({
   const gesture = Gesture.Exclusive(pan, tap);
 
   const fillStyle = useAnimatedStyle(() => {
-    const scrubbing = scrubFraction.get();
-    const fraction = scrubbing >= 0 ? scrubbing : playbackFraction;
+    const activeScrubFraction = scrubFraction.get();
+    const shownFraction =
+      activeScrubFraction >= 0
+        ? activeScrubFraction
+        : playbackFractionValue.get();
 
-    return { transform: [{ scaleX: fraction }] };
+    return { transform: [{ scaleX: shownFraction }] };
   });
 
   const thumbStyle = useAnimatedStyle(() => {
-    const scrubbing = scrubFraction.get();
-    const fraction = scrubbing >= 0 ? scrubbing : playbackFraction;
+    const activeScrubFraction = scrubFraction.get();
+    const shownFraction =
+      activeScrubFraction >= 0
+        ? activeScrubFraction
+        : playbackFractionValue.get();
 
     return {
       transform: [
-        { translateX: fraction * trackWidth.get() - THUMB_SIZE / 2 },
-        { scale: scrubbing >= 0 ? 1.3 : 1 },
+        { translateX: shownFraction * trackWidth.get() - THUMB_SIZE / 2 },
+        { scale: activeScrubFraction >= 0 ? 1.3 : 1 },
       ],
     };
   });
@@ -143,10 +165,9 @@ export function VodScrubber({
           }}
           hitSlop={{ bottom: theme.space12, top: theme.space12 }}
           onAccessibilityAction={event => {
-            const direction =
-              event.nativeEvent.actionName === 'increment' ? 1 : -1;
-
-            onSeek(currentTime + direction * VOD_SKIP_SECONDS);
+            onSkip(
+              event.nativeEvent.actionName === 'increment' ? 'forward' : 'back',
+            );
           }}
           onLayout={handleTrackLayout}
           style={styles.trackHitArea}

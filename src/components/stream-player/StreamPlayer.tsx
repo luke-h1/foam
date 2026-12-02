@@ -1,17 +1,24 @@
-import { memo, use, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  memo,
+  use,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 
 import { NavigationContext } from 'expo-router/react-navigation';
 
-import { useSyncRef } from '@app/hooks/use-sync-ref';
 import { useWatchTimeTracking } from '@app/hooks/use-watch-time-tracking';
 import { usePreference } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 import { runWhenIdle } from '@app/utils/runWhenIdle';
 
 import { Image } from '../image/Image';
-import { VOD_SKIP_SECONDS, type VodPlaybackRate } from './constants';
+import type { VodPlaybackRate, VodSkipDirection } from './constants';
 import type { VodControls } from './ControlsOverlay';
 import { usePlayerBridge } from './hooks/use-player-bridge';
 import {
@@ -226,8 +233,10 @@ export const StreamPlayer = memo(function StreamPlayer({
   };
 
   const enhancedVideoStability = usePreference('enhancedVideoStability');
+  const controlsVisibleRef = useRef(false);
 
   const {
+    flushVodPlayback,
     handleMessage,
     hasContentGate,
     noteWebViewLoadFailed,
@@ -243,6 +252,7 @@ export const StreamPlayer = memo(function StreamPlayer({
     seekTo,
     setMuted,
     setPlaybackRate,
+    skip,
     togglePictureInPicture,
     vodPlayback,
   } = usePlayerBridge({
@@ -250,6 +260,7 @@ export const StreamPlayer = memo(function StreamPlayer({
     channel,
     clip,
     contentKind,
+    controlsVisibleRef,
     deferOverlayUntilUserUnmute,
     enhancedStabilityEnabled: enhancedVideoStability,
     forceRefresh: remountEmbedWebView,
@@ -276,36 +287,23 @@ export const StreamPlayer = memo(function StreamPlayer({
     [],
   );
 
-  const vodPlaybackRef = useSyncRef(vodPlayback);
-
-  const skipBy = useCallback(
-    (deltaSeconds: number) => {
-      const playback = vodPlaybackRef.current;
-
-      if (playback) {
-        seekTo(playback.currentTime + deltaSeconds);
-      }
-    },
-    [seekTo, vodPlaybackRef],
-  );
-
   const handleVideoAreaDoubleTap = useCallback(
     (side: VideoTapSide) => {
-      skipBy(side === 'left' ? -VOD_SKIP_SECONDS : VOD_SKIP_SECONDS);
+      skip(side === 'left' ? 'back' : 'forward');
     },
-    [skipBy],
+    [skip],
   );
 
   const {
     controlsOpacity,
     controlsVisible,
     handlePlayPause,
-    handleTapAreaLayout,
+    handleVideoAreaLayout,
     holdControls,
     revealControls,
     videoTapGesture,
   } = useStreamPlayerControls({
-    onVideoAreaDoubleTap: video ? handleVideoAreaDoubleTap : undefined,
+    onVideoAreaDoubleTap: vodPlayback ? handleVideoAreaDoubleTap : undefined,
     onVideoAreaPress,
     onVideoAreaSwipeDown,
     pause,
@@ -313,12 +311,20 @@ export const StreamPlayer = memo(function StreamPlayer({
     playerIsPaused: playerState.isPaused,
   });
 
+  useLayoutEffect(() => {
+    controlsVisibleRef.current = controlsVisible;
+
+    if (controlsVisible) {
+      flushVodPlayback();
+    }
+  }, [controlsVisible, flushVodPlayback]);
+
   const handleSkip = useCallback(
-    (deltaSeconds: number) => {
-      skipBy(deltaSeconds);
+    (direction: VodSkipDirection) => {
+      skip(direction);
       revealControls();
     },
-    [revealControls, skipBy],
+    [revealControls, skip],
   );
 
   const handlePlaybackRateChange = useCallback(
@@ -329,19 +335,18 @@ export const StreamPlayer = memo(function StreamPlayer({
     [revealControls, setPlaybackRate],
   );
 
-  const vod: VodControls | undefined =
-    video && vodPlayback
-      ? {
-          currentTime: vodPlayback.currentTime,
-          duration: vodPlayback.duration,
-          onPlaybackRateChange: handlePlaybackRateChange,
-          onScrubEnd: revealControls,
-          onScrubStart: holdControls,
-          onSeek: seekTo,
-          onSkip: handleSkip,
-          playbackRate,
-        }
-      : undefined;
+  const vod: VodControls | undefined = vodPlayback
+    ? {
+        currentTime: vodPlayback.currentTime,
+        duration: vodPlayback.duration,
+        onPlaybackRateChange: handlePlaybackRateChange,
+        onScrubEnd: revealControls,
+        onScrubStart: holdControls,
+        onSeek: seekTo,
+        onSkip: handleSkip,
+        playbackRate,
+      }
+    : undefined;
 
   const handleRefresh = useCallback(() => {
     resetPlayerStatus();
@@ -445,7 +450,7 @@ export const StreamPlayer = memo(function StreamPlayer({
         onRefresh={onRefresh ? handleRefresh : undefined}
         onSharePress={onSharePress}
         onSleepTimerPress={onSleepTimerPress}
-        onTapAreaLayout={handleTapAreaLayout}
+        onVideoAreaLayout={handleVideoAreaLayout}
         paused={playerState.isPaused}
         pipActive={pipActive}
         showNativeControls={showNativeControls}

@@ -91,8 +91,6 @@ export function StreamPlayer({
       play: () => undefined,
       isPictureInPicture: () => false,
       releaseMedia: () => undefined,
-      seekTo: () => undefined,
-      setPlaybackRate: () => undefined,
       syncToLive: () => undefined,
     }),
     [],

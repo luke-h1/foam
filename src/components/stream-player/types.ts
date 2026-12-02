@@ -1,8 +1,6 @@
 import type { Ref } from 'react';
 import type { DimensionValue } from 'react-native';
 
-import type { VodPlaybackRate } from './constants';
-
 export interface StreamPlayerRef {
   getPaused: () => boolean;
   pause: () => void;
@@ -13,8 +11,6 @@ export interface StreamPlayerRef {
    * an active AVPlayer wedging the transition.
    */
   releaseMedia: () => void;
-  seekTo: (seconds: number) => void;
-  setPlaybackRate: (rate: VodPlaybackRate) => void;
   syncToLive: () => void;
 }
 

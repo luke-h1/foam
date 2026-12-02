@@ -116,9 +116,10 @@ export const StreamPlayerWebView = memo(function StreamPlayerWebView({
     });
   };
 
-  // RN only honours `pointerEvents` on its own ReactViewGroup. The WebView's
-  // Android wrapper is a plain FrameLayout, so touches reach Twitch's page
-  // through the prop below unless a View above it blocks them.
+  // RN only honours `pointerEvents` on its own ReactViewGroup, and the
+  // WebView's Android wrapper is a plain FrameLayout, so this View gates
+  // touches. On iOS it also keeps WKWebView's gesture recognisers from
+  // delaying the overlay's tap.
   return (
     <View
       pointerEvents={allowsTwitchInteraction ? 'auto' : 'none'}
@@ -143,13 +144,10 @@ export const StreamPlayerWebView = memo(function StreamPlayerWebView({
         mixedContentMode='never'
         nestedScrollEnabled={false}
         overScrollMode='never'
-        // When foam draws its own controls, ignore touches so WKWebView's gesture recognisers
-        // don't delay the overlay's tap.
-        pointerEvents={allowsTwitchInteraction ? 'auto' : 'none'}
         scrollEnabled={allowsTwitchInteraction}
         // Baked into the WKWebView config at creation, so these can't track the
         // live allowsTwitchInteraction. Kept permissive so the content gate's
-        // login form is typeable; pointerEvents='none' keeps playback inert.
+        // login form is typeable; the wrapper's pointerEvents keeps playback inert.
         keyboardDisplayRequiresUserAction={false}
         setBuiltInZoomControls={false}
         setDisplayZoomControls={false}

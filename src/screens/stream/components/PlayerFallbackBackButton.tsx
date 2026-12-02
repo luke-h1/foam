@@ -5,10 +5,6 @@ import { BACK_SYMBOL_NAME } from '@app/components/ui/icon/constants';
 import { SymbolView } from '@app/components/ui/icon/Icon';
 import { theme } from '@app/styles/themes';
 
-/**
- * Persistent back button for Android players, where the overlay does not draw
- * its own. The overlay header leaves room for it on the left.
- */
 export function PlayerFallbackBackButton({ onPress }: { onPress: () => void }) {
   return (
     <Button label='Go back' onPress={onPress} style={styles.button}>

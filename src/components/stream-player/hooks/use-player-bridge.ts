@@ -17,7 +17,11 @@ import { useUnmountCallback } from '@app/hooks/use-unmount-callback';
 import { countMetric } from '@app/lib/sentry';
 import { logger } from '@app/utils/logger';
 
-import type { VodPlaybackRate } from '../constants';
+import {
+  VOD_SKIP_SECONDS,
+  type VodPlaybackRate,
+  type VodSkipDirection,
+} from '../constants';
 import type {
   PlayerState,
   PlayerStatusState,
@@ -42,10 +46,6 @@ interface BridgePlaybackUi {
   status: PlayerStatusState;
 }
 
-/**
- * VOD position, duration and speed, tagged with the source they belong to so
- * a new source reads as empty without an effect to clear it.
- */
 interface VodSession {
   playback: VodPlayback | null;
   playbackRate: VodPlaybackRate;
@@ -66,6 +66,11 @@ interface UsePlayerBridgeOptions extends Pick<
   channel?: string;
   clip?: string;
   contentKind: PlayerContentKind;
+  /**
+   * While false, a VOD progress report stays in a ref instead of state, so a
+   * hidden overlay does not re-render the player once a second.
+   */
+  controlsVisibleRef: RefObject<boolean>;
   deferOverlayUntilUserUnmute: boolean;
   enhancedStabilityEnabled: boolean;
   forceRefresh: () => void;
@@ -89,6 +94,7 @@ export function usePlayerBridge({
   channel,
   clip,
   contentKind,
+  controlsVisibleRef,
   deferOverlayUntilUserUnmute,
   enhancedStabilityEnabled,
   forceRefresh,
@@ -117,11 +123,12 @@ export function usePlayerBridge({
 
   const [vodSession, setVodSession] = useState<VodSession | null>(null);
 
-  const vodPlayback =
-    vodSession?.sourceKey === sourceKey ? vodSession.playback : null;
+  const currentVodSession =
+    vodSession?.sourceKey === sourceKey ? vodSession : null;
 
-  const playbackRate =
-    vodSession?.sourceKey === sourceKey ? vodSession.playbackRate : 1;
+  const vodPlayback = currentVodSession?.playback ?? null;
+  const playbackRate = currentVodSession?.playbackRate ?? 1;
+  const latestVodPlaybackRef = useRef<VodPlayback | null>(null);
 
   const updateVodSession = useCallback(
     (update: (previous: VodSession) => VodSession) => {
@@ -225,6 +232,10 @@ export function usePlayerBridge({
 
     userPausedRef.current = !autoplay;
     setPlaybackUi(INITIAL_BRIDGE_PLAYBACK_UI);
+
+    if (sourceChanged) {
+      latestVodPlaybackRef.current = null;
+    }
   }, [autoplay, playerMountedAtRef, sourceKey, stability, webViewKey]);
 
   const clearTransientPauseResume = useCallback(() => {
@@ -308,9 +319,32 @@ export function usePlayerBridge({
     [injectJS],
   );
 
+  const commitVodPlayback = useCallback(
+    (playback: VodPlayback) => {
+      updateVodSession(current => ({ ...current, playback }));
+    },
+    [updateVodSession],
+  );
+
+  const flushVodPlayback = useCallback(() => {
+    const latest = latestVodPlaybackRef.current;
+
+    if (latest) {
+      commitVodPlayback(latest);
+    }
+  }, [commitVodPlayback]);
+
   const seekTo = useCallback(
     (seconds: number) => {
-      const target = Math.max(0, seconds);
+      const targetSeconds = Math.max(0, seconds);
+      const latest = latestVodPlaybackRef.current;
+
+      if (latest) {
+        latestVodPlaybackRef.current = {
+          ...latest,
+          currentTime: Math.min(targetSeconds, latest.duration),
+        };
+      }
 
       updateVodSession(current =>
         current.playback
@@ -318,15 +352,40 @@ export function usePlayerBridge({
               ...current,
               playback: {
                 ...current.playback,
-                currentTime: Math.min(target, current.playback.duration),
+                currentTime: Math.min(targetSeconds, current.playback.duration),
               },
             }
           : current,
       );
 
-      injectJS(`if (window.__foamSeekTo) { window.__foamSeekTo(${target}); }`);
+      injectJS(
+        `if (window.__foamSeekTo) { window.__foamSeekTo(${targetSeconds}); }`,
+      );
     },
     [injectJS, updateVodSession],
+  );
+
+  const skip = useCallback(
+    (direction: VodSkipDirection) => {
+      const playback = latestVodPlaybackRef.current;
+
+      if (playback) {
+        seekTo(
+          playback.currentTime +
+            (direction === 'back' ? -VOD_SKIP_SECONDS : VOD_SKIP_SECONDS),
+        );
+      }
+    },
+    [seekTo],
+  );
+
+  const injectPlaybackRate = useCallback(
+    (rate: VodPlaybackRate) => {
+      injectJS(
+        `if (window.__foamSetPlaybackRate) { window.__foamSetPlaybackRate(${rate}); }`,
+      );
+    },
+    [injectJS],
   );
 
   const setPlaybackRate = useCallback(
@@ -337,11 +396,9 @@ export function usePlayerBridge({
           : { ...current, playbackRate: rate },
       );
 
-      injectJS(
-        `if (window.__foamSetPlaybackRate) { window.__foamSetPlaybackRate(${rate}); }`,
-      );
+      injectPlaybackRate(rate);
     },
-    [injectJS, updateVodSession],
+    [injectPlaybackRate, updateVodSession],
   );
 
   const togglePictureInPicture = useCallback(() => {
@@ -368,20 +425,10 @@ export function usePlayerBridge({
             'var v = document.querySelector("video"); if (v) { try { v.pause(); v.removeAttribute("src"); v.load(); } catch(e){} }',
         );
       },
-      seekTo,
-      setPlaybackRate,
       syncToLive: () =>
         injectJS('window.__foamSyncToLive && window.__foamSyncToLive();'),
     }),
-    [
-      clearTransientPauseResume,
-      injectJS,
-      pause,
-      play,
-      playerStateRef,
-      seekTo,
-      setPlaybackRate,
-    ],
+    [clearTransientPauseResume, injectJS, pause, play, playerStateRef],
   );
 
   const executeBridgeAction = (action: PlayerBridgeAction) => {
@@ -461,25 +508,31 @@ export function usePlayerBridge({
           ...prev,
           status: { isReady: true, isBuffering: false },
         }));
-        break;
-      case 'setVodPlayback':
-        updateVodSession(current => {
-          const previous = current.playback;
 
-          return previous &&
-            Math.floor(previous.currentTime) ===
-              Math.floor(action.currentTime) &&
-            previous.duration === action.duration
-            ? current
-            : {
-                ...current,
-                playback: {
-                  currentTime: action.currentTime,
-                  duration: action.duration,
-                },
-              };
-        });
+        // A remounted WebView starts its page at 1x again.
+        if (playbackRate !== 1) {
+          injectPlaybackRate(playbackRate);
+        }
+
         break;
+      case 'setVodPlayback': {
+        const playback = {
+          currentTime: action.currentTime,
+          duration: action.duration,
+        };
+
+        latestVodPlaybackRef.current = playback;
+
+        if (
+          controlsVisibleRef.current ||
+          !vodPlayback ||
+          vodPlayback.duration !== playback.duration
+        ) {
+          commitVodPlayback(playback);
+        }
+
+        break;
+      }
       case 'showPipUnavailableToast':
         toast.error('Picture in Picture is not available for this stream');
         break;
@@ -539,6 +592,7 @@ export function usePlayerBridge({
     noteWebViewLoadFailed: telemetry.noteLoadFailed,
     noteWebViewPlaybackStarted: () =>
       telemetry.notePlaybackStarted('webview_loaded'),
+    flushVodPlayback,
     overlayUnlocked: playbackUi.overlayUnlocked,
     pause,
     pipActive: playbackUi.pipActive,
@@ -550,6 +604,7 @@ export function usePlayerBridge({
     seekTo,
     setMuted: applyMuted,
     setPlaybackRate,
+    skip,
     togglePictureInPicture,
     vodPlayback,
   };

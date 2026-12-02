@@ -16,10 +16,6 @@ const PLAY_PAUSE_THROTTLE_MS = 500;
 const CONTROLS_AUTO_HIDE_MS = 5000;
 const CONTROLS_FADE = { duration: 140 } as const;
 
-/**
- * Module-level factory so the worklets are not render-scope closures, which
- * React Compiler would refuse to optimize as an impure render call.
- */
 export type VideoTapSide = 'left' | 'right';
 
 interface CreateVideoTapGestureOptions {
@@ -32,16 +28,20 @@ interface CreateVideoTapGestureOptions {
     side: VideoTapSide,
   ) => void;
   hasSwipeDown: boolean;
-  tapAreaWidth: SharedValue<number>;
+  videoAreaWidth: SharedValue<number>;
 }
 
+/**
+ * Module-level factory so the worklets are not render-scope closures, which
+ * React Compiler would refuse to optimize as an impure render call.
+ */
 function createVideoTapGesture({
   controlsOpacity,
   controlsTarget,
   handleSwipeDown,
   handleTapSettled,
   hasSwipeDown,
-  tapAreaWidth,
+  videoAreaWidth,
 }: CreateVideoTapGestureOptions) {
   const tap = Gesture.Tap()
     .numberOfTaps(1)
@@ -52,7 +52,7 @@ function createVideoTapGesture({
 
       const nextShown = controlsTarget.get() > 0.5 ? 0 : 1;
       const side: VideoTapSide =
-        event.x < tapAreaWidth.get() / 2 ? 'left' : 'right';
+        event.x < videoAreaWidth.get() / 2 ? 'left' : 'right';
 
       controlsTarget.set(nextShown);
       controlsOpacity.set(withTiming(nextShown, CONTROLS_FADE));
@@ -93,7 +93,7 @@ export function useStreamPlayerControls({
   playerIsPaused,
 }: UseStreamPlayerControlsOptions) {
   const controlsOpacity = useSharedValue(0);
-  const tapAreaWidth = useSharedValue(0);
+  const videoAreaWidth = useSharedValue(0);
 
   const controlsTarget = useSharedValue(0);
   const [controlsVisible, setControlsVisible] = useState(false);
@@ -124,21 +124,21 @@ export function useStreamPlayerControls({
     setControlsVisible(false);
   }, [clearAutoHide, controlsOpacity, controlsTarget]);
 
-  const showControls = useCallback(() => {
+  const fadeInControls = useCallback(() => {
     controlsTarget.set(1);
     controlsOpacity.set(withTiming(1, CONTROLS_FADE));
     setControlsVisible(true);
   }, [controlsOpacity, controlsTarget]);
 
   const revealControls = useCallback(() => {
-    showControls();
+    fadeInControls();
     armAutoHide();
-  }, [armAutoHide, showControls]);
+  }, [armAutoHide, fadeInControls]);
 
   const holdControls = useCallback(() => {
-    showControls();
+    fadeInControls();
     clearAutoHide();
-  }, [clearAutoHide, showControls]);
+  }, [clearAutoHide, fadeInControls]);
 
   useUnmountCallback(clearAutoHide);
 
@@ -202,7 +202,7 @@ export function useStreamPlayerControls({
         handleSwipeDown,
         handleTapSettled,
         hasSwipeDown: onVideoAreaSwipeDown !== undefined,
-        tapAreaWidth,
+        videoAreaWidth,
       }),
     [
       controlsOpacity,
@@ -210,15 +210,15 @@ export function useStreamPlayerControls({
       handleSwipeDown,
       handleTapSettled,
       onVideoAreaSwipeDown,
-      tapAreaWidth,
+      videoAreaWidth,
     ],
   );
 
-  const handleTapAreaLayout = useCallback(
+  const handleVideoAreaLayout = useCallback(
     (event: LayoutChangeEvent) => {
-      tapAreaWidth.set(event.nativeEvent.layout.width);
+      videoAreaWidth.set(event.nativeEvent.layout.width);
     },
-    [tapAreaWidth],
+    [videoAreaWidth],
   );
 
   const lastPlayPauseAtRef = useRef(0);
@@ -246,7 +246,7 @@ export function useStreamPlayerControls({
     controlsOpacity,
     controlsVisible,
     handlePlayPause,
-    handleTapAreaLayout,
+    handleVideoAreaLayout,
     holdControls,
     revealControls,
     videoTapGesture,
