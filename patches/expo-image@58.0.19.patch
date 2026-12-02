@@ -1,5 +1,5 @@
 diff --git a/android/src/main/java/expo/modules/image/ExpoImageModule.kt b/android/src/main/java/expo/modules/image/ExpoImageModule.kt
-index e097d5b74157be5b9995bb9c545e553c62157804..23f97eb8f0f60947993651e46f53d796bd0c6803 100644
+index e097d5b..23f97eb 100644
 --- a/android/src/main/java/expo/modules/image/ExpoImageModule.kt
 +++ b/android/src/main/java/expo/modules/image/ExpoImageModule.kt
 @@ -93,6 +93,7 @@ class ExpoImageModule : Module() {
@@ -22,7 +22,7 @@ index e097d5b74157be5b9995bb9c545e553c62157804..23f97eb8f0f60947993651e46f53d796
        val activity = appContext.currentActivity ?: return@AsyncFunction false
        activity.let {
 diff --git a/android/src/main/java/expo/modules/image/ExpoImageViewWrapper.kt b/android/src/main/java/expo/modules/image/ExpoImageViewWrapper.kt
-index e0689c97e05316b83fdf2f1b1b190dd07f899daa..0e766d058b6802a2fa1044b57d21819dbe3c85c6 100644
+index e0689c9..0e766d0 100644
 --- a/android/src/main/java/expo/modules/image/ExpoImageViewWrapper.kt
 +++ b/android/src/main/java/expo/modules/image/ExpoImageViewWrapper.kt
 @@ -9,6 +9,9 @@ import android.graphics.drawable.Animatable
@@ -288,7 +288,7 @@ index e0689c97e05316b83fdf2f1b1b190dd07f899daa..0e766d058b6802a2fa1044b57d21819d
 +  }
 +}
 diff --git a/android/src/main/java/expo/modules/image/GlideExtensions.kt b/android/src/main/java/expo/modules/image/GlideExtensions.kt
-index eb678bca922d5e476e97b1bc559130b939d1dfae..97fff7f26cd087df8c61999d6f23f288e017e2f9 100644
+index eb678bc..97fff7f 100644
 --- a/android/src/main/java/expo/modules/image/GlideExtensions.kt
 +++ b/android/src/main/java/expo/modules/image/GlideExtensions.kt
 @@ -1,7 +1,26 @@
@@ -426,7 +426,7 @@ index eb678bca922d5e476e97b1bc559130b939d1dfae..97fff7f26cd087df8c61999d6f23f288
 +  return false
 +}
 diff --git a/android/src/main/java/expo/modules/image/ImageLoadTask.kt b/android/src/main/java/expo/modules/image/ImageLoadTask.kt
-index 8274fb6c6223e304448ef5ea610d4426682ba69f..deec620819827829bddf13020ea1516426f1c302 100644
+index 8274fb6..deec620 100644
 --- a/android/src/main/java/expo/modules/image/ImageLoadTask.kt
 +++ b/android/src/main/java/expo/modules/image/ImageLoadTask.kt
 @@ -30,6 +30,7 @@ open class ImageLoadTask(
@@ -438,7 +438,7 @@ index 8274fb6c6223e304448ef5ea610d4426682ba69f..deec620819827829bddf13020ea15164
            .customize(`when` = options.maxWidth <= 0 && options.maxHeight <= 0) {
              downsample(SafeDownsampleStrategy(DecodeFormat.ARGB_8888))
 diff --git a/ios/AnimatedImage.swift b/ios/AnimatedImage.swift
-index 350c9e4d90680baf8370e49b3529f6e45781244e..2fedf13088fd7aadb851717710e9fb1acd630b13 100644
+index 350c9e4..2fedf13 100644
 --- a/ios/AnimatedImage.swift
 +++ b/ios/AnimatedImage.swift
 @@ -8,16 +8,68 @@ internal import SDWebImage
@@ -515,7 +515,7 @@ index 350c9e4d90680baf8370e49b3529f6e45781244e..2fedf13088fd7aadb851717710e9fb1a
  
    // MARK: - SDAnimatedImage
 diff --git a/ios/Coders/WebPCoder.swift b/ios/Coders/WebPCoder.swift
-index 785effb851802a339f159fb1189b092b84a949b7..804672e98c2bf367a7dd1ebfeedc0b1085d1681f 100644
+index 785effb..804672e 100644
 --- a/ios/Coders/WebPCoder.swift
 +++ b/ios/Coders/WebPCoder.swift
 @@ -40,6 +40,16 @@ internal final class WebPCoder: NSObject, SDAnimatedImageCoder {
@@ -536,7 +536,7 @@ index 785effb851802a339f159fb1189b092b84a949b7..804672e98c2bf367a7dd1ebfeedc0b10
    }
  
 diff --git a/ios/Image.swift b/ios/Image.swift
-index 5c92efa2ec1ca32fc4c49b0e30f3f809259508f3..2c2dd898a9b5721ac16738640a06d80ebf259190 100644
+index 5c92efa..2c2dd89 100644
 --- a/ios/Image.swift
 +++ b/ios/Image.swift
 @@ -8,6 +8,9 @@ internal final class Image: SharedRef<UIImage> {
@@ -550,7 +550,7 @@ index 5c92efa2ec1ca32fc4c49b0e30f3f809259508f3..2c2dd898a9b5721ac16738640a06d80e
    }
  
 diff --git a/ios/ImageLoader.swift b/ios/ImageLoader.swift
-index a89f1b572837b2d39875cedf106a01fca01c6b33..1af4f1d86c9993e86f9824939c4080693158372e 100644
+index a89f1b5..1af4f1d 100644
 --- a/ios/ImageLoader.swift
 +++ b/ios/ImageLoader.swift
 @@ -26,7 +26,10 @@ internal final class ImageLoader {
@@ -566,7 +566,7 @@ index a89f1b572837b2d39875cedf106a01fca01c6b33..1af4f1d86c9993e86f9824939c408069
      if let maxSize = options.getMaxSize() {
        // Note that setting the thumbnail size rasterizes vector images into a bitmap.
 diff --git a/ios/ImageModule.swift b/ios/ImageModule.swift
-index c480af35f737fcfbea1b77cd40a9ff348db15821..cfe91f72c25aef42ba5d00e0669082df62da27a1 100644
+index c480af3..cfe91f7 100644
 --- a/ios/ImageModule.swift
 +++ b/ios/ImageModule.swift
 @@ -37,6 +37,11 @@ public final class ImageModule: Module {
@@ -623,7 +623,7 @@ index c480af35f737fcfbea1b77cd40a9ff348db15821..cfe91f72c25aef42ba5d00e0669082df
        var context = SDWebImageContext()
        let sdCacheType = cachePolicy.toSdCacheType().rawValue
 diff --git a/ios/ImageView.swift b/ios/ImageView.swift
-index 23bc920731a129090d9b451c0e1005aac8f0ae89..a651f5f4005413e4566ffa51825452f09fc76e87 100644
+index 23bc920..530978d 100644
 --- a/ios/ImageView.swift
 +++ b/ios/ImageView.swift
 @@ -107,13 +107,29 @@ public final class ImageView: ExpoView {
@@ -699,7 +699,7 @@ index 23bc920731a129090d9b451c0e1005aac8f0ae89..a651f5f4005413e4566ffa51825452f0
  
      // Remove any existing symbol effects before setting new image
      if #available(iOS 17.0, tvOS 17.0, *) {
-@@ -794,6 +832,118 @@ public final class ImageView: ExpoView {
+@@ -794,6 +832,120 @@ public final class ImageView: ExpoView {
  #endif
    }
  
@@ -756,12 +756,14 @@ index 23bc920731a129090d9b451c0e1005aac8f0ae89..a651f5f4005413e4566ffa51825452f0
 +      return
 +    }
 +    if !SharedAnimationDriver.shared.register(self, image: sharedAnimationImage) {
-+      // The driver has no room to hold this image's frames, so it stays on its
-+      // own player rather than paying a decode per seek. `leaveSharedAnimation`
-+      // only restarts that player when `autoplay` is on, but this can also run
-+      // for an explicit JS `startAnimating()` call - honour the start either way.
-+      leaveSharedAnimation()
-+      if !autoplay {
++      // The driver has no room to hold this image's frames. A player of its own
++      // would decode every frame per view, so the view keeps the frame it shows
++      // and the driver retries it once room frees. An explicit JS
++      // `startAnimating()` call still gets a player.
++      if autoplay {
++        SharedAnimationDriver.shared.wait(self)
++      } else {
++        leaveSharedAnimation()
 +        sdImageView.startAnimating()
 +      }
 +    }
@@ -818,12 +820,12 @@ index 23bc920731a129090d9b451c0e1005aac8f0ae89..a651f5f4005413e4566ffa51825452f0
    // MARK: - Symbol Effects
  
    @available(iOS 17.0, tvOS 17.0, *)
-diff --git a/node_modules/expo-image/ios/SharedAnimationDriver.swift b/ios/SharedAnimationDriver.swift
+diff --git a/ios/SharedAnimationDriver.swift b/ios/SharedAnimationDriver.swift
 new file mode 100644
-index 0000000000000000000000000000000000000000..18578e7842dcc48cbfe7bb3e56986a4c85d59af5
+index 0000000..9390b3b
 --- /dev/null
 +++ b/ios/SharedAnimationDriver.swift
-@@ -0,0 +1,530 @@
+@@ -0,0 +1,580 @@
 +// Copyright 2022-present 650 Industries. All rights reserved.
 +
 +internal import SDWebImage
@@ -966,6 +968,13 @@ index 0000000000000000000000000000000000000000..18578e7842dcc48cbfe7bb3e56986a4c
 +  private static let maxPreloadBytesTotal = 96 * 1024 * 1024
 +
 +  /**
++   An image that left the screen this recently keeps its frames. In a busy chat
++   the same emote scrolls back within seconds, and evicting it on demand meant
++   decoding every frame again each time: 92% of fills were refills.
++   */
++  private static let evictionGraceSeconds: CFTimeInterval = 3
++
++  /**
 +   Bookkeeping for one animated image whose frames are held decoded.
 +   */
 +  private final class Preload {
@@ -1012,6 +1021,15 @@ index 0000000000000000000000000000000000000000..18578e7842dcc48cbfe7bb3e56986a4c
 +
 +  private let epoch = CACurrentMediaTime()
 +  private var displayLink: CADisplayLink?
++
++  /**
++   Views the budget could not admit. They keep the frame they show and are
++   retried once a second, so a refused emote animates once room frees instead
++   of decoding on a player of its own.
++   */
++  private let waiting = NSHashTable<ImageView>.weakObjects()
++  private var ticksSinceRetry = 0
++  private static let retryEveryTicks = 30
 +  private let views = NSHashTable<ImageView>.weakObjects()
 +  private var preloads = [ObjectIdentifier: Preload]()
 +  private var nextPreloadToken: UInt64 = 0
@@ -1109,14 +1127,37 @@ index 0000000000000000000000000000000000000000..18578e7842dcc48cbfe7bb3e56986a4c
 +    guard isEnabled, retainPreload(of: image) else {
 +      return false
 +    }
++    waiting.remove(view)
 +    views.add(view)
 +    startDisplayLinkIfNeeded()
 +    return true
 +  }
 +
++  /**
++   Keeps `view` on its current frame until the budget can admit its image.
++   */
++  func wait(_ view: ImageView) {
++    guard isEnabled else {
++      return
++    }
++    waiting.add(view)
++    startDisplayLinkIfNeeded()
++  }
++
 +  func unregister(_ view: ImageView) {
 +    views.remove(view)
++    waiting.remove(view)
 +    stopDisplayLinkIfIdle()
++  }
++
++  private func retryWaiting() {
++    for view in waiting.allObjects {
++      guard view.window != nil, !view.isHidden, view.alpha > 0,
++        let image = view.sharedAnimationImage else {
++        continue
++      }
++      _ = register(view, image: image)
++    }
 +  }
 +
 +  /**
@@ -1148,7 +1189,7 @@ index 0000000000000000000000000000000000000000..18578e7842dcc48cbfe7bb3e56986a4c
 +  }
 +
 +  private func stopDisplayLinkIfIdle() {
-+    guard views.allObjects.isEmpty else {
++    guard views.allObjects.isEmpty, waiting.allObjects.isEmpty else {
 +      return
 +    }
 +    displayLink?.invalidate()
@@ -1157,16 +1198,25 @@ index 0000000000000000000000000000000000000000..18578e7842dcc48cbfe7bb3e56986a4c
 +
 +  @objc
 +  private func step() {
++    ticksSinceRetry += 1
++    if ticksSinceRetry >= Self.retryEveryTicks {
++      ticksSinceRetry = 0
++      retryWaiting()
++    }
++
 +    let elapsed = CACurrentMediaTime() - epoch
 +    let registered = views.allObjects
 +
 +    if registered.isEmpty {
-+      displayLink?.invalidate()
-+      displayLink = nil
++      if waiting.allObjects.isEmpty {
++        displayLink?.invalidate()
++        displayLink = nil
++      }
 +      return
 +    }
 +
 +    var scheduled = Set<ObjectIdentifier>()
++    let now = CACurrentMediaTime()
 +
 +    for view in registered {
 +      guard view.window != nil, !view.isHidden, view.alpha > 0 else {
@@ -1175,6 +1225,7 @@ index 0000000000000000000000000000000000000000..18578e7842dcc48cbfe7bb3e56986a4c
 +
 +      if let image = view.sharedAnimationImage as? AnimatedImage,
 +        scheduled.insert(ObjectIdentifier(image)).inserted {
++        preloads[ObjectIdentifier(image)]?.lastUsed = now
 +        scheduleAhead(image)
 +      }
 +    }
@@ -1314,8 +1365,9 @@ index 0000000000000000000000000000000000000000..18578e7842dcc48cbfe7bb3e56986a4c
 +    }
 +
 +    let inUse = Set(views.allObjects.compactMap { $0.sharedAnimationImage.map(ObjectIdentifier.init) })
++    let now = CACurrentMediaTime()
 +    let evictable = preloads
-+      .filter { !inUse.contains($0.key) }
++      .filter { !inUse.contains($0.key) && now - $0.value.lastUsed >= Self.evictionGraceSeconds }
 +      .sorted { $0.value.lastUsed < $1.value.lastUsed }
 +
 +    for (key, preload) in evictable {
