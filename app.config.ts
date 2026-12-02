@@ -405,6 +405,7 @@ const config: ExpoConfig = {
       },
     ],
     '@bacons/apple-colors',
+    './src/plugins/with-android-keep-apple-colors.js',
     'react-native-legal',
     'react-native-edge-to-edge',
     [
