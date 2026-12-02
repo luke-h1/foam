@@ -117,7 +117,15 @@ The React Native side is `src/screens/dev-tools/NitroBenchScreen.tsx`. It
 renders the production `ChatList` and `ChatRowItem` with timestamps on,
 animations on and no paints, over the same fixture. Open it with
 `foam://dev-tools/nitro-bench?auto=1` in a development, internal or e2e
-build. Results post to the bench server.
+build. Results post to the bench server. Add `&emotes=static` to turn emote
+animation off and `&list=nitro` for the Nitro hybrid view list.
+
+A physical device cannot reach the Mac on `localhost`. Add
+`&server=http%3A%2F%2F<mac-lan-ip>%3A4567` to the link. The screen moves the
+fixture's asset URLs and the result posts to that origin. The server listens
+on all interfaces. Each result records the device model and iOS version, and
+`bun bench/report.ts --device=<text>` keeps only the runs whose device label
+contains that text.
 
 Run:
 
@@ -126,8 +134,14 @@ cd ../FoamNitro && bun bench/server.ts            # assets and results
 bun bench/set-layout-engine.ts starlight           # or yoga, then prepare
 bun run nitro-ui prepare
 bun run ios --device <simulator-udid> --release    # Nitro UI, runs on launch
-bun bench/report.ts                                # markdown comparison
+bun bench/report.ts --device=simulator             # markdown comparison
 ```
+
+On a physical iPhone, build the development variant in Release for
+`generic/platform=iOS` with `xcodebuild`, install it with
+`xcrun devicectl device install app`, and open the link with
+`xcrun devicectl device process launch --payload-url <link> foam-tv-dev`.
+The phone must be unlocked.
 
 ## Results
 
@@ -280,6 +294,63 @@ next step is the one the pipeline assessment names: a dev switch in the real
 chat screen, on a physical device, with notices and replies added to the
 descriptor before trusting the gap.
 
+## Results on a physical iPhone 17 Pro
+
+Release build of the development variant on an iPhone 17 Pro (iPhone18,1),
+iOS 27.2.1, over Wi-Fi to the bench server on the Mac. Screen on, nothing
+else running. Each variant ran twice. The two runs agree on every presented
+frame median within 2 ms, except burst-20 on the hybrid list (36.8 and 41.5
+ms). The table shows the second run. Messages per second are the same on
+every run (59 and 191), so all three lists got the same load.
+
+| scenario    | metric                        | Nitro hybrid list | Legend List static | Legend List animated |
+| ----------- | ----------------------------- | ----------------: | -----------------: | -------------------: |
+| append-1    | presented frame, median ms    |              25.3 |               42.1 |                 42.0 |
+| burst-20    | presented frame, median ms    |              41.5 |               92.7 |                 94.1 |
+| mount-150   | presented frame, median ms    |              32.6 |              130.1 |                129.9 |
+| stream 60/s | presented frame, median ms    |              33.4 |               50.4 |                 50.3 |
+| stream 60/s | main thread fps / long frames |          59.8 / 3 |          59.8 / 18 |            60.0 / 21 |
+| raid 191/s  | presented frame, median ms    |              33.9 |               50.5 |                 50.7 |
+| raid 191/s  | main thread fps / long frames |         58.6 / 41 |          58.8 / 44 |            59.4 / 27 |
+
+Native mount medians, update to the main thread applying the marker row:
+
+| scenario  | Nitro hybrid list | Legend List static | Legend List animated |
+| --------- | ----------------: | -----------------: | -------------------: |
+| append-1  |              10.1 |               24.0 |                 23.8 |
+| burst-20  |              17.3 |               55.5 |                 56.9 |
+| mount-150 |              11.9 |              110.7 |                110.1 |
+| raid      |              14.7 |               19.3 |                 19.5 |
+
+### Device against the simulator
+
+- The order is the same. The hybrid list presents every scenario sooner than
+  the Legend List. On the device the gap is larger: 17 ms on one appended
+  row, 51 ms on a 20 row burst and 97 ms on a 150 row mount. On the
+  simulator, append-1 was a draw (16.7 against 16.4 ms).
+- Everything is slower on the phone. Native mount takes 1.3 to 3.4 times as
+  long as on the Mac, and the presented frame median is 9 to 64 ms later.
+  The hybrid list no longer reaches the screen in one refresh. It takes 25
+  to 42 ms, against 42 to 130 ms for the Legend List.
+- Emote animation makes no difference to latency on the device. Static and
+  animated Legend List runs agree within 2 ms.
+- The raid result does not hold. On the simulator the hybrid list ran the
+  raid at 59.9 fps with no long frames. On the phone it has 36 and 41 long
+  frames, the same as the static Legend List (40 and 44). The animated
+  Legend List had fewer (25 and 27). The prototype sends the whole 150 row
+  window through Nitro's prop parser on every update, so its JS commit is
+  5.9 ms per raid update against 2.4 ms for the Legend List.
+- In the 60 message per second stream the hybrid list is smoother on the
+  phone (3 long frames against 18 to 21). On the simulator it was the other
+  way (10 against 5).
+
+Read the long frame counts on the device with care. The probe's display link
+asks for no frame rate, so ProMotion is free to change it. The longest
+intervals on the phone are 20.8, 25 and 41.7 ms, which are the 48, 40 and 24
+Hz refresh steps. A long frame on the device can be a lower refresh rate as
+well as a missed frame. The presented frame uses the display link's target
+time, so a lower refresh rate also delays it.
+
 ## How the Nitro hybrid view sits in the Expo app
 
 This section records what the prototype in `modules/nitro-chat-list` does
@@ -413,6 +484,9 @@ lacks are added. The port stays in `../FoamNitro` as a reference.
 
 The better lead is inside the Expo app. A Nitro hybrid view list, with the
 pipeline, store and chrome untouched in TypeScript, presents every update in
-one refresh and holds the raid at 60 fps on the simulator. Re-run both on a
-physical device with a frame trace, and grow the descriptor to cover notices
-and replies, before acting on either direction.
+one refresh and holds the raid at 60 fps on the simulator. On an iPhone 17
+Pro it still presents every update 17 to 97 ms sooner than the Legend List,
+but it drops as many frames in the raid. The next steps are a fixed display
+link rate in the probe, a frame trace of the raid on the phone, a smaller
+prop update than the whole window, and notices and replies in the
+descriptor.
