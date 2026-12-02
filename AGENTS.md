@@ -51,6 +51,8 @@ The PR workflows can be run here rather than waiting on a runner.
 - `bun run ci:local <job>...` - only the named jobs, for iterating on one failure. Jobs are `oxfmt`, `ast-grep`, `ts`, `docs`, `variants`, `lint`, `test`, `native`, `commitlint`, `changeset` (the changeset status check against `origin/main`), `doctor`, `zizmor`.
 - `bun run signoff` - runs the full suite and, if it is green, posts a `signoff` commit status via [gh-signoff](https://github.com/basecamp/gh-signoff). Push first: `gh signoff` refuses unless HEAD is contained in `@{push}`.
 
+`bun run review` - runs the cleanup passes (untangle, ponytail, prune-tests, refactor-tests, deslop, self-documented-code, no-comments, humanizer) on this branch's diff, then a review panel of two reviewers and a performance reviewer in a throwaway worktree, and prints the coordinator's report. `--review-only` skips the cleanup passes, `--fast` runs them on Sonnet, `--skip=deslop,humanizer` drops named passes. The passes edit the working tree, so commit first and read the diff after.
+
 `signoff` is **not** a required check - merges still gate on the GitHub workflows - so it records that the suite passed locally rather than unlocking anything. `gh signoff install` would make it required. It deliberately takes no job filter, because the status asserts that every check passed. If a job fails for a reason the change did not cause, fix it or say so explicitly; do not sign off around it.
 
 Each job writes its full output to a log in `.ci-local/`. The summary prints the failing lines and the log path, so read the log instead of re-running the job. The `native` job passes ktlint only the tracked Kotlin files. Read the comment above it in `scripts/ci-local.sh` before you change that.

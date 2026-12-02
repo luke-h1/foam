@@ -79,6 +79,7 @@
     "prepare": "husky",
     "release:github": "./scripts/release-github.sh",
     "release:notes": "bun scripts/release-notes.ts",
+    "review": "./scripts/review.sh",
     "signoff": "./scripts/signoff.sh",
     "start": "EXPO_PUBLIC_APP_VARIANT=development expo start --dev-client",
     "start:atlas": "EXPO_UNSTABLE_ATLAS=true EXPO_PUBLIC_APP_VARIANT=development expo start --dev-client",
