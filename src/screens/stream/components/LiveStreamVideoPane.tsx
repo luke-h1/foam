@@ -80,6 +80,7 @@ export function LiveStreamVideoPane({
           {...{
             ref: playerRef,
             channel: resolvedChannelLogin,
+            isLandscape,
             showOverlayControls: true,
             onBackPress: showsOwnBackButton ? onBackPress : undefined,
             onPlay: onPlayerLoaded,

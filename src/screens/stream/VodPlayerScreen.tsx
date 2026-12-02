@@ -96,6 +96,7 @@ export function VodPlayerScreen({ id }: VodPlayerScreenProps) {
           muted={false}
           height='100%'
           width='100%'
+          isLandscape={isLandscape}
           showOverlayControls
           onBackPress={isAndroid ? undefined : goBack}
           onSleepTimerPress={handleSleepTimerPress}

@@ -44,6 +44,7 @@ export interface VodControls extends VodScrubberProps {
 }
 
 interface ControlsOverlayProps {
+  isLandscape?: boolean;
   isVisible: boolean;
   muted?: boolean;
   opacity: SharedValue<number>;
@@ -312,6 +313,7 @@ function CenterControls({
 }
 
 export function ControlsOverlay({
+  isLandscape,
   isVisible,
   muted,
   opacity,
@@ -330,7 +332,9 @@ export function ControlsOverlay({
   vod,
 }: ControlsOverlayProps) {
   const { bottomOffset, headerTopOffset, horizontalInsetStyle, isPortrait } =
-    useOverlayLayout();
+    useOverlayLayout(isLandscape);
+
+  const scrubberBesideActions = isPortrait;
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: opacity.get(),
@@ -388,7 +392,7 @@ export function ControlsOverlay({
           { paddingBottom: bottomOffset },
         ]}
       >
-        {vod ? <VodScrubber {...vod} /> : null}
+        {vod && !scrubberBesideActions ? <VodScrubber {...vod} /> : null}
 
         <View
           pointerEvents='box-none'
@@ -405,7 +409,13 @@ export function ControlsOverlay({
             />
           )}
 
-          <View style={styles.spacer} />
+          {vod && scrubberBesideActions ? (
+            <View style={styles.spacer}>
+              <VodScrubber {...vod} />
+            </View>
+          ) : (
+            <View style={styles.spacer} />
+          )}
           <PlayerActionButtons
             handleSecondaryAction={handleSecondaryAction}
             muted={muted}

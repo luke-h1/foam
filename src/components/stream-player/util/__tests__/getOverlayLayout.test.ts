@@ -77,6 +77,28 @@ describe('getOverlayLayout', () => {
     ).toEqual(NOTCH_LANDSCAPE_LAYOUT);
   });
 
+  test('a landscape screen whose window still reports portrait', () => {
+    expect(
+      getOverlayLayout({
+        insets: NOTCH_INSETS,
+        isLandscape: true,
+        windowHeight: 852,
+        windowWidth: 393,
+      }),
+    ).toEqual(NOTCH_LANDSCAPE_LAYOUT);
+  });
+
+  test('a portrait screen whose window still reports landscape', () => {
+    expect(
+      getOverlayLayout({
+        insets: NOTCH_INSETS,
+        isLandscape: false,
+        windowHeight: 393,
+        windowWidth: 852,
+      }),
+    ).toEqual(PORTRAIT_LAYOUT);
+  });
+
   test('a landscape window with no insets', () => {
     expect(
       getOverlayLayout({

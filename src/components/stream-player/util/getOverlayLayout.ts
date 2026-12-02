@@ -4,16 +4,23 @@ import { theme } from '@app/styles/themes';
 
 interface GetOverlayLayoutOptions {
   insets: EdgeInsets;
+  /**
+   * The orientation the screen laid out for. Window dimensions can lag a
+   * rotation, so a screen that resolved them wins over the raw window size.
+   */
+  isLandscape?: boolean;
   windowHeight: number;
   windowWidth: number;
 }
 
 export function getOverlayLayout({
   insets,
+  isLandscape,
   windowHeight,
   windowWidth,
 }: GetOverlayLayoutOptions) {
-  const isPortrait = windowHeight >= windowWidth;
+  const isPortrait =
+    isLandscape === undefined ? windowHeight >= windowWidth : !isLandscape;
   const edgePadding = isPortrait ? theme.space12 : theme.space20;
 
   return {

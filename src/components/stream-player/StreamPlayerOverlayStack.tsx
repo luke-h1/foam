@@ -10,6 +10,7 @@ interface StreamPlayerOverlayStackProps {
   clip: string | undefined;
   controlsOpacity: ComponentProps<typeof ControlsOverlay>['opacity'];
   controlsVisible: boolean;
+  isLandscape: boolean | undefined;
   lastHttpError: { statusCode: number; url: string } | null;
   muted: boolean;
   onBackPress: ComponentProps<typeof ControlsOverlay>['onBackPress'];
@@ -40,6 +41,7 @@ export function StreamPlayerOverlayStack({
   clip,
   controlsOpacity,
   controlsVisible,
+  isLandscape,
   lastHttpError,
   muted,
   onBackPress,
@@ -71,7 +73,10 @@ export function StreamPlayerOverlayStack({
       )}
 
       {showStandaloneBackButton && onBackPress && (
-        <StandaloneOverlayBackButton onPress={onBackPress} />
+        <StandaloneOverlayBackButton
+          isLandscape={isLandscape}
+          onPress={onBackPress}
+        />
       )}
 
       {__DEV__ && lastHttpError && (
@@ -84,6 +89,7 @@ export function StreamPlayerOverlayStack({
       {showNativeControls && (
         <ControlsOverlay
           {...{
+            isLandscape,
             isVisible: controlsVisible,
             muted,
             opacity: controlsOpacity,

@@ -4,11 +4,13 @@ import { useOverlayLayout } from './hooks/use-overlay-layout';
 import { OverlayBackButton } from './OverlayBackButton';
 
 export function StandaloneOverlayBackButton({
+  isLandscape,
   onPress,
 }: {
+  isLandscape?: boolean;
   onPress: () => void;
 }) {
-  const { edgePadding, headerTopOffset } = useOverlayLayout();
+  const { edgePadding, headerTopOffset } = useOverlayLayout(isLandscape);
 
   return (
     <View

@@ -45,6 +45,7 @@ export const StreamPlayer = memo(function StreamPlayer({
   clip,
   deferOverlayUntilUserUnmute = false,
   height,
+  isLandscape,
   muted: initialMuted = false,
   onBackPress,
   onCreateClipPress,
@@ -440,6 +441,7 @@ export const StreamPlayer = memo(function StreamPlayer({
         clip={clip}
         controlsOpacity={controlsOpacity}
         controlsVisible={controlsVisible}
+        isLandscape={isLandscape}
         lastHttpError={lastHttpError}
         muted={playerState.muted}
         onBackPress={onBackPress}
