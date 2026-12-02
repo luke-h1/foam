@@ -5,11 +5,6 @@ set -uo pipefail
 root=$(git rev-parse --show-toplevel 2>/dev/null) || root="$(dirname "${BASH_SOURCE[0]}")/.."
 cd "$root" || exit 1
 
-if ! command -v claude >/dev/null; then
-  echo "claude not found. Install Claude Code and sign in." >&2
-  exit 1
-fi
-
 COORDINATOR_MODEL=claude-opus-5-5
 FAST_CLEANUP_MODEL=claude-sonnet-5-5
 REVIEWER_MODELS=(claude-opus-5-5 claude-sonnet-5-5)
@@ -45,6 +40,11 @@ for arg in "$@"; do
 done
 focus="${focus_words[*]-}"
 
+if ! command -v claude >/dev/null; then
+  echo "claude not found. Install Claude Code and sign in." >&2
+  exit 1
+fi
+
 if [ "$run_on_api_credits" = true ]; then
   if [ -z "${ANTHROPIC_API_KEY:-}" ] && [ -n "${ANTHROPIC_API_KEY_REF:-}" ]; then
     ANTHROPIC_API_KEY=$(op read "$ANTHROPIC_API_KEY_REF" 2>/dev/null) || {
@@ -65,7 +65,9 @@ if [ "$all" = true ]; then
   scope="Work on the whole repository, not only this branch. ${focus:+Focus on: ${focus}.} Leave generated files, vendored code and node_modules alone."
   subject="the code in scope"
 else
-  git fetch --quiet origin main 2>/dev/null
+  if ! git fetch --quiet origin main 2>/dev/null; then
+    echo "Could not fetch origin/main. Reviewing against the local copy, which may be stale." >&2
+  fi
   base=$(git merge-base HEAD origin/main 2>/dev/null || git merge-base HEAD main 2>/dev/null)
   if [ -z "$base" ]; then
     echo "No merge base with origin/main or main. Fetch main, or pass --all." >&2
@@ -81,6 +83,11 @@ else
     } | sort -u
   )
   scope="Work on the diff of this branch against ${base} (the merge base with origin/main), plus staged, unstaged and untracked changes. ${focus:+Focus on: ${focus}.} Leave everything outside that diff alone. If the diff is empty, say so and stop."
+
+  if [ -z "$changed_files" ]; then
+    echo "No changes to review against ${base}."
+    exit 0
+  fi
 fi
 
 review_scope=$scope
@@ -117,7 +124,14 @@ remove_sandbox() {
   git -C "$root" worktree prune
 }
 trap remove_sandbox EXIT
-trap 'exit 130' INT TERM
+
+panel_pids=()
+stop_panel() {
+  [ "${#panel_pids[@]}" -gt 0 ] || return 0
+  kill "${panel_pids[@]}" 2>/dev/null
+  wait "${panel_pids[@]}" 2>/dev/null
+}
+trap 'stop_panel; exit 130' INT TERM
 
 make_sandbox() {
   local index tree snapshot dir
@@ -126,7 +140,7 @@ make_sandbox() {
   GIT_INDEX_FILE=$index git add -A
   tree=$(GIT_INDEX_FILE=$index git write-tree)
   rm -f "$index"
-  snapshot=$(git commit-tree -p HEAD -m "review snapshot" "$tree") || return 1
+  snapshot=$(git -c user.name="review snapshot" -c user.email="review-snapshot@localhost" commit-tree -p HEAD -m "review snapshot" "$tree") || return 1
   sandbox="$(mktemp -d "${TMPDIR:-/tmp}/review-sandbox.XXXXXX")/tree"
   git worktree add --quiet --detach "$sandbox" "$snapshot" || return 1
   while IFS= read -r dir; do
@@ -157,6 +171,7 @@ step() {
   local command=$1 needs=$2 task=$3 started
   local name=${command#/}
   name=${name%% *}
+  name=${name##*:}
   if [[ "$skip" == *",${name},"* ]]; then
     echo "==> ${command}: skipped (--skip)"
     return
@@ -244,6 +259,7 @@ done
 run_read_only "$COORDINATOR_MODEL" "$performance_task" \
   >"$out/performance.md" 2>"$out/performance.err" &
 performance_pid=$!
+panel_pids=("${pids[@]}" "$performance_pid")
 
 reports=""
 for index in "${!REVIEWER_MODELS[@]}"; do
