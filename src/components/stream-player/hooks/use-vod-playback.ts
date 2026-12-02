@@ -86,8 +86,8 @@ export function useVodPlayback({
     [sourceKey, updateSession],
   );
 
-  const isStaleAfterSeek = useCallback(
-    (playback: VodPlayback) => {
+  const isStaleReport = useCallback(
+    (currentTime: number) => {
       const pendingSeek = pendingSeekRef.current;
 
       if (!pendingSeek || pendingSeek.sourceKey !== sourceKey) {
@@ -96,7 +96,7 @@ export function useVodPlayback({
 
       const settled =
         Date.now() > pendingSeek.untilMs ||
-        Math.abs(playback.currentTime - pendingSeek.target) <=
+        Math.abs(currentTime - pendingSeek.target) <=
           SEEK_SETTLE_TOLERANCE_SECONDS;
 
       if (settled) {
@@ -110,7 +110,7 @@ export function useVodPlayback({
 
   const reportPlayback = useCallback(
     (playback: VodPlayback) => {
-      if (isStaleAfterSeek(playback)) {
+      if (isStaleReport(playback.currentTime)) {
         return;
       }
 
@@ -125,7 +125,7 @@ export function useVodPlayback({
 
       commitPlayback(playback);
     },
-    [commitPlayback, isStaleAfterSeek, readLatestPlayback, sourceKey],
+    [commitPlayback, isStaleReport, readLatestPlayback, sourceKey],
   );
 
   const setControlsVisible = useCallback(
@@ -209,6 +209,7 @@ export function useVodPlayback({
   }, [injectPlaybackRate, playbackRate]);
 
   return {
+    isStaleReport,
     playbackRate,
     reportPlayback,
     restorePlaybackRate,

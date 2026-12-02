@@ -37,6 +37,10 @@ function setup() {
 }
 
 describe('useVodPlayback', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   describe('reportPlayback', () => {
     test('the first report', () => {
       const { report, result } = setup();

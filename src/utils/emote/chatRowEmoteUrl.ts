@@ -1,5 +1,8 @@
 import type { EmoteImageVariants } from '@app/types/emote';
-import { CHAT_ROW_EMOTE_SCALE } from '@app/utils/emote/resolveEmoteScale';
+import {
+  CHAT_ROW_EMOTE_SCALE,
+  getChatRowAnimatedEmoteScale,
+} from '@app/utils/emote/resolveEmoteScale';
 
 interface ChatRowEmoteSource {
   image_variants?: EmoteImageVariants | null;
@@ -19,8 +22,13 @@ export function getChatRowEmoteUrl(
 }
 
 export function getChatRowAnimatedEmoteUrl(emote: ChatRowEmoteSource): string {
+  const animated = emote.image_variants?.animated;
+
   return (
-    emote.image_variants?.animated?.[CHAT_ROW_EMOTE_SCALE] ?? emote.url ?? ''
+    animated?.[getChatRowAnimatedEmoteScale()] ??
+    animated?.[CHAT_ROW_EMOTE_SCALE] ??
+    emote.url ??
+    ''
   );
 }
 

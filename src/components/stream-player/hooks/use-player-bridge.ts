@@ -332,7 +332,10 @@ export function usePlayerBridge({
 
         break;
       case 'recordResumeTime':
-        resumeTimeRef.current = action.seconds;
+        if (!vod.isStaleReport(action.seconds)) {
+          resumeTimeRef.current = action.seconds;
+        }
+
         break;
       case 'markFirstPlayingReported':
         reportedFirstPlayingRef.current = true;

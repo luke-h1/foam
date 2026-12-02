@@ -28,7 +28,8 @@ for arg in "$@"; do
     echo "  --skip=a,b     skip these cleanup passes, named without the slash (deslop,humanizer)"
     echo "  --fast         run the cleanup passes on ${FAST_CLEANUP_MODEL}; the review panel keeps its models"
     echo "  A pass that has nothing to work on in the diff is skipped: no code, no tests or no prose."
-    echo "  The review panel and the coordinator run in a throwaway git worktree, so their writes never reach this checkout."
+    echo "  The review panel and the coordinator run in a throwaway git worktree without the Edit, Write and NotebookEdit tools."
+    echo "  node_modules is shared with this checkout so they can read library source and run tests; the script checks it for writes afterwards."
     echo "  RUN_ON_API_CREDITS=true  bill the run to ANTHROPIC_API_KEY (or ANTHROPIC_API_KEY_REF) instead of the Claude subscription"
     echo "  The performance reviewer uses the reanimated-skia-performance, legend-state-best-practices and"
     echo "  legend-list-best-practices skills. Install the first with:"
@@ -137,8 +138,10 @@ make_sandbox() {
   local index tree snapshot dir
   index=$(mktemp "${TMPDIR:-/tmp}/review-index.XXXXXX")
   cp "$(git rev-parse --git-path index)" "$index"
-  GIT_INDEX_FILE=$index git add -A
-  tree=$(GIT_INDEX_FILE=$index git write-tree)
+  if ! GIT_INDEX_FILE=$index git add -A || ! tree=$(GIT_INDEX_FILE=$index git write-tree); then
+    rm -f "$index"
+    return 1
+  fi
   rm -f "$index"
   snapshot=$(git -c user.name="review snapshot" -c user.email="review-snapshot@localhost" commit-tree -p HEAD -m "review snapshot" "$tree") || return 1
   sandbox="$(mktemp -d "${TMPDIR:-/tmp}/review-sandbox.XXXXXX")/tree"
@@ -242,6 +245,7 @@ For each finding give: severity (must fix, should fix or nit), path:line, the pr
 If you find nothing, say so."
 
 tree_before=$(git status --porcelain=v1 && git diff)
+modules_stamp=$(mktemp "${TMPDIR:-/tmp}/review-stamp.XXXXXX")
 
 if ! make_sandbox; then
   echo "Could not make the review worktree." >&2
@@ -318,6 +322,14 @@ note_time "coordinator" $((SECONDS - coordinator_started))
 if [ "$(git status --porcelain=v1 && git diff)" != "$tree_before" ]; then
   status=1
   echo "The review panel changed the working tree. It must only read. Check git status." >&2
+fi
+
+modules_written=$(find . -maxdepth 4 -name node_modules -type d -prune -exec find {} -type f -newer "$modules_stamp" \; 2>/dev/null | head -5)
+rm -f "$modules_stamp"
+if [ -n "$modules_written" ]; then
+  status=1
+  echo "The review panel wrote into node_modules. It must only read. Reinstall dependencies and check:" >&2
+  echo "$modules_written" >&2
 fi
 
 echo

@@ -65,6 +65,20 @@ describe('usePlayerBridge handleMessage', () => {
     expect(resumeTimeRef.current).toBe(61);
   });
 
+  test('a report the page posted before a seek does not move the resume position', () => {
+    const { result, resumeTimeRef } = renderBridge();
+
+    sendVodProgress(result, { currentTime: 101, duration: 3600 });
+
+    act(() => {
+      result.current.seekTo(0);
+    });
+
+    sendVodProgress(result, { currentTime: 101, duration: 3600 });
+
+    expect(resumeTimeRef.current).toBe(0);
+  });
+
   test('a skip while the page still reports zero counts from the pending resume position', () => {
     const { result, resumeTimeRef, runJavaScript } = renderBridge();
 
