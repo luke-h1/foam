@@ -623,7 +623,7 @@ index c480af3..cfe91f7 100644
        var context = SDWebImageContext()
        let sdCacheType = cachePolicy.toSdCacheType().rawValue
 diff --git a/ios/ImageView.swift b/ios/ImageView.swift
-index 23bc920..c13c609 100644
+index 23bc920..84f749d 100644
 --- a/ios/ImageView.swift
 +++ b/ios/ImageView.swift
 @@ -107,13 +107,29 @@ public final class ImageView: ExpoView {
@@ -699,7 +699,7 @@ index 23bc920..c13c609 100644
  
      // Remove any existing symbol effects before setting new image
      if #available(iOS 17.0, tvOS 17.0, *) {
-@@ -794,6 +832,121 @@ public final class ImageView: ExpoView {
+@@ -794,6 +832,129 @@ public final class ImageView: ExpoView {
  #endif
    }
  
@@ -766,6 +766,14 @@ index 23bc920..c13c609 100644
 +    if SharedAnimationDriver.shared.wait(self) {
 +      return
 +    }
++    playOnOwnPlayer()
++  }
++
++  /**
++   Hands the view to its own player and starts it, for a view that asked to
++   animate while the driver could not take it.
++   */
++  func playOnOwnPlayer() {
 +    leaveSharedAnimation()
 +    sdImageView.startAnimating()
 +  }
@@ -823,10 +831,10 @@ index 23bc920..c13c609 100644
    @available(iOS 17.0, tvOS 17.0, *)
 diff --git a/ios/SharedAnimationDriver.swift b/ios/SharedAnimationDriver.swift
 new file mode 100644
-index 0000000..01ace92
+index 0000000..0f08038
 --- /dev/null
 +++ b/ios/SharedAnimationDriver.swift
-@@ -0,0 +1,622 @@
+@@ -0,0 +1,643 @@
 +// Copyright 2022-present 650 Industries. All rights reserved.
 +
 +internal import SDWebImage
@@ -1026,11 +1034,13 @@ index 0000000..01ace92
 +  /**
 +   Views the budget could not admit. They keep the frame they show and are
 +   retried once a second, so a refused emote animates once room frees instead
-+   of decoding on a player of its own.
++   of decoding on a player of its own. The retry runs on its own timer: the
++   display link ticks 30 times a second and stops when no view is registered,
++   and a refused view alone must not keep it running.
 +   */
 +  private let waiting = NSHashTable<ImageView>.weakObjects()
-+  private var ticksSinceRetry = 0
-+  private static let retryEveryTicks = 30
++  private var retryTimer: Timer?
++  private static let retryIntervalSeconds: TimeInterval = 1
 +  private let views = NSHashTable<ImageView>.weakObjects()
 +  private var preloads = [ObjectIdentifier: Preload]()
 +  private var nextPreloadToken: UInt64 = 0
@@ -1131,6 +1141,7 @@ index 0000000..01ace92
 +    waiting.remove(view)
 +    views.add(view)
 +    startDisplayLinkIfNeeded()
++    stopClocksIfIdle()
 +    return true
 +  }
 +
@@ -1144,14 +1155,14 @@ index 0000000..01ace92
 +      return false
 +    }
 +    waiting.add(view)
-+    startDisplayLinkIfNeeded()
++    startRetryTimerIfNeeded()
 +    return true
 +  }
 +
 +  func unregister(_ view: ImageView) {
 +    views.remove(view)
 +    waiting.remove(view)
-+    stopDisplayLinkIfIdle()
++    stopClocksIfIdle()
 +  }
 +
 +  private func retryWaiting() {
@@ -1161,6 +1172,7 @@ index 0000000..01ace92
 +      }
 +      _ = register(view, image: image)
 +    }
++    stopClocksIfIdle()
 +  }
 +
 +  private func isOnScreen(_ view: ImageView) -> Bool {
@@ -1211,30 +1223,39 @@ index 0000000..01ace92
 +    displayLink = link
 +  }
 +
-+  private func stopDisplayLinkIfIdle() {
-+    guard views.allObjects.isEmpty, waiting.allObjects.isEmpty else {
++  private func startRetryTimerIfNeeded() {
++    guard retryTimer == nil else {
 +      return
 +    }
-+    displayLink?.invalidate()
-+    displayLink = nil
++    let timer = Timer(timeInterval: Self.retryIntervalSeconds, repeats: true) { [weak self] _ in
++      MainActor.assumeIsolated {
++        self?.retryWaiting()
++      }
++    }
++    timer.tolerance = 0.2
++    RunLoop.main.add(timer, forMode: .common)
++    retryTimer = timer
++  }
++
++  private func stopClocksIfIdle() {
++    if views.allObjects.isEmpty {
++      displayLink?.invalidate()
++      displayLink = nil
++    }
++    if waiting.allObjects.isEmpty {
++      retryTimer?.invalidate()
++      retryTimer = nil
++    }
 +  }
 +
 +  @objc
 +  private func step() {
-+    ticksSinceRetry += 1
-+    if ticksSinceRetry >= Self.retryEveryTicks {
-+      ticksSinceRetry = 0
-+      retryWaiting()
-+    }
-+
 +    let elapsed = CACurrentMediaTime() - epoch
 +    let registered = views.allObjects
 +
 +    if registered.isEmpty {
-+      if waiting.allObjects.isEmpty {
-+        displayLink?.invalidate()
-+        displayLink = nil
-+      }
++      displayLink?.invalidate()
++      displayLink = nil
 +      return
 +    }
 +
@@ -1252,6 +1273,7 @@ index 0000000..01ace92
 +      if admitted[key] == false {
 +        views.remove(view)
 +        waiting.add(view)
++        startRetryTimerIfNeeded()
 +      }
 +    }
 +
@@ -1421,15 +1443,22 @@ index 0000000..01ace92
 +    return preloadedBytes + bytes <= Self.maxPreloadBytesTotal
 +  }
 +
++  /**
++   Every view here asked to animate, either through `autoplay` or an explicit
++   `startAnimating()`, so each one gets its own player rather than the frame
++   it happens to show.
++   */
 +  private func releaseAll() {
 +    for view in views.allObjects {
-+      view.leaveSharedAnimation()
++      view.playOnOwnPlayer()
 +    }
 +    for view in waiting.allObjects {
-+      view.leaveSharedAnimation()
++      view.playOnOwnPlayer()
 +    }
 +    views.removeAllObjects()
 +    waiting.removeAllObjects()
++    retryTimer?.invalidate()
++    retryTimer = nil
 +    for preload in preloads.values {
 +      (preload.image as? AnimatedImage)?.unloadSharedFrames()
 +    }
