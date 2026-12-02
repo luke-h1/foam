@@ -17,6 +17,7 @@ import { useUnmountCallback } from '@app/hooks/use-unmount-callback';
 import { countMetric } from '@app/lib/sentry';
 import { logger } from '@app/utils/logger';
 
+import type { VodPlaybackRate } from '../constants';
 import type {
   PlayerState,
   PlayerStatusState,
@@ -39,6 +40,16 @@ interface BridgePlaybackUi {
   overlayUnlocked: boolean;
   pipActive: boolean;
   status: PlayerStatusState;
+}
+
+/**
+ * VOD position, duration and speed, tagged with the source they belong to so
+ * a new source reads as empty without an effect to clear it.
+ */
+interface VodSession {
+  playback: VodPlayback | null;
+  playbackRate: VodPlaybackRate;
+  sourceKey: string;
 }
 
 const INITIAL_BRIDGE_PLAYBACK_UI: BridgePlaybackUi = {
@@ -103,7 +114,30 @@ export function usePlayerBridge({
   );
 
   const [hasContentGate, setHasContentGate] = useState(false);
-  const [vodPlayback, setVodPlayback] = useState<VodPlayback | null>(null);
+
+  const [vodSession, setVodSession] = useState<VodSession | null>(null);
+
+  const vodPlayback =
+    vodSession?.sourceKey === sourceKey ? vodSession.playback : null;
+
+  const playbackRate =
+    vodSession?.sourceKey === sourceKey ? vodSession.playbackRate : 1;
+
+  const updateVodSession = useCallback(
+    (update: (previous: VodSession) => VodSession) => {
+      setVodSession(prev => {
+        const current: VodSession =
+          prev?.sourceKey === sourceKey
+            ? prev
+            : { playback: null, playbackRate: 1, sourceKey };
+        const next = update(current);
+
+        return next === current ? prev : next;
+      });
+    },
+    [sourceKey],
+  );
+
   const pipActiveRef = useRef(false);
   const userPausedRef = useRef(!autoplay);
 
@@ -191,10 +225,6 @@ export function usePlayerBridge({
 
     userPausedRef.current = !autoplay;
     setPlaybackUi(INITIAL_BRIDGE_PLAYBACK_UI);
-
-    if (sourceChanged) {
-      setVodPlayback(null);
-    }
   }, [autoplay, playerMountedAtRef, sourceKey, stability, webViewKey]);
 
   const clearTransientPauseResume = useCallback(() => {
@@ -280,17 +310,38 @@ export function usePlayerBridge({
 
   const seekTo = useCallback(
     (seconds: number) => {
-      setVodPlayback(prev =>
-        prev
-          ? { ...prev, currentTime: Math.min(seconds, prev.duration) }
-          : prev,
+      const target = Math.max(0, seconds);
+
+      updateVodSession(current =>
+        current.playback
+          ? {
+              ...current,
+              playback: {
+                ...current.playback,
+                currentTime: Math.min(target, current.playback.duration),
+              },
+            }
+          : current,
+      );
+
+      injectJS(`if (window.__foamSeekTo) { window.__foamSeekTo(${target}); }`);
+    },
+    [injectJS, updateVodSession],
+  );
+
+  const setPlaybackRate = useCallback(
+    (rate: VodPlaybackRate) => {
+      updateVodSession(current =>
+        current.playbackRate === rate
+          ? current
+          : { ...current, playbackRate: rate },
       );
 
       injectJS(
-        `if (window.__foamSeekTo) { window.__foamSeekTo(${Math.max(0, seconds)}); }`,
+        `if (window.__foamSetPlaybackRate) { window.__foamSetPlaybackRate(${rate}); }`,
       );
     },
-    [injectJS],
+    [injectJS, updateVodSession],
   );
 
   const togglePictureInPicture = useCallback(() => {
@@ -318,10 +369,19 @@ export function usePlayerBridge({
         );
       },
       seekTo,
+      setPlaybackRate,
       syncToLive: () =>
         injectJS('window.__foamSyncToLive && window.__foamSyncToLive();'),
     }),
-    [clearTransientPauseResume, injectJS, pause, play, playerStateRef, seekTo],
+    [
+      clearTransientPauseResume,
+      injectJS,
+      pause,
+      play,
+      playerStateRef,
+      seekTo,
+      setPlaybackRate,
+    ],
   );
 
   const executeBridgeAction = (action: PlayerBridgeAction) => {
@@ -403,13 +463,22 @@ export function usePlayerBridge({
         }));
         break;
       case 'setVodPlayback':
-        setVodPlayback(prev =>
-          prev &&
-          Math.floor(prev.currentTime) === Math.floor(action.currentTime) &&
-          prev.duration === action.duration
-            ? prev
-            : { currentTime: action.currentTime, duration: action.duration },
-        );
+        updateVodSession(current => {
+          const previous = current.playback;
+
+          return previous &&
+            Math.floor(previous.currentTime) ===
+              Math.floor(action.currentTime) &&
+            previous.duration === action.duration
+            ? current
+            : {
+                ...current,
+                playback: {
+                  currentTime: action.currentTime,
+                  duration: action.duration,
+                },
+              };
+        });
         break;
       case 'showPipUnavailableToast':
         toast.error('Picture in Picture is not available for this stream');
@@ -474,11 +543,13 @@ export function usePlayerBridge({
     pause,
     pipActive: playbackUi.pipActive,
     play,
+    playbackRate,
     playerState,
     playerStatus: playbackUi.status,
     resetPlayerStatus,
     seekTo,
     setMuted: applyMuted,
+    setPlaybackRate,
     togglePictureInPicture,
     vodPlayback,
   };

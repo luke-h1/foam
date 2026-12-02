@@ -12,12 +12,14 @@ import { impact } from '@app/lib/haptics';
 import { theme } from '@app/styles/themes';
 import { formatClockDuration } from '@app/utils/date-time/formatClockDuration';
 
+import { VOD_SKIP_SECONDS } from './constants';
+
 const THUMB_SIZE = 14;
-const KEYBOARD_SEEK_STEP_SECONDS = 10;
 
 export interface VodScrubberProps {
   currentTime: number;
   duration: number;
+  onScrubEnd: () => void;
   onScrubStart: () => void;
   onSeek: (seconds: number) => void;
 }
@@ -31,6 +33,7 @@ function clampFraction(value: number): number {
 export function VodScrubber({
   currentTime,
   duration,
+  onScrubEnd,
   onScrubStart,
   onSeek,
 }: VodScrubberProps) {
@@ -45,6 +48,12 @@ export function VodScrubber({
     setScrubSeconds(null);
     impact('light');
     onSeek(fraction * duration);
+    onScrubEnd();
+  };
+
+  const cancelScrub = () => {
+    setScrubSeconds(null);
+    onScrubEnd();
   };
 
   const showScrubSeconds = (fraction: number) => {
@@ -71,17 +80,27 @@ export function VodScrubber({
       scrubFraction.set(fraction);
       scheduleOnRN(showScrubSeconds, fraction);
     })
-    .onFinalize(() => {
+    .onFinalize((_event, success) => {
       'worklet';
 
       const fraction = scrubFraction.get();
 
       scrubFraction.set(-1);
 
-      if (fraction >= 0) {
+      if (success && fraction >= 0) {
         scheduleOnRN(commitSeek, fraction);
+      } else {
+        scheduleOnRN(cancelScrub);
       }
     });
+
+  const tap = Gesture.Tap().onEnd(event => {
+    'worklet';
+
+    scheduleOnRN(commitSeek, clampFraction(event.x / trackWidth.get()));
+  });
+
+  const gesture = Gesture.Exclusive(pan, tap);
 
   const fillStyle = useAnimatedStyle(() => {
     const scrubbing = scrubFraction.get();
@@ -112,7 +131,7 @@ export function VodScrubber({
         {formatClockDuration(displaySeconds)}
       </Text>
 
-      <GestureDetector gesture={pan}>
+      <GestureDetector gesture={gesture}>
         <View
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
           accessibilityLabel='Seek'
@@ -127,7 +146,7 @@ export function VodScrubber({
             const direction =
               event.nativeEvent.actionName === 'increment' ? 1 : -1;
 
-            onSeek(currentTime + direction * KEYBOARD_SEEK_STEP_SECONDS);
+            onSeek(currentTime + direction * VOD_SKIP_SECONDS);
           }}
           onLayout={handleTrackLayout}
           style={styles.trackHitArea}

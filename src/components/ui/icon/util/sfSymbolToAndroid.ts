@@ -66,6 +66,8 @@ const MAP: AndroidSymbolBySfSymbol = {
   gearshape: 'settings',
   'gift.fill': 'redeem',
   globe: 'public',
+  'gobackward.10': 'replay_10',
+  'goforward.10': 'forward_10',
   hammer: 'build',
   'hand.raised': 'front_hand',
   'hand.tap': 'touch_app',

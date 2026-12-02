@@ -25,6 +25,7 @@ function createPlayer() {
     play: jest.fn(),
     releaseMedia: jest.fn(),
     seekTo: jest.fn(),
+    setPlaybackRate: jest.fn(),
     syncToLive: jest.fn(),
   } satisfies StreamPlayerRef;
 }

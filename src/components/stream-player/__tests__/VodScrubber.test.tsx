@@ -10,6 +10,7 @@ describe('VodScrubber', () => {
       <VodScrubber
         currentTime={754.6}
         duration={5400}
+        onScrubEnd={jest.fn()}
         onScrubStart={jest.fn()}
         onSeek={jest.fn()}
       />,
@@ -27,12 +28,18 @@ describe('VodScrubber', () => {
       <VodScrubber
         currentTime={100}
         duration={5400}
+        onScrubEnd={jest.fn()}
         onScrubStart={jest.fn()}
         onSeek={onSeek}
       />,
     );
 
     const track = getByLabelText('Seek');
+
+    expect(track.props['accessibilityActions']).toEqual([
+      { name: 'increment' },
+      { name: 'decrement' },
+    ]);
 
     fireEvent(track, 'accessibilityAction', {
       nativeEvent: { actionName: 'increment' },

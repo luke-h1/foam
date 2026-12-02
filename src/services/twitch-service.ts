@@ -801,7 +801,7 @@ export const twitchService = {
       { params: { id } },
     );
 
-    return response.data[0] ?? null;
+    return response.data?.[0] ?? null;
   },
 
   getPolls: async ({

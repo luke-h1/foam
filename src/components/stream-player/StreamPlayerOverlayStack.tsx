@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import type { ComponentProps } from 'react';
 
 import { ControlsOverlay } from './ControlsOverlay';
+import { StandaloneOverlayBackButton } from './StandaloneOverlayBackButton';
 import { DebugErrorOverlay, TouchBlockOverlay } from './StreamPlayerOverlays';
 import { PIP_ENABLED } from './util/pipFeature';
 
@@ -23,9 +24,15 @@ interface StreamPlayerOverlayStackProps {
   onSleepTimerPress: ComponentProps<
     typeof ControlsOverlay
   >['onSleepTimerPress'];
+  onTapAreaLayout: ComponentProps<typeof TouchBlockOverlay>['onLayout'];
   paused: boolean;
   pipActive: boolean;
   showNativeControls: boolean;
+  /**
+   * The overlay is expected but not mounted yet (loading, failed embed or a
+   * content gate), so the back button stands on its own.
+   */
+  showStandaloneBackButton: boolean;
   sleepTimerActive: ComponentProps<typeof ControlsOverlay>['sleepTimerActive'];
   streamInfo: ComponentProps<typeof ControlsOverlay>['streamInfo'];
   togglePictureInPicture: () => void;
@@ -47,9 +54,11 @@ export function StreamPlayerOverlayStack({
   onRefresh,
   onSharePress,
   onSleepTimerPress,
+  onTapAreaLayout,
   paused,
   pipActive,
   showNativeControls,
+  showStandaloneBackButton,
   sleepTimerActive,
   streamInfo,
   togglePictureInPicture,
@@ -58,7 +67,16 @@ export function StreamPlayerOverlayStack({
 }: StreamPlayerOverlayStackProps) {
   return (
     <>
-      {showNativeControls && <TouchBlockOverlay gesture={videoTapGesture} />}
+      {showNativeControls && (
+        <TouchBlockOverlay
+          gesture={videoTapGesture}
+          onLayout={onTapAreaLayout}
+        />
+      )}
+
+      {showStandaloneBackButton && onBackPress && (
+        <StandaloneOverlayBackButton onPress={onBackPress} />
+      )}
 
       {__DEV__ && lastHttpError && (
         <DebugErrorOverlay

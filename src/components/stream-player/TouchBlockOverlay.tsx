@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import {
   GestureDetector,
   type LegacySimultaneousGesture,
@@ -7,13 +7,22 @@ import {
 
 type VideoTapGesture = LegacySimultaneousGesture | LegacyTapGesture;
 
-export function TouchBlockOverlay({ gesture }: { gesture: VideoTapGesture }) {
+interface TouchBlockOverlayProps {
+  gesture: VideoTapGesture;
+  onLayout: (event: LayoutChangeEvent) => void;
+}
+
+export function TouchBlockOverlay({
+  gesture,
+  onLayout,
+}: TouchBlockOverlayProps) {
   return (
     <GestureDetector gesture={gesture}>
       <View
         style={styles.touchBlockOverlay}
         accessibilityLabel='Show player controls'
         accessibilityRole='button'
+        onLayout={onLayout}
       />
     </GestureDetector>
   );
