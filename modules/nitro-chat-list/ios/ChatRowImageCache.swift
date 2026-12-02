@@ -7,6 +7,8 @@ final class ChatRowImageCache {
   static let shared = ChatRowImageCache()
 
   private var images: [String: UIImage] = [:]
+  private var fadedImages: [String: UIImage] = [:]
+  private var symbols: [String: UIImage] = [:]
   private var pending: Set<String> = []
   private let decodeQueue = DispatchQueue(
     label: "foam.chat-row-image.decode",
@@ -40,6 +42,31 @@ final class ChatRowImageCache {
       }
     }.resume()
     return nil
+  }
+
+  func image(for url: String, alpha: CGFloat) -> UIImage? {
+    guard alpha < 1 else { return image(for: url) }
+    if let cached = fadedImages[url] {
+      return cached
+    }
+    guard let source = image(for: url) else { return nil }
+    let faded = UIGraphicsImageRenderer(size: source.size, format: source.imageRendererFormat).image { _ in
+      source.draw(at: .zero, blendMode: .normal, alpha: alpha)
+    }
+    fadedImages[url] = faded
+    return faded
+  }
+
+  func symbol(_ name: String, pointSize: CGFloat, color: UIColor) -> UIImage? {
+    let key = "\(name)|\(pointSize)|\(color.description)"
+    if let cached = symbols[key] {
+      return cached
+    }
+    let configuration = UIImage.SymbolConfiguration(pointSize: pointSize)
+    let symbol = UIImage(systemName: name, withConfiguration: configuration)?
+      .withTintColor(color, renderingMode: .alwaysOriginal)
+    symbols[key] = symbol
+    return symbol
   }
 
   private static func decodeFirstFrame(_ data: Data) -> UIImage? {
