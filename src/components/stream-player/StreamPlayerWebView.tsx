@@ -116,6 +116,12 @@ export const StreamPlayerWebView = memo(function StreamPlayerWebView({
     });
   };
 
+  const webViewStyle = [
+    styles.webView,
+    allowsTwitchInteraction && styles.webViewScrollable,
+    !opaque && styles.webViewTransparent,
+  ];
+
   // RN only honours `pointerEvents` on its own ReactViewGroup, and the
   // WebView's Android wrapper is a plain FrameLayout, so this View gates
   // touches. On iOS it also keeps WKWebView's gesture recognisers from
@@ -123,11 +129,7 @@ export const StreamPlayerWebView = memo(function StreamPlayerWebView({
   return (
     <View
       pointerEvents={allowsTwitchInteraction ? 'auto' : 'none'}
-      style={[
-        styles.webView,
-        allowsTwitchInteraction && styles.webViewScrollable,
-        !opaque && styles.webViewTransparent,
-      ]}
+      style={webViewStyle}
     >
       <WebView
         key={webViewKey}
@@ -164,11 +166,7 @@ export const StreamPlayerWebView = memo(function StreamPlayerWebView({
         }}
         injectedJavaScriptBeforeContentLoadedForMainFrameOnly={false}
         injectedJavaScriptForMainFrameOnly={false}
-        style={[
-          styles.webView,
-          allowsTwitchInteraction && styles.webViewScrollable,
-          !opaque && styles.webViewTransparent,
-        ]}
+        style={webViewStyle}
         onContentProcessDidTerminate={() =>
           handleWebViewProcessGone('content_process_terminated')
         }

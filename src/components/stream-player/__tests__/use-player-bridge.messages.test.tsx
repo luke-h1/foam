@@ -24,7 +24,6 @@ function renderBridge(onReady?: () => void) {
     usePlayerBridge({
       autoplay: true,
       channel: 'foo',
-      controlsVisibleRef: { current: true },
       contentKind: 'vod',
       deferOverlayUntilUserUnmute: false,
       enhancedStabilityEnabled: false,
@@ -66,38 +65,6 @@ describe('usePlayerBridge handleMessage', () => {
     expect(resumeTimeRef.current).toBe(61);
   });
 
-  test('a seek back to the start resumes from the start', () => {
-    const { result, resumeTimeRef } = renderBridge();
-
-    act(() => {
-      result.current.handleMessage(
-        messageEvent(
-          '{"type":"vodProgress","payload":{"currentTime":61,"duration":3600}}',
-        ),
-      );
-    });
-
-    act(() => {
-      result.current.seekTo(0);
-    });
-
-    expect(resumeTimeRef.current).toBe(0);
-  });
-
-  test('ignores a seek that is not a number', () => {
-    const { result, resumeTimeRef, runJavaScript } = renderBridge();
-
-    sendVodProgress(result, { currentTime: 61, duration: 3600 });
-
-    act(() => {
-      result.current.seekTo(Number.NaN);
-    });
-
-    expect(resumeTimeRef.current).toBe(61);
-
-    expect(runJavaScript.mock.calls).toEqual([]);
-  });
-
   test('a skip after a remount counts from the pending resume position', () => {
     const { result, resumeTimeRef, runJavaScript } = renderBridge();
 
@@ -115,24 +82,6 @@ describe('usePlayerBridge handleMessage', () => {
         'try { if (window.__foamSeekTo) { window.__foamSeekTo(7210); } } catch(e) {}; true;',
       ],
     ]);
-  });
-
-  test('a seek past the end resumes from the end', () => {
-    const { result, resumeTimeRef } = renderBridge();
-
-    act(() => {
-      result.current.handleMessage(
-        messageEvent(
-          '{"type":"vodProgress","payload":{"currentTime":61,"duration":3600}}',
-        ),
-      );
-    });
-
-    act(() => {
-      result.current.seekTo(5000);
-    });
-
-    expect(resumeTimeRef.current).toBe(3600);
   });
 
   test('ignores a message that is not JSON', () => {

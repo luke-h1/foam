@@ -17,7 +17,7 @@ export interface PlayerBridgeContext {
    * The position the player URL asked Twitch to resume at. The element reports
    * zero until Twitch applies it.
    */
-  resumeSeconds: number;
+  resumeTime: number;
   userPaused: boolean;
 }
 
@@ -237,7 +237,7 @@ export function interpretPlayerMessage(
       }
 
       const actions: PlayerBridgeAction[] = [];
-      const awaitingResume = seconds === 0 && context.resumeSeconds > 0;
+      const awaitingResume = seconds === 0 && context.resumeTime > 0;
 
       if (seconds > 0) {
         actions.push({ type: 'recordResumeTime', seconds });
@@ -246,7 +246,7 @@ export function interpretPlayerMessage(
       if (duration !== undefined && Number.isFinite(duration) && duration > 0) {
         actions.push({
           type: 'setVodPlayback',
-          currentTime: awaitingResume ? context.resumeSeconds : seconds,
+          currentTime: awaitingResume ? context.resumeTime : seconds,
           duration,
         });
       }

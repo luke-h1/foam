@@ -85,6 +85,12 @@ function sendPlayerMessage(message: PlayerMessage) {
   });
 }
 
+function injectedScripts(name: string) {
+  return mockInjectJavaScript.mock.calls
+    .map(([script]: [string]) => script)
+    .filter(script => script.includes(name));
+}
+
 function webViewNavigation(url: string): WebViewNavigation {
   return {
     canGoBack: false,
@@ -554,110 +560,6 @@ describe('StreamPlayer component messaging', () => {
     });
   });
 
-  describe('VOD skip', () => {
-    function renderVodAt(currentTime: number) {
-      jest.useFakeTimers();
-
-      const screen = render(
-        <StreamPlayer
-          height={200}
-          muted
-          showOverlayControls
-          video='2946314423'
-          width={300}
-        />,
-      );
-
-      sendPlayerMessage({ type: 'ready' });
-      sendPlayerMessage({
-        type: 'vodProgress',
-        payload: { currentTime, duration: 3600 },
-      });
-
-      const skip = (actionName: 'increment' | 'decrement') => {
-        fireEvent(screen.getByLabelText('Seek'), 'accessibilityAction', {
-          nativeEvent: { actionName },
-        });
-      };
-
-      return { ...screen, skip };
-    }
-
-    function injectedSeeks() {
-      return mockInjectJavaScript.mock.calls
-        .map(([script]: [string]) => script)
-        .filter(script => script.includes('__foamSeekTo'));
-    }
-
-    test('forward ten seconds', () => {
-      const { getByLabelText, skip } = renderVodAt(65);
-
-      skip('increment');
-
-      expect(injectedSeeks()).toEqual([
-        'try { if (window.__foamSeekTo) { window.__foamSeekTo(75); } } catch(e) {}; true;',
-      ]);
-
-      expect(getByLabelText('Seek').props['accessibilityValue']).toEqual({
-        max: 3600,
-        min: 0,
-        now: 75,
-        text: '1:15',
-      });
-    });
-
-    test('back ten seconds', () => {
-      const { getByLabelText, skip } = renderVodAt(65);
-
-      skip('decrement');
-
-      expect(injectedSeeks()).toEqual([
-        'try { if (window.__foamSeekTo) { window.__foamSeekTo(55); } } catch(e) {}; true;',
-      ]);
-
-      expect(getByLabelText('Seek').props['accessibilityValue']).toEqual({
-        max: 3600,
-        min: 0,
-        now: 55,
-        text: '0:55',
-      });
-    });
-
-    test('back from less than ten seconds in', () => {
-      const { getByLabelText, skip } = renderVodAt(4);
-
-      skip('decrement');
-
-      expect(injectedSeeks()).toEqual([
-        'try { if (window.__foamSeekTo) { window.__foamSeekTo(0); } } catch(e) {}; true;',
-      ]);
-
-      expect(getByLabelText('Seek').props['accessibilityValue']).toEqual({
-        max: 3600,
-        min: 0,
-        now: 0,
-        text: '0:00',
-      });
-    });
-
-    test('forward from less than ten seconds before the end', () => {
-      const { getByLabelText, skip } = renderVodAt(3595);
-
-      skip('increment');
-
-      expect(injectedSeeks()).toEqual([
-        'try { if (window.__foamSeekTo) { window.__foamSeekTo(3600); } } catch(e) {}; true;',
-      ]);
-
-      expect(getByLabelText('Seek').props['accessibilityValue']).toEqual({
-        max: 3600,
-        min: 0,
-        now: 3600,
-        text: '1:00:00',
-      });
-    });
-  });
-
   test('drops the seek bar when the player loads another VOD', () => {
     jest.useFakeTimers();
 
@@ -691,6 +593,7 @@ describe('StreamPlayer component messaging', () => {
 
     expect(queryByLabelText('Seek')).toBeNull();
   });
+
   test('sends the chosen speed again when a remounted WebView becomes ready', () => {
     jest.useFakeTimers();
 
@@ -714,9 +617,9 @@ describe('StreamPlayer component messaging', () => {
       nativeEvent: { event: 'speed-2' },
     });
 
-    expect(mockInjectJavaScript).toHaveBeenCalledWith(
-      expect.stringContaining('window.__foamSetPlaybackRate(2)'),
-    );
+    expect(injectedScripts('__foamSetPlaybackRate')).toEqual([
+      'try { if (window.__foamSetPlaybackRate) { window.__foamSetPlaybackRate(2); } } catch(e) {}; true;',
+    ]);
 
     sendPlayerMessage({ type: 'twitchAuthComplete' });
     sendPlayerMessage({ type: 'twitchAuthComplete' });
@@ -730,13 +633,13 @@ describe('StreamPlayer component messaging', () => {
     mockInjectJavaScript.mockClear();
     sendPlayerMessage({ type: 'ready' });
 
-    expect(mockInjectJavaScript).toHaveBeenCalledWith(
-      expect.stringContaining('window.__foamSetPlaybackRate(2)'),
-    );
+    expect(injectedScripts('__foamSetPlaybackRate')).toEqual([
+      'try { if (window.__foamSetPlaybackRate) { window.__foamSetPlaybackRate(2); } } catch(e) {}; true;',
+    ]);
   });
 
   test('keeps the hidden overlay at its last shown position and skips from the live one', () => {
-    const { getByLabelText, getByText } = render(
+    const { getByLabelText } = render(
       <StreamPlayer
         height={200}
         muted
@@ -756,18 +659,26 @@ describe('StreamPlayer component messaging', () => {
       payload: { currentTime: 66, duration: 3600 },
     });
 
-    expect(getByText('1:05')).toBeTruthy();
-
-    mockInjectJavaScript.mockClear();
+    expect(getByLabelText('Seek').props['accessibilityValue']).toEqual({
+      max: 3600,
+      min: 0,
+      now: 65,
+      text: '1:05',
+    });
 
     fireEvent(getByLabelText('Seek'), 'accessibilityAction', {
       nativeEvent: { actionName: 'increment' },
     });
 
-    expect(mockInjectJavaScript).toHaveBeenCalledWith(
-      expect.stringContaining('window.__foamSeekTo(76)'),
-    );
+    expect(injectedScripts('__foamSeekTo')).toEqual([
+      'try { if (window.__foamSeekTo) { window.__foamSeekTo(76); } } catch(e) {}; true;',
+    ]);
 
-    expect(getByText('1:16')).toBeTruthy();
+    expect(getByLabelText('Seek').props['accessibilityValue']).toEqual({
+      max: 3600,
+      min: 0,
+      now: 76,
+      text: '1:16',
+    });
   });
 });

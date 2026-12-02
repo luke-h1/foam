@@ -2,11 +2,12 @@ import { fireEvent } from '@testing-library/react-native';
 
 import render from '@app/test/render';
 
+import type { VodSkipDirection } from '../constants';
 import type { VodPlayback } from '../types';
 import { VodScrubber } from '../VodScrubber';
 
 function renderScrubber({ currentTime, duration }: VodPlayback) {
-  const onSkip = jest.fn();
+  const skips: VodSkipDirection[] = [];
 
   const screen = render(
     <VodScrubber
@@ -15,11 +16,13 @@ function renderScrubber({ currentTime, duration }: VodPlayback) {
       onScrubEnd={jest.fn()}
       onScrubStart={jest.fn()}
       onSeek={jest.fn()}
-      onSkip={onSkip}
+      onSkip={direction => {
+        skips.push(direction);
+      }}
     />,
   );
 
-  return { ...screen, onSkip };
+  return { ...screen, skips };
 }
 
 describe('VodScrubber', () => {
@@ -64,41 +67,29 @@ describe('VodScrubber', () => {
     });
   });
 
-  test('offers a screen reader an increment and a decrement action', () => {
-    const { getByLabelText } = renderScrubber({
-      currentTime: 100,
-      duration: 5400,
-    });
-
-    expect(getByLabelText('Seek').props['accessibilityActions']).toEqual([
-      { name: 'increment' },
-      { name: 'decrement' },
-    ]);
-  });
-
-  test('skips forward on increment', () => {
-    const { getByLabelText, onSkip } = renderScrubber({
-      currentTime: 100,
-      duration: 5400,
+  test('a screen reader increment skips forward', () => {
+    const { getByLabelText, skips } = renderScrubber({
+      currentTime: 65,
+      duration: 3600,
     });
 
     fireEvent(getByLabelText('Seek'), 'accessibilityAction', {
       nativeEvent: { actionName: 'increment' },
     });
 
-    expect(onSkip.mock.calls).toEqual([['forward']]);
+    expect(skips).toEqual<VodSkipDirection[]>(['forward']);
   });
 
-  test('skips back on decrement', () => {
-    const { getByLabelText, onSkip } = renderScrubber({
-      currentTime: 100,
-      duration: 5400,
+  test('a screen reader decrement skips back', () => {
+    const { getByLabelText, skips } = renderScrubber({
+      currentTime: 65,
+      duration: 3600,
     });
 
     fireEvent(getByLabelText('Seek'), 'accessibilityAction', {
       nativeEvent: { actionName: 'decrement' },
     });
 
-    expect(onSkip.mock.calls).toEqual([['back']]);
+    expect(skips).toEqual<VodSkipDirection[]>(['back']);
   });
 });

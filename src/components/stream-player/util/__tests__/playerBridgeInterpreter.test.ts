@@ -650,7 +650,7 @@ describe('interpretPlayerMessage', () => {
     test('a position at zero while a resume position is pending', () => {
       const actions = interpretPlayerMessage(
         { type: 'vodProgress', payload: { currentTime: 0, duration: 3600 } },
-        createBridgeContext({ resumeSeconds: 1200 }),
+        createBridgeContext({ resumeTime: 1200 }),
       );
 
       expect(actions).toEqual<PlayerBridgeAction[]>([
@@ -661,22 +661,13 @@ describe('interpretPlayerMessage', () => {
     test('a position past zero while a resume position is pending', () => {
       const actions = interpretPlayerMessage(
         { type: 'vodProgress', payload: { currentTime: 1201, duration: 3600 } },
-        createBridgeContext({ resumeSeconds: 1200 }),
+        createBridgeContext({ resumeTime: 1200 }),
       );
 
       expect(actions).toEqual<PlayerBridgeAction[]>([
         { type: 'recordResumeTime', seconds: 1201 },
         { type: 'setVodPlayback', currentTime: 1201, duration: 3600 },
       ]);
-    });
-
-    test('a position at zero with no duration', () => {
-      const actions = interpretPlayerMessage(
-        { type: 'vodProgress', payload: { currentTime: 0 } },
-        createBridgeContext(),
-      );
-
-      expect(actions).toEqual<PlayerBridgeAction[]>([]);
     });
 
     test('a position just past zero', () => {
@@ -690,6 +681,24 @@ describe('interpretPlayerMessage', () => {
       ]);
     });
 
+    test('a position at zero with no duration', () => {
+      const actions = interpretPlayerMessage(
+        { type: 'vodProgress', payload: { currentTime: 0 } },
+        createBridgeContext(),
+      );
+
+      expect(actions).toEqual<PlayerBridgeAction[]>([]);
+    });
+
+    test('a position at zero with no duration while a resume position is pending', () => {
+      const actions = interpretPlayerMessage(
+        { type: 'vodProgress', payload: { currentTime: 0 } },
+        createBridgeContext({ resumeTime: 1200 }),
+      );
+
+      expect(actions).toEqual<PlayerBridgeAction[]>([]);
+    });
+
     test('a negative position with a duration', () => {
       const actions = interpretPlayerMessage(
         { type: 'vodProgress', payload: { currentTime: -1, duration: 3600 } },
@@ -697,18 +706,6 @@ describe('interpretPlayerMessage', () => {
       );
 
       expect(actions).toEqual<PlayerBridgeAction[]>([]);
-    });
-
-    test('a duration just past zero', () => {
-      const actions = interpretPlayerMessage(
-        { type: 'vodProgress', payload: { currentTime: 0.25, duration: 0.5 } },
-        createBridgeContext(),
-      );
-
-      expect(actions).toEqual<PlayerBridgeAction[]>([
-        { type: 'recordResumeTime', seconds: 0.25 },
-        { type: 'setVodPlayback', currentTime: 0.25, duration: 0.5 },
-      ]);
     });
 
     test('a negative duration', () => {

@@ -27,15 +27,16 @@ import { formatViewCount } from '@app/utils/string/formatViewCount';
 
 import {
   VOD_SKIP_SECONDS,
+  VOD_SKIP_SYMBOLS,
   type VodPlaybackRate,
   type VodSkipDirection,
 } from './constants';
 import { GlassButtonSurface } from './GlassButtonSurface';
 import { useOverlayLayout } from './hooks/use-overlay-layout';
-import { useOverlaySecondaryActions } from './hooks/use-overlay-secondary-actions';
 import { OverlayBackButton } from './OverlayBackButton';
 import type { StreamInfo } from './types';
 import { formatDuration } from './util/formatStreamDuration';
+import { buildOverlaySecondaryActions } from './util/overlaySecondaryActions';
 import { VodScrubber, type VodScrubberProps } from './VodScrubber';
 
 export interface VodControls extends VodScrubberProps {
@@ -44,7 +45,7 @@ export interface VodControls extends VodScrubberProps {
 }
 
 interface ControlsOverlayProps {
-  isLandscape?: boolean;
+  isLandscape: boolean;
   isVisible: boolean;
   muted?: boolean;
   opacity: SharedValue<number>;
@@ -60,7 +61,7 @@ interface ControlsOverlayProps {
   pipActive?: boolean;
   sleepTimerActive?: boolean;
   streamInfo?: StreamInfo;
-  vod?: VodControls;
+  vodControls?: VodControls;
 }
 
 function StreamDurationLabel({
@@ -210,11 +211,7 @@ function SkipButton({
         onPress={onPress}
       >
         <SymbolView
-          name={
-            isBack
-              ? (`gobackward.${VOD_SKIP_SECONDS}` as const)
-              : (`goforward.${VOD_SKIP_SECONDS}` as const)
-          }
+          name={VOD_SKIP_SYMBOLS[direction]}
           size={22}
           tintColor={theme.colorWhite}
         />
@@ -224,7 +221,7 @@ function SkipButton({
 }
 
 interface OverlayHeaderProps {
-  horizontalInsetStyle: StyleProp<ViewStyle>;
+  edgePaddingStyle: StyleProp<ViewStyle>;
   isPortrait: boolean;
   onBackPress?: () => void;
   paddingTop: number;
@@ -232,7 +229,7 @@ interface OverlayHeaderProps {
 }
 
 function OverlayHeader({
-  horizontalInsetStyle,
+  edgePaddingStyle,
   isPortrait,
   onBackPress,
   paddingTop,
@@ -244,7 +241,7 @@ function OverlayHeader({
       style={[
         styles.header,
         isPortrait && styles.headerPortrait,
-        horizontalInsetStyle,
+        edgePaddingStyle,
         { paddingTop },
       ]}
     >
@@ -329,30 +326,31 @@ export function ControlsOverlay({
   pipActive,
   sleepTimerActive,
   streamInfo,
-  vod,
+  vodControls,
 }: ControlsOverlayProps) {
-  const { bottomOffset, headerTopOffset, horizontalInsetStyle, isPortrait } =
+  const { bottomOffset, headerTopOffset, edgePaddingStyle, isPortrait } =
     useOverlayLayout(isLandscape);
-
-  const scrubberBesideActions = isPortrait;
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: opacity.get(),
     pointerEvents: opacity.get() > 0.01 ? 'box-none' : 'none',
   }));
 
-  const { actions: secondaryActions, handleAction: handleSecondaryAction } =
-    useOverlaySecondaryActions({
-      onCreateClipPress,
-      onPipPress,
-      onPlaybackRateChange: vod?.onPlaybackRateChange,
-      onRefresh,
-      onSharePress,
-      onSleepTimerPress,
-      pipActive,
-      playbackRate: vod?.playbackRate,
-      sleepTimerActive,
-    });
+  const secondaryMenu = buildOverlaySecondaryActions({
+    onCreateClipPress,
+    onPipPress,
+    onPlaybackRateChange: vodControls?.onPlaybackRateChange,
+    onRefresh,
+    onSharePress,
+    onSleepTimerPress,
+    pipActive,
+    playbackRate: vodControls?.playbackRate,
+    sleepTimerActive,
+  });
+
+  const handleSecondaryAction = ({ nativeEvent }: NativeActionEvent) => {
+    secondaryMenu.select(nativeEvent.event);
+  };
 
   return (
     <Animated.View style={[styles.controlsOverlay, animatedStyle]}>
@@ -363,7 +361,7 @@ export function ControlsOverlay({
       />
 
       <OverlayHeader
-        horizontalInsetStyle={horizontalInsetStyle}
+        edgePaddingStyle={edgePaddingStyle}
         isPortrait={isPortrait}
         onBackPress={onBackPress}
         paddingTop={headerTopOffset}
@@ -373,7 +371,7 @@ export function ControlsOverlay({
       <CenterControls
         isPortrait={isPortrait}
         onPlayPausePress={onPlayPausePress}
-        onSkip={vod?.onSkip}
+        onSkip={vodControls?.onSkip}
         paused={paused}
       />
 
@@ -388,11 +386,11 @@ export function ControlsOverlay({
         style={[
           styles.bottomArea,
           isPortrait && styles.bottomAreaPortrait,
-          horizontalInsetStyle,
+          edgePaddingStyle,
           { paddingBottom: bottomOffset },
         ]}
       >
-        {vod && !scrubberBesideActions ? <VodScrubber {...vod} /> : null}
+        {vodControls && !isPortrait ? <VodScrubber {...vodControls} /> : null}
 
         <View
           pointerEvents='box-none'
@@ -401,7 +399,7 @@ export function ControlsOverlay({
             isPortrait && styles.bottomControlsPortrait,
           ]}
         >
-          {vod ? null : (
+          {vodControls ? null : (
             <StreamMetadataColumn
               isPortrait={isPortrait}
               isVisible={isVisible}
@@ -409,9 +407,9 @@ export function ControlsOverlay({
             />
           )}
 
-          {vod && scrubberBesideActions ? (
+          {vodControls && isPortrait ? (
             <View style={styles.spacer}>
-              <VodScrubber {...vod} />
+              <VodScrubber {...vodControls} />
             </View>
           ) : (
             <View style={styles.spacer} />
@@ -420,7 +418,7 @@ export function ControlsOverlay({
             handleSecondaryAction={handleSecondaryAction}
             muted={muted}
             onMutePress={onMutePress}
-            secondaryActions={secondaryActions}
+            secondaryActions={secondaryMenu.actions}
           />
         </View>
       </View>
@@ -433,7 +431,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     gap: theme.space8,
     left: 0,
-    paddingHorizontal: theme.space20,
     paddingTop: theme.space44,
     position: 'absolute',
     right: 0,
@@ -441,7 +438,6 @@ const styles = StyleSheet.create({
   },
   bottomAreaPortrait: {
     bottom: theme.space8,
-    paddingHorizontal: theme.space12,
     paddingTop: 0,
   },
   bottomControls: {
@@ -498,7 +494,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: theme.space12,
     left: 0,
-    paddingHorizontal: theme.space20,
     position: 'absolute',
     right: 0,
     top: 0,
@@ -506,7 +501,6 @@ const styles = StyleSheet.create({
   },
   headerPortrait: {
     alignItems: 'center',
-    paddingHorizontal: theme.space12,
   },
   liveRail: {
     alignItems: 'center',

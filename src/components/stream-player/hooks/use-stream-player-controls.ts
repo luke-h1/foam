@@ -31,10 +31,6 @@ interface CreateVideoTapGestureOptions {
   videoAreaWidth: SharedValue<number>;
 }
 
-/**
- * Module-level factory so the worklets are not render-scope closures, which
- * React Compiler would refuse to optimize as an impure render call.
- */
 function createVideoTapGesture({
   controlsOpacity,
   controlsTarget,

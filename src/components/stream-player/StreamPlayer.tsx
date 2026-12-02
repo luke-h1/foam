@@ -45,7 +45,7 @@ export const StreamPlayer = memo(function StreamPlayer({
   clip,
   deferOverlayUntilUserUnmute = false,
   height,
-  isLandscape,
+  isLandscape = false,
   muted: initialMuted = false,
   onBackPress,
   onCreateClipPress,
@@ -234,10 +234,8 @@ export const StreamPlayer = memo(function StreamPlayer({
   };
 
   const enhancedVideoStability = usePreference('enhancedVideoStability');
-  const controlsVisibleRef = useRef(false);
 
   const {
-    flushVodPlayback,
     handleMessage,
     hasContentGate,
     noteWebViewLoadFailed,
@@ -253,6 +251,7 @@ export const StreamPlayer = memo(function StreamPlayer({
     seekTo,
     setMuted,
     setPlaybackRate,
+    setVodControlsVisible,
     skip,
     togglePictureInPicture,
     vodPlayback,
@@ -261,7 +260,6 @@ export const StreamPlayer = memo(function StreamPlayer({
     channel,
     clip,
     contentKind,
-    controlsVisibleRef,
     deferOverlayUntilUserUnmute,
     enhancedStabilityEnabled: enhancedVideoStability,
     forceRefresh: remountEmbedWebView,
@@ -328,7 +326,7 @@ export const StreamPlayer = memo(function StreamPlayer({
     [revealControls, setPlaybackRate],
   );
 
-  const vod: VodControls | undefined = vodPlayback
+  const vodControls: VodControls | undefined = vodPlayback
     ? {
         currentTime: vodPlayback.currentTime,
         duration: vodPlayback.duration,
@@ -366,15 +364,11 @@ export const StreamPlayer = memo(function StreamPlayer({
     video,
   });
 
-  const vodControlsShown = controlsVisible && showNativeControls;
+  const vodControlsVisible = controlsVisible && showNativeControls;
 
   useLayoutEffect(() => {
-    controlsVisibleRef.current = vodControlsShown;
-
-    if (vodControlsShown) {
-      flushVodPlayback();
-    }
-  }, [flushVodPlayback, vodControlsShown]);
+    setVodControlsVisible(vodControlsVisible);
+  }, [setVodControlsVisible, vodControlsVisible]);
 
   const handleWebViewLoaded = () => {
     if (!awaitBridgePlaybackStart) {
@@ -465,7 +459,7 @@ export const StreamPlayer = memo(function StreamPlayer({
         streamInfo={streamInfo}
         togglePictureInPicture={togglePictureInPicture}
         videoTapGesture={videoTapGesture}
-        vod={vod}
+        vodControls={vodControls}
       />
     </View>
   );

@@ -12,27 +12,21 @@ export function GlassButtonSurface({ children }: { children: ReactNode }) {
         colorScheme='dark'
         glassEffectStyle='regular'
         isInteractive
-        style={styles.liquidGlassButton}
+        style={styles.surface}
       >
         {children}
       </GlassView>
     );
   }
 
-  return <View style={styles.glassButton}>{children}</View>;
+  return <View style={[styles.surface, styles.scrim]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
-  glassButton: {
-    alignItems: 'center',
+  scrim: {
     backgroundColor: theme.color.scrim.dark,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.full,
-    height: 44,
-    justifyContent: 'center',
-    width: 44,
   },
-  liquidGlassButton: {
+  surface: {
     alignItems: 'center',
     borderCurve: 'continuous',
     borderRadius: theme.radius.full,

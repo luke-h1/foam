@@ -47,8 +47,9 @@ export interface StreamPlayerProps {
 
   deferOverlayUntilUserUnmute?: boolean;
   /**
-   * The orientation the screen laid out for. Without it the overlay reads the
-   * window size, which can lag a rotation.
+   * The orientation the screen laid out for. The overlay uses it instead of
+   * the window size, which can lag a rotation.
+   * @default false
    */
   isLandscape?: boolean;
   /**

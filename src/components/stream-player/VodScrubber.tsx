@@ -3,6 +3,7 @@ import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedStyle,
+  useDerivedValue,
   useSharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -40,12 +41,12 @@ export function VodScrubber({
 }: VodScrubberProps) {
   const trackWidth = useSharedValue(0);
   const scrubFraction = useSharedValue(-1);
-  const shownScrubSecond = useSharedValue(-1);
+  const lastScheduledScrubSecond = useSharedValue(-1);
   const [scrubSeconds, setScrubSeconds] = useState<number | null>(null);
 
   const playbackFraction = duration > 0 ? currentTime / duration : 0;
   const playbackFractionValue = useSharedValue(playbackFraction);
-  const displaySeconds = scrubSeconds ?? Math.floor(currentTime);
+  const shownSeconds = scrubSeconds ?? Math.floor(currentTime);
 
   useEffect(() => {
     playbackFractionValue.set(playbackFraction);
@@ -63,10 +64,6 @@ export function VodScrubber({
     onScrubEnd();
   };
 
-  const showScrubSeconds = (seconds: number) => {
-    setScrubSeconds(seconds);
-  };
-
   const moveScrub = (x: number) => {
     'worklet';
 
@@ -75,9 +72,9 @@ export function VodScrubber({
 
     scrubFraction.set(fraction);
 
-    if (second !== shownScrubSecond.get()) {
-      shownScrubSecond.set(second);
-      scheduleOnRN(showScrubSeconds, second);
+    if (second !== lastScheduledScrubSecond.get()) {
+      lastScheduledScrubSecond.set(second);
+      scheduleOnRN(setScrubSeconds, second);
     }
   };
 
@@ -98,16 +95,16 @@ export function VodScrubber({
       'worklet';
 
       const fraction = scrubFraction.get();
-      const seeks = success && fraction >= 0;
+      const shouldSeek = success && fraction >= 0;
 
-      if (seeks) {
+      if (shouldSeek) {
         playbackFractionValue.set(fraction);
       }
 
       scrubFraction.set(-1);
-      shownScrubSecond.set(-1);
+      lastScheduledScrubSecond.set(-1);
 
-      if (seeks) {
+      if (shouldSeek) {
         scheduleOnRN(commitSeek, fraction);
       } else {
         scheduleOnRN(cancelScrub);
@@ -125,30 +122,24 @@ export function VodScrubber({
 
   const gesture = Gesture.Exclusive(pan, tap);
 
-  const fillStyle = useAnimatedStyle(() => {
+  const shownFraction = useDerivedValue(() => {
     const activeScrubFraction = scrubFraction.get();
-    const shownFraction =
-      activeScrubFraction >= 0
-        ? activeScrubFraction
-        : playbackFractionValue.get();
 
-    return { transform: [{ scaleX: shownFraction }] };
+    return activeScrubFraction >= 0
+      ? activeScrubFraction
+      : playbackFractionValue.get();
   });
 
-  const thumbStyle = useAnimatedStyle(() => {
-    const activeScrubFraction = scrubFraction.get();
-    const shownFraction =
-      activeScrubFraction >= 0
-        ? activeScrubFraction
-        : playbackFractionValue.get();
+  const fillStyle = useAnimatedStyle(() => ({
+    transform: [{ scaleX: shownFraction.get() }],
+  }));
 
-    return {
-      transform: [
-        { translateX: shownFraction * trackWidth.get() - THUMB_SIZE / 2 },
-        { scale: activeScrubFraction >= 0 ? 1.3 : 1 },
-      ],
-    };
-  });
+  const thumbStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: shownFraction.get() * trackWidth.get() - THUMB_SIZE / 2 },
+      { scale: scrubFraction.get() >= 0 ? 1.3 : 1 },
+    ],
+  }));
 
   const handleTrackLayout = (event: LayoutChangeEvent) => {
     trackWidth.set(event.nativeEvent.layout.width);
@@ -157,7 +148,7 @@ export function VodScrubber({
   return (
     <View style={styles.row}>
       <Text style={styles.time} tabular>
-        {formatClockDuration(displaySeconds)}
+        {formatClockDuration(shownSeconds)}
       </Text>
 
       <GestureDetector gesture={gesture}>
@@ -168,8 +159,8 @@ export function VodScrubber({
           accessibilityValue={{
             max: Math.floor(duration),
             min: 0,
-            now: displaySeconds,
-            text: formatClockDuration(displaySeconds),
+            now: shownSeconds,
+            text: formatClockDuration(shownSeconds),
           }}
           hitSlop={{ bottom: theme.space12, top: theme.space12 }}
           onAccessibilityAction={event => {

@@ -7,7 +7,7 @@ export function StandaloneOverlayBackButton({
   isLandscape,
   onPress,
 }: {
-  isLandscape?: boolean;
+  isLandscape: boolean;
   onPress: () => void;
 }) {
   const { edgePadding, headerTopOffset } = useOverlayLayout(isLandscape);

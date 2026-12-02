@@ -10,7 +10,7 @@ interface StreamPlayerOverlayStackProps {
   clip: string | undefined;
   controlsOpacity: ComponentProps<typeof ControlsOverlay>['opacity'];
   controlsVisible: boolean;
-  isLandscape: boolean | undefined;
+  isLandscape: boolean;
   lastHttpError: { statusCode: number; url: string } | null;
   muted: boolean;
   onBackPress: ComponentProps<typeof ControlsOverlay>['onBackPress'];
@@ -34,7 +34,7 @@ interface StreamPlayerOverlayStackProps {
   streamInfo: ComponentProps<typeof ControlsOverlay>['streamInfo'];
   togglePictureInPicture: () => void;
   videoTapGesture: ComponentProps<typeof TouchBlockOverlay>['gesture'];
-  vod: ComponentProps<typeof ControlsOverlay>['vod'];
+  vodControls: ComponentProps<typeof ControlsOverlay>['vodControls'];
 }
 
 export function StreamPlayerOverlayStack({
@@ -61,7 +61,7 @@ export function StreamPlayerOverlayStack({
   streamInfo,
   togglePictureInPicture,
   videoTapGesture,
-  vod,
+  vodControls,
 }: StreamPlayerOverlayStackProps) {
   return (
     <>
@@ -108,7 +108,7 @@ export function StreamPlayerOverlayStack({
             pipActive,
             sleepTimerActive,
             streamInfo,
-            vod,
+            vodControls,
           }}
         />
       )}

@@ -2,24 +2,31 @@ import type { MenuAction } from '@expo/ui/community/menu';
 
 import { VOD_PLAYBACK_RATES, type VodPlaybackRate } from '../constants';
 
-const PLAYBACK_RATE_ACTION_ID_PREFIX = 'speed-';
-
-export interface BuildOverlaySecondaryActionsOptions {
-  hasCreateClip: boolean;
-  hasPip: boolean;
-  hasPlaybackRate: boolean;
-  hasRefresh: boolean;
-  hasShare: boolean;
-  hasSleepTimer: boolean;
+interface OverlaySecondaryActionsOptions {
+  onCreateClipPress?: () => void;
+  onPipPress?: () => void;
+  onPlaybackRateChange?: (rate: VodPlaybackRate) => void;
+  onRefresh?: () => void;
+  onSharePress?: () => void;
+  onSleepTimerPress?: () => void;
   pipActive?: boolean;
   playbackRate?: VodPlaybackRate;
   sleepTimerActive?: boolean;
 }
 
-function withOnState(
-  action: MenuAction,
+interface OverlaySecondaryActions {
+  actions: MenuAction[];
+  select: (id: string) => void;
+}
+
+interface SelectableMenuAction extends MenuAction {
+  id: string;
+}
+
+function withOnState<T extends MenuAction>(
+  action: T,
   isOn: boolean | undefined,
-): MenuAction {
+): T {
   return isOn ? { ...action, state: 'on' } : action;
 }
 
@@ -27,87 +34,88 @@ function formatPlaybackRate(rate: VodPlaybackRate): string {
   return rate === 1 ? 'Normal' : `${rate}x`;
 }
 
-function buildPlaybackRateMenuAction(
-  playbackRate: VodPlaybackRate,
-): MenuAction {
-  return {
-    id: 'speed',
-    title: 'Speed',
-    image: 'speedometer',
-    subactions: VOD_PLAYBACK_RATES.map(rate =>
-      withOnState(
-        {
-          id: `${PLAYBACK_RATE_ACTION_ID_PREFIX}${rate}`,
-          title: formatPlaybackRate(rate),
-        },
-        rate === playbackRate,
-      ),
-    ),
-  };
-}
-
-export function parsePlaybackRateActionId(
-  id: string,
-): VodPlaybackRate | undefined {
-  if (!id.startsWith(PLAYBACK_RATE_ACTION_ID_PREFIX)) {
-    return undefined;
-  }
-
-  const rate = Number(id.slice(PLAYBACK_RATE_ACTION_ID_PREFIX.length));
-
-  return VOD_PLAYBACK_RATES.find(candidate => candidate === rate);
-}
-
 export function buildOverlaySecondaryActions({
-  hasCreateClip,
-  hasPip,
-  hasPlaybackRate,
-  hasRefresh,
-  hasShare,
-  hasSleepTimer,
+  onCreateClipPress,
+  onPipPress,
+  onPlaybackRateChange,
+  onRefresh,
+  onSharePress,
+  onSleepTimerPress,
   pipActive,
   playbackRate,
   sleepTimerActive,
-}: BuildOverlaySecondaryActionsOptions): MenuAction[] {
+}: OverlaySecondaryActionsOptions): OverlaySecondaryActions {
   const actions: MenuAction[] = [];
+  const handlers = new Map<string, () => void>();
 
-  if (hasRefresh) {
-    actions.push({ id: 'refresh', title: 'Refresh', image: 'arrow.clockwise' });
-  }
+  const add = (
+    action: SelectableMenuAction,
+    onSelect: (() => void) | undefined,
+  ) => {
+    if (!onSelect) {
+      return;
+    }
 
-  if (hasPlaybackRate && playbackRate !== undefined) {
-    actions.push(buildPlaybackRateMenuAction(playbackRate));
-  }
+    actions.push(action);
+    handlers.set(action.id, onSelect);
+  };
 
-  if (hasPip) {
-    actions.push(
-      withOnState(
-        { id: 'pip', title: 'Picture in Picture', image: 'pip' },
-        pipActive,
-      ),
-    );
-  }
+  add({ id: 'refresh', title: 'Refresh', image: 'arrow.clockwise' }, onRefresh);
 
-  if (hasCreateClip) {
+  if (onPlaybackRateChange && playbackRate !== undefined) {
+    const subactions: MenuAction[] = [];
+
+    for (const rate of VOD_PLAYBACK_RATES) {
+      const id = `speed-${rate}`;
+
+      subactions.push(
+        withOnState(
+          { id, title: formatPlaybackRate(rate) },
+          rate === playbackRate,
+        ),
+      );
+
+      handlers.set(id, () => onPlaybackRateChange(rate));
+    }
+
     actions.push({
-      id: 'create-clip',
-      title: 'Create clip',
-      image: 'scissors',
+      id: 'speed',
+      title: 'Speed',
+      image: 'speedometer',
+      subactions,
     });
   }
 
-  if (hasSleepTimer) {
-    actions.push(
-      withOnState(
-        { id: 'sleep-timer', title: 'Sleep timer', image: 'moon.zzz' },
-        sleepTimerActive,
-      ),
-    );
-  }
+  add(
+    withOnState(
+      { id: 'pip', title: 'Picture in Picture', image: 'pip' },
+      pipActive,
+    ),
+    onPipPress,
+  );
 
-  if (hasShare) {
-    actions.push({ id: 'share', title: 'Share', image: 'square.and.arrow.up' });
-  }
+  add(
+    { id: 'create-clip', title: 'Create clip', image: 'scissors' },
+    onCreateClipPress,
+  );
 
-  return actions;
+  add(
+    withOnState(
+      { id: 'sleep-timer', title: 'Sleep timer', image: 'moon.zzz' },
+      sleepTimerActive,
+    ),
+    onSleepTimerPress,
+  );
+
+  add(
+    { id: 'share', title: 'Share', image: 'square.and.arrow.up' },
+    onSharePress,
+  );
+
+  return {
+    actions,
+    select: id => {
+      handlers.get(id)?.();
+    },
+  };
 }
