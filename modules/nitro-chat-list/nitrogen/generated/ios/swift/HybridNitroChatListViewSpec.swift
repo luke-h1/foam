@@ -10,8 +10,9 @@ import NitroModules
 /// See ``HybridNitroChatListViewSpec``
 public protocol HybridNitroChatListViewSpec_protocol: HybridObject, HybridView {
   // Properties
-  var rows: [NitroChatRow] { get set }
+  var update: NitroChatListUpdate { get set }
   var marker: String? { get set }
+  var onResync: ((_ lastSeq: Double) -> Void)? { get set }
 
   // Methods
   

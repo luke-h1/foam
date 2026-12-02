@@ -21,8 +21,9 @@ namespace margelo::nitro::chatlist::views {
                                                              const HybridNitroChatListViewProps& sourceProps,
                                                              const react::RawProps& rawProps):
     react::ViewProps(context, sourceProps, rawProps, filterObjectKeys),
-    rows(nitro::ReactProp<std::vector<NitroChatRow>>::fromRawValue("NitroChatListView", "rows", rawProps, sourceProps.rows)),
+    update(nitro::ReactProp<NitroChatListUpdate>::fromRawValue("NitroChatListView", "update", rawProps, sourceProps.update)),
     marker(nitro::ReactProp<std::optional<std::string>>::fromRawValue("NitroChatListView", "marker", rawProps, sourceProps.marker)),
+    onResync(nitro::ReactProp<std::optional<std::function<void(double /* lastSeq */)>>>::fromRawValue("NitroChatListView", "onResync", rawProps, sourceProps.onResync)),
     hybridRef(nitro::ReactProp<std::optional<std::function<void(const std::shared_ptr<HybridNitroChatListViewSpec>& /* ref */)>>>::fromRawValue("NitroChatListView", "hybridRef", rawProps, sourceProps.hybridRef)) {
 #ifdef ANDROID
     nitro::RawPropsCompat::initializeDynamicProps(*this, sourceProps, rawProps, filterObjectKeys);
@@ -31,8 +32,9 @@ namespace margelo::nitro::chatlist::views {
 
   bool HybridNitroChatListViewProps::filterObjectKeys(const std::string& propName) {
     switch (hashString(propName)) {
-      case hashString("rows"): return true;
+      case hashString("update"): return true;
       case hashString("marker"): return true;
+      case hashString("onResync"): return true;
       case hashString("hybridRef"): return true;
       default: return false;
     }

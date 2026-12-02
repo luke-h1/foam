@@ -5,7 +5,7 @@ final class HybridNitroChatListView: HybridNitroChatListViewSpec {
   let view = ChatListView()
   private var dirty = false
 
-  var rows: [NitroChatRow] = [] {
+  var update = NitroChatListUpdate(seq: 0, reset: true, trimFront: 0, rows: []) {
     didSet { dirty = true }
   }
 
@@ -13,9 +13,13 @@ final class HybridNitroChatListView: HybridNitroChatListViewSpec {
     didSet { dirty = true }
   }
 
+  var onResync: ((_ lastSeq: Double) -> Void)? {
+    didSet { view.onResync = onResync }
+  }
+
   func afterUpdate() {
     guard dirty else { return }
     dirty = false
-    view.apply(rows: rows, marker: marker)
+    view.apply(update, marker: marker)
   }
 }

@@ -28,13 +28,22 @@
 #error NitroModules cannot be found! Are you sure you installed NitroModules properly?
 #endif
 
+// Forward declaration of `NitroChatBodyStyle` to properly resolve imports.
+namespace margelo::nitro::chatlist { enum class NitroChatBodyStyle; }
 // Forward declaration of `NitroChatToken` to properly resolve imports.
 namespace margelo::nitro::chatlist { struct NitroChatToken; }
+// Forward declaration of `NitroChatMeta` to properly resolve imports.
+namespace margelo::nitro::chatlist { struct NitroChatMeta; }
+// Forward declaration of `NitroChatSurface` to properly resolve imports.
+namespace margelo::nitro::chatlist { struct NitroChatSurface; }
 
 #include <string>
 #include <optional>
 #include <vector>
+#include "NitroChatBodyStyle.hpp"
 #include "NitroChatToken.hpp"
+#include "NitroChatMeta.hpp"
+#include "NitroChatSurface.hpp"
 
 namespace margelo::nitro::chatlist {
 
@@ -46,13 +55,17 @@ namespace margelo::nitro::chatlist {
     std::string id     SWIFT_PRIVATE;
     std::optional<std::string> timestamp     SWIFT_PRIVATE;
     std::vector<std::string> badges     SWIFT_PRIVATE;
-    std::string username     SWIFT_PRIVATE;
+    std::optional<std::string> username     SWIFT_PRIVATE;
     std::string usernameColor     SWIFT_PRIVATE;
+    NitroChatBodyStyle bodyStyle     SWIFT_PRIVATE;
     std::vector<NitroChatToken> tokens     SWIFT_PRIVATE;
+    std::optional<NitroChatMeta> meta     SWIFT_PRIVATE;
+    std::optional<NitroChatSurface> surface     SWIFT_PRIVATE;
+    bool alternate     SWIFT_PRIVATE;
 
   public:
     NitroChatRow() = default;
-    explicit NitroChatRow(std::string id, std::optional<std::string> timestamp, std::vector<std::string> badges, std::string username, std::string usernameColor, std::vector<NitroChatToken> tokens): id(id), timestamp(timestamp), badges(badges), username(username), usernameColor(usernameColor), tokens(tokens) {}
+    explicit NitroChatRow(std::string id, std::optional<std::string> timestamp, std::vector<std::string> badges, std::optional<std::string> username, std::string usernameColor, NitroChatBodyStyle bodyStyle, std::vector<NitroChatToken> tokens, std::optional<NitroChatMeta> meta, std::optional<NitroChatSurface> surface, bool alternate): id(id), timestamp(timestamp), badges(badges), username(username), usernameColor(usernameColor), bodyStyle(bodyStyle), tokens(tokens), meta(meta), surface(surface), alternate(alternate) {}
 
   public:
     friend bool operator==(const NitroChatRow& lhs, const NitroChatRow& rhs) = default;
@@ -71,9 +84,13 @@ namespace margelo::nitro {
         JSIConverter<std::string>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "id"))),
         JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "timestamp"))),
         JSIConverter<std::vector<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "badges"))),
-        JSIConverter<std::string>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "username"))),
+        JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "username"))),
         JSIConverter<std::string>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "usernameColor"))),
-        JSIConverter<std::vector<margelo::nitro::chatlist::NitroChatToken>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "tokens")))
+        JSIConverter<margelo::nitro::chatlist::NitroChatBodyStyle>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "bodyStyle"))),
+        JSIConverter<std::vector<margelo::nitro::chatlist::NitroChatToken>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "tokens"))),
+        JSIConverter<std::optional<margelo::nitro::chatlist::NitroChatMeta>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "meta"))),
+        JSIConverter<std::optional<margelo::nitro::chatlist::NitroChatSurface>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "surface"))),
+        JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "alternate")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::chatlist::NitroChatRow& arg) {
@@ -81,9 +98,13 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "id"), JSIConverter<std::string>::toJSI(runtime, arg.id));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "timestamp"), JSIConverter<std::optional<std::string>>::toJSI(runtime, arg.timestamp));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "badges"), JSIConverter<std::vector<std::string>>::toJSI(runtime, arg.badges));
-      obj.setProperty(runtime, PropNameIDCache::get(runtime, "username"), JSIConverter<std::string>::toJSI(runtime, arg.username));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "username"), JSIConverter<std::optional<std::string>>::toJSI(runtime, arg.username));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "usernameColor"), JSIConverter<std::string>::toJSI(runtime, arg.usernameColor));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "bodyStyle"), JSIConverter<margelo::nitro::chatlist::NitroChatBodyStyle>::toJSI(runtime, arg.bodyStyle));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "tokens"), JSIConverter<std::vector<margelo::nitro::chatlist::NitroChatToken>>::toJSI(runtime, arg.tokens));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "meta"), JSIConverter<std::optional<margelo::nitro::chatlist::NitroChatMeta>>::toJSI(runtime, arg.meta));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "surface"), JSIConverter<std::optional<margelo::nitro::chatlist::NitroChatSurface>>::toJSI(runtime, arg.surface));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "alternate"), JSIConverter<bool>::toJSI(runtime, arg.alternate));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -97,9 +118,13 @@ namespace margelo::nitro {
       if (!JSIConverter<std::string>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "id")))) return false;
       if (!JSIConverter<std::optional<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "timestamp")))) return false;
       if (!JSIConverter<std::vector<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "badges")))) return false;
-      if (!JSIConverter<std::string>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "username")))) return false;
+      if (!JSIConverter<std::optional<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "username")))) return false;
       if (!JSIConverter<std::string>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "usernameColor")))) return false;
+      if (!JSIConverter<margelo::nitro::chatlist::NitroChatBodyStyle>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "bodyStyle")))) return false;
       if (!JSIConverter<std::vector<margelo::nitro::chatlist::NitroChatToken>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "tokens")))) return false;
+      if (!JSIConverter<std::optional<margelo::nitro::chatlist::NitroChatMeta>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "meta")))) return false;
+      if (!JSIConverter<std::optional<margelo::nitro::chatlist::NitroChatSurface>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "surface")))) return false;
+      if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "alternate")))) return false;
       return true;
     }
   };

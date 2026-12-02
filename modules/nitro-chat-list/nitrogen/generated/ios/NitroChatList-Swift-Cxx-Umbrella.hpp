@@ -10,8 +10,18 @@
 // Forward declarations of C++ defined types
 // Forward declaration of `HybridNitroChatListViewSpec` to properly resolve imports.
 namespace margelo::nitro::chatlist { class HybridNitroChatListViewSpec; }
+// Forward declaration of `NitroChatBodyStyle` to properly resolve imports.
+namespace margelo::nitro::chatlist { enum class NitroChatBodyStyle; }
+// Forward declaration of `NitroChatListUpdate` to properly resolve imports.
+namespace margelo::nitro::chatlist { struct NitroChatListUpdate; }
+// Forward declaration of `NitroChatMetaStyle` to properly resolve imports.
+namespace margelo::nitro::chatlist { enum class NitroChatMetaStyle; }
+// Forward declaration of `NitroChatMeta` to properly resolve imports.
+namespace margelo::nitro::chatlist { struct NitroChatMeta; }
 // Forward declaration of `NitroChatRow` to properly resolve imports.
 namespace margelo::nitro::chatlist { struct NitroChatRow; }
+// Forward declaration of `NitroChatSurface` to properly resolve imports.
+namespace margelo::nitro::chatlist { struct NitroChatSurface; }
 // Forward declaration of `NitroChatTokenKind` to properly resolve imports.
 namespace margelo::nitro::chatlist { enum class NitroChatTokenKind; }
 // Forward declaration of `NitroChatToken` to properly resolve imports.
@@ -19,9 +29,15 @@ namespace margelo::nitro::chatlist { struct NitroChatToken; }
 
 // Include C++ defined types
 #include "HybridNitroChatListViewSpec.hpp"
+#include "NitroChatBodyStyle.hpp"
+#include "NitroChatListUpdate.hpp"
+#include "NitroChatMeta.hpp"
+#include "NitroChatMetaStyle.hpp"
 #include "NitroChatRow.hpp"
+#include "NitroChatSurface.hpp"
 #include "NitroChatToken.hpp"
 #include "NitroChatTokenKind.hpp"
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>

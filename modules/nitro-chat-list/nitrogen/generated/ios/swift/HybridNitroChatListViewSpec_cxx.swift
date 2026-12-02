@@ -121,20 +121,14 @@ open class HybridNitroChatListViewSpec_cxx {
   }
 
   // Properties
-  public final var rows: bridge.std__vector_NitroChatRow_ {
+  public final var update: NitroChatListUpdate {
     @inline(__always)
     get {
-      return { () -> bridge.std__vector_NitroChatRow_ in
-        var __vector = bridge.create_std__vector_NitroChatRow_(self.__implementation.rows.count)
-        for __item in self.__implementation.rows {
-          __vector.push_back(__item)
-        }
-        return __vector
-      }()
+      return self.__implementation.update
     }
     @inline(__always)
     set {
-      self.__implementation.rows = newValue.map({ __item in __item })
+      self.__implementation.update = newValue
     }
   }
   
@@ -155,6 +149,38 @@ open class HybridNitroChatListViewSpec_cxx {
         if bridge.has_value_std__optional_std__string_(newValue) {
           let __unwrapped = bridge.get_std__optional_std__string_(newValue)
           return String(__unwrapped)
+        } else {
+          return nil
+        }
+      }()
+    }
+  }
+  
+  public final var onResync: bridge.std__optional_std__function_void_double____lastSeq______ {
+    @inline(__always)
+    get {
+      return { () -> bridge.std__optional_std__function_void_double____lastSeq______ in
+        if let __unwrappedValue = self.__implementation.onResync {
+          return bridge.create_std__optional_std__function_void_double____lastSeq______({ () -> bridge.Func_void_double in
+            let __closureWrapper = Func_void_double(__unwrappedValue)
+            return bridge.create_Func_void_double(__closureWrapper.toUnsafe())
+          }())
+        } else {
+          return .init()
+        }
+      }()
+    }
+    @inline(__always)
+    set {
+      self.__implementation.onResync = { () -> ((_ lastSeq: Double) -> Void)? in
+        if bridge.has_value_std__optional_std__function_void_double____lastSeq______(newValue) {
+          let __unwrapped = bridge.get_std__optional_std__function_void_double____lastSeq______(newValue)
+          return { () -> (Double) -> Void in
+            let __wrappedFunction = bridge.wrap_Func_void_double(__unwrapped)
+            return { (__lastSeq: Double) -> Void in
+              __wrappedFunction.call(__lastSeq)
+            }
+          }()
         } else {
           return nil
         }

@@ -14,10 +14,12 @@ namespace margelo::nitro::chatlist {
     HybridObject::loadHybridMethods();
     // load custom methods/properties
     registerHybrids(this, [](Prototype& prototype) {
-      prototype.registerHybridGetter("rows", &HybridNitroChatListViewSpec::getRows);
-      prototype.registerHybridSetter("rows", &HybridNitroChatListViewSpec::setRows);
+      prototype.registerHybridGetter("update", &HybridNitroChatListViewSpec::getUpdate);
+      prototype.registerHybridSetter("update", &HybridNitroChatListViewSpec::setUpdate);
       prototype.registerHybridGetter("marker", &HybridNitroChatListViewSpec::getMarker);
       prototype.registerHybridSetter("marker", &HybridNitroChatListViewSpec::setMarker);
+      prototype.registerHybridGetter("onResync", &HybridNitroChatListViewSpec::getOnResync);
+      prototype.registerHybridSetter("onResync", &HybridNitroChatListViewSpec::setOnResync);
     });
   }
 

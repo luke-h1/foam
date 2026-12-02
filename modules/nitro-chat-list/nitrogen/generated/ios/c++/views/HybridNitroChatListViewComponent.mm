@@ -98,17 +98,23 @@ using namespace margelo::nitro::chatlist::views;
   if (hasTransactionPropChanges) {
     swiftPart.beforeUpdate();
 
-    // rows: array
+    // update: struct
     if (oldViewProps == nullptr
-          ? newViewProps.rows.isProvided()
-          : !newViewProps.rows.hasSameValue(oldViewProps->rows)) {
-      swiftPart.setRows(newViewProps.rows.get());
+          ? newViewProps.update.isProvided()
+          : !newViewProps.update.hasSameValue(oldViewProps->update)) {
+      swiftPart.setUpdate(newViewProps.update.get());
     }
     // marker: optional
     if (oldViewProps == nullptr
           ? newViewProps.marker.isProvided()
           : !newViewProps.marker.hasSameValue(oldViewProps->marker)) {
       swiftPart.setMarker(newViewProps.marker.get());
+    }
+    // onResync: optional
+    if (oldViewProps == nullptr
+          ? newViewProps.onResync.isProvided()
+          : !newViewProps.onResync.hasSameValue(oldViewProps->onResync)) {
+      swiftPart.setOnResync(newViewProps.onResync.get());
     }
 
     // Update hybridRef if it changed

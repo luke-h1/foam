@@ -13,13 +13,13 @@
 #error NitroModules cannot be found! Are you sure you installed NitroModules properly?
 #endif
 
-// Forward declaration of `NitroChatRow` to properly resolve imports.
-namespace margelo::nitro::chatlist { struct NitroChatRow; }
+// Forward declaration of `NitroChatListUpdate` to properly resolve imports.
+namespace margelo::nitro::chatlist { struct NitroChatListUpdate; }
 
-#include "NitroChatRow.hpp"
-#include <vector>
+#include "NitroChatListUpdate.hpp"
 #include <string>
 #include <optional>
+#include <functional>
 
 namespace margelo::nitro::chatlist {
 
@@ -48,10 +48,12 @@ namespace margelo::nitro::chatlist {
 
     public:
       // Properties
-      virtual std::vector<NitroChatRow> getRows() = 0;
-      virtual void setRows(const std::vector<NitroChatRow>& rows) = 0;
+      virtual NitroChatListUpdate getUpdate() = 0;
+      virtual void setUpdate(const NitroChatListUpdate& update) = 0;
       virtual std::optional<std::string> getMarker() = 0;
       virtual void setMarker(const std::optional<std::string>& marker) = 0;
+      virtual std::optional<std::function<void(double /* lastSeq */)>> getOnResync() = 0;
+      virtual void setOnResync(const std::optional<std::function<void(double /* lastSeq */)>>& onResync) = 0;
 
     public:
       // Methods

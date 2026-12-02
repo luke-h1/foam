@@ -10,8 +10,16 @@
 // Forward declarations of C++ defined types
 // Forward declaration of `HybridNitroChatListViewSpec` to properly resolve imports.
 namespace margelo::nitro::chatlist { class HybridNitroChatListViewSpec; }
+// Forward declaration of `NitroChatBodyStyle` to properly resolve imports.
+namespace margelo::nitro::chatlist { enum class NitroChatBodyStyle; }
+// Forward declaration of `NitroChatMetaStyle` to properly resolve imports.
+namespace margelo::nitro::chatlist { enum class NitroChatMetaStyle; }
+// Forward declaration of `NitroChatMeta` to properly resolve imports.
+namespace margelo::nitro::chatlist { struct NitroChatMeta; }
 // Forward declaration of `NitroChatRow` to properly resolve imports.
 namespace margelo::nitro::chatlist { struct NitroChatRow; }
+// Forward declaration of `NitroChatSurface` to properly resolve imports.
+namespace margelo::nitro::chatlist { struct NitroChatSurface; }
 // Forward declaration of `NitroChatTokenKind` to properly resolve imports.
 namespace margelo::nitro::chatlist { enum class NitroChatTokenKind; }
 // Forward declaration of `NitroChatToken` to properly resolve imports.
@@ -23,9 +31,14 @@ namespace NitroChatList { class HybridNitroChatListViewSpec_cxx; }
 
 // Include C++ defined types
 #include "HybridNitroChatListViewSpec.hpp"
+#include "NitroChatBodyStyle.hpp"
+#include "NitroChatMeta.hpp"
+#include "NitroChatMetaStyle.hpp"
 #include "NitroChatRow.hpp"
+#include "NitroChatSurface.hpp"
 #include "NitroChatToken.hpp"
 #include "NitroChatTokenKind.hpp"
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -89,6 +102,36 @@ namespace margelo::nitro::chatlist::bridge::swift {
     return vector;
   }
   
+  // pragma MARK: std::optional<NitroChatMeta>
+  /**
+   * Specialized version of `std::optional<NitroChatMeta>`.
+   */
+  using std__optional_NitroChatMeta_ = std::optional<NitroChatMeta>;
+  inline std::optional<NitroChatMeta> create_std__optional_NitroChatMeta_(const NitroChatMeta& value) noexcept {
+    return std::optional<NitroChatMeta>(value);
+  }
+  inline bool has_value_std__optional_NitroChatMeta_(const std::optional<NitroChatMeta>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline NitroChatMeta get_std__optional_NitroChatMeta_(const std::optional<NitroChatMeta>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::optional<NitroChatSurface>
+  /**
+   * Specialized version of `std::optional<NitroChatSurface>`.
+   */
+  using std__optional_NitroChatSurface_ = std::optional<NitroChatSurface>;
+  inline std::optional<NitroChatSurface> create_std__optional_NitroChatSurface_(const NitroChatSurface& value) noexcept {
+    return std::optional<NitroChatSurface>(value);
+  }
+  inline bool has_value_std__optional_NitroChatSurface_(const std::optional<NitroChatSurface>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline NitroChatSurface get_std__optional_NitroChatSurface_(const std::optional<NitroChatSurface>& optional) noexcept {
+    return optional.value();
+  }
+  
   // pragma MARK: std::vector<NitroChatRow>
   /**
    * Specialized version of `std::vector<NitroChatRow>`.
@@ -98,6 +141,43 @@ namespace margelo::nitro::chatlist::bridge::swift {
     std::vector<NitroChatRow> vector;
     vector.reserve(size);
     return vector;
+  }
+  
+  // pragma MARK: std::function<void(double /* lastSeq */)>
+  /**
+   * Specialized version of `std::function<void(double)>`.
+   */
+  using Func_void_double = std::function<void(double /* lastSeq */)>;
+  /**
+   * Wrapper class for a `std::function<void(double / * lastSeq * /)>`, this can be used from Swift.
+   */
+  class Func_void_double_Wrapper final {
+  public:
+    explicit Func_void_double_Wrapper(std::function<void(double /* lastSeq */)>&& func): _function(std::make_unique<std::function<void(double /* lastSeq */)>>(std::move(func))) {}
+    inline void call(double lastSeq) const noexcept {
+      _function->operator()(lastSeq);
+    }
+  private:
+    std::unique_ptr<std::function<void(double /* lastSeq */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_double create_Func_void_double(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_double_Wrapper wrap_Func_void_double(Func_void_double value) noexcept {
+    return Func_void_double_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::optional<std::function<void(double /* lastSeq */)>>
+  /**
+   * Specialized version of `std::optional<std::function<void(double / * lastSeq * /)>>`.
+   */
+  using std__optional_std__function_void_double____lastSeq______ = std::optional<std::function<void(double /* lastSeq */)>>;
+  inline std::optional<std::function<void(double /* lastSeq */)>> create_std__optional_std__function_void_double____lastSeq______(const std::function<void(double /* lastSeq */)>& value) noexcept {
+    return std::optional<std::function<void(double /* lastSeq */)>>(value);
+  }
+  inline bool has_value_std__optional_std__function_void_double____lastSeq______(const std::optional<std::function<void(double /* lastSeq */)>>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::function<void(double /* lastSeq */)> get_std__optional_std__function_void_double____lastSeq______(const std::optional<std::function<void(double /* lastSeq */)>>& optional) noexcept {
+    return optional.value();
   }
   
   // pragma MARK: std::shared_ptr<HybridNitroChatListViewSpec>

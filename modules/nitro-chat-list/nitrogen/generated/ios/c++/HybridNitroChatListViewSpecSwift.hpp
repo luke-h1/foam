@@ -12,19 +12,35 @@
 // Forward declaration of `HybridNitroChatListViewSpec_cxx` to properly resolve imports.
 namespace NitroChatList { class HybridNitroChatListViewSpec_cxx; }
 
+// Forward declaration of `NitroChatListUpdate` to properly resolve imports.
+namespace margelo::nitro::chatlist { struct NitroChatListUpdate; }
 // Forward declaration of `NitroChatRow` to properly resolve imports.
 namespace margelo::nitro::chatlist { struct NitroChatRow; }
+// Forward declaration of `NitroChatBodyStyle` to properly resolve imports.
+namespace margelo::nitro::chatlist { enum class NitroChatBodyStyle; }
 // Forward declaration of `NitroChatToken` to properly resolve imports.
 namespace margelo::nitro::chatlist { struct NitroChatToken; }
 // Forward declaration of `NitroChatTokenKind` to properly resolve imports.
 namespace margelo::nitro::chatlist { enum class NitroChatTokenKind; }
+// Forward declaration of `NitroChatMeta` to properly resolve imports.
+namespace margelo::nitro::chatlist { struct NitroChatMeta; }
+// Forward declaration of `NitroChatMetaStyle` to properly resolve imports.
+namespace margelo::nitro::chatlist { enum class NitroChatMetaStyle; }
+// Forward declaration of `NitroChatSurface` to properly resolve imports.
+namespace margelo::nitro::chatlist { struct NitroChatSurface; }
 
+#include "NitroChatListUpdate.hpp"
 #include "NitroChatRow.hpp"
 #include <vector>
 #include <string>
 #include <optional>
+#include "NitroChatBodyStyle.hpp"
 #include "NitroChatToken.hpp"
 #include "NitroChatTokenKind.hpp"
+#include "NitroChatMeta.hpp"
+#include "NitroChatMetaStyle.hpp"
+#include "NitroChatSurface.hpp"
+#include <functional>
 
 #include "NitroChatList-Swift-Cxx-Umbrella.hpp"
 
@@ -72,12 +88,11 @@ namespace margelo::nitro::chatlist {
 
   public:
     // Properties
-    inline std::vector<NitroChatRow> getRows() noexcept override {
-      auto __result = _swiftPart.getRows();
-      return __result;
+    inline NitroChatListUpdate getUpdate() noexcept override {
+      return _swiftPart.getUpdate();
     }
-    inline void setRows(const std::vector<NitroChatRow>& rows) noexcept override {
-      _swiftPart.setRows(rows);
+    inline void setUpdate(const NitroChatListUpdate& update) noexcept override {
+      _swiftPart.setUpdate(std::forward<decltype(update)>(update));
     }
     inline std::optional<std::string> getMarker() noexcept override {
       auto __result = _swiftPart.getMarker();
@@ -85,6 +100,13 @@ namespace margelo::nitro::chatlist {
     }
     inline void setMarker(const std::optional<std::string>& marker) noexcept override {
       _swiftPart.setMarker(marker);
+    }
+    inline std::optional<std::function<void(double /* lastSeq */)>> getOnResync() noexcept override {
+      auto __result = _swiftPart.getOnResync();
+      return __result;
+    }
+    inline void setOnResync(const std::optional<std::function<void(double /* lastSeq */)>>& onResync) noexcept override {
+      _swiftPart.setOnResync(onResync);
     }
 
   public:

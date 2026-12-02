@@ -4,8 +4,9 @@
   "bubblingEventTypes": {},
   "directEventTypes": {},
   "validAttributes": {
-    "rows": true,
+    "update": true,
     "marker": true,
+    "onResync": true,
     "hybridRef": true
   }
 }

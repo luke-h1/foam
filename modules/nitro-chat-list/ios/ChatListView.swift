@@ -5,41 +5,32 @@ import UIKit
 /// C++ interop mode conflicts with ExpoModulesCore's headers.
 public let chatListMountedNotification = Notification.Name("foam.bench.chat-list-mounted")
 
-final class ChatRowCell: UICollectionViewCell {
-  static let reuseIdentifier = "ChatRowCell"
-  let label = UILabel()
+/// One row and its drawn layout, built on first use and kept until the row
+/// leaves the window, an image loads or the width changes.
+private final class ChatListEntry {
+  let id: String
+  let row: NitroChatRow
+  var layout: ChatRowLayout?
+  var frames: ChatRowGeometry.Frames?
 
-  override init(frame: CGRect) {
-    super.init(frame: frame)
-    label.numberOfLines = 0
-    label.lineBreakMode = .byWordWrapping
-    contentView.addSubview(label)
-  }
-
-  @available(*, unavailable)
-  required init?(coder _: NSCoder) {
-    fatalError("init(coder:) has not been implemented")
-  }
-
-  override func layoutSubviews() {
-    super.layoutSubviews()
-    label.frame = contentView.bounds.inset(by: ChatListView.rowInsets)
+  init(row: NitroChatRow) {
+    id = row.id
+    self.row = row
   }
 }
 
-/// A UICollectionView of chat rows. Each update diffs the row ids, applies
-/// the deletes at the front and the inserts at the end that a chat window
-/// produces, keeps the newest row at the bottom, and stamps the bench probe
-/// once the marker row is laid out.
+/// A UICollectionView of chat rows. Each update is a delta: rows to drop at
+/// the front and rows to append at the end, applied in one batch update. A
+/// reset replaces the window. The newest row stays at the bottom, and the
+/// view stamps the bench probe once the marker row is laid out.
 final class ChatListView: UIView, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
-  static let rowInsets = UIEdgeInsets(top: 5, left: 8, bottom: 5, right: 8)
-
   private let layout = UICollectionViewFlowLayout()
   private let collectionView: UICollectionView
-  private var rows: [NitroChatRow] = []
-  private var texts: [String: NSAttributedString] = [:]
-  private var heights: [String: CGFloat] = [:]
+  private var entries: [ChatListEntry] = []
+  private var lastSeq: Double = 0
+  private var awaitingReset = false
   private var measuredWidth: CGFloat = 0
+  var onResync: ((Double) -> Void)?
 
   override init(frame: CGRect) {
     collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
@@ -69,60 +60,65 @@ final class ChatListView: UIView, UICollectionViewDataSource, UICollectionViewDe
     collectionView.frame = bounds
     if bounds.width != measuredWidth {
       measuredWidth = bounds.width
-      heights.removeAll()
+      entries.forEach { $0.frames = nil }
       layout.invalidateLayout()
     }
   }
 
-  func apply(rows newRows: [NitroChatRow], marker: String?) {
-    let oldIds = rows.map(\.id)
-    let newIds = newRows.map(\.id)
-    rows = newRows
-
-    var kept = Set(newIds)
-    texts = texts.filter { kept.contains($0.key) }
-    heights = heights.filter { kept.contains($0.key) }
-    kept.removeAll()
-
-    if let update = windowUpdate(oldIds: oldIds, newIds: newIds), collectionView.window != nil {
-      UIView.performWithoutAnimation {
-        collectionView.performBatchUpdates({
-          if !update.deletedFront.isEmpty {
-            collectionView.deleteItems(at: update.deletedFront.map { IndexPath(item: $0, section: 0) })
-          }
-          if !update.insertedEnd.isEmpty {
-            collectionView.insertItems(at: update.insertedEnd.map { IndexPath(item: $0, section: 0) })
-          }
-        })
-      }
+  func apply(_ update: NitroChatListUpdate, marker: String?) {
+    if update.reset {
+      applyReset(update)
+    } else if update.seq == lastSeq + 1, !awaitingReset {
+      applyDelta(update)
     } else {
-      collectionView.reloadData()
+      requestResync(seq: update.seq)
+      return
     }
+    lastSeq = update.seq
 
     collectionView.layoutIfNeeded()
     scrollToEnd()
     collectionView.layoutIfNeeded()
 
-    if let marker {
+    if let marker, entries.last?.id == marker {
       NotificationCenter.default.post(name: chatListMountedNotification, object: marker)
     }
   }
 
-  private struct WindowUpdate {
-    let deletedFront: [Int]
-    let insertedEnd: [Int]
+  private func applyReset(_ update: NitroChatListUpdate) {
+    awaitingReset = false
+    entries = update.rows.map(ChatListEntry.init)
+    collectionView.reloadData()
   }
 
-  /// Chat windows change by dropping rows at the front and adding rows at the
-  /// end. Anything else reloads.
-  private func windowUpdate(oldIds: [String], newIds: [String]) -> WindowUpdate? {
-    guard !oldIds.isEmpty, !newIds.isEmpty,
-          let firstKept = oldIds.firstIndex(where: { $0 == newIds.first }) else { return nil }
-    let keptOld = oldIds[firstKept...]
-    guard keptOld.count <= newIds.count, Array(newIds.prefix(keptOld.count)) == Array(keptOld) else { return nil }
-    let deletedFront = Array(0 ..< firstKept)
-    let insertedEnd = Array(keptOld.count ..< newIds.count)
-    return WindowUpdate(deletedFront: deletedFront, insertedEnd: insertedEnd)
+  private func applyDelta(_ update: NitroChatListUpdate) {
+    let trim = min(Int(update.trimFront), entries.count)
+    let appended = update.rows.map(ChatListEntry.init)
+    guard collectionView.window != nil else {
+      entries.removeFirst(trim)
+      entries.append(contentsOf: appended)
+      collectionView.reloadData()
+      return
+    }
+    let deleted = (0 ..< trim).map { IndexPath(item: $0, section: 0) }
+    let firstInserted = entries.count - trim
+    let inserted = (firstInserted ..< firstInserted + appended.count).map { IndexPath(item: $0, section: 0) }
+    UIView.performWithoutAnimation {
+      collectionView.performBatchUpdates {
+        entries.removeFirst(trim)
+        entries.append(contentsOf: appended)
+        collectionView.deleteItems(at: deleted)
+        collectionView.insertItems(at: inserted)
+      }
+    }
+  }
+
+  private func requestResync(seq: Double) {
+    guard !awaitingReset else { return }
+    awaitingReset = true
+    let lastApplied = lastSeq
+    NSLog("[NitroChatList] update %.0f skipped after %.0f, asking for a reset", seq, lastApplied)
+    onResync?(lastApplied)
   }
 
   private func scrollToEnd() {
@@ -133,43 +129,30 @@ final class ChatListView: UIView, UICollectionViewDataSource, UICollectionViewDe
   }
 
   private func reloadForLoadedImages() {
-    texts.removeAll()
-    heights.removeAll()
+    for entry in entries {
+      entry.layout = nil
+      entry.frames = nil
+    }
     layout.invalidateLayout()
     collectionView.reloadData()
   }
 
-  private func text(for row: NitroChatRow) -> NSAttributedString {
-    if let cached = texts[row.id] {
-      return cached
-    }
-    let built = ChatRowText.build(row)
-    texts[row.id] = built
-    return built
-  }
-
-  private func height(for row: NitroChatRow) -> CGFloat {
-    if let cached = heights[row.id] {
-      return cached
-    }
-    let width = max(1, bounds.width - Self.rowInsets.left - Self.rowInsets.right)
-    let measured = text(for: row).boundingRect(
-      with: CGSize(width: width, height: .greatestFiniteMagnitude),
-      options: [.usesLineFragmentOrigin, .usesFontLeading],
-      context: nil
-    ).height
-    let height = ceil(measured) + Self.rowInsets.top + Self.rowInsets.bottom
-    heights[row.id] = height
-    return height
+  private func resolved(_ entry: ChatListEntry) -> (ChatRowLayout, ChatRowGeometry.Frames) {
+    let rowLayout = entry.layout ?? ChatRowText.build(entry.row)
+    entry.layout = rowLayout
+    let frames = entry.frames ?? ChatRowGeometry.frames(for: rowLayout, width: bounds.width)
+    entry.frames = frames
+    return (rowLayout, frames)
   }
 
   func collectionView(_: UICollectionView, numberOfItemsInSection _: Int) -> Int {
-    rows.count
+    entries.count
   }
 
   func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
     let cell = collectionView.dequeueReusableCell(withReuseIdentifier: ChatRowCell.reuseIdentifier, for: indexPath)
-    (cell as? ChatRowCell)?.label.attributedText = text(for: rows[indexPath.item])
+    let (rowLayout, frames) = resolved(entries[indexPath.item])
+    (cell as? ChatRowCell)?.configure(rowLayout, frames: frames)
     return cell
   }
 
@@ -178,6 +161,6 @@ final class ChatListView: UIView, UICollectionViewDataSource, UICollectionViewDe
     layout _: UICollectionViewLayout,
     sizeForItemAt indexPath: IndexPath
   ) -> CGSize {
-    CGSize(width: bounds.width, height: height(for: rows[indexPath.item]))
+    CGSize(width: bounds.width, height: resolved(entries[indexPath.item]).1.height)
   }
 }

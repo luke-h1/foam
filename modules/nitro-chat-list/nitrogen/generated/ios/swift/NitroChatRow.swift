@@ -18,7 +18,7 @@ public extension NitroChatRow {
   /**
    * Create a new instance of `NitroChatRow`.
    */
-  init(id: String, timestamp: String?, badges: [String], username: String, usernameColor: String, tokens: [NitroChatToken]) {
+  init(id: String, timestamp: String?, badges: [String], username: String?, usernameColor: String, bodyStyle: NitroChatBodyStyle, tokens: [NitroChatToken], meta: NitroChatMeta?, surface: NitroChatSurface?, alternate: Bool) {
     self.init(std.string(id), { () -> bridge.std__optional_std__string_ in
       if let __unwrappedValue = timestamp {
         return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
@@ -31,13 +31,31 @@ public extension NitroChatRow {
         __vector.push_back(std.string(__item))
       }
       return __vector
-    }(), std.string(username), std.string(usernameColor), { () -> bridge.std__vector_NitroChatToken_ in
+    }(), { () -> bridge.std__optional_std__string_ in
+      if let __unwrappedValue = username {
+        return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
+      } else {
+        return .init()
+      }
+    }(), std.string(usernameColor), bodyStyle, { () -> bridge.std__vector_NitroChatToken_ in
       var __vector = bridge.create_std__vector_NitroChatToken_(tokens.count)
       for __item in tokens {
         __vector.push_back(__item)
       }
       return __vector
-    }())
+    }(), { () -> bridge.std__optional_NitroChatMeta_ in
+      if let __unwrappedValue = meta {
+        return bridge.create_std__optional_NitroChatMeta_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_NitroChatSurface_ in
+      if let __unwrappedValue = surface {
+        return bridge.create_std__optional_NitroChatSurface_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), alternate)
   }
 
   @inline(__always)
@@ -63,8 +81,15 @@ public extension NitroChatRow {
   }
   
   @inline(__always)
-  var username: String {
-    return String(self.__username)
+  var username: String? {
+    return { () -> String? in
+      if bridge.has_value_std__optional_std__string_(self.__username) {
+        let __unwrapped = bridge.get_std__optional_std__string_(self.__username)
+        return String(__unwrapped)
+      } else {
+        return nil
+      }
+    }()
   }
   
   @inline(__always)
@@ -73,7 +98,27 @@ public extension NitroChatRow {
   }
   
   @inline(__always)
+  var bodyStyle: NitroChatBodyStyle {
+    return self.__bodyStyle
+  }
+  
+  @inline(__always)
   var tokens: [NitroChatToken] {
     return self.__tokens.map({ __item in __item })
+  }
+  
+  @inline(__always)
+  var meta: NitroChatMeta? {
+    return self.__meta.value
+  }
+  
+  @inline(__always)
+  var surface: NitroChatSurface? {
+    return self.__surface.value
+  }
+  
+  @inline(__always)
+  var alternate: Bool {
+    return self.__alternate
   }
 }

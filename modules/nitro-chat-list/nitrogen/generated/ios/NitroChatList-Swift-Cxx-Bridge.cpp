@@ -14,6 +14,14 @@
 
 namespace margelo::nitro::chatlist::bridge::swift {
 
+  // pragma MARK: std::function<void(double /* lastSeq */)>
+  Func_void_double create_Func_void_double(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroChatList::Func_void_double::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](double lastSeq) mutable -> void {
+      swiftClosure.call(lastSeq);
+    };
+  }
+  
   // pragma MARK: std::shared_ptr<HybridNitroChatListViewSpec>
   std::shared_ptr<HybridNitroChatListViewSpec> create_std__shared_ptr_HybridNitroChatListViewSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
     NitroChatList::HybridNitroChatListViewSpec_cxx swiftPart = NitroChatList::HybridNitroChatListViewSpec_cxx::fromUnsafe(swiftUnsafePointer);

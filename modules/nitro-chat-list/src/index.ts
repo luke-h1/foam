@@ -7,7 +7,11 @@ import type {
 } from './NitroChatList.nitro';
 
 export type {
+  NitroChatBodyStyle,
+  NitroChatListUpdate,
+  NitroChatMeta,
   NitroChatRow,
+  NitroChatSurface,
   NitroChatToken,
   NitroChatTokenKind,
 } from './NitroChatList.nitro';

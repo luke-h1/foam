@@ -17,13 +17,12 @@
 
 #include <string>
 
-#include "NitroChatRow.hpp"
-#include <vector>
+#include "NitroChatListUpdate.hpp"
 #include <string>
 #include <optional>
+#include <functional>
 #include <memory>
 #include "HybridNitroChatListViewSpec.hpp"
-#include <functional>
 
 namespace margelo::nitro::chatlist::views {
 
@@ -45,21 +44,24 @@ namespace margelo::nitro::chatlist::views {
                                  const react::RawProps& rawProps);
 
   public:
-    nitro::ReactProp<std::vector<NitroChatRow>> rows;
+    nitro::ReactProp<NitroChatListUpdate> update;
     nitro::ReactProp<std::optional<std::string>> marker;
+    nitro::ReactProp<std::optional<std::function<void(double /* lastSeq */)>>> onResync;
     nitro::ReactProp<std::optional<std::function<void(const std::shared_ptr<HybridNitroChatListViewSpec>& /* ref */)>>> hybridRef;
 
     [[nodiscard]]
     bool hasSameProps(const HybridNitroChatListViewProps& other) const noexcept {
-      return rows.hasSameValue(other.rows) &&
+      return update.hasSameValue(other.update) &&
              marker.hasSameValue(other.marker) &&
+             onResync.hasSameValue(other.onResync) &&
              hybridRef.hasSameValue(other.hybridRef);
     }
 
     [[nodiscard]]
     bool hasAnyProvidedProps() const noexcept {
-      return rows.isProvided() ||
+      return update.isProvided() ||
              marker.isProvided() ||
+             onResync.isProvided() ||
              hybridRef.isProvided();
     }
 

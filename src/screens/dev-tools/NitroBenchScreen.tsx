@@ -26,16 +26,15 @@ import {
   setBenchServer,
 } from '@app/dev/nitro-bench/benchProtocol';
 import { runBenchScenarios } from '@app/dev/nitro-bench/benchRunner';
+import { NitroBenchList } from '@app/dev/nitro-bench/components/NitroBenchList';
 import { useBenchListDriver } from '@app/dev/nitro-bench/hooks/use-bench-list-driver';
 import { rebaseBenchFixture } from '@app/dev/nitro-bench/util/rebaseBenchFixture';
-import { toNitroChatRows } from '@app/dev/nitro-bench/util/toNitroChatRows';
 import type { AnyChatMessageType } from '@app/types/chat/chatMessage';
 import type { MessageToken } from '@app/types/chat/messageToken';
 import { getChatMessageListKey } from '@app/utils/chat/message-identity/getChatMessageListKey';
 import { isRenderableChatMessage } from '@app/utils/chat/message-identity/isRenderableChatMessage';
 import { resolveMentionColor } from '@app/utils/chat/resolveMentionColor';
 import { BenchMarker } from '@modules/bench-probe/src/BenchProbeModule';
-import { NitroChatList } from '@modules/nitro-chat-list/src';
 
 const BENCH_DEVICE = `${Device.modelName ?? Device.modelId}${Device.isDevice ? '' : ' simulator'}, iOS ${Device.osVersion}`;
 
@@ -234,10 +233,10 @@ export function NitroBenchScreen() {
       </View>
       <View style={styles.list}>
         {useNativeList ? (
-          <NitroChatList
+          <NitroBenchList
             key={listKey}
-            marker={data.at(-1)?.message_id}
-            rows={toNitroChatRows(data)}
+            data={data}
+            flags={STATIC_FLAGS}
             style={styles.list}
           />
         ) : (
