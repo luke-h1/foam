@@ -530,6 +530,26 @@ describe('StreamPlayer component messaging', () => {
     expect(shouldStart('https://evil.example/frame', false)).toBe(true);
   });
 
+  test('never shows the live rail on a VOD, even before the first progress report', () => {
+    jest.useFakeTimers();
+
+    const { getByLabelText, queryByText } = render(
+      <StreamPlayer
+        height={200}
+        muted
+        showOverlayControls
+        video='2946314423'
+        width={300}
+      />,
+    );
+
+    sendPlayerMessage({ type: 'ready' });
+
+    expect(getByLabelText('Pause')).toBeTruthy();
+
+    expect(queryByText('LIVE')).toBeNull();
+  });
+
   test('shows the VOD seek bar once the embed reports a duration', () => {
     jest.useFakeTimers();
 

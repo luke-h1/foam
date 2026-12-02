@@ -438,6 +438,7 @@ export const StreamPlayer = memo(function StreamPlayer({
         controlsOpacity={controlsOpacity}
         controlsVisible={controlsVisible}
         isLandscape={isLandscape}
+        isVod={contentKind === 'vod'}
         lastHttpError={lastHttpError}
         muted={playerState.muted}
         onBackPress={onBackPress}

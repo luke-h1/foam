@@ -47,6 +47,7 @@ export interface VodControls extends VodScrubberProps {
 interface ControlsOverlayProps {
   isLandscape: boolean;
   isVisible: boolean;
+  isVod: boolean;
   muted?: boolean;
   opacity: SharedValue<number>;
   onBackPress?: () => void;
@@ -312,6 +313,7 @@ function CenterControls({
 export function ControlsOverlay({
   isLandscape,
   isVisible,
+  isVod,
   muted,
   opacity,
   onBackPress,
@@ -399,7 +401,7 @@ export function ControlsOverlay({
             isPortrait && styles.bottomControlsPortrait,
           ]}
         >
-          {vodControls ? null : (
+          {isVod ? null : (
             <StreamMetadataColumn
               isPortrait={isPortrait}
               isVisible={isVisible}
