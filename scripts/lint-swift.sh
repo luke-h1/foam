@@ -36,7 +36,7 @@ if [ "${#files[@]}" -eq 0 ]; then
   swiftlint lint --strict --quiet || status=1
 else
   format "${files[@]}" || status=1
-  [ "${LINT_CHECK:-}" = "1" ] || swiftlint lint --fix --quiet -- "${files[@]}" || true
-  swiftlint lint --strict --quiet -- "${files[@]}" || status=1
+  [ "${LINT_CHECK:-}" = "1" ] || swiftlint lint --fix --quiet --force-exclude -- "${files[@]}" || true
+  swiftlint lint --strict --quiet --force-exclude -- "${files[@]}" || status=1
 fi
 exit "$status"

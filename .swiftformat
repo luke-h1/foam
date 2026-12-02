@@ -8,4 +8,4 @@
 --commas inline
 --trimwhitespace always
 --disable wrapMultilineStatementBraces
---exclude ios/Pods,ios/build,build,.build,node_modules
+--exclude ios/Pods,ios/build,build,.build,node_modules,modules/*/nitrogen/generated

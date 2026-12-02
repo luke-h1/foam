@@ -7,6 +7,7 @@ excluded:
   - '**/build'
   - '**/.build'
   - node_modules
+  - modules/*/nitrogen/generated
 
 disabled_rules:
   - todo
