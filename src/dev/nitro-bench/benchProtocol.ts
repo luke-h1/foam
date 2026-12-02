@@ -3,7 +3,17 @@
  * (FoamNitro/src/bench/benchProtocol.ts). Keep both copies identical.
  */
 
-export const BENCH_SERVER = 'http://localhost:4567';
+export const DEFAULT_BENCH_SERVER = 'http://localhost:4567';
+
+let benchServer = DEFAULT_BENCH_SERVER;
+
+/**
+ * A physical device cannot reach the Mac on `localhost`, so a device run
+ * points the bench at the Mac's LAN address.
+ */
+export function setBenchServer(origin: string): void {
+  benchServer = origin;
+}
 
 export const WINDOW_SIZE = 150;
 
@@ -124,7 +134,7 @@ export function summarise(samples: number[]): BenchSummary {
 }
 
 export async function postBenchRun(run: BenchRun): Promise<string> {
-  const response = await fetch(`${BENCH_SERVER}/results`, {
+  const response = await fetch(`${benchServer}/results`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(run),
@@ -143,7 +153,7 @@ export function benchLog(line: string): void {
   // oxlint-disable-next-line no-console -- the native log is the only output when the bench server is down
   console.log(`[bench] ${line}`);
 
-  fetch(`${BENCH_SERVER}/log`, { method: 'POST', body: line }).catch(() => {
+  fetch(`${benchServer}/log`, { method: 'POST', body: line }).catch(() => {
     /* The bench server is optional for logging. */
   });
 }

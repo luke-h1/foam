@@ -1,8 +1,9 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import * as Device from 'expo-device';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useLocalSearchParams } from 'expo-router';
 
@@ -20,10 +21,13 @@ import {
   benchLog,
   type BenchRun,
   type BenchScenarioResult,
+  DEFAULT_BENCH_SERVER,
   postBenchRun,
+  setBenchServer,
 } from '@app/dev/nitro-bench/benchProtocol';
 import { runBenchScenarios } from '@app/dev/nitro-bench/benchRunner';
 import { useBenchListDriver } from '@app/dev/nitro-bench/hooks/use-bench-list-driver';
+import { rebaseBenchFixture } from '@app/dev/nitro-bench/util/rebaseBenchFixture';
 import { toNitroChatRows } from '@app/dev/nitro-bench/util/toNitroChatRows';
 import type { AnyChatMessageType } from '@app/types/chat/chatMessage';
 import type { MessageToken } from '@app/types/chat/messageToken';
@@ -33,7 +37,7 @@ import { resolveMentionColor } from '@app/utils/chat/resolveMentionColor';
 import { BenchMarker } from '@modules/bench-probe/src/BenchProbeModule';
 import { NitroChatList } from '@modules/nitro-chat-list/src';
 
-const BENCH_DEVICE = 'iPhone 18 Pro simulator, iOS 27.1';
+const BENCH_DEVICE = `${Device.modelName ?? Device.modelId}${Device.isDevice ? '' : ' simulator'}, iOS ${Device.osVersion}`;
 
 const BENCH_CHANNEL_ID = '204730616';
 
@@ -125,15 +129,25 @@ const renderStaticItem = (info: ChatListRenderItemInfo) =>
  * bench fixture, and runs the same scenarios as the Nitro UI port.
  * `?list=nitro` renders the native Nitro hybrid view list instead, and
  * `?emotes=static` turns emote animation off for a like-for-like run.
+ * `?server=http://<mac-lan-ip>:4567` points a physical device at the bench
+ * server.
  */
 export function NitroBenchScreen() {
   useKeepAwake();
   const insets = useSafeAreaInsets();
-  const { auto, list, emotes } = useLocalSearchParams<{
+  const { auto, list, emotes, server } = useLocalSearchParams<{
     auto?: string;
     list?: string;
     emotes?: string;
+    server?: string;
   }>();
+  const benchServer = server ?? DEFAULT_BENCH_SERVER;
+
+  const fixture = useMemo(
+    () => rebaseBenchFixture(CHAT_BENCH_MESSAGES, benchServer),
+    [benchServer],
+  );
+
   const useNativeList = list === 'nitro';
   const staticEmotes = emotes === 'static' || useNativeList;
   const listRef = useRef<ChatListRef | null>(null);
@@ -151,13 +165,14 @@ export function NitroBenchScreen() {
 
     setBusy(true);
     setLines([]);
+    setBenchServer(benchServer);
 
     try {
       const startedAt = Date.now();
 
       const scenarios = await runBenchScenarios({
         driver,
-        fixture: CHAT_BENCH_MESSAGES,
+        fixture,
         onProgress: setStatus,
       });
 
