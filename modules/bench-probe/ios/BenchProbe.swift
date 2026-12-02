@@ -78,6 +78,7 @@ public final class BenchProbeClock {
   private func ensureDisplayLink() {
     guard displayLink == nil else { return }
     let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
+    link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 60, preferred: 60)
     link.add(to: .main, forMode: .common)
     displayLink = link
   }
