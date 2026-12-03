@@ -137,7 +137,7 @@
       },
       "android": {
         "serviceAccountKeyPath": "./playstore-service-account.json",
-        "track": "internal",
+        "track": "alpha",
         "releaseStatus": "completed"
       }
     }

@@ -719,8 +719,9 @@ Android submit profile in [`eas.json`](eas.json) reads its key from
 - Locally, `bun run env:pull` writes the file from the 1Password `ci-cd` vault
   (item `foam playstore service account (foam-android-testtrack)`). CI writes
   the same file in `load-native-deploy-secrets`.
-- The `production` profile submits `com.lhowsam.foam_tv` to the **internal**
-  track as a completed release. Play returns `FAILED_PRECONDITION` on the
+- The `production` profile submits `com.lhowsam.foam_tv` to the **alpha**
+  (closed testing) track as a completed release. That is the track behind
+  https://foam-app.com/play-test. Play returns `FAILED_PRECONDITION` on the
   production track until the store listing setup is complete and a release has
   been promoted from a test track, so promote by hand in Play Console
   (Releases → Production) for now. When Play accepts the production track,
@@ -728,9 +729,9 @@ Android submit profile in [`eas.json`](eas.json) reads its key from
   so a release still waits for a person to start the rollout.
 - The `internal` profile submits the `com.lhowsam.foam.internal` app to its
   own internal track. The `testflight` variant is iOS only.
-- Testers are an email list on the internal track in Play Console. The Play
-  API cannot read that list, so check it there before a release (see
-  [Android internal testers](#android-internal-testers)).
+- Closed testing testers are the Google Group
+  `foam-closed-testing@googlegroups.com` on the alpha track. Check membership
+  there before a release (see [Android internal testers](#android-internal-testers)).
 
 You can inspect build history on the [EAS Builds dashboard](https://expo.dev/accounts/lukehowsam123/projects/foam/builds), submissions on [EAS Submissions](https://expo.dev/accounts/lukehowsam123/projects/foam/submissions), production performance in [EAS Observe](https://docs.expo.dev/eas/observe/introduction/), and the queue on [EAS build status](https://expo.dev/eas-build-status).
 
