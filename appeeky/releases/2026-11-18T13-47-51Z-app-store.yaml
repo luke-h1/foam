@@ -138,3 +138,86 @@ checks:
           after: 0.1545
           change: 0.40454545454545454
           outcome: better
+  - at: 2026-12-03T06:19:46.863Z
+    day: 14
+    ranks:
+      us:
+        twitch: null
+        twitch chat: 18
+        7tv: null
+        seventv: null
+        bttv: null
+        betterttv: 7
+        frankerfacez: 6
+        twitch emotes: 9
+        live stream: null
+        streamer: null
+      gb:
+        twitch: null
+        twitch chat: null
+        7tv: null
+        seventv: null
+        bttv: null
+        twitch emotes: null
+        live stream: null
+    improved:
+      - country: us
+        keyword: frankerfacez
+        before: 21
+        after: 6
+      - country: us
+        keyword: twitch emotes
+        before: 36
+        after: 9
+    dropped:
+      - country: us
+        keyword: twitch chat
+        before: 10
+        after: 18
+      - country: us
+        keyword: betterttv
+        before: 4
+        after: 7
+    regressions: []
+    verdict: mixed
+    metrics:
+      source: Appeeky (store analytics, Search Ads, RevenueCat), Appeeky AI Visibility, Category charts in the repo, Reviews in the repo
+      before:
+        from: 2026-11-04
+        to: 2026-11-18
+        days: 14
+        values:
+          page_views: 0.8571428571428571
+          downloads: 0.2857142857142857
+          proceeds: 0
+          trials: 0
+          ad_installs: 0
+          ai_visibility: 0.11
+        currency: GBP
+      after:
+        from: 2026-11-19
+        to: 2026-12-03
+        days: 14
+        values:
+          page_views: 0.7857142857142857
+          downloads: 0.14285714285714285
+          proceeds: 0
+          trials: 0
+          ai_visibility: 0.1545
+      changes:
+        - metric: page_views
+          before: 0.8571428571428571
+          after: 0.7857142857142857
+          change: -0.08333333333333326
+          outcome: worse
+        - metric: downloads
+          before: 0.2857142857142857
+          after: 0.14285714285714285
+          change: -0.5
+          outcome: flat
+          noise: 2.363
+        - metric: ai_visibility
+          before: 0.11
+          after: 0.1545
+          change: 0.40454545454545454
+          outcome: better
