@@ -1,4 +1,10 @@
 {
   "about": "Written by `appeeky-spec alerts --record`: the alerts already reported, so the daily run reports each one once.",
-  "open": {}
+  "open": {
+    "competitor-change:2026-12-06:465a0cc597": {
+      "kind": "competitor-change",
+      "severity": "warn",
+      "since": "2026-12-06"
+    }
+  }
 }

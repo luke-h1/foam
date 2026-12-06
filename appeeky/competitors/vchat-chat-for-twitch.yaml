@@ -1,5 +1,5 @@
 name: vChat! - Chat for Twitch
-pulledAt: 2026-12-05
+pulledAt: 2026-12-06
 country: us
 stores:
   app-store:
@@ -33,23 +33,7 @@ stores:
       - keyword: chat for twitch viewers
         rank: 2
         popularity: 20
-        trend: stable
-      - keyword: find twitch emotes for chat
-        rank: 2
-        popularity: 20
-        trend: stable
-      - keyword: chat app for twitch emotes
-        rank: 2
-        popularity: 20
-        trend: improving
-      - keyword: twitch emotes for chat
-        rank: 2
-        popularity: 20
-        trend: improving
-      - keyword: emote chat for twitch
-        rank: 2
-        popularity: 20
-        trend: improving
+        trend: declining
       - keyword: twitch chat client
         rank: 2
         popularity: 20
@@ -59,41 +43,57 @@ stores:
       - keyword: see animated emotes twitch
         rank: 2
         popularity: 20
-      - keyword: foam streams chat emotes
+      - keyword: find twitch emotes for chat
         rank: 3
         popularity: 20
-        trend: improving
-      - keyword: streams chat emotes
+        trend: declining
+      - keyword: twitch emotes for chat
         rank: 3
         popularity: 20
-        trend: improving
-      - keyword: twitch emote chat app
+        trend: declining
+      - keyword: emote chat for twitch
         rank: 3
         popularity: 20
-        trend: improving
-      - keyword: stream chat with custom emotes
+        trend: declining
+      - keyword: twitch chat with emotes
         rank: 4
         popularity: 20
         trend: declining
       - keyword: twitch chat with badges
         rank: 4
         popularity: 20
-      - keyword: chat emotes
+      - keyword: foam streams chat emotes
         rank: 5
         popularity: 20
-        trend: improving
+        trend: declining
+      - keyword: chat app for twitch emotes
+        rank: 5
+        popularity: 20
+        trend: declining
       - keyword: twitch emotes
         rank: 6
-        popularity: 20
+        popularity: 24
         trend: improving
-      - keyword: twitch chat with emotes
+      - keyword: twitch chat
         rank: 6
         popularity: 20
         trend: declining
-      - keyword: emote chat for streams
+      - keyword: twitch emote chat app
         rank: 6
         popularity: 20
-        trend: stable
+        trend: declining
+      - keyword: streams chat emotes
+        rank: 7
+        popularity: 20
+        trend: declining
+      - keyword: stream chat with custom emotes
+        rank: 7
+        popularity: 20
+        trend: declining
+      - keyword: emote chat for streams
+        rank: 7
+        popularity: 20
+        trend: declining
       - keyword: twitch chat overlay
         rank: 7
         popularity: 20
@@ -109,22 +109,17 @@ stores:
       - keyword: mobile twitch chat
         rank: 11
         popularity: 20
-      - keyword: twitch chat
-        rank: 16
+      - keyword: chat emotes
+        rank: 12
         popularity: 20
         trend: declining
-      - keyword: emote support for chat
-        rank: 18
-        popularity: 20
-        trend: declining
-      - keyword: foam streams chat
+      - keyword: twitch
         rank: 20
         popularity: 20
-        trend: improving
     yourTargets:
       - keyword: twitch emotes
         rank: 6
       - keyword: twitch chat
-        rank: 16
+        rank: 6
       - keyword: twitch
         rank: 20
