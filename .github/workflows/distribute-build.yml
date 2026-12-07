@@ -49,7 +49,7 @@ jobs:
         run: rm -f .env
 
       - name: 🥟 Setup Bun and install dependencies
-        uses: $/.github/actions/setup-bun-install
+        uses: ./.github/actions/setup-bun-install
         with:
           node: 'true'
 
@@ -83,13 +83,13 @@ jobs:
             gradle-${{ runner.os }}-
 
       - name: Load secrets
-        uses: $/.github/actions/load-native-deploy-secrets
+        uses: ./.github/actions/load-native-deploy-secrets
         with:
           op_service_account_token: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
           variant: ${{ inputs.variant }}
 
       - name: 📄 Decode and write Google service files
-        uses: $/.github/actions/write-google-service-files
+        uses: ./.github/actions/write-google-service-files
         with:
           variant: ${{ inputs.variant }}
 

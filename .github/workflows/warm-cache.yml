@@ -45,7 +45,7 @@ jobs:
 
       - name: 🥟 Setup Bun and install dependencies
         if: steps.jest_cache.outputs.cache-hit != 'true'
-        uses: $/.github/actions/setup-bun-install
+        uses: ./.github/actions/setup-bun-install
         with:
           node: 'true'
 
