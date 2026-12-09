@@ -1,13 +1,13 @@
 name: "Twick: Watch Twitch & Kick"
-pulledAt: 2026-12-08
+pulledAt: 2026-12-09
 country: us
 stores:
   app-store:
     id: "6755964690"
     title: "Twick: Watch Twitch & Kick"
     developer: SHUBHAM SHAH
-    rating: 4.63
-    ratings: 57
+    rating: 4.59
+    ratings: 58
     version: 2.2.5
     updated: 2026-11-15
     releaseNotes: |-
@@ -34,93 +34,106 @@ stores:
         rank: 2
         popularity: 20
         trend: stable
-      - keyword: bttv emotes ios
-        rank: 3
+      - keyword: twitch emote chat app
+        rank: 2
         popularity: 20
-        trend: stable
+        trend: improving
       - keyword: betterttv emotes app
         rank: 3
         popularity: 20
         trend: stable
-      - keyword: 7tv emotes app
-        rank: 4
+      - keyword: bttv emotes ios
+        rank: 3
         popularity: 20
         trend: stable
       - keyword: twitch emote app
         rank: 4
         popularity: 20
         trend: stable
-      - keyword: 7tv emotes chat
-        rank: 4
+      - keyword: foam streams chat emotes
+        rank: 5
         popularity: 20
-        trend: stable
-      - keyword: twitch emote chat app
-        rank: 4
+        trend: improving
+      - keyword: 7tv emotes chat
+        rank: 5
         popularity: 20
         trend: declining
       - keyword: chat app for twitch emotes
         rank: 5
         popularity: 20
         trend: improving
-      - keyword: foam streams chat emotes
+      - keyword: twitch chat with emotes
+        rank: 5
+        popularity: 20
+        trend: improving
+      - keyword: 7tv emotes app
+        rank: 6
+        popularity: 20
+        trend: declining
+      - keyword: emote chat for twitch
         rank: 6
         popularity: 20
         trend: improving
       - keyword: twitch chat emotes
-        rank: 6
-        popularity: 20
-        trend: stable
-      - keyword: 7tv emote app
         rank: 7
         popularity: 20
-        trend: improving
-      - keyword: twitch chat client
-        rank: 7
-        popularity: 20
+        trend: declining
       - keyword: emotes for twitch chat
         rank: 8
         popularity: 20
         trend: stable
-      - keyword: emote chat for twitch
+      - keyword: find twitch emotes for chat
         rank: 8
         popularity: 20
-        trend: stable
-      - keyword: watch streams with chat
+        trend: improving
+      - keyword: twitch emotes for chat
         rank: 8
         popularity: 20
-      - keyword: emotes app for streamers
-        rank: 9
-        popularity: 20
-        trend: stable
-      - keyword: foam streams chat
-        rank: 9
-        popularity: 20
-        trend: declining
+        trend: improving
       - keyword: animated twitch emotes app
         rank: 9
         popularity: 20
         trend: stable
-      - keyword: twitch chat with emotes
-        rank: 9
+      - keyword: foam streams chat
+        rank: 10
         popularity: 20
         trend: declining
-      - keyword: find twitch emotes for chat
-        rank: 9
+      - keyword: emotes app for streamers
+        rank: 10
         popularity: 20
-        trend: improving
-      - keyword: twitch emotes for chat
-        rank: 9
+        trend: declining
+      - keyword: foam streams and chat
+        rank: 10
         popularity: 20
         trend: stable
       - keyword: twitch fullscreen theater mode
         rank: 10
         popularity: 20
         trend: stable
-      - keyword: foam streams and chat
+      - keyword: 7tv emote app
         rank: 10
+        popularity: 20
+        trend: improving
+      - keyword: better twitch app
+        rank: 11
         popularity: 20
         trend: stable
-      - keyword: twitch chat overlay
-        rank: 10
+      - keyword: twitch chat app
+        rank: 11
         popularity: 20
+        trend: improving
+      - keyword: kick
+        rank: 11
+        popularity: 20
+        trend: declining
     yourTargets: []
+    recentReviews:
+      count: 15
+      average: 3.87
+      low:
+        - rating: 2
+          text: Decent features annoying adds. The twitch app has started to incorporate a number of these features. Also the adds are annoying for premium features. Should onl…
+        - rating: 2
+          text: No chat. Ever since the recent update you can’t see kick chat
+        - rating: 2
+          text: Why?. Can’t do anything without paying, even just to chat. Just Make it a paid app entirely at this point. Uninstalled.
