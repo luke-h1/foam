@@ -12,6 +12,8 @@ concurrency:
 
 jobs:
   check:
+    # Dependabot runs get no repository secrets, so the 1Password step cannot authenticate.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
