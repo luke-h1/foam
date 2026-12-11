@@ -1,0 +1,5 @@
+rules:
+  # GitHub Actions does not resolve the `$/` self-repository form that this
+  # audit asks for, so local actions keep the `./` path. See #1023.
+  self-repository:
+    disable: true
