@@ -138,6 +138,9 @@ jobs:
       contents: read
       pull-requests: write
     steps:
+      - name: 💾 Disable discard on the root disk
+        run: sudo mount -o remount,nodiscard /
+
       - name: 🏗 Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -270,6 +273,9 @@ jobs:
       matrix:
         shard: [1, 2, 3]
     steps:
+      - name: 💾 Disable discard on the root disk
+        run: sudo mount -o remount,nodiscard /
+
       - name: 🏗 Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -348,6 +354,9 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: 💾 Disable discard on the root disk
+        run: sudo mount -o remount,nodiscard /
+
       - name: 🏗 Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
