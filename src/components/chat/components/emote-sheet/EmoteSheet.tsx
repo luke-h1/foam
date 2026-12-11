@@ -108,7 +108,7 @@ export function EmoteSheet({ onDismiss, onEmoteSelect }: EmoteSheetProps) {
         <View style={styles.header}>
           <ScrollView
             horizontal
-            keyboardShouldPersistTaps='handled'
+            keyboardShouldPersistTaps='always'
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.providerBarContent}
             style={styles.providerBar}
@@ -169,6 +169,7 @@ export function EmoteSheet({ onDismiss, onEmoteSelect }: EmoteSheetProps) {
                   getItemType={getItemType}
                   estimatedItemSize={emoteRowSize}
                   getFixedItemSize={getFixedItemSize}
+                  keyboardShouldPersistTaps='always'
                   recycleItems
                   onViewableItemsChanged={sheet.onViewableItemsChanged}
                   viewabilityConfig={sheet.viewabilityConfig}
@@ -193,6 +194,7 @@ export function EmoteSheet({ onDismiss, onEmoteSelect }: EmoteSheetProps) {
                 <LegendList
                   data={sheet.filteredSets}
                   horizontal
+                  keyboardShouldPersistTaps='always'
                   estimatedItemSize={48}
                   keyExtractor={set => set.id}
                   nestedScrollEnabled

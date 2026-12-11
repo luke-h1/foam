@@ -1,3 +1,5 @@
+import { KeyboardController } from 'react-native-keyboard-controller';
+
 import { act, renderHook } from '@testing-library/react-native';
 
 import {
@@ -145,6 +147,8 @@ describe('useChatOverlayActions', () => {
     });
 
     expect(chatOverlays$.peek().isEmoteSheetMounted).toBe(true);
+
+    expect(KeyboardController.dismiss).toHaveBeenCalledTimes(1);
 
     act(() => {
       hook.result.current.handleOpenSettingsSheet();
