@@ -11,7 +11,7 @@ concurrency:
 permissions: {}
 
 env:
-  CI_NODISCARD: 'false'
+  CI_NODISCARD: 'true'
 
 jobs:
   triage:
