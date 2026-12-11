@@ -46,6 +46,10 @@ export function useStreamPlayerScreenLifecycle({
   );
 
   useOnAppStateChange(transition => {
+    if (transition.current === 'active') {
+      BackgroundAudio.stop();
+    }
+
     const player = streamPlayerRef.current;
 
     if (!player) {
@@ -74,10 +78,6 @@ export function useStreamPlayerScreenLifecycle({
       wasPlayingBeforeBackgroundRef.current
     ) {
       BackgroundAudio.start(backgroundAudioTitle);
-    }
-
-    if (resumePlayer) {
-      BackgroundAudio.stop();
     }
 
     if (pausePlayer) {

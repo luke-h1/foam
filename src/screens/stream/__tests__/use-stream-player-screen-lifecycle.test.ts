@@ -1,3 +1,5 @@
+import { createRef } from 'react';
+
 import { act, renderHook } from '@testing-library/react-native';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import * as ScreenOrientation from 'expo-screen-orientation';
@@ -117,6 +119,24 @@ describe('useStreamPlayerScreenLifecycle', () => {
     backgroundThenReturn();
 
     expect(player.play).not.toHaveBeenCalled();
+  });
+
+  test('stops background audio on return to the app even after the player is gone', () => {
+    const streamPlayerRef = createRef<StreamPlayerRef>();
+    streamPlayerRef.current = createPlayer();
+
+    renderHook(() =>
+      useStreamPlayerScreenLifecycle({
+        backgroundAudioTitle: 'sodapoppin',
+        keepAwakeTag: 'live-stream',
+        streamPlayerRef,
+      }),
+    );
+
+    streamPlayerRef.current = null;
+    act(() => emitTransition({ previous: 'background', current: 'active' }));
+
+    expect(BackgroundAudio.stop).toHaveBeenCalledTimes(1);
   });
 
   test('stops background audio when playback ends', () => {
