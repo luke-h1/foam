@@ -67,7 +67,7 @@ Release notes are changesets. A pull request adds a `.changeset/*.md` file with
 `bunx changeset`: a bump type and one or two sentences for the person who
 uses the app. The `Changesets` check fails a pull request that adds no
 `.changeset/*.md` file (it looks for an added file, so a CI-only change is not
-exempt) or that changes the package with no note; `bunx changeset --empty`
+exempt, except a Dependabot pull request) or that changes the package with no note; `bunx changeset --empty`
 is the answer for a change with nothing to tell a user. `major`, `minor` and `patch` select the heading (Breaking changes, New,
 Fixed). They never change a version: `IOS_VERSION` and `ANDROID_VERSION` in
 `app.config.ts` are the EAS runtime versions, so a bump there cuts installed
