@@ -6,11 +6,11 @@ import * as ScreenOrientation from 'expo-screen-orientation';
 
 import type { StreamPlayerRef } from '@app/components/stream-player/types';
 import { useOnAppStateChange } from '@app/hooks/use-on-app-state-change';
-import { getPreferences } from '@app/store/preference-store';
 import { lockPortrait } from '@app/utils/device/lockPortrait';
 import BackgroundAudio from '@modules/background-audio/src/BackgroundAudioModule';
 
 import { resolvePlayerAppStateAction } from '../util/resolvePlayerAppStateAction';
+import { shouldKeepPlayingInBackground } from '../util/shouldKeepPlayingInBackground';
 
 interface UseStreamPlayerScreenLifecycleOptions {
   backgroundAudioTitle: string;
@@ -61,8 +61,7 @@ export function useStreamPlayerScreenLifecycle({
       return;
     }
 
-    const keepPlayingInBackground =
-      process.env.EXPO_OS === 'android' && getPreferences().backgroundAudio;
+    const keepPlayingInBackground = shouldKeepPlayingInBackground();
 
     const { capturePlayState, pausePlayer, resumePlayer } =
       resolvePlayerAppStateAction(transition, keepPlayingInBackground);
@@ -94,6 +93,7 @@ export function useStreamPlayerScreenLifecycle({
   });
 
   const onPlaybackEnded = useCallback(() => {
+    wasPlayingBeforeBackgroundRef.current = false;
     BackgroundAudio.stop();
   }, []);
 

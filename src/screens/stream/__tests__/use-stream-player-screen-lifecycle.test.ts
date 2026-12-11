@@ -9,20 +9,25 @@ import type { AppStateTransition } from '@app/utils/app-state/appStateTransition
 import BackgroundAudio from '@modules/background-audio/src/BackgroundAudioModule';
 
 import { useStreamPlayerScreenLifecycle } from '../hooks/use-stream-player-screen-lifecycle';
+import { shouldKeepPlayingInBackground } from '../util/shouldKeepPlayingInBackground';
 
 jest.mock('@modules/background-audio/src/BackgroundAudioModule', () => ({
   __esModule: true,
   default: { start: jest.fn(), stop: jest.fn() },
 }));
 
-let emitTransition: (transition: AppStateTransition) => void = () => {};
+let mockEmitTransition: (transition: AppStateTransition) => void = () => {};
 
 jest.mock('@app/hooks/use-on-app-state-change', () => ({
   useOnAppStateChange: (
     onTransition: (transition: AppStateTransition) => void,
   ) => {
-    emitTransition = onTransition;
+    mockEmitTransition = onTransition;
   },
+}));
+
+jest.mock('../util/shouldKeepPlayingInBackground', () => ({
+  shouldKeepPlayingInBackground: jest.fn(() => false),
 }));
 
 jest.mock('expo-keep-awake', () => ({
@@ -94,8 +99,12 @@ describe('useStreamPlayerScreenLifecycle', () => {
   }
 
   function backgroundThenReturn() {
-    act(() => emitTransition({ previous: 'active', current: 'background' }));
-    act(() => emitTransition({ previous: 'background', current: 'active' }));
+    act(() =>
+      mockEmitTransition({ previous: 'active', current: 'background' }),
+    );
+    act(() =>
+      mockEmitTransition({ previous: 'background', current: 'active' }),
+    );
   }
 
   test('resumes playback on return when it was playing before the app left', () => {
@@ -134,7 +143,9 @@ describe('useStreamPlayerScreenLifecycle', () => {
     );
 
     streamPlayerRef.current = null;
-    act(() => emitTransition({ previous: 'background', current: 'active' }));
+    act(() =>
+      mockEmitTransition({ previous: 'background', current: 'active' }),
+    );
 
     expect(BackgroundAudio.stop).toHaveBeenCalledTimes(1);
   });
@@ -145,5 +156,60 @@ describe('useStreamPlayerScreenLifecycle', () => {
     act(() => result.current.onPlaybackEnded());
 
     expect(BackgroundAudio.stop).toHaveBeenCalledTimes(1);
+  });
+
+  describe('with background audio on', () => {
+    beforeEach(() => {
+      jest.mocked(shouldKeepPlayingInBackground).mockReturnValue(true);
+    });
+
+    afterEach(() => {
+      jest.mocked(shouldKeepPlayingInBackground).mockReturnValue(false);
+    });
+
+    test('starts the service and keeps playing when the app goes to the background', () => {
+      const player = createPlayer();
+      renderLifecycle(player);
+
+      act(() =>
+        mockEmitTransition({ previous: 'active', current: 'background' }),
+      );
+
+      expect(jest.mocked(BackgroundAudio.start).mock.calls).toEqual([
+        ['sodapoppin'],
+      ]);
+
+      expect(player.pause).not.toHaveBeenCalled();
+    });
+
+    test('does not start the service before playback has started', () => {
+      const player = createPlayer();
+      player.hasStartedPlaying.mockReturnValue(false);
+      renderLifecycle(player);
+
+      act(() =>
+        mockEmitTransition({ previous: 'active', current: 'background' }),
+      );
+
+      expect(BackgroundAudio.start).not.toHaveBeenCalled();
+    });
+
+    test('does not restart a VOD that ended in the background', () => {
+      const player = createPlayer();
+      const { result } = renderLifecycle(player);
+      player.play.mockClear();
+
+      act(() =>
+        mockEmitTransition({ previous: 'active', current: 'background' }),
+      );
+
+      act(() => result.current.onPlaybackEnded());
+
+      act(() =>
+        mockEmitTransition({ previous: 'background', current: 'active' }),
+      );
+
+      expect(player.play).not.toHaveBeenCalled();
+    });
   });
 });

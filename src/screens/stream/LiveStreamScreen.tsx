@@ -246,7 +246,7 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
     resolvedChannelLogin,
   } = resolveChannelIdentity({ normalizedLogin, stream, user });
 
-  useStreamPlayerScreenLifecycle({
+  const { onPlaybackEnded } = useStreamPlayerScreenLifecycle({
     backgroundAudioTitle: broadcasterName || 'Foam',
     keepAwakeTag: 'live-stream',
     onBlur: handlePlayerBlur,
@@ -316,6 +316,7 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
           onBackPress: handleBack,
           onCreateClipPress: handleCreateClipPress,
           onExitLandscape: exitLandscape,
+          onPlaybackEnded,
           onPlaybackLatencyChange: handlePlaybackLatencyChange,
           onPlayerLoaded: handlePlayerLoaded,
           onSharePress: handleSharePress,
