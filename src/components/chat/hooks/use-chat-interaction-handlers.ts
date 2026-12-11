@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import type { RefObject } from 'react';
+import { KeyboardController } from 'react-native-keyboard-controller';
 
 import type { ChatInputShellHandle } from '@app/components/chat/components/ChatInputShell';
 import type { EmotePickerItem } from '@app/components/chat/components/emote-sheet/util/emoteSheetTypes';
@@ -83,6 +84,7 @@ export function useChatComposerActions({
 
 export function useChatOverlayActions(channelId: string) {
   const handleOpenEmoteSheet = useCallback(() => {
+    void KeyboardController.dismiss();
     openChatEmoteSheet(channelId);
   }, [channelId]);
 
