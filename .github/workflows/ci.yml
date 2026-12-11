@@ -10,9 +10,6 @@ concurrency:
 
 permissions: {}
 
-env:
-  CI_NODISCARD: 'true'
-
 jobs:
   triage:
     name: PR triage
@@ -142,7 +139,6 @@ jobs:
       pull-requests: write
     steps:
       - name: 💾 Disable discard on the root disk
-        if: env.CI_NODISCARD == 'true'
         run: sudo mount -o remount,nodiscard /
 
       - name: 🏗 Checkout repository
@@ -278,7 +274,6 @@ jobs:
         shard: [1, 2, 3]
     steps:
       - name: 💾 Disable discard on the root disk
-        if: env.CI_NODISCARD == 'true'
         run: sudo mount -o remount,nodiscard /
 
       - name: 🏗 Checkout repository
@@ -360,7 +355,6 @@ jobs:
       contents: read
     steps:
       - name: 💾 Disable discard on the root disk
-        if: env.CI_NODISCARD == 'true'
         run: sudo mount -o remount,nodiscard /
 
       - name: 🏗 Checkout repository
