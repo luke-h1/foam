@@ -29,6 +29,7 @@ export function buildTwitchPlayerStateScript(): string {
     video.addEventListener('playing', function() { sendReady(); post('playing'); });
     video.addEventListener('play', function() { post('playing'); });
     video.addEventListener('pause', function() { post('pause'); });
+    video.addEventListener('ended', function() { post('ended'); });
     if (!video.paused) { post('playing'); }
   }
 

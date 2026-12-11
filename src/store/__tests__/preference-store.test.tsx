@@ -224,6 +224,7 @@ describe('toSyncedPreferences', () => {
         .filter(key => !syncedKeys.includes(key))
         .sort(),
     ).toEqual([
+      'backgroundAudio',
       'chatDebugTools',
       'disableChat',
       'disableStream',

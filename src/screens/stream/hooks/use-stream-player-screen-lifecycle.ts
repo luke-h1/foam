@@ -7,10 +7,13 @@ import * as ScreenOrientation from 'expo-screen-orientation';
 import type { StreamPlayerRef } from '@app/components/stream-player/types';
 import { useOnAppStateChange } from '@app/hooks/use-on-app-state-change';
 import { lockPortrait } from '@app/utils/device/lockPortrait';
+import BackgroundAudio from '@modules/background-audio/src/BackgroundAudioModule';
 
 import { resolvePlayerAppStateAction } from '../util/resolvePlayerAppStateAction';
+import { shouldKeepPlayingInBackground } from '../util/shouldKeepPlayingInBackground';
 
 interface UseStreamPlayerScreenLifecycleOptions {
+  backgroundAudioTitle: string;
   keepAwakeTag: string;
   streamPlayerRef: RefObject<StreamPlayerRef | null>;
 
@@ -18,10 +21,11 @@ interface UseStreamPlayerScreenLifecycleOptions {
 }
 
 export function useStreamPlayerScreenLifecycle({
+  backgroundAudioTitle,
   keepAwakeTag,
   onBlur,
   streamPlayerRef,
-}: UseStreamPlayerScreenLifecycleOptions): void {
+}: UseStreamPlayerScreenLifecycleOptions) {
   const wasPlayingBeforeBackgroundRef = useRef(false);
 
   useFocusEffect(
@@ -32,6 +36,7 @@ export function useStreamPlayerScreenLifecycle({
       streamPlayerRef.current?.play();
 
       return () => {
+        BackgroundAudio.stop();
         void deactivateKeepAwake(keepAwakeTag);
         lockPortrait();
         streamPlayerRef.current?.pause();
@@ -41,6 +46,10 @@ export function useStreamPlayerScreenLifecycle({
   );
 
   useOnAppStateChange(transition => {
+    if (transition.current === 'active') {
+      BackgroundAudio.stop();
+    }
+
     const player = streamPlayerRef.current;
 
     if (!player) {
@@ -52,11 +61,22 @@ export function useStreamPlayerScreenLifecycle({
       return;
     }
 
+    const keepPlayingInBackground = shouldKeepPlayingInBackground();
+
     const { capturePlayState, pausePlayer, resumePlayer } =
-      resolvePlayerAppStateAction(transition);
+      resolvePlayerAppStateAction(transition, keepPlayingInBackground);
 
     if (capturePlayState) {
-      wasPlayingBeforeBackgroundRef.current = !player.getPaused();
+      wasPlayingBeforeBackgroundRef.current =
+        player.hasStartedPlaying() && !player.getPaused();
+    }
+
+    if (
+      keepPlayingInBackground &&
+      transition.current === 'background' &&
+      wasPlayingBeforeBackgroundRef.current
+    ) {
+      BackgroundAudio.start(backgroundAudioTitle);
     }
 
     if (pausePlayer) {
@@ -71,4 +91,11 @@ export function useStreamPlayerScreenLifecycle({
       wasPlayingBeforeBackgroundRef.current = false;
     }
   });
+
+  const onPlaybackEnded = useCallback(() => {
+    wasPlayingBeforeBackgroundRef.current = false;
+    BackgroundAudio.stop();
+  }, []);
+
+  return { onPlaybackEnded };
 }

@@ -7,6 +7,7 @@ import {
   buildTwitchAuthHelperScript,
 } from '../util/twitch-player-source/buildStreamPlayerInjectedJavaScript';
 import { buildTwitchClipPlayerUrl } from '../util/twitch-player-source/buildTwitchClipPlayerUrl';
+import { buildTwitchPageVisibilityPinScript } from '../util/twitch-player-source/buildTwitchPageVisibilityPinScript';
 import { buildTwitchPlayerAudioDefaultScript } from '../util/twitch-player-source/buildTwitchPlayerAudioDefaultScript';
 import { buildTwitchPlayerQualityDefaultScript } from '../util/twitch-player-source/buildTwitchPlayerQualityDefaultScript';
 
@@ -16,6 +17,7 @@ interface UseStreamPlayerSourceOptions {
   clip: string | undefined;
   embedParent: string;
   initialMuted: boolean;
+  keepPageVisible: boolean;
   resumeTimeRef: RefObject<number>;
   showOverlayControls: boolean;
   video: string | undefined;
@@ -28,6 +30,7 @@ export function useStreamPlayerSource({
   clip,
   embedParent,
   initialMuted,
+  keepPageVisible,
   resumeTimeRef,
   showOverlayControls,
   video,
@@ -79,7 +82,8 @@ export function useStreamPlayerSource({
         maxBitrateBps: 3_500_000,
       }) +
       '\n' +
-      buildTwitchPlayerAudioDefaultScript({ muted: initialMuted });
+      buildTwitchPlayerAudioDefaultScript({ muted: initialMuted }) +
+      (keepPageVisible ? '\n' + buildTwitchPageVisibilityPinScript() : '');
 
   return {
     contentKind,

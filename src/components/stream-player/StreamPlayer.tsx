@@ -49,6 +49,7 @@ export const StreamPlayer = memo(function StreamPlayer({
   muted: initialMuted = false,
   onBackPress,
   onCreateClipPress,
+  onEnded,
   onPlaybackLatencyChange,
   onPlay,
   onReady,
@@ -210,6 +211,19 @@ export const StreamPlayer = memo(function StreamPlayer({
     webViewKey,
   } = useStreamPlayerLifecycle({ channel, sourceKey });
 
+  const backgroundAudio = usePreference('backgroundAudio');
+  const keepPageVisible = process.env.EXPO_OS === 'android' && backgroundAudio;
+  const keepPageVisibleRef = useRef(keepPageVisible);
+
+  useEffect(() => {
+    if (keepPageVisibleRef.current === keepPageVisible) {
+      return;
+    }
+
+    keepPageVisibleRef.current = keepPageVisible;
+    remountEmbedWebView();
+  }, [keepPageVisible, remountEmbedWebView]);
+
   const {
     contentKind,
     injectedJavaScript,
@@ -221,6 +235,7 @@ export const StreamPlayer = memo(function StreamPlayer({
     clip,
     embedParent,
     initialMuted,
+    keepPageVisible,
     resumeTimeRef,
     showOverlayControls,
     video,
@@ -264,6 +279,7 @@ export const StreamPlayer = memo(function StreamPlayer({
     enhancedStabilityEnabled: enhancedVideoStability,
     forceRefresh: remountEmbedWebView,
     initialMuted,
+    onEnded,
     onPlaybackLatencyChange,
     onPlay: () => {
       handleBridgePlaying();

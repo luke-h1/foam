@@ -60,4 +60,17 @@ describe('resolvePlayerAppStateAction', () => {
       resumePlayer: true,
     });
   });
+
+  test('keeps playing in the background when background audio is on', () => {
+    expect(
+      resolvePlayerAppStateAction(
+        { previous: 'active', current: 'background' },
+        true,
+      ),
+    ).toEqual<PlayerAppStateAction>({
+      capturePlayState: true,
+      pausePlayer: false,
+      resumePlayer: false,
+    });
+  });
 });

@@ -22,6 +22,7 @@ type LiveStreamVideoPaneProps = {
   onBackPress: () => void;
   onCreateClipPress: () => void;
   onExitLandscape: () => void;
+  onPlaybackEnded: () => void;
   onPlaybackLatencyChange: (latencySeconds: number) => void;
   onPlayerLoaded: () => void;
   onRetry: () => void;
@@ -50,6 +51,7 @@ export function LiveStreamVideoPane({
   onBackPress,
   onCreateClipPress,
   onExitLandscape,
+  onPlaybackEnded,
   onPlaybackLatencyChange,
   onPlayerLoaded,
   onRetry,
@@ -83,6 +85,7 @@ export function LiveStreamVideoPane({
             isLandscape,
             showOverlayControls: true,
             onBackPress: showsOwnBackButton ? onBackPress : undefined,
+            onEnded: onPlaybackEnded,
             onPlay: onPlayerLoaded,
             onPlaybackLatencyChange,
             onReady: onPlayerLoaded,
