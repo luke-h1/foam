@@ -1,5 +1,5 @@
 name: "Twick: Watch Twitch & Kick"
-pulledAt: 2026-12-10
+pulledAt: 2026-12-11
 country: us
 stores:
   app-store:
@@ -30,10 +30,6 @@ stores:
         rank: 1
         popularity: 20
         trend: stable
-      - keyword: twitch emote chat app
-        rank: 2
-        popularity: 20
-        trend: stable
       - keyword: twitch client for iphone
         rank: 2
         popularity: 20
@@ -47,77 +43,53 @@ stores:
         popularity: 20
         trend: stable
       - keyword: twitch emote app
-        rank: 4
-        popularity: 20
-        trend: stable
-      - keyword: foam streams chat emotes
         rank: 5
         popularity: 20
-        trend: improving
+        trend: declining
       - keyword: 7tv emotes chat
         rank: 5
         popularity: 20
         trend: declining
-      - keyword: 7tv emotes app
+      - keyword: foam streams chat emotes
         rank: 6
         popularity: 20
-        trend: declining
-      - keyword: chat app for twitch emotes
-        rank: 6
+        trend: improving
+      - keyword: emotes for twitch chat
+        rank: 7
         popularity: 20
-        trend: declining
+        trend: improving
       - keyword: twitch chat emotes
         rank: 7
         popularity: 20
         trend: declining
-      - keyword: twitch chat with emotes
+      - keyword: twitch emote chat app
         rank: 7
         popularity: 20
-        trend: stable
-      - keyword: twitch emotes for chat
-        rank: 7
+        trend: declining
+      - keyword: 7tv emotes app
+        rank: 9
         popularity: 20
-        trend: improving
-      - keyword: emote chat for twitch
-        rank: 7
-        popularity: 20
-        trend: stable
-      - keyword: emotes for twitch chat
-        rank: 8
-        popularity: 20
-        trend: stable
+        trend: declining
       - keyword: animated twitch emotes app
-        rank: 9
-        popularity: 20
-        trend: stable
-      - keyword: twitch emotes
-        rank: 9
-        popularity: 23
-        trend: improving
-      - keyword: 7tv emote app
-        rank: 9
-        popularity: 20
-        trend: declining
-      - keyword: foam streams chat
-        rank: 10
-        popularity: 20
-        trend: stable
-      - keyword: emotes app for streamers
         rank: 10
         popularity: 20
         trend: declining
-      - keyword: foam streams and chat
-        rank: 10
-        popularity: 20
-        trend: stable
-      - keyword: find twitch emotes for chat
-        rank: 10
-        popularity: 20
-        trend: improving
       - keyword: twitch fullscreen theater mode
         rank: 10
         popularity: 20
         trend: stable
+      - keyword: emotes app for streamers
+        rank: 11
+        popularity: 20
+        trend: declining
+      - keyword: chat app for twitch emotes
+        rank: 11
+        popularity: 20
+        trend: declining
+      - keyword: emote chat for twitch
+        rank: 11
+        popularity: 20
+        trend: declining
       - keyword: better twitch app
         rank: 11
         popularity: 20
@@ -126,9 +98,35 @@ stores:
         rank: 11
         popularity: 20
         trend: stable
-    yourTargets:
-      - keyword: twitch emotes
-        rank: 9
+      - keyword: foam streams chat
+        rank: 12
+        popularity: 20
+        trend: declining
+      - keyword: foam streams and chat
+        rank: 13
+        popularity: 20
+        trend: declining
+      - keyword: twitch chat with emotes
+        rank: 13
+        popularity: 20
+        trend: declining
+      - keyword: twitch emotes for chat
+        rank: 14
+        popularity: 20
+        trend: declining
+      - keyword: twitch app alternative
+        rank: 15
+        popularity: 20
+        trend: stable
+      - keyword: emotes app for viewers
+        rank: 17
+        popularity: 20
+        trend: stable
+      - keyword: streams chat emotes
+        rank: 19
+        popularity: 20
+        trend: improving
+    yourTargets: []
     recentReviews:
       count: 16
       average: 3.94
