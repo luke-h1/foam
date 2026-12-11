@@ -35,6 +35,7 @@ describe('useStreamPlayerScreenLifecycle', () => {
 
     const { unmount } = renderHook(() =>
       useStreamPlayerScreenLifecycle({
+        backgroundAudioTitle: 'Foam',
         keepAwakeTag: 'vod-player',
         onBlur,
         streamPlayerRef: { current: player },

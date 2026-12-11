@@ -55,6 +55,7 @@ export function VodPlayerScreen({ id }: VodPlayerScreenProps) {
   const videoHeight = isLandscape ? layoutHeight : videoWidth * (9 / 16);
 
   useStreamPlayerScreenLifecycle({
+    backgroundAudioTitle: video?.user_name ?? 'Foam',
     keepAwakeTag: 'vod-player',
     streamPlayerRef,
   });

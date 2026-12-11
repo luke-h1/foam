@@ -6,11 +6,14 @@ import * as ScreenOrientation from 'expo-screen-orientation';
 
 import type { StreamPlayerRef } from '@app/components/stream-player/types';
 import { useOnAppStateChange } from '@app/hooks/use-on-app-state-change';
+import { getPreferences } from '@app/store/preference-store';
 import { lockPortrait } from '@app/utils/device/lockPortrait';
+import BackgroundAudio from '@modules/background-audio/src/BackgroundAudioModule';
 
 import { resolvePlayerAppStateAction } from '../util/resolvePlayerAppStateAction';
 
 interface UseStreamPlayerScreenLifecycleOptions {
+  backgroundAudioTitle: string;
   keepAwakeTag: string;
   streamPlayerRef: RefObject<StreamPlayerRef | null>;
 
@@ -18,6 +21,7 @@ interface UseStreamPlayerScreenLifecycleOptions {
 }
 
 export function useStreamPlayerScreenLifecycle({
+  backgroundAudioTitle,
   keepAwakeTag,
   onBlur,
   streamPlayerRef,
@@ -32,6 +36,7 @@ export function useStreamPlayerScreenLifecycle({
       streamPlayerRef.current?.play();
 
       return () => {
+        BackgroundAudio.stop();
         void deactivateKeepAwake(keepAwakeTag);
         lockPortrait();
         streamPlayerRef.current?.pause();
@@ -52,11 +57,26 @@ export function useStreamPlayerScreenLifecycle({
       return;
     }
 
+    const keepPlayingInBackground =
+      process.env.EXPO_OS === 'android' && getPreferences().backgroundAudio;
+
     const { capturePlayState, pausePlayer, resumePlayer } =
-      resolvePlayerAppStateAction(transition);
+      resolvePlayerAppStateAction(transition, keepPlayingInBackground);
 
     if (capturePlayState) {
       wasPlayingBeforeBackgroundRef.current = !player.getPaused();
+    }
+
+    if (
+      keepPlayingInBackground &&
+      transition.current === 'background' &&
+      wasPlayingBeforeBackgroundRef.current
+    ) {
+      BackgroundAudio.start(backgroundAudioTitle);
+    }
+
+    if (resumePlayer) {
+      BackgroundAudio.stop();
     }
 
     if (pausePlayer) {

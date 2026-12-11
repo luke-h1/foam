@@ -72,6 +72,7 @@ const MAP: AndroidSymbolBySfSymbol = {
   'hand.raised': 'front_hand',
   'hand.tap': 'touch_app',
   'hand.wave.fill': 'waving_hand',
+  headphones: 'headphones',
   'heart.fill': 'favorite',
   highlighter: 'edit',
   'info.circle': 'info',

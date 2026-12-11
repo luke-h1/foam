@@ -76,6 +76,7 @@ function buildPreferencesSchema() {
     enhancedVideoStability: z.boolean(),
     chatDebugTools: z.boolean(),
     sevenTvPaintRenderer: z.enum(['off', 'native', 'skia', 'webview']),
+    backgroundAudio: z.boolean(),
   });
 }
 
@@ -96,6 +97,7 @@ const DEVICE_LOCAL_PREFERENCE_KEYS = [
   'disableChat',
   'disableStream',
   'sevenTvPaintRenderer',
+  'backgroundAudio',
 ] as const satisfies readonly (keyof Preferences)[];
 
 type DeviceLocalPreferenceKey = (typeof DEVICE_LOCAL_PREFERENCE_KEYS)[number];
@@ -147,6 +149,7 @@ export const initialPreferences: Preferences = {
   enhancedVideoStability: false,
   chatDebugTools: isDevToolsEnabled,
   sevenTvPaintRenderer: 'skia',
+  backgroundAudio: false,
 };
 
 export interface StoredPreferences extends Partial<

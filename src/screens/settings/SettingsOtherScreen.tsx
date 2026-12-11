@@ -18,6 +18,7 @@ import { ANALYTICS_FOOTER } from './constants';
 export function SettingsOtherScreen() {
   const scrollRef = useRef<ScrollViewInstance>(null);
   const analyticsEnabled = usePreference('analyticsEnabled');
+  const backgroundAudio = usePreference('backgroundAudio');
 
   useScrollToTop(scrollRef);
 
@@ -45,6 +46,19 @@ export function SettingsOtherScreen() {
             }
           />
         </SettingsSection>
+        {process.env.EXPO_OS === 'android' ? (
+          <SettingsSection>
+            <SettingsToggleRow
+              title='Background audio'
+              subtitle='Keep stream audio playing when you leave the app'
+              icon={{ icon: 'headphones' }}
+              value={backgroundAudio}
+              onValueChange={value =>
+                updatePreferences({ backgroundAudio: value })
+              }
+            />
+          </SettingsSection>
+        ) : null}
       </ScrollView>
     </View>
   );

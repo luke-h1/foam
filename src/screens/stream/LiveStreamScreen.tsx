@@ -141,6 +141,7 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
   }, [handleChatConnectionLost]);
 
   useStreamPlayerScreenLifecycle({
+    backgroundAudioTitle: id,
     keepAwakeTag: 'live-stream',
     onBlur: handlePlayerBlur,
     streamPlayerRef,

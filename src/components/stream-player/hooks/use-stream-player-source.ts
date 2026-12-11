@@ -8,6 +8,7 @@ import {
 } from '../util/twitch-player-source/buildStreamPlayerInjectedJavaScript';
 import { buildTwitchClipPlayerUrl } from '../util/twitch-player-source/buildTwitchClipPlayerUrl';
 import { buildTwitchPlayerAudioDefaultScript } from '../util/twitch-player-source/buildTwitchPlayerAudioDefaultScript';
+import { buildTwitchPageVisibilityPinScript } from '../util/twitch-player-source/buildTwitchPageVisibilityPinScript';
 import { buildTwitchPlayerQualityDefaultScript } from '../util/twitch-player-source/buildTwitchPlayerQualityDefaultScript';
 
 interface UseStreamPlayerSourceOptions {
@@ -79,7 +80,10 @@ export function useStreamPlayerSource({
         maxBitrateBps: 3_500_000,
       }) +
       '\n' +
-      buildTwitchPlayerAudioDefaultScript({ muted: initialMuted });
+      buildTwitchPlayerAudioDefaultScript({ muted: initialMuted }) +
+      (process.env.EXPO_OS === 'android'
+        ? '\n' + buildTwitchPageVisibilityPinScript()
+        : '');
 
   return {
     contentKind,
