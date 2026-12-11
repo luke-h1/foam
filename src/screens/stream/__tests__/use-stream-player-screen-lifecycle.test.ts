@@ -1,10 +1,27 @@
-import { renderHook } from '@testing-library/react-native';
+import { act, renderHook } from '@testing-library/react-native';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import * as ScreenOrientation from 'expo-screen-orientation';
 
 import type { StreamPlayerRef } from '@app/components/stream-player/types';
+import type { AppStateTransition } from '@app/utils/app-state/appStateTransitions';
+import BackgroundAudio from '@modules/background-audio/src/BackgroundAudioModule';
 
 import { useStreamPlayerScreenLifecycle } from '../hooks/use-stream-player-screen-lifecycle';
+
+jest.mock('@modules/background-audio/src/BackgroundAudioModule', () => ({
+  __esModule: true,
+  default: { start: jest.fn(), stop: jest.fn() },
+}));
+
+let emitTransition: (transition: AppStateTransition) => void = () => {};
+
+jest.mock('@app/hooks/use-on-app-state-change', () => ({
+  useOnAppStateChange: (
+    onTransition: (transition: AppStateTransition) => void,
+  ) => {
+    emitTransition = onTransition;
+  },
+}));
 
 jest.mock('expo-keep-awake', () => ({
   activateKeepAwakeAsync: jest.fn(() => Promise.resolve()),
@@ -20,6 +37,7 @@ jest.mock('expo-screen-orientation', () => ({
 function createPlayer() {
   return {
     getPaused: jest.fn(() => false),
+    hasStartedPlaying: jest.fn(() => true),
     isPictureInPicture: jest.fn(() => false),
     pause: jest.fn(),
     play: jest.fn(),
@@ -61,5 +79,51 @@ describe('useStreamPlayerScreenLifecycle', () => {
     ]);
 
     expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  function renderLifecycle(player: ReturnType<typeof createPlayer>) {
+    return renderHook(() =>
+      useStreamPlayerScreenLifecycle({
+        backgroundAudioTitle: 'sodapoppin',
+        keepAwakeTag: 'vod-player',
+        streamPlayerRef: { current: player },
+      }),
+    );
+  }
+
+  function backgroundThenReturn() {
+    act(() => emitTransition({ previous: 'active', current: 'background' }));
+    act(() => emitTransition({ previous: 'background', current: 'active' }));
+  }
+
+  test('resumes playback on return when it was playing before the app left', () => {
+    const player = createPlayer();
+    renderLifecycle(player);
+    player.play.mockClear();
+
+    backgroundThenReturn();
+
+    expect(player.pause).toHaveBeenCalledTimes(1);
+
+    expect(player.play).toHaveBeenCalledTimes(1);
+  });
+
+  test('does not treat autoplay intent as playback before the player has started', () => {
+    const player = createPlayer();
+    player.hasStartedPlaying.mockReturnValue(false);
+    renderLifecycle(player);
+    player.play.mockClear();
+
+    backgroundThenReturn();
+
+    expect(player.play).not.toHaveBeenCalled();
+  });
+
+  test('stops background audio when playback ends', () => {
+    const { result } = renderLifecycle(createPlayer());
+
+    act(() => result.current.onPlaybackEnded());
+
+    expect(BackgroundAudio.stop).toHaveBeenCalledTimes(1);
   });
 });

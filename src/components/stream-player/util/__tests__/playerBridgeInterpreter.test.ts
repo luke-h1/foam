@@ -132,6 +132,21 @@ describe('interpretPlayerMessage', () => {
     });
   });
 
+  describe('ended', () => {
+    test('cancels a transient resume, pauses and notifies the end', () => {
+      const actions = interpretPlayerMessage(
+        { type: 'ended' },
+        createBridgeContext(),
+      );
+
+      expect(actions).toEqual<PlayerBridgeAction[]>([
+        { type: 'cancelTransientResume' },
+        { type: 'setPaused', isPaused: true },
+        { type: 'notifyEnded' },
+      ]);
+    });
+  });
+
   describe('pause', () => {
     test('schedules a transient resume when autoplaying and not user paused', () => {
       const actions = interpretPlayerMessage(

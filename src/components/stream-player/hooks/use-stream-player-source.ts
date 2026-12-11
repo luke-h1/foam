@@ -7,8 +7,8 @@ import {
   buildTwitchAuthHelperScript,
 } from '../util/twitch-player-source/buildStreamPlayerInjectedJavaScript';
 import { buildTwitchClipPlayerUrl } from '../util/twitch-player-source/buildTwitchClipPlayerUrl';
-import { buildTwitchPlayerAudioDefaultScript } from '../util/twitch-player-source/buildTwitchPlayerAudioDefaultScript';
 import { buildTwitchPageVisibilityPinScript } from '../util/twitch-player-source/buildTwitchPageVisibilityPinScript';
+import { buildTwitchPlayerAudioDefaultScript } from '../util/twitch-player-source/buildTwitchPlayerAudioDefaultScript';
 import { buildTwitchPlayerQualityDefaultScript } from '../util/twitch-player-source/buildTwitchPlayerQualityDefaultScript';
 
 interface UseStreamPlayerSourceOptions {
@@ -17,6 +17,7 @@ interface UseStreamPlayerSourceOptions {
   clip: string | undefined;
   embedParent: string;
   initialMuted: boolean;
+  keepPageVisible: boolean;
   resumeTimeRef: RefObject<number>;
   showOverlayControls: boolean;
   video: string | undefined;
@@ -29,6 +30,7 @@ export function useStreamPlayerSource({
   clip,
   embedParent,
   initialMuted,
+  keepPageVisible,
   resumeTimeRef,
   showOverlayControls,
   video,
@@ -81,9 +83,7 @@ export function useStreamPlayerSource({
       }) +
       '\n' +
       buildTwitchPlayerAudioDefaultScript({ muted: initialMuted }) +
-      (process.env.EXPO_OS === 'android'
-        ? '\n' + buildTwitchPageVisibilityPinScript()
-        : '');
+      (keepPageVisible ? '\n' + buildTwitchPageVisibilityPinScript() : '');
 
   return {
     contentKind,

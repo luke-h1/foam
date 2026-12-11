@@ -1,5 +1,7 @@
 import { useRef } from 'react';
 import {
+  PermissionsAndroid,
+  Platform,
   ScrollView,
   type ScrollViewInstance,
   StyleSheet,
@@ -14,6 +16,18 @@ import { updatePreferences, usePreference } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 
 import { ANALYTICS_FOOTER } from './constants';
+
+const NOTIFICATION_PERMISSION_API_LEVEL = 33;
+
+function handleBackgroundAudioChange(value: boolean) {
+  updatePreferences({ backgroundAudio: value });
+
+  if (value && Number(Platform.Version) >= NOTIFICATION_PERMISSION_API_LEVEL) {
+    void PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
+    );
+  }
+}
 
 export function SettingsOtherScreen() {
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -53,9 +67,7 @@ export function SettingsOtherScreen() {
               subtitle='Keep stream audio playing when you leave the app'
               icon={{ icon: 'headphones' }}
               value={backgroundAudio}
-              onValueChange={value =>
-                updatePreferences({ backgroundAudio: value })
-              }
+              onValueChange={handleBackgroundAudioChange}
             />
           </SettingsSection>
         ) : null}

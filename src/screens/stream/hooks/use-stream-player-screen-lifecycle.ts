@@ -25,7 +25,7 @@ export function useStreamPlayerScreenLifecycle({
   keepAwakeTag,
   onBlur,
   streamPlayerRef,
-}: UseStreamPlayerScreenLifecycleOptions): void {
+}: UseStreamPlayerScreenLifecycleOptions) {
   const wasPlayingBeforeBackgroundRef = useRef(false);
 
   useFocusEffect(
@@ -64,7 +64,8 @@ export function useStreamPlayerScreenLifecycle({
       resolvePlayerAppStateAction(transition, keepPlayingInBackground);
 
     if (capturePlayState) {
-      wasPlayingBeforeBackgroundRef.current = !player.getPaused();
+      wasPlayingBeforeBackgroundRef.current =
+        player.hasStartedPlaying() && !player.getPaused();
     }
 
     if (
@@ -91,4 +92,10 @@ export function useStreamPlayerScreenLifecycle({
       wasPlayingBeforeBackgroundRef.current = false;
     }
   });
+
+  const onPlaybackEnded = useCallback(() => {
+    BackgroundAudio.stop();
+  }, []);
+
+  return { onPlaybackEnded };
 }

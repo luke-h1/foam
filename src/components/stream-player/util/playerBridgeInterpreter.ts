@@ -41,6 +41,7 @@ export type PlayerBridgeAction =
       type: 'recordPlaybackStarted';
       startSource: 'bridge_playing';
     }
+  | { type: 'notifyEnded' }
   | { type: 'notifyPlay' }
   | { type: 'notifyReady' }
   | { type: 'notifyStabilityPlaying' }
@@ -208,6 +209,12 @@ export function interpretPlayerMessage(
 
       return actions;
     }
+    case 'ended':
+      return [
+        { type: 'cancelTransientResume' },
+        { type: 'setPaused', isPaused: true },
+        { type: 'notifyEnded' },
+      ];
     case 'pause':
       if (shouldResumeTransientPause) {
         return [{ type: 'scheduleTransientResume' }];

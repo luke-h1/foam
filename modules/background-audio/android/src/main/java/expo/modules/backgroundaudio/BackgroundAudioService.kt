@@ -87,7 +87,6 @@ class BackgroundAudioService : Service() {
       .setContentIntent(contentIntent)
       .setOngoing(true)
       .setSilent(true)
-      .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
       .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
       .build()
   }

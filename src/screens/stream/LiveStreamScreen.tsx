@@ -140,13 +140,6 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
     handleChatConnectionLost();
   }, [handleChatConnectionLost]);
 
-  useStreamPlayerScreenLifecycle({
-    backgroundAudioTitle: id,
-    keepAwakeTag: 'live-stream',
-    onBlur: handlePlayerBlur,
-    streamPlayerRef,
-  });
-
   const {
     closeLandscapeChatBySwipe,
     commitLandscapeChatWidth,
@@ -252,6 +245,13 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
     resolvedChannelId,
     resolvedChannelLogin,
   } = resolveChannelIdentity({ normalizedLogin, stream, user });
+
+  useStreamPlayerScreenLifecycle({
+    backgroundAudioTitle: broadcasterName || 'Foam',
+    keepAwakeTag: 'live-stream',
+    onBlur: handlePlayerBlur,
+    streamPlayerRef,
+  });
 
   const {
     isChannelOffline,

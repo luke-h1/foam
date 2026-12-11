@@ -3,6 +3,7 @@ import type { DimensionValue } from 'react-native';
 
 export interface StreamPlayerRef {
   getPaused: () => boolean;
+  hasStartedPlaying: () => boolean;
   pause: () => void;
   play: () => void;
   isPictureInPicture: () => boolean;
@@ -57,6 +58,7 @@ export interface StreamPlayerProps {
    */
   muted?: boolean;
   onBackPress?: () => void;
+  onEnded?: () => void;
   onPlaybackLatencyChange?: (latencySeconds: number) => void;
   onPlay?: () => void;
   onReady?: () => void;
@@ -107,6 +109,7 @@ interface PlaybackStatsPayload {
 export type PlayerMessage =
   | { payload: PlaybackStatsPayload; type: 'playbackStats' }
   | { payload: { hasContentGate: boolean }; type: 'contentGateDetected' }
+  | { type: 'ended' }
   | { type: 'pause' }
   | { type: 'pipChanged'; payload: { active: boolean } }
   | { type: 'pipUnavailable' }

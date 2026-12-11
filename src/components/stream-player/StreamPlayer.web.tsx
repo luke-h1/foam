@@ -87,6 +87,7 @@ export function StreamPlayer({
     ref,
     () => ({
       getPaused: () => false,
+      hasStartedPlaying: () => true,
       pause: () => undefined,
       play: () => undefined,
       isPictureInPicture: () => false,

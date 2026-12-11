@@ -49,7 +49,7 @@ const INITIAL_BRIDGE_PLAYBACK_UI: BridgePlaybackUi = {
 
 interface UsePlayerBridgeOptions extends Pick<
   StreamPlayerProps,
-  'onPlaybackLatencyChange' | 'onPlay' | 'onReady'
+  'onEnded' | 'onPlaybackLatencyChange' | 'onPlay' | 'onReady'
 > {
   autoplay: boolean;
   channel?: string;
@@ -82,6 +82,7 @@ export function usePlayerBridge({
   enhancedStabilityEnabled,
   forceRefresh,
   initialMuted,
+  onEnded,
   onPlaybackLatencyChange,
   onPlay,
   onReady,
@@ -288,6 +289,7 @@ export function usePlayerBridge({
     ref,
     () => ({
       getPaused: () => playerStateRef.current.isPaused,
+      hasStartedPlaying: () => reportedFirstPlayingRef.current,
       pause,
       play,
       isPictureInPicture: () => pipActiveRef.current,
@@ -345,6 +347,9 @@ export function usePlayerBridge({
         break;
       case 'recordPlaybackStarted':
         telemetry.notePlaybackStarted(action.startSource);
+        break;
+      case 'notifyEnded':
+        onEnded?.();
         break;
       case 'notifyPlay':
         onPlay?.();
