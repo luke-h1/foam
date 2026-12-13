@@ -13,7 +13,11 @@ import { shouldKeepPlayingInBackground } from '../util/shouldKeepPlayingInBackgr
 
 jest.mock('@modules/background-audio/src/BackgroundAudioModule', () => ({
   __esModule: true,
-  default: { start: jest.fn(), stop: jest.fn() },
+  default: {
+    setKeepMediaPlayingWhenHidden: jest.fn(),
+    start: jest.fn(),
+    stop: jest.fn(),
+  },
 }));
 
 let mockEmitTransition: (transition: AppStateTransition) => void = () => {};
@@ -180,6 +184,16 @@ describe('useStreamPlayerScreenLifecycle', () => {
       ]);
 
       expect(player.pause).not.toHaveBeenCalled();
+    });
+
+    test('keeps the player WebView visible while focused and releases it on blur', () => {
+      const { unmount } = renderLifecycle(createPlayer());
+
+      unmount();
+
+      expect(
+        jest.mocked(BackgroundAudio.setKeepMediaPlayingWhenHidden).mock.calls,
+      ).toEqual([[true], [false]]);
     });
 
     test('does not start the service before playback has started', () => {

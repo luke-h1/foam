@@ -36,3 +36,11 @@ before restoring an iOS hunk.
 Nothing in `src/` imports `SegmentedButton` by name, so a grep makes the `@expo/ui` patch and its autolinking entry look unused. They are in use: `src/components/segmented-control/SegmentedControl.tsx` imports `@expo/ui/community/segmented-control`, and its `SegmentedControl.android.tsx` renders `SingleChoiceSegmentedButtonRow` and `SegmentedButton` from the Jetpack Compose tree. If you remove the patch or the `buildFromSource` entry, every Android segmented control shows the checkmark again.
 
 Do not add `minSdkVersion` to the `build.gradle` of a module in `modules/`. `expo-module-gradle-plugin` already sets `minSdk` from the root project (`ProjectConfiguration.kt`). A local value would hold the module below the app the next time the app's `minSdkVersion` goes up.
+
+## Android: `react-native-webview` is built from source
+
+`rnrepo.config.json` puts `react-native-webview` on the Android deny list, so the build compiles it from `node_modules` and `patches/react-native-webview@14.0.1.patch` applies.
+
+The patch adds `RNCWebView.setKeepMediaPlayingWhenHidden`. Chromium pauses a playing video when the WebView's window becomes hidden, and no script in the page can stop that or start the video again. While the flag is on, `RNCWebView` reports its window as visible, so the Twitch player keeps playing after the app leaves the foreground.
+
+`modules/background-audio` sets the flag. `useStreamPlayerScreenLifecycle` turns it on when a live or VOD screen gets focus and Background audio is on, and turns it off on blur. If you remove the patch or the deny list entry, the build fails, because `BackgroundAudioModule` calls the patched method.

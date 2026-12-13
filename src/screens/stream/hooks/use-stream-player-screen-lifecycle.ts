@@ -33,10 +33,15 @@ export function useStreamPlayerScreenLifecycle({
       void ScreenOrientation.unlockAsync();
       void activateKeepAwakeAsync(keepAwakeTag);
 
+      BackgroundAudio.setKeepMediaPlayingWhenHidden(
+        shouldKeepPlayingInBackground(),
+      );
+
       streamPlayerRef.current?.play();
 
       return () => {
         BackgroundAudio.stop();
+        BackgroundAudio.setKeepMediaPlayingWhenHidden(false);
         void deactivateKeepAwake(keepAwakeTag);
         lockPortrait();
         streamPlayerRef.current?.pause();
