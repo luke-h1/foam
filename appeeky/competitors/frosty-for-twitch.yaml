@@ -1,5 +1,5 @@
 name: Frosty for Twitch
-pulledAt: 2026-12-12
+pulledAt: 2026-12-13
 country: us
 stores:
   app-store:
@@ -7,7 +7,7 @@ stores:
     title: Frosty for Twitch
     developer: Tommy Chow
     rating: 4.63
-    ratings: 2589
+    ratings: 2590
     version: 5.2.0
     updated: 2026-08-17
     releaseNotes: See full release notes at https://github.com/tommyxchow/frosty/releases
@@ -27,6 +27,54 @@ stores:
       • Theater and fullscreen mode
       • Wa…
     ranks:
+      - keyword: chat for twitch viewers
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: find twitch emotes for chat
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: twitch chat with emotes
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: 7tv emote app
+        rank: 1
+        popularity: 20
+        trend: improving
+      - keyword: stream chat with custom emotes
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: animated emotes in chat
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: chat app for twitch emotes
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: emote support for chat
+        rank: 1
+        popularity: 20
+        trend: improving
+      - keyword: twitch emote chat app
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: emote chat for twitch
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: twitch emotes for chat
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: emote chat for streams
+        rank: 1
+        popularity: 20
+        trend: stable
       - keyword: twitch emote app
         rank: 1
         popularity: 20
@@ -55,54 +103,6 @@ stores:
         rank: 1
         popularity: 20
         trend: stable
-      - keyword: stream chat with custom emotes
-        rank: 1
-        popularity: 20
-        trend: stable
-      - keyword: find twitch emotes for chat
-        rank: 1
-        popularity: 20
-        trend: stable
-      - keyword: twitch emotes for chat
-        rank: 1
-        popularity: 20
-        trend: stable
-      - keyword: twitch chat with emotes
-        rank: 1
-        popularity: 20
-        trend: stable
-      - keyword: chat for twitch viewers
-        rank: 1
-        popularity: 20
-        trend: stable
-      - keyword: animated emotes in chat
-        rank: 1
-        popularity: 20
-        trend: stable
-      - keyword: 7tv emote app
-        rank: 1
-        popularity: 20
-        trend: improving
-      - keyword: chat app for twitch emotes
-        rank: 1
-        popularity: 20
-        trend: stable
-      - keyword: emote support for chat
-        rank: 1
-        popularity: 20
-        trend: stable
-      - keyword: twitch emote chat app
-        rank: 1
-        popularity: 20
-        trend: stable
-      - keyword: emote chat for streams
-        rank: 1
-        popularity: 20
-        trend: stable
-      - keyword: emote chat for twitch
-        rank: 1
-        popularity: 20
-        trend: stable
       - keyword: twitch app alternative
         rank: 1
         popularity: 20
@@ -125,8 +125,8 @@ stores:
         trend: stable
       - keyword: twitch emotes
         rank: 2
-        popularity: 23
-        trend: declining
+        popularity: 20
+        trend: stable
     yourTargets:
       - keyword: twitch emotes
         rank: 2
@@ -134,3 +134,17 @@ stores:
         rank: 3
       - keyword: twitch
         rank: 14
+    recentReviews:
+      count: 50
+      average: 3.58
+      low:
+        - rating: 2
+          text: Good for emotes, bad for watching streams. Low latency mode is still about 15+ seconds behind
+        - rating: 2
+          text: latency. the chat features are great, but for video, there's a whole base 15-20 second latency at all times for any stream so it's almost unusable from a viewer…
+        - rating: 1
+          text: Updates. I get signed out every update
+        - rating: 1
+          text: Not blocking ads. Though that would be blocking ads as promised but didn’t work
+        - rating: 2
+          text: Recent Connection Issues. App has been working well for a while, but it refuses to connect to chat for the last week on iPhone, still works on iPad. Would love…

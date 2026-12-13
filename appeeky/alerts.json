@@ -5,6 +5,11 @@
       "kind": "competitor-change",
       "severity": "warn",
       "since": "2026-12-10"
+    },
+    "competitor-change:2026-12-13:e578d26cbd": {
+      "kind": "competitor-change",
+      "severity": "warn",
+      "since": "2026-12-13"
     }
   }
 }
