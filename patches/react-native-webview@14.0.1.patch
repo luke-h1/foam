@@ -1,0 +1,27 @@
+diff --git a/android/src/main/java/com/reactnativecommunity/webview/RNCWebView.java b/android/src/main/java/com/reactnativecommunity/webview/RNCWebView.java
+index 80c68034b193a47bedb56ca527352de9548e8ac6..0cd552d0b8bd438528aa86071d6e0904323f4b82 100644
+--- a/android/src/main/java/com/reactnativecommunity/webview/RNCWebView.java
++++ b/android/src/main/java/com/reactnativecommunity/webview/RNCWebView.java
+@@ -107,6 +107,22 @@ public class RNCWebView extends WebView implements LifecycleEventListener {
+         this.nestedScrollEnabled = nestedScrollEnabled;
+     }
+ 
++    private static volatile boolean keepMediaPlayingWhenHidden = false;
++
++    /**
++     * Chromium pauses a playing video when the WebView's window is hidden.
++     * While this is on, every WebView reports its window as visible, so
++     * media keeps playing after the app leaves the foreground.
++     */
++    public static void setKeepMediaPlayingWhenHidden(boolean enabled) {
++        keepMediaPlayingWhenHidden = enabled;
++    }
++
++    @Override
++    protected void onWindowVisibilityChanged(int visibility) {
++        super.onWindowVisibilityChanged(keepMediaPlayingWhenHidden ? VISIBLE : visibility);
++    }
++
+     @Override
+     public void onHostResume() {
+         // do nothing

@@ -3,6 +3,7 @@ import { requireOptionalNativeModule } from 'expo-modules-core';
 import type { BackgroundAudioNativeModule } from './BackgroundAudio.types';
 
 const unavailableModule: BackgroundAudioNativeModule = {
+  setKeepMediaPlayingWhenHidden() {},
   start() {
     if (process.env.EXPO_OS === 'android') {
       console.warn(

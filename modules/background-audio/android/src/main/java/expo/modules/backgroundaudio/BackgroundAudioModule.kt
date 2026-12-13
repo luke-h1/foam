@@ -2,6 +2,7 @@ package expo.modules.backgroundaudio
 
 import android.content.Intent
 import androidx.core.content.ContextCompat
+import com.reactnativecommunity.webview.RNCWebView
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
@@ -19,6 +20,14 @@ class BackgroundAudioModule : Module() {
     Function("stop") {
       val context = appContext.reactContext ?: return@Function null
       context.stopService(Intent(context, BackgroundAudioService::class.java))
+    }
+
+    Function("setKeepMediaPlayingWhenHidden") { enabled: Boolean ->
+      RNCWebView.setKeepMediaPlayingWhenHidden(enabled)
+    }
+
+    OnDestroy {
+      RNCWebView.setKeepMediaPlayingWhenHidden(false)
     }
   }
 }
