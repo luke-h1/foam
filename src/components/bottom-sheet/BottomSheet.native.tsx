@@ -1,6 +1,7 @@
 import { useEffect, useImperativeHandle, useMemo, useRef } from 'react';
-import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions } from 'react-native';
 import type { PropsWithChildren, Ref } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import {
   BottomSheet as ExpoBottomSheet,
@@ -154,7 +155,16 @@ export function BottomSheet({
       }}
       {...(detents ? { snapPoints: detents } : {})}
     >
-      <View style={[styles.content, sizingStyle]} testID={testID}>
+      {/**
+       * Android shows the sheet in its own window, which the app's gesture
+       * root never sees. Without a forced root there, gesture-handler buttons
+       * show a ripple but never fire `onPress` (#1033).
+       */}
+      <GestureHandlerRootView
+        unstable_forceActive={Platform.OS === 'android'}
+        style={[styles.content, sizingStyle]}
+        testID={testID}
+      >
         {showDragIndicator === true ? <SheetDragHandle /> : null}
         {children}
         {/**
@@ -164,7 +174,7 @@ export function BottomSheet({
         {process.env.EXPO_OS === 'android' ? (
           <Toaster style={toastStyle} />
         ) : null}
-      </View>
+      </GestureHandlerRootView>
     </ExpoBottomSheet>
   );
 }

@@ -13,6 +13,8 @@ Sizing is different on each platform on purpose:
 
 A flexed child inside a sheet that sizes to its content measures as zero, and the sheet shows blank. For that reason the wrapper applies `flex: 1` only when the sheet has detents.
 
+On Android the sheet is a separate window, so the app's `GestureHandlerRootView` does not get its touches. The wrapper puts a `GestureHandlerRootView` with `unstable_forceActive` around the content. Without `unstable_forceActive` the nested root turns itself off, and every `Button` (pressto, which uses gesture-handler) in a sheet shows its ripple but never fires `onPress`. React Native's own `Pressable`, `TextInput` and scroll views are not affected.
+
 `onDismiss` fires when the dismissal starts, not when it ends, and consumers unmount the sheet when it fires. The wrapper holds the callback until the transition ends. Without that, the native closing animation stops partway.
 
 SDK 58's `@expo/ui` hosts RN views with corrected measurement and touch

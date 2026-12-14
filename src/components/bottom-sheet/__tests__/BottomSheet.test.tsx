@@ -210,6 +210,18 @@ describe('BottomSheet', () => {
 
       expect(getContentStyle(getByTestId('sheet')).height).toBe(1334);
     });
+
+    test('forces a gesture root, so buttons in the sheet window fire', () => {
+      const { getByTestId } = renderSheet();
+
+      expect(getByTestId('sheet').props['unstable_forceActive']).toBe(true);
+    });
+  });
+
+  test('leaves the gesture root inactive on ios', () => {
+    const { getByTestId } = renderSheet();
+
+    expect(getByTestId('sheet').props['unstable_forceActive']).toBe(false);
   });
 
   test('always hides the native drag indicator', () => {
