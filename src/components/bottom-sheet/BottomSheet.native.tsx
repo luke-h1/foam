@@ -161,7 +161,7 @@ export function BottomSheet({
        * show a ripple but never fire `onPress` (#1033).
        */}
       <GestureHandlerRootView
-        unstable_forceActive={process.env.EXPO_OS === 'android'}
+        unstable_forceActive={Platform.OS === 'android'}
         style={[styles.content, sizingStyle]}
         testID={testID}
       >
