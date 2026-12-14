@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type ViewInstance } from 'react-native';
 import type { RefObject } from 'react';
 import { WebView, type WebViewProps } from 'react-native-webview';
 import type {
@@ -43,6 +43,7 @@ interface StreamPlayerWebViewProps {
   scheduleAuthCompletionReload: () => void;
   source: WebViewSource;
   video?: string;
+  webViewContainerRef: RefObject<ViewInstance | null>;
   webViewKey: number;
   webViewRef: RefObject<WebViewHandle | null>;
 }
@@ -62,6 +63,7 @@ export const StreamPlayerWebView = memo(function StreamPlayerWebView({
   scheduleAuthCompletionReload,
   source,
   video,
+  webViewContainerRef,
   webViewKey,
   webViewRef,
 }: StreamPlayerWebViewProps) {
@@ -128,6 +130,8 @@ export const StreamPlayerWebView = memo(function StreamPlayerWebView({
   // delaying the overlay's tap.
   return (
     <View
+      ref={webViewContainerRef}
+      collapsable={false}
       pointerEvents={allowsTwitchInteraction ? 'auto' : 'none'}
       style={webViewStyle}
     >

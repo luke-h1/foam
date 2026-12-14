@@ -7,7 +7,13 @@ import {
   useRef,
   useState,
 } from 'react';
-import { StyleSheet, View } from 'react-native';
+import {
+  AppState,
+  findNodeHandle,
+  StyleSheet,
+  View,
+  type ViewInstance,
+} from 'react-native';
 import { WebView } from 'react-native-webview';
 
 import { NavigationContext } from 'expo-router/react-navigation';
@@ -16,6 +22,7 @@ import { useWatchTimeTracking } from '@app/hooks/use-watch-time-tracking';
 import { usePreference } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 import { runWhenIdle } from '@app/utils/runWhenIdle';
+import BackgroundAudio from '@modules/background-audio/src/BackgroundAudioModule';
 
 import { Image } from '../image/Image';
 import type { VodPlaybackRate, VodSkipDirection } from './constants';
@@ -72,6 +79,7 @@ export const StreamPlayer = memo(function StreamPlayer({
   const embedParent = 'www.twitch.tv';
 
   const webViewRef = useRef<WebView>(null);
+  const webViewContainerRef = useRef<ViewInstance>(null);
 
   const [lastHttpError, setLastHttpError] = useState<{
     url: string;
@@ -231,6 +239,18 @@ export const StreamPlayer = memo(function StreamPlayer({
   useWatchTimeTracking();
 
   const runJavaScript = (script: string) => {
+    const isAndroidInBackground =
+      process.env.EXPO_OS === 'android' && AppState.currentState !== 'active';
+
+    const containerTag = isAndroidInBackground
+      ? findNodeHandle(webViewContainerRef.current)
+      : null;
+
+    if (containerTag != null) {
+      void BackgroundAudio.evaluateJavascript(containerTag, script);
+      return;
+    }
+
     webViewRef.current?.injectJavaScript(script);
   };
 
@@ -428,6 +448,7 @@ export const StreamPlayer = memo(function StreamPlayer({
             source: webViewSource,
             video,
             webViewKey,
+            webViewContainerRef,
             webViewRef,
           }}
         />

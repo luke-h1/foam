@@ -46,3 +46,7 @@ Do not add `minSdkVersion` to the `build.gradle` of a module in `modules/`. `exp
 The patch adds `RNCWebView.setKeepMediaPlayingWhenHidden`. Chromium pauses a playing video when the WebView's window becomes hidden, and no script in the page can stop that or start the video again. While the flag is on, `RNCWebView` reports its window as visible, so the Twitch player keeps playing after the app leaves the foreground.
 
 `modules/background-audio` sets the flag. `useStreamPlayerScreenLifecycle` turns it on when a live or VOD screen gets focus and Background audio is on, and turns it off on blur. If you remove the patch or the deny list entry, the build fails, because `BackgroundAudioModule` calls the patched method.
+
+While the app is in the background, `BackgroundAudioService` shows a media session, so the notification shade and Quick Settings show a player with play and pause. A press sends `onRemoteCommand` to JS, and the screen pauses or plays the player.
+
+`injectJavaScript` goes through the Fabric command queue, and that queue runs only when the app draws a frame. A backgrounded app draws no frames, so a script sent that way waits until the app comes back. For that reason `StreamPlayer` calls `BackgroundAudio.evaluateJavascript` while the app is not active on Android. It passes the tag of the `View` around the WebView, because `findNodeHandle` fails on the react-native-webview ref.

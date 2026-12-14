@@ -11,6 +11,7 @@ import type { StreamPlayerRef } from '@app/components/stream-player/types';
 import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
 import { videoQueryOptions } from '@app/lib/react-query/queries/twitch';
 import { theme } from '@app/styles/themes';
+import { getTwitchThumbnailUrl } from '@app/utils/twitch/getTwitchThumbnailUrl';
 
 import { PlayerFallbackBackButton } from './components/PlayerFallbackBackButton';
 import { useLiveStreamOrientation } from './hooks/use-live-stream-orientation';
@@ -28,6 +29,14 @@ function goBack() {
   if (router.canGoBack()) {
     router.back();
   }
+}
+
+function getVodArtworkUrl(thumbnailUrl: string | undefined) {
+  if (!thumbnailUrl || /_404|404_processing/.test(thumbnailUrl)) {
+    return undefined;
+  }
+
+  return getTwitchThumbnailUrl(thumbnailUrl, { width: 640, height: 360 });
 }
 
 export function VodPlayerScreen({ id }: VodPlayerScreenProps) {
@@ -55,7 +64,11 @@ export function VodPlayerScreen({ id }: VodPlayerScreenProps) {
   const videoHeight = isLandscape ? layoutHeight : videoWidth * (9 / 16);
 
   const { onPlaybackEnded } = useStreamPlayerScreenLifecycle({
-    backgroundAudioTitle: video?.user_name ?? 'Foam',
+    backgroundAudio: {
+      artworkUrl: getVodArtworkUrl(video?.thumbnail_url),
+      subtitle: video?.title,
+      title: video?.user_name ?? 'Foam',
+    },
     keepAwakeTag: 'vod-player',
     streamPlayerRef,
   });

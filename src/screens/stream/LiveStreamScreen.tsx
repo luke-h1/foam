@@ -26,6 +26,7 @@ import { subscribeLiveSync } from '@app/store/stream/live-sync-bus';
 import { setMeasuredVideoLatencySeconds } from '@app/store/stream/video-latency';
 import { theme } from '@app/styles/themes';
 import { normaliseChatUsername } from '@app/utils/chat/chat-usernames/normaliseChatUsername';
+import { getTwitchThumbnailUrl } from '@app/utils/twitch/getTwitchThumbnailUrl';
 
 import { LandscapeChatControls } from './components/LandscapeChatControls';
 import { LiveStreamChatPane } from './components/LiveStreamChatPane';
@@ -247,7 +248,18 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
   } = resolveChannelIdentity({ normalizedLogin, stream, user });
 
   const { onPlaybackEnded } = useStreamPlayerScreenLifecycle({
-    backgroundAudioTitle: broadcasterName || 'Foam',
+    backgroundAudio: {
+      artworkUrl:
+        profileImageUrl ||
+        (stream?.thumbnail_url
+          ? getTwitchThumbnailUrl(stream.thumbnail_url, {
+              width: 640,
+              height: 360,
+            })
+          : undefined),
+      subtitle: stream?.title,
+      title: broadcasterName || 'Foam',
+    },
     keepAwakeTag: 'live-stream',
     onBlur: handlePlayerBlur,
     streamPlayerRef,
