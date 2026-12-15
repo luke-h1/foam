@@ -16,6 +16,7 @@ import { PlayerFallbackBackButton } from './components/PlayerFallbackBackButton'
 import { useLiveStreamOrientation } from './hooks/use-live-stream-orientation';
 import { useSleepTimer } from './hooks/use-sleep-timer';
 import { useStreamPlayerScreenLifecycle } from './hooks/use-stream-player-screen-lifecycle';
+import { getBackgroundAudioArtworkUrl } from './util/getBackgroundAudioArtworkUrl';
 import { showSleepTimerMenu } from './util/showSleepTimerMenu';
 
 const isAndroid = process.env.EXPO_OS === 'android';
@@ -55,7 +56,11 @@ export function VodPlayerScreen({ id }: VodPlayerScreenProps) {
   const videoHeight = isLandscape ? layoutHeight : videoWidth * (9 / 16);
 
   const { onPlaybackEnded } = useStreamPlayerScreenLifecycle({
-    backgroundAudioTitle: video?.user_name ?? 'Foam',
+    backgroundAudioOptions: {
+      artworkUrl: getBackgroundAudioArtworkUrl(video?.thumbnail_url),
+      subtitle: video?.title,
+      title: video?.user_name ?? 'Foam',
+    },
     keepAwakeTag: 'vod-player',
     streamPlayerRef,
   });

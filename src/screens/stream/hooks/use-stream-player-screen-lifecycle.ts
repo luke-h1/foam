@@ -7,13 +7,17 @@ import * as ScreenOrientation from 'expo-screen-orientation';
 import type { StreamPlayerRef } from '@app/components/stream-player/types';
 import { useOnAppStateChange } from '@app/hooks/use-on-app-state-change';
 import { lockPortrait } from '@app/utils/device/lockPortrait';
+import type {
+  BackgroundAudioOptions,
+  BackgroundAudioRemoteCommandEvent,
+} from '@modules/background-audio/src/BackgroundAudio.types';
 import BackgroundAudio from '@modules/background-audio/src/BackgroundAudioModule';
 
 import { resolvePlayerAppStateAction } from '../util/resolvePlayerAppStateAction';
 import { shouldKeepPlayingInBackground } from '../util/shouldKeepPlayingInBackground';
 
 interface UseStreamPlayerScreenLifecycleOptions {
-  backgroundAudioTitle: string;
+  backgroundAudioOptions: BackgroundAudioOptions;
   keepAwakeTag: string;
   streamPlayerRef: RefObject<StreamPlayerRef | null>;
 
@@ -21,7 +25,7 @@ interface UseStreamPlayerScreenLifecycleOptions {
 }
 
 export function useStreamPlayerScreenLifecycle({
-  backgroundAudioTitle,
+  backgroundAudioOptions,
   keepAwakeTag,
   onBlur,
   streamPlayerRef,
@@ -39,7 +43,28 @@ export function useStreamPlayerScreenLifecycle({
 
       streamPlayerRef.current?.play();
 
+      const handleRemoteCommand = ({
+        command,
+      }: BackgroundAudioRemoteCommandEvent) => {
+        const isPlaying = command === 'play';
+
+        if (isPlaying) {
+          streamPlayerRef.current?.play();
+        } else {
+          streamPlayerRef.current?.pause();
+        }
+
+        wasPlayingBeforeBackgroundRef.current = isPlaying;
+        void BackgroundAudio.setPlaying(isPlaying);
+      };
+
+      const remoteCommandSubscription = BackgroundAudio.addListener?.(
+        'onRemoteCommand',
+        handleRemoteCommand,
+      );
+
       return () => {
+        remoteCommandSubscription?.remove();
         BackgroundAudio.stop();
         BackgroundAudio.setKeepMediaPlayingWhenHidden(false);
         void deactivateKeepAwake(keepAwakeTag);
@@ -81,7 +106,7 @@ export function useStreamPlayerScreenLifecycle({
       transition.current === 'background' &&
       wasPlayingBeforeBackgroundRef.current
     ) {
-      BackgroundAudio.start(backgroundAudioTitle);
+      BackgroundAudio.start(backgroundAudioOptions);
     }
 
     if (pausePlayer) {

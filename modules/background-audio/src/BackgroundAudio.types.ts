@@ -1,5 +1,46 @@
+import type { EventSubscription } from 'expo-modules-core';
+
+export interface BackgroundAudioOptions {
+  artworkUrl?: string;
+  subtitle?: string;
+  title: string;
+}
+
+export interface BackgroundAudioRemoteCommandEvent {
+  command: 'pause' | 'play';
+}
+
 export interface BackgroundAudioNativeModule {
+  /**
+   * Resolves false when no WebView is under the container, so the caller can
+   * use `injectJavaScript` instead.
+   */
+  evaluateJavascript(containerTag: number, script: string): Promise<boolean>;
+  setKeepMediaPlayingWhenHidden(enabled: boolean): void;
+  setPlaying(playing: boolean): Promise<void>;
+  start(options: BackgroundAudioOptions): void;
+  stop(): void;
+
+  addListener?(
+    eventName: 'onRemoteCommand',
+    listener: (event: BackgroundAudioRemoteCommandEvent) => void,
+  ): EventSubscription;
+}
+
+/**
+ * The module in Android builds from before the media session. An over-the-air
+ * update can run new JS on one of these builds.
+ */
+export interface LegacyBackgroundAudioNativeModule {
   setKeepMediaPlayingWhenHidden(enabled: boolean): void;
   start(title: string): void;
   stop(): void;
+}
+
+export interface BackgroundAudioModule extends BackgroundAudioNativeModule {
+  /**
+   * False when the native build has no media session, so the notification
+   * has no controls and `evaluateJavascript` does nothing.
+   */
+  hasMediaSession: boolean;
 }

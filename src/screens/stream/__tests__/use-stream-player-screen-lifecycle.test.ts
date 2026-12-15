@@ -6,19 +6,45 @@ import * as ScreenOrientation from 'expo-screen-orientation';
 
 import type { StreamPlayerRef } from '@app/components/stream-player/types';
 import type { AppStateTransition } from '@app/utils/app-state/appStateTransitions';
+import type {
+  BackgroundAudioOptions,
+  BackgroundAudioRemoteCommandEvent,
+} from '@modules/background-audio/src/BackgroundAudio.types';
 import BackgroundAudio from '@modules/background-audio/src/BackgroundAudioModule';
 
 import { useStreamPlayerScreenLifecycle } from '../hooks/use-stream-player-screen-lifecycle';
 import { shouldKeepPlayingInBackground } from '../util/shouldKeepPlayingInBackground';
 
+let mockEmitRemoteCommand: (
+  event: BackgroundAudioRemoteCommandEvent,
+) => void = () => {};
+
+const mockRemoveRemoteCommandListener = jest.fn();
+
 jest.mock('@modules/background-audio/src/BackgroundAudioModule', () => ({
   __esModule: true,
   default: {
+    addListener: jest.fn(
+      (
+        _eventName: string,
+        listener: (event: BackgroundAudioRemoteCommandEvent) => void,
+      ) => {
+        mockEmitRemoteCommand = listener;
+        return { remove: mockRemoveRemoteCommandListener };
+      },
+    ),
     setKeepMediaPlayingWhenHidden: jest.fn(),
+    setPlaying: jest.fn(),
     start: jest.fn(),
     stop: jest.fn(),
   },
 }));
+
+const sodapoppinAudio: BackgroundAudioOptions = {
+  artworkUrl: 'https://example.com/sodapoppin.png',
+  subtitle: 'chatting',
+  title: 'sodapoppin',
+};
 
 let mockEmitTransition: (transition: AppStateTransition) => void = () => {};
 
@@ -64,7 +90,7 @@ describe('useStreamPlayerScreenLifecycle', () => {
 
     const { unmount } = renderHook(() =>
       useStreamPlayerScreenLifecycle({
-        backgroundAudioTitle: 'Foam',
+        backgroundAudioOptions: { title: 'Foam' },
         keepAwakeTag: 'vod-player',
         onBlur,
         streamPlayerRef: { current: player },
@@ -95,7 +121,7 @@ describe('useStreamPlayerScreenLifecycle', () => {
   function renderLifecycle(player: ReturnType<typeof createPlayer>) {
     return renderHook(() =>
       useStreamPlayerScreenLifecycle({
-        backgroundAudioTitle: 'sodapoppin',
+        backgroundAudioOptions: sodapoppinAudio,
         keepAwakeTag: 'vod-player',
         streamPlayerRef: { current: player },
       }),
@@ -140,7 +166,7 @@ describe('useStreamPlayerScreenLifecycle', () => {
 
     renderHook(() =>
       useStreamPlayerScreenLifecycle({
-        backgroundAudioTitle: 'sodapoppin',
+        backgroundAudioOptions: sodapoppinAudio,
         keepAwakeTag: 'live-stream',
         streamPlayerRef,
       }),
@@ -180,7 +206,7 @@ describe('useStreamPlayerScreenLifecycle', () => {
       );
 
       expect(jest.mocked(BackgroundAudio.start).mock.calls).toEqual([
-        ['sodapoppin'],
+        [sodapoppinAudio],
       ]);
 
       expect(player.pause).not.toHaveBeenCalled();
@@ -206,6 +232,54 @@ describe('useStreamPlayerScreenLifecycle', () => {
       );
 
       expect(BackgroundAudio.start).not.toHaveBeenCalled();
+    });
+
+    test('pauses from the notification and stays paused on return', () => {
+      const player = createPlayer();
+      renderLifecycle(player);
+      player.play.mockClear();
+
+      act(() =>
+        mockEmitTransition({ previous: 'active', current: 'background' }),
+      );
+
+      act(() => mockEmitRemoteCommand({ command: 'pause' }));
+
+      act(() =>
+        mockEmitTransition({ previous: 'background', current: 'active' }),
+      );
+
+      expect(player.pause).toHaveBeenCalledTimes(1);
+
+      expect(player.play).not.toHaveBeenCalled();
+
+      expect(jest.mocked(BackgroundAudio.setPlaying).mock.calls).toEqual([
+        [false],
+      ]);
+    });
+
+    test('resumes from the notification', () => {
+      const player = createPlayer();
+      renderLifecycle(player);
+      player.play.mockClear();
+
+      act(() => mockEmitRemoteCommand({ command: 'pause' }));
+      act(() => mockEmitRemoteCommand({ command: 'play' }));
+
+      expect(player.play).toHaveBeenCalledTimes(1);
+
+      expect(jest.mocked(BackgroundAudio.setPlaying).mock.calls).toEqual([
+        [false],
+        [true],
+      ]);
+    });
+
+    test('stops listening to the notification on blur', () => {
+      const { unmount } = renderLifecycle(createPlayer());
+
+      unmount();
+
+      expect(mockRemoveRemoteCommandListener).toHaveBeenCalledTimes(1);
     });
 
     test('does not restart a VOD that ended in the background', () => {

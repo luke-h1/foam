@@ -33,6 +33,7 @@ import {
   type PlayerContentKind,
 } from '../util/playerTelemetry';
 import { createStabilityRecovery } from '../util/stabilityRecovery';
+import { buildTwitchPlayPauseClickScript } from '../util/twitch-player-source/buildTwitchPlayPauseClickScript';
 import { useVodPlayback } from './use-vod-playback';
 
 interface BridgePlaybackUi {
@@ -247,7 +248,8 @@ export function usePlayerBridge({
   const play = useCallback(() => {
     userPausedRef.current = false;
     injectJS(
-      'if (window.__foamEnsurePlaying) { window.__foamEnsurePlaying(); }',
+      `${buildTwitchPlayPauseClickScript('paused')}` +
+        'if (window.__foamEnsurePlaying) { window.__foamEnsurePlaying(); }',
     );
   }, [injectJS]);
 
@@ -257,6 +259,7 @@ export function usePlayerBridge({
 
     injectJS(
       'if (window.__foamStopEnsurePlaying) { window.__foamStopEnsurePlaying(); }' +
+        `${buildTwitchPlayPauseClickScript('playing')}` +
         'var v = document.querySelector("video"); if (v) { v.pause(); }',
     );
   }, [clearTransientPauseResume, injectJS]);

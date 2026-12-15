@@ -36,6 +36,7 @@ import {
   formatViewCountCompact,
 } from '@app/utils/string/formatViewCount';
 import { getTwitchThumbnailUrl } from '@app/utils/twitch/getTwitchThumbnailUrl';
+import { isTwitchThumbnailPlaceholder } from '@app/utils/twitch/isTwitchThumbnailPlaceholder';
 
 import { useStreamerProfileTab } from './hooks/use-streamer-profile-tab';
 import type { ProfileListItem, ProfileTab } from './types';
@@ -55,8 +56,7 @@ function getClipThumbnailUrl(clip: TwitchClip) {
 }
 
 function getVodThumbnailUrl(vod: TwitchVideo, fallback: string) {
-  // In-progress recordings have no thumbnail yet - Twitch returns '' or a `_404_processing` placeholder that 403s; fall back to channel art.
-  if (!vod.thumbnail_url || /_404|404_processing/.test(vod.thumbnail_url)) {
+  if (!vod.thumbnail_url || isTwitchThumbnailPlaceholder(vod.thumbnail_url)) {
     return fallback;
   }
 

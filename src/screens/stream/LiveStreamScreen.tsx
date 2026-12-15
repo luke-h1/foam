@@ -40,6 +40,7 @@ import { useLiveStreamPlayerProps } from './hooks/use-live-stream-player-props';
 import { useReleaseAndGoBack } from './hooks/use-release-and-go-back';
 import { useSleepTimer } from './hooks/use-sleep-timer';
 import { useStreamPlayerScreenLifecycle } from './hooks/use-stream-player-screen-lifecycle';
+import { getBackgroundAudioArtworkUrl } from './util/getBackgroundAudioArtworkUrl';
 import { getLiveStreamVisibility } from './util/getLiveStreamVisibility';
 import {
   initialLiveStreamScreenState,
@@ -247,7 +248,12 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
   } = resolveChannelIdentity({ normalizedLogin, stream, user });
 
   const { onPlaybackEnded } = useStreamPlayerScreenLifecycle({
-    backgroundAudioTitle: broadcasterName || 'Foam',
+    backgroundAudioOptions: {
+      artworkUrl:
+        getBackgroundAudioArtworkUrl(stream?.thumbnail_url) ?? profileImageUrl,
+      subtitle: stream?.title,
+      title: broadcasterName || 'Foam',
+    },
     keepAwakeTag: 'live-stream',
     onBlur: handlePlayerBlur,
     streamPlayerRef,
