@@ -55,7 +55,7 @@ export function useStreamPlayerScreenLifecycle({
         }
 
         wasPlayingBeforeBackgroundRef.current = isPlaying;
-        BackgroundAudio.setPlaying(isPlaying);
+        void BackgroundAudio.setPlaying(isPlaying);
       };
 
       const remoteCommandSubscription = BackgroundAudio.addListener?.(

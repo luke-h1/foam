@@ -20,7 +20,7 @@ import android.support.v4.media.session.PlaybackStateCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.media.app.NotificationCompat.MediaStyle
-import androidx.media.session.MediaButtonReceiver
+import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.concurrent.thread
 
@@ -36,6 +36,7 @@ class BackgroundAudioService : Service() {
   private var metadata = BackgroundAudioMetadata("Stream", null, null)
   private var artwork: Bitmap? = null
   private var isPlaying = true
+  private var isInForeground = false
   private val mainHandler = Handler(Looper.getMainLooper())
 
   override fun onBind(intent: Intent?): IBinder? = null
@@ -64,8 +65,20 @@ class BackgroundAudioService : Service() {
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-    if (intent?.action == Intent.ACTION_MEDIA_BUTTON) {
-      MediaButtonReceiver.handleIntent(mediaSession, intent)
+    val command = when (intent?.action) {
+      ACTION_PLAY -> COMMAND_PLAY
+      ACTION_PAUSE -> COMMAND_PAUSE
+      else -> null
+    }
+
+    if (command != null) {
+      // A notification action can arrive after the service stopped. A service started without
+      // startForegroundService needs no notification, so it only has to stop again.
+      if (isInForeground) {
+        onRemoteCommand?.invoke(command)
+      } else {
+        stopSelf()
+      }
       return START_NOT_STICKY
     }
 
@@ -74,7 +87,7 @@ class BackgroundAudioService : Service() {
       subtitle = intent?.getStringExtra(EXTRA_SUBTITLE),
       artworkUrl = intent?.getStringExtra(EXTRA_ARTWORK_URL),
     )
-    artwork = null
+    artwork = cachedArtwork?.takeIf { it.first == metadata.artworkUrl }?.second
     isPlaying = true
 
     ServiceCompat.startForeground(
@@ -87,9 +100,13 @@ class BackgroundAudioService : Service() {
         0
       },
     )
+    isInForeground = true
 
     holdWakeLock()
-    loadArtwork(metadata)
+
+    if (artwork == null) {
+      loadArtwork(metadata)
+    }
 
     return START_NOT_STICKY
   }
@@ -117,6 +134,7 @@ class BackgroundAudioService : Service() {
       release()
     }
     mediaSession = null
+    isInForeground = false
     if (activeService === this) {
       activeService = null
     }
@@ -146,9 +164,7 @@ class BackgroundAudioService : Service() {
     val url = requestedMetadata.artworkUrl ?: return
 
     thread(name = "foam-background-audio-artwork") {
-      val bitmap = runCatching {
-        URL(url).openStream().use { BitmapFactory.decodeStream(it) }
-      }.getOrNull() ?: return@thread
+      val bitmap = runCatching { downloadBitmap(url) }.getOrNull() ?: return@thread
 
       mainHandler.post {
         if (metadata != requestedMetadata || mediaSession == null) {
@@ -156,8 +172,21 @@ class BackgroundAudioService : Service() {
         }
 
         artwork = bitmap
+        cachedArtwork = url to bitmap
         notificationManager().notify(NOTIFICATION_ID, updateSessionAndBuildNotification())
       }
+    }
+  }
+
+  private fun downloadBitmap(url: String): Bitmap? {
+    val connection = URL(url).openConnection() as HttpURLConnection
+    connection.connectTimeout = ARTWORK_TIMEOUT_MS
+    connection.readTimeout = ARTWORK_TIMEOUT_MS
+
+    return try {
+      connection.inputStream.use { BitmapFactory.decodeStream(it) }
+    } finally {
+      connection.disconnect()
     }
   }
 
@@ -214,9 +243,12 @@ class BackgroundAudioService : Service() {
     val toggleAction = NotificationCompat.Action(
       if (isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play,
       if (isPlaying) "Pause" else "Play",
-      MediaButtonReceiver.buildMediaButtonPendingIntent(
+      PendingIntent.getService(
         this,
-        if (isPlaying) PlaybackStateCompat.ACTION_PAUSE else PlaybackStateCompat.ACTION_PLAY,
+        0,
+        Intent(this, BackgroundAudioService::class.java)
+          .setAction(if (isPlaying) ACTION_PAUSE else ACTION_PLAY),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
       ),
     )
 
@@ -249,7 +281,13 @@ class BackgroundAudioService : Service() {
     const val COMMAND_PAUSE = "pause"
     private const val CHANNEL_ID = "background-audio"
     private const val NOTIFICATION_ID = 4210
+    private const val ACTION_PLAY = "expo.modules.backgroundaudio.PLAY"
+    private const val ACTION_PAUSE = "expo.modules.backgroundaudio.PAUSE"
+    private const val ARTWORK_TIMEOUT_MS = 5_000
 
+    private var cachedArtwork: Pair<String, Bitmap>? = null
+
+    @Volatile
     var activeService: BackgroundAudioService? = null
       private set
 

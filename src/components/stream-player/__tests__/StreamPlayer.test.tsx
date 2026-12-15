@@ -1,5 +1,5 @@
 import { createRef, useEffect, useImperativeHandle } from 'react';
-import { AppState, StyleSheet } from 'react-native';
+import { AppState, Platform, StyleSheet } from 'react-native';
 import type { Ref } from 'react';
 import type { ReactTestRendererJSON } from 'react-test-renderer';
 import type { AppStateStatus, ViewStyle } from 'react-native';
@@ -12,6 +12,22 @@ import type { LogMetadata } from '@app/lib/sentry';
 import render from '@app/test/render';
 import { logger } from '@app/utils/logger';
 import * as RunWhenIdle from '@app/utils/runWhenIdle';
+import BackgroundAudio from '@modules/background-audio/src/BackgroundAudioModule';
+
+/**
+ * `require`, not `import * as`: babel's ES-interop wrapper copies the module,
+ * and jest.spyOn would patch the copy instead of what the component reads.
+ */
+// SAFETY: `require` erases module typing; this reattaches the real type.
+const ReactNative = require('react-native') as typeof import('react-native');
+
+jest.mock('@modules/background-audio/src/BackgroundAudioModule', () => ({
+  __esModule: true,
+  default: {
+    evaluateJavascript: jest.fn(() => Promise.resolve()),
+    hasMediaSession: true,
+  },
+}));
 
 const mockInjectJavaScript = jest.fn();
 const mockWebViewProps: WebViewProps[] = [];
@@ -443,6 +459,58 @@ describe('StreamPlayer component messaging', () => {
     expect(onWebViewLoaded).toHaveBeenCalledTimes(1);
 
     expect(mockInjectJavaScript).not.toHaveBeenCalled();
+  });
+
+  describe('on android in the background', () => {
+    const originalOS = Platform.OS;
+
+    beforeEach(() => {
+      Object.defineProperty(Platform, 'OS', {
+        configurable: true,
+        value: 'android',
+      });
+      AppState.currentState = 'background';
+      jest.spyOn(ReactNative, 'findNodeHandle').mockReturnValue(42);
+      jest.mocked(BackgroundAudio.evaluateJavascript).mockClear();
+    });
+
+    afterEach(() => {
+      Object.defineProperty(Platform, 'OS', {
+        configurable: true,
+        value: originalOS,
+      });
+    });
+
+    test('runs scripts on the WebView directly, because injectJavaScript waits for a frame', () => {
+      const playerRef = createRef<StreamPlayerRef>();
+
+      render(
+        <StreamPlayer
+          ref={playerRef}
+          channel='cohhcarnage'
+          height={200}
+          muted
+          showOverlayControls={false}
+          width={300}
+        />,
+      );
+
+      mockInjectJavaScript.mockClear();
+
+      act(() => {
+        playerRef.current?.pause();
+      });
+
+      const [[containerTag, script] = []] = jest.mocked(
+        BackgroundAudio.evaluateJavascript,
+      ).mock.calls;
+
+      expect(containerTag).toBe(42);
+
+      expect(script).toContain('v.pause()');
+
+      expect(mockInjectJavaScript).not.toHaveBeenCalled();
+    });
   });
 
   test('pulses the player frame again when the app returns to the foreground', () => {

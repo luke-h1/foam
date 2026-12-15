@@ -8,18 +8,6 @@
     <service
       android:name="expo.modules.backgroundaudio.BackgroundAudioService"
       android:exported="false"
-      android:foregroundServiceType="mediaPlayback">
-      <intent-filter>
-        <action android:name="android.intent.action.MEDIA_BUTTON" />
-      </intent-filter>
-    </service>
-
-    <receiver
-      android:name="androidx.media.session.MediaButtonReceiver"
-      android:exported="true">
-      <intent-filter>
-        <action android:name="android.intent.action.MEDIA_BUTTON" />
-      </intent-filter>
-    </receiver>
+      android:foregroundServiceType="mediaPlayback" />
   </application>
 </manifest>

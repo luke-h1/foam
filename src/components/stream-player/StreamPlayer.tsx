@@ -10,6 +10,7 @@ import {
 import {
   AppState,
   findNodeHandle,
+  Platform,
   StyleSheet,
   View,
   type ViewInstance,
@@ -240,7 +241,9 @@ export const StreamPlayer = memo(function StreamPlayer({
 
   const runJavaScript = (script: string) => {
     const isAndroidInBackground =
-      process.env.EXPO_OS === 'android' && AppState.currentState !== 'active';
+      Platform.OS === 'android' &&
+      BackgroundAudio.hasMediaSession &&
+      AppState.currentState !== 'active';
 
     const containerTag = isAndroidInBackground
       ? findNodeHandle(webViewContainerRef.current)

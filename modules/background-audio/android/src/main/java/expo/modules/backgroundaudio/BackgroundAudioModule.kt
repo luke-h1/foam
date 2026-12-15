@@ -44,9 +44,9 @@ class BackgroundAudioModule : Module() {
       ContextCompat.startForegroundService(context, intent)
     }
 
-    Function("setPlaying") { playing: Boolean ->
+    AsyncFunction("setPlaying") { playing: Boolean ->
       BackgroundAudioService.activeService?.setPlaying(playing)
-    }
+    }.runOnQueue(Queues.MAIN)
 
     Function("stop") {
       val context = appContext.reactContext ?: return@Function null
