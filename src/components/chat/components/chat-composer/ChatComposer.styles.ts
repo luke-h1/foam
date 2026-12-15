@@ -76,4 +76,12 @@ export const chatComposerStyles = StyleSheet.create({
     paddingHorizontal: theme.space16,
     paddingVertical: 12,
   },
+  placeholder: {
+    color: theme.color.textSecondary.dark,
+    fontSize: 16,
+    left: theme.space16,
+    position: 'absolute',
+    right: theme.space16,
+    top: 12,
+  },
 });

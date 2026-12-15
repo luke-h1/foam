@@ -1,5 +1,10 @@
 import { memo, type Ref, useCallback, useMemo, useRef } from 'react';
-import { TextInput, type TextInputInstance, View } from 'react-native';
+import {
+  Text as NativeText,
+  TextInput,
+  type TextInputInstance,
+  View,
+} from 'react-native';
 
 import { PressableScale } from 'pressto';
 
@@ -50,6 +55,7 @@ function ChatComposerComponent({
   ref,
 }: ChatComposerProps) {
   const inputRef = useRef<TextInputInstance>(null);
+  const placeholderText = placeholder ?? 'Send a message...';
 
   const focusInput = useCallback(() => {
     inputRef.current?.focus();
@@ -157,38 +163,55 @@ function ChatComposerComponent({
         <View
           style={[styles.pill, isOverLimit ? styles.pillOverLimit : undefined]}
         >
-          <TextInput
-            ref={inputRef}
-            autoCapitalize='none'
-            autoComplete='off'
-            autoCorrect={false}
-            blurOnSubmit
-            multiline
-            onChangeText={handleChangeText}
-            onFocus={() => setIsFocused(true)}
-            onBlur={() => setIsFocused(false)}
-            onSelectionChange={event =>
-              handleSelectionChange(event.nativeEvent.selection.start)
-            }
-            onSubmitEditing={handleSubmit}
-            selection={selection}
-            value={text}
-            accessibilityLabel='Send a message'
-            placeholder={placeholder ?? 'Send a message...'}
-            placeholderTextColor={theme.color.textSecondary.dark}
-            returnKeyType='send'
-            cursorColor={theme.colorPrimary}
-            selectionColor={`${theme.colorPrimary}${SELECTION_HIGHLIGHT_ALPHA}`}
-            selectionHandleColor={theme.colorPrimary}
-            style={[styles.input, styles.inputWrapper]}
-            submitBehavior='blurAndSubmit'
-            /**
-             * Android: without this, landscape drops into the fullscreen IME
-             * editor, covering the stream and chat.
-             */
-            disableFullscreenUI
-            underlineColorAndroid='transparent'
-          />
+          <View style={styles.inputWrapper}>
+            <TextInput
+              ref={inputRef}
+              autoCapitalize='none'
+              autoComplete='off'
+              autoCorrect={false}
+              blurOnSubmit
+              multiline
+              onChangeText={handleChangeText}
+              onFocus={() => setIsFocused(true)}
+              onBlur={() => setIsFocused(false)}
+              onSelectionChange={event =>
+                handleSelectionChange(event.nativeEvent.selection.start)
+              }
+              onSubmitEditing={handleSubmit}
+              selection={selection}
+              value={text}
+              accessibilityLabel='Send a message'
+              accessibilityHint={placeholderText}
+              returnKeyType='send'
+              cursorColor={theme.colorPrimary}
+              selectionColor={`${theme.colorPrimary}${SELECTION_HIGHLIGHT_ALPHA}`}
+              selectionHandleColor={theme.colorPrimary}
+              style={styles.input}
+              submitBehavior='blurAndSubmit'
+              /**
+               * Android: without this, landscape drops into the fullscreen IME
+               * editor, covering the stream and chat.
+               */
+              disableFullscreenUI
+              underlineColorAndroid='transparent'
+            />
+
+            {/**
+             * Android sizes a multiline input to fit its wrapped hint, so a
+             * narrow landscape pane grows the composer. Draw the placeholder
+             * on one line instead.
+             */}
+            {text.length === 0 ? (
+              <NativeText
+                importantForAccessibility='no-hide-descendants'
+                numberOfLines={1}
+                pointerEvents='none'
+                style={styles.placeholder}
+              >
+                {placeholderText}
+              </NativeText>
+            ) : null}
+          </View>
 
           {onPressAdd ? (
             <PressableScale
