@@ -6,8 +6,8 @@ import android.view.ViewGroup
 import android.webkit.WebView
 import androidx.core.content.ContextCompat
 import com.reactnativecommunity.webview.RNCWebView
-import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.functions.Queues
+import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.records.Field
 import expo.modules.kotlin.records.Record
@@ -45,7 +45,7 @@ class BackgroundAudioModule : Module() {
     }
 
     Function("setPlaying") { playing: Boolean ->
-      BackgroundAudioService.current?.setPlaying(playing)
+      BackgroundAudioService.activeService?.setPlaying(playing)
     }
 
     Function("stop") {

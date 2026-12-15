@@ -17,7 +17,7 @@ import { resolvePlayerAppStateAction } from '../util/resolvePlayerAppStateAction
 import { shouldKeepPlayingInBackground } from '../util/shouldKeepPlayingInBackground';
 
 interface UseStreamPlayerScreenLifecycleOptions {
-  backgroundAudio: BackgroundAudioOptions;
+  backgroundAudioOptions: BackgroundAudioOptions;
   keepAwakeTag: string;
   streamPlayerRef: RefObject<StreamPlayerRef | null>;
 
@@ -25,7 +25,7 @@ interface UseStreamPlayerScreenLifecycleOptions {
 }
 
 export function useStreamPlayerScreenLifecycle({
-  backgroundAudio,
+  backgroundAudioOptions,
   keepAwakeTag,
   onBlur,
   streamPlayerRef,
@@ -106,7 +106,7 @@ export function useStreamPlayerScreenLifecycle({
       transition.current === 'background' &&
       wasPlayingBeforeBackgroundRef.current
     ) {
-      BackgroundAudio.start(backgroundAudio);
+      BackgroundAudio.start(backgroundAudioOptions);
     }
 
     if (pausePlayer) {

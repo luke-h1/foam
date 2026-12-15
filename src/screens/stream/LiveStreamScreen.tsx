@@ -26,7 +26,6 @@ import { subscribeLiveSync } from '@app/store/stream/live-sync-bus';
 import { setMeasuredVideoLatencySeconds } from '@app/store/stream/video-latency';
 import { theme } from '@app/styles/themes';
 import { normaliseChatUsername } from '@app/utils/chat/chat-usernames/normaliseChatUsername';
-import { getTwitchThumbnailUrl } from '@app/utils/twitch/getTwitchThumbnailUrl';
 
 import { LandscapeChatControls } from './components/LandscapeChatControls';
 import { LiveStreamChatPane } from './components/LiveStreamChatPane';
@@ -41,6 +40,7 @@ import { useLiveStreamPlayerProps } from './hooks/use-live-stream-player-props';
 import { useReleaseAndGoBack } from './hooks/use-release-and-go-back';
 import { useSleepTimer } from './hooks/use-sleep-timer';
 import { useStreamPlayerScreenLifecycle } from './hooks/use-stream-player-screen-lifecycle';
+import { getBackgroundAudioArtworkUrl } from './util/getBackgroundAudioArtworkUrl';
 import { getLiveStreamVisibility } from './util/getLiveStreamVisibility';
 import {
   initialLiveStreamScreenState,
@@ -248,15 +248,9 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
   } = resolveChannelIdentity({ normalizedLogin, stream, user });
 
   const { onPlaybackEnded } = useStreamPlayerScreenLifecycle({
-    backgroundAudio: {
+    backgroundAudioOptions: {
       artworkUrl:
-        profileImageUrl ||
-        (stream?.thumbnail_url
-          ? getTwitchThumbnailUrl(stream.thumbnail_url, {
-              width: 640,
-              height: 360,
-            })
-          : undefined),
+        profileImageUrl || getBackgroundAudioArtworkUrl(stream?.thumbnail_url),
       subtitle: stream?.title,
       title: broadcasterName || 'Foam',
     },

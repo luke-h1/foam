@@ -90,7 +90,7 @@ describe('useStreamPlayerScreenLifecycle', () => {
 
     const { unmount } = renderHook(() =>
       useStreamPlayerScreenLifecycle({
-        backgroundAudio: { title: 'Foam' },
+        backgroundAudioOptions: { title: 'Foam' },
         keepAwakeTag: 'vod-player',
         onBlur,
         streamPlayerRef: { current: player },
@@ -121,7 +121,7 @@ describe('useStreamPlayerScreenLifecycle', () => {
   function renderLifecycle(player: ReturnType<typeof createPlayer>) {
     return renderHook(() =>
       useStreamPlayerScreenLifecycle({
-        backgroundAudio: sodapoppinAudio,
+        backgroundAudioOptions: sodapoppinAudio,
         keepAwakeTag: 'vod-player',
         streamPlayerRef: { current: player },
       }),
@@ -166,7 +166,7 @@ describe('useStreamPlayerScreenLifecycle', () => {
 
     renderHook(() =>
       useStreamPlayerScreenLifecycle({
-        backgroundAudio: sodapoppinAudio,
+        backgroundAudioOptions: sodapoppinAudio,
         keepAwakeTag: 'live-stream',
         streamPlayerRef,
       }),

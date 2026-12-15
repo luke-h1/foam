@@ -11,12 +11,12 @@ import type { StreamPlayerRef } from '@app/components/stream-player/types';
 import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
 import { videoQueryOptions } from '@app/lib/react-query/queries/twitch';
 import { theme } from '@app/styles/themes';
-import { getTwitchThumbnailUrl } from '@app/utils/twitch/getTwitchThumbnailUrl';
 
 import { PlayerFallbackBackButton } from './components/PlayerFallbackBackButton';
 import { useLiveStreamOrientation } from './hooks/use-live-stream-orientation';
 import { useSleepTimer } from './hooks/use-sleep-timer';
 import { useStreamPlayerScreenLifecycle } from './hooks/use-stream-player-screen-lifecycle';
+import { getBackgroundAudioArtworkUrl } from './util/getBackgroundAudioArtworkUrl';
 import { showSleepTimerMenu } from './util/showSleepTimerMenu';
 
 const isAndroid = process.env.EXPO_OS === 'android';
@@ -29,14 +29,6 @@ function goBack() {
   if (router.canGoBack()) {
     router.back();
   }
-}
-
-function getVodArtworkUrl(thumbnailUrl: string | undefined) {
-  if (!thumbnailUrl || /_404|404_processing/.test(thumbnailUrl)) {
-    return undefined;
-  }
-
-  return getTwitchThumbnailUrl(thumbnailUrl, { width: 640, height: 360 });
 }
 
 export function VodPlayerScreen({ id }: VodPlayerScreenProps) {
@@ -64,8 +56,8 @@ export function VodPlayerScreen({ id }: VodPlayerScreenProps) {
   const videoHeight = isLandscape ? layoutHeight : videoWidth * (9 / 16);
 
   const { onPlaybackEnded } = useStreamPlayerScreenLifecycle({
-    backgroundAudio: {
-      artworkUrl: getVodArtworkUrl(video?.thumbnail_url),
+    backgroundAudioOptions: {
+      artworkUrl: getBackgroundAudioArtworkUrl(video?.thumbnail_url),
       subtitle: video?.title,
       title: video?.user_name ?? 'Foam',
     },

@@ -28,8 +28,7 @@ import kotlin.concurrent.thread
  * The stream plays in a WebView, which has no media session of its own.
  * Android stops a backgrounded app's process unless a foreground service with
  * a visible notification holds it, and the CPU sleeps with the screen off
- * unless a wake lock is held. The media session gives the notification shade
- * and Quick Settings a player with play and pause.
+ * unless a wake lock is held.
  */
 class BackgroundAudioService : Service() {
   private var wakeLock: PowerManager.WakeLock? = null
@@ -43,7 +42,7 @@ class BackgroundAudioService : Service() {
 
   override fun onCreate() {
     super.onCreate()
-    current = this
+    activeService = this
     mediaSession = MediaSessionCompat(this, "foam-background-audio").apply {
       setCallback(
         object : MediaSessionCompat.Callback() {
@@ -81,7 +80,7 @@ class BackgroundAudioService : Service() {
     ServiceCompat.startForeground(
       this,
       NOTIFICATION_ID,
-      publish(),
+      updateSessionAndBuildNotification(),
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
         ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
       } else {
@@ -104,7 +103,7 @@ class BackgroundAudioService : Service() {
       releaseWakeLock()
     }
 
-    notificationManager().notify(NOTIFICATION_ID, publish())
+    notificationManager().notify(NOTIFICATION_ID, updateSessionAndBuildNotification())
   }
 
   override fun onTaskRemoved(rootIntent: Intent?) {
@@ -118,8 +117,8 @@ class BackgroundAudioService : Service() {
       release()
     }
     mediaSession = null
-    if (current === this) {
-      current = null
+    if (activeService === this) {
+      activeService = null
     }
     super.onDestroy()
   }
@@ -143,8 +142,8 @@ class BackgroundAudioService : Service() {
     wakeLock = null
   }
 
-  private fun loadArtwork(requested: BackgroundAudioMetadata) {
-    val url = requested.artworkUrl ?: return
+  private fun loadArtwork(requestedMetadata: BackgroundAudioMetadata) {
+    val url = requestedMetadata.artworkUrl ?: return
 
     thread(name = "foam-background-audio-artwork") {
       val bitmap = runCatching {
@@ -152,21 +151,17 @@ class BackgroundAudioService : Service() {
       }.getOrNull() ?: return@thread
 
       mainHandler.post {
-        if (metadata != requested || mediaSession == null) {
+        if (metadata != requestedMetadata || mediaSession == null) {
           return@post
         }
 
         artwork = bitmap
-        notificationManager().notify(NOTIFICATION_ID, publish())
+        notificationManager().notify(NOTIFICATION_ID, updateSessionAndBuildNotification())
       }
     }
   }
 
-  /**
-   * Pushes the current state to the media session and returns the matching
-   * notification.
-   */
-  private fun publish(): Notification {
+  private fun updateSessionAndBuildNotification(): Notification {
     val session = checkNotNull(mediaSession)
 
     session.setMetadata(
@@ -216,19 +211,14 @@ class BackgroundAudioService : Service() {
       )
     }
 
-    val toggleAction = if (isPlaying) {
-      NotificationCompat.Action(
-        android.R.drawable.ic_media_pause,
-        "Pause",
-        MediaButtonReceiver.buildMediaButtonPendingIntent(this, PlaybackStateCompat.ACTION_PAUSE),
-      )
-    } else {
-      NotificationCompat.Action(
-        android.R.drawable.ic_media_play,
-        "Play",
-        MediaButtonReceiver.buildMediaButtonPendingIntent(this, PlaybackStateCompat.ACTION_PLAY),
-      )
-    }
+    val toggleAction = NotificationCompat.Action(
+      if (isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play,
+      if (isPlaying) "Pause" else "Play",
+      MediaButtonReceiver.buildMediaButtonPendingIntent(
+        this,
+        if (isPlaying) PlaybackStateCompat.ACTION_PAUSE else PlaybackStateCompat.ACTION_PLAY,
+      ),
+    )
 
     return NotificationCompat.Builder(this, CHANNEL_ID)
       .setSmallIcon(android.R.drawable.ic_media_play)
@@ -260,7 +250,7 @@ class BackgroundAudioService : Service() {
     private const val CHANNEL_ID = "background-audio"
     private const val NOTIFICATION_ID = 4210
 
-    var current: BackgroundAudioService? = null
+    var activeService: BackgroundAudioService? = null
       private set
 
     var onRemoteCommand: ((String) -> Unit)? = null
