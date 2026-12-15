@@ -56,7 +56,9 @@ class BackgroundAudioModule : Module() {
     // `injectJavaScript` goes through the Fabric command queue, which only drains on a frame.
     // A backgrounded app draws no frames, so this runs the script on the WebView itself.
     AsyncFunction("evaluateJavascript") { containerTag: Int, script: String ->
-      appContext.findView<View>(containerTag)?.findWebView()?.evaluateJavascript(script, null)
+      val webView = appContext.findView<View>(containerTag)?.findWebView() ?: return@AsyncFunction false
+      webView.evaluateJavascript(script, null)
+      true
     }.runOnQueue(Queues.MAIN)
 
     Function("setKeepMediaPlayingWhenHidden") { enabled: Boolean ->

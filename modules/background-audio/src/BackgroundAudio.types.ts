@@ -11,7 +11,11 @@ export interface BackgroundAudioRemoteCommandEvent {
 }
 
 export interface BackgroundAudioNativeModule {
-  evaluateJavascript(containerTag: number, script: string): Promise<void>;
+  /**
+   * Resolves false when no WebView is under the container, so the caller can
+   * use `injectJavaScript` instead.
+   */
+  evaluateJavascript(containerTag: number, script: string): Promise<boolean>;
   setKeepMediaPlayingWhenHidden(enabled: boolean): void;
   setPlaying(playing: boolean): Promise<void>;
   start(options: BackgroundAudioOptions): void;

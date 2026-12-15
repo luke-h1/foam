@@ -1,7 +1,8 @@
 import { getTwitchThumbnailUrl } from '@app/utils/twitch/getTwitchThumbnailUrl';
+import { isTwitchThumbnailPlaceholder } from '@app/utils/twitch/isTwitchThumbnailPlaceholder';
 
 export function getBackgroundAudioArtworkUrl(thumbnailUrl: string | undefined) {
-  if (!thumbnailUrl || /_404|404_processing/.test(thumbnailUrl)) {
+  if (!thumbnailUrl || isTwitchThumbnailPlaceholder(thumbnailUrl)) {
     return undefined;
   }
 

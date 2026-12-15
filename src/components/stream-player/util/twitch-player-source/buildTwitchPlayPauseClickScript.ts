@@ -7,7 +7,7 @@ export function buildTwitchPlayPauseClickScript(
   whenState: 'paused' | 'playing',
 ): string {
   return (
-    'var b = document.querySelector(\'[data-a-target="player-play-pause-button"]\');' +
-    ` if (b && b.getAttribute('data-a-player-state') === '${whenState}') { b.click(); }`
+    '(function() { var b = document.querySelector(\'[data-a-target="player-play-pause-button"]\');' +
+    ` if (b && b.getAttribute('data-a-player-state') === '${whenState}') { b.click(); } })();`
   );
 }

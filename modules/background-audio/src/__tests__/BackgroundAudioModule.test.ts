@@ -26,7 +26,7 @@ function loadWithNativeModule(
 describe('BackgroundAudioModule', () => {
   test('passes the options through on a build with a media session', () => {
     const nativeModule: BackgroundAudioNativeModule = {
-      evaluateJavascript: jest.fn(() => Promise.resolve()),
+      evaluateJavascript: jest.fn(() => Promise.resolve(true)),
       setKeepMediaPlayingWhenHidden: jest.fn(),
       setPlaying: jest.fn(() => Promise.resolve()),
       start: jest.fn(),

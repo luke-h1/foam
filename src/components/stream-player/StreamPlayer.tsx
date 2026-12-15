@@ -249,12 +249,18 @@ export const StreamPlayer = memo(function StreamPlayer({
       ? findNodeHandle(webViewContainerRef.current)
       : null;
 
-    if (containerTag != null) {
-      void BackgroundAudio.evaluateJavascript(containerTag, script);
+    if (containerTag == null) {
+      webViewRef.current?.injectJavaScript(script);
       return;
     }
 
-    webViewRef.current?.injectJavaScript(script);
+    void BackgroundAudio.evaluateJavascript(containerTag, script).then(
+      didRun => {
+        if (!didRun) {
+          webViewRef.current?.injectJavaScript(script);
+        }
+      },
+    );
   };
 
   const enhancedVideoStability = usePreference('enhancedVideoStability');

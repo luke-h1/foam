@@ -24,7 +24,7 @@ const ReactNative = require('react-native') as typeof import('react-native');
 jest.mock('@modules/background-audio/src/BackgroundAudioModule', () => ({
   __esModule: true,
   default: {
-    evaluateJavascript: jest.fn(() => Promise.resolve()),
+    evaluateJavascript: jest.fn(() => Promise.resolve(true)),
     hasMediaSession: true,
   },
 }));
@@ -510,6 +510,33 @@ describe('StreamPlayer component messaging', () => {
       expect(script).toContain('v.pause()');
 
       expect(mockInjectJavaScript).not.toHaveBeenCalled();
+    });
+
+    test('falls back to injectJavaScript when the native path finds no WebView', async () => {
+      jest
+        .mocked(BackgroundAudio.evaluateJavascript)
+        .mockResolvedValueOnce(false);
+
+      const playerRef = createRef<StreamPlayerRef>();
+
+      render(
+        <StreamPlayer
+          ref={playerRef}
+          channel='cohhcarnage'
+          height={200}
+          muted
+          showOverlayControls={false}
+          width={300}
+        />,
+      );
+
+      mockInjectJavaScript.mockClear();
+
+      await act(async () => {
+        playerRef.current?.pause();
+      });
+
+      expect(injectedScripts('v.pause()')).toHaveLength(1);
     });
   });
 

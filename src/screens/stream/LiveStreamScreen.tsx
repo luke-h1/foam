@@ -250,7 +250,7 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
   const { onPlaybackEnded } = useStreamPlayerScreenLifecycle({
     backgroundAudioOptions: {
       artworkUrl:
-        profileImageUrl || getBackgroundAudioArtworkUrl(stream?.thumbnail_url),
+        getBackgroundAudioArtworkUrl(stream?.thumbnail_url) ?? profileImageUrl,
       subtitle: stream?.title,
       title: broadcasterName || 'Foam',
     },

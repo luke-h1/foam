@@ -53,4 +53,13 @@ describe('getBackgroundAudioArtworkUrl', () => {
 
     expect(getBackgroundAudioArtworkUrl(thumbnailUrl)).toEqual(undefined);
   });
+
+  test('a channel login that contains _404', () => {
+    const thumbnailUrl =
+      'https://static-cdn.jtvnw.net/previews-ttv/live_user_viewer_404-{width}x{height}.jpg';
+
+    expect(getBackgroundAudioArtworkUrl(thumbnailUrl)).toEqual(
+      'https://static-cdn.jtvnw.net/previews-ttv/live_user_viewer_404-640x360.jpg',
+    );
+  });
 });

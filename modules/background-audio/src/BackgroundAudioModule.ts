@@ -11,7 +11,7 @@ function fromLegacyModule(
 ): BackgroundAudioModule {
   return {
     hasMediaSession: false,
-    evaluateJavascript: () => Promise.resolve(),
+    evaluateJavascript: () => Promise.resolve(false),
     setKeepMediaPlayingWhenHidden: enabled =>
       legacyModule.setKeepMediaPlayingWhenHidden(enabled),
     setPlaying: () => Promise.resolve(),
@@ -23,7 +23,7 @@ function fromLegacyModule(
 const unavailableModule: BackgroundAudioModule = {
   hasMediaSession: false,
   evaluateJavascript() {
-    return Promise.resolve();
+    return Promise.resolve(false);
   },
   setKeepMediaPlayingWhenHidden() {},
   setPlaying() {
