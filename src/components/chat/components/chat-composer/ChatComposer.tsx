@@ -203,7 +203,7 @@ function ChatComposerComponent({
              */}
             {text.length === 0 ? (
               <NativeText
-                importantForAccessibility='no'
+                importantForAccessibility='no-hide-descendants'
                 numberOfLines={1}
                 pointerEvents='none'
                 style={styles.placeholder}
