@@ -18,3 +18,56 @@ index 08f853f9a7a6dd82dd7983998f41b94a0f40a13a..561fa04a3f9feb5b1777055c4de73a52
          label = label
        )
      }
+diff --git a/build/community/bottom-sheet/BottomSheet.android.js b/build/community/bottom-sheet/BottomSheet.android.js
+index a4ac7c476bb1894b370d9689605c564511a99d30..53ad20a0f3136567ad61ae3ebc674edef159b4db 100644
+--- a/build/community/bottom-sheet/BottomSheet.android.js
++++ b/build/community/bottom-sheet/BottomSheet.android.js
+@@ -39,6 +39,7 @@ function findNearestSnapPointIndex(snapPoints, position) {
+  */ export function BottomSheet(props) {
+     const { ref, snapPoints: snapPointsProp, index: indexProp = 0, onChange, onClose, onDismiss, enablePanDownToClose = false, enableDynamicSizing = true, handleComponent, backgroundStyle, modifiers, contentWindowInsets, children } = props;
+     const { width } = useWindowDimensions();
++    const sheetWidth = Math.min(width, 640);
+     const hasMultipleSnapPoints = snapPointsProp != null && snapPointsProp.length > 1;
+     const fitToContents = enableDynamicSizing && (!snapPointsProp || snapPointsProp.length === 0);
+     const skipPartially = fitToContents || !hasMultipleSnapPoints;
+@@ -197,7 +198,7 @@ function findNearestSnapPointIndex(snapPoints, position) {
+                         matchContents: fitToContents,
+                         children: /*#__PURE__*/ _jsx(View, {
+                             style: fitToContents ? {
+-                                width
++                                width: sheetWidth
+                             } : {
+                                 flexGrow: 1,
+                                 height: 0
+diff --git a/src/community/bottom-sheet/BottomSheet.android.tsx b/src/community/bottom-sheet/BottomSheet.android.tsx
+index b19db9544a2a8f0745c1a1d1e770e506f8bb5655..471b43fbf6e953420c1e8b2ca9ee905daa441a2e 100644
+--- a/src/community/bottom-sheet/BottomSheet.android.tsx
++++ b/src/community/bottom-sheet/BottomSheet.android.tsx
+@@ -11,6 +11,8 @@ import { parseSnapPoint } from './types';
+ 
+ export { useBottomSheet } from './context';
+ 
++const SHEET_MAX_WIDTH = 640;
++
+ function extractBackgroundColor(
+   backgroundStyle: BottomSheetProps['backgroundStyle']
+ ): string | undefined {
+@@ -69,6 +71,9 @@ export function BottomSheet(props: BottomSheetProps) {
+     children,
+   } = props;
+   const { width } = useWindowDimensions();
++  // Material3 caps the sheet at BottomSheetDefaults.SheetMaxWidth (640dp). Without the cap, the
++  // hosted view is wider than the sheet in landscape and its sides are clipped.
++  const sheetWidth = Math.min(width, SHEET_MAX_WIDTH);
+ 
+   const hasMultipleSnapPoints = snapPointsProp != null && snapPointsProp.length > 1;
+   const fitToContents = enableDynamicSizing && (!snapPointsProp || snapPointsProp.length === 0);
+@@ -214,7 +219,7 @@ export function BottomSheet(props: BottomSheetProps) {
+                   the sheet width while its height stays content-sized. Otherwise flexGrow:1 + height:0
+                   (flex-basis 0) fills RNHostView's measured height without inheriting the scrollable
+                   child's content height, which would block scrolling to the end. */}
+-              <View style={fitToContents ? { width } : { flexGrow: 1, height: 0 }}>
++              <View style={fitToContents ? { width: sheetWidth } : { flexGrow: 1, height: 0 }}>
+                 <SheetScrollContextReset>{children}</SheetScrollContextReset>
+               </View>
+             </RNHostView>
