@@ -1,5 +1,10 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import {
+  ActivityIndicator,
+  ScrollView,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -22,12 +27,18 @@ import {
   EMOTE_CELL_GAP,
   EMOTE_SHEET_DETENT,
   EMOTE_SHEET_HEADER_HEIGHT,
+  EMOTE_SHEET_LANDSCAPE_DETENT,
 } from './util/emoteSheetLayout';
 import { emoteSheetScrollActivity } from './util/emoteSheetScrollActivity';
 import type { EmotePickerItem } from './util/emoteSheetTypes';
 
 const SHEET_LAYOUT: ChatSheetLayout = {
   fraction: EMOTE_SHEET_DETENT,
+  kind: 'fraction',
+};
+
+const LANDSCAPE_SHEET_LAYOUT: ChatSheetLayout = {
+  fraction: EMOTE_SHEET_LANDSCAPE_DETENT,
   kind: 'fraction',
 };
 
@@ -45,6 +56,9 @@ export function EmoteSheet({ onDismiss, onEmoteSelect }: EmoteSheetProps) {
     left: leftInset,
     right: rightInset,
   } = useSafeAreaInsets();
+
+  const { height: windowHeight, width: windowWidth } = useWindowDimensions();
+  const isLandscape = windowWidth > windowHeight;
   const emoteListRef = useRef<LegendListRef>(null);
   const { requestClose, sheetRef } = useChatSheet();
   const [layoutWidth, setLayoutWidth] = useState(0);
@@ -101,17 +115,22 @@ export function EmoteSheet({ onDismiss, onEmoteSelect }: EmoteSheetProps) {
     <ChatSheet
       ref={sheetRef}
       onDismiss={sheet.handleDismiss}
-      layout={SHEET_LAYOUT}
+      layout={isLandscape ? LANDSCAPE_SHEET_LAYOUT : SHEET_LAYOUT}
       testID='chat-emote-sheet'
     >
       <View onLayout={handleContainerLayout} style={styles.container}>
-        <View style={styles.header}>
+        <View
+          style={[styles.header, isLandscape ? styles.headerRow : undefined]}
+        >
           <ScrollView
             horizontal
             keyboardShouldPersistTaps='always'
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.providerBarContent}
-            style={styles.providerBar}
+            style={[
+              styles.providerBar,
+              isLandscape ? styles.providerBarRow : undefined,
+            ]}
           >
             {/* oxlint-disable-next-line react-doctor/rn-no-scrollview-mapped-list -- bounded set of provider tabs */}
             {sheet.providers.map(provider => (
@@ -124,7 +143,12 @@ export function EmoteSheet({ onDismiss, onEmoteSelect }: EmoteSheetProps) {
             ))}
           </ScrollView>
 
-          <View style={styles.searchContainer}>
+          <View
+            style={[
+              styles.searchContainer,
+              isLandscape ? styles.searchContainerRow : undefined,
+            ]}
+          >
             <View style={styles.searchRow}>
               <EmoteSearchFilter
                 placeholder='Search emotes'
