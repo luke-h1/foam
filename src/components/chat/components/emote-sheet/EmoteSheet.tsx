@@ -1,11 +1,18 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Platform,
+  ScrollView,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { LegendListRef } from '@legendapp/list/react-native';
 import { LegendList } from '@legendapp/list/react-native';
 
+import { getSheetSideInsets } from '@app/components/bottom-sheet/util/getSheetSideInsets';
 import { useEmoteSheet } from '@app/components/chat/components/emote-sheet/hooks/use-emote-sheet';
 import { Text } from '@app/components/ui/text/Text';
 import { theme } from '@app/styles/themes';
@@ -22,12 +29,18 @@ import {
   EMOTE_CELL_GAP,
   EMOTE_SHEET_DETENT,
   EMOTE_SHEET_HEADER_HEIGHT,
+  EMOTE_SHEET_LANDSCAPE_DETENT,
 } from './util/emoteSheetLayout';
 import { emoteSheetScrollActivity } from './util/emoteSheetScrollActivity';
 import type { EmotePickerItem } from './util/emoteSheetTypes';
 
-const SHEET_LAYOUT: ChatSheetLayout = {
+const PORTRAIT_SHEET_LAYOUT: ChatSheetLayout = {
   fraction: EMOTE_SHEET_DETENT,
+  kind: 'fraction',
+};
+
+const LANDSCAPE_SHEET_LAYOUT: ChatSheetLayout = {
+  fraction: EMOTE_SHEET_LANDSCAPE_DETENT,
   kind: 'fraction',
 };
 
@@ -40,11 +53,17 @@ interface EmoteSheetProps {
 }
 
 export function EmoteSheet({ onDismiss, onEmoteSelect }: EmoteSheetProps) {
-  const {
-    bottom: bottomInset,
-    left: leftInset,
-    right: rightInset,
-  } = useSafeAreaInsets();
+  const safeAreaInsets = useSafeAreaInsets();
+  const bottomInset = safeAreaInsets.bottom;
+  const { height: windowHeight, width: windowWidth } = useWindowDimensions();
+  const isLandscape = windowWidth > windowHeight;
+
+  const { left: leftInset, right: rightInset } = getSheetSideInsets({
+    left: safeAreaInsets.left,
+    platform: Platform.OS,
+    right: safeAreaInsets.right,
+    windowWidth,
+  });
   const emoteListRef = useRef<LegendListRef>(null);
   const { requestClose, sheetRef } = useChatSheet();
   const [layoutWidth, setLayoutWidth] = useState(0);
@@ -101,17 +120,20 @@ export function EmoteSheet({ onDismiss, onEmoteSelect }: EmoteSheetProps) {
     <ChatSheet
       ref={sheetRef}
       onDismiss={sheet.handleDismiss}
-      layout={SHEET_LAYOUT}
+      layout={isLandscape ? LANDSCAPE_SHEET_LAYOUT : PORTRAIT_SHEET_LAYOUT}
       testID='chat-emote-sheet'
     >
       <View onLayout={handleContainerLayout} style={styles.container}>
-        <View style={styles.header}>
+        <View style={[styles.header, isLandscape && styles.headerLandscape]}>
           <ScrollView
             horizontal
             keyboardShouldPersistTaps='always'
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.providerBarContent}
-            style={styles.providerBar}
+            style={[
+              styles.providerBar,
+              isLandscape && styles.providerBarLandscape,
+            ]}
           >
             {/* oxlint-disable-next-line react-doctor/rn-no-scrollview-mapped-list -- bounded set of provider tabs */}
             {sheet.providers.map(provider => (
@@ -124,7 +146,12 @@ export function EmoteSheet({ onDismiss, onEmoteSelect }: EmoteSheetProps) {
             ))}
           </ScrollView>
 
-          <View style={styles.searchContainer}>
+          <View
+            style={[
+              styles.searchContainer,
+              isLandscape && styles.searchContainerLandscape,
+            ]}
+          >
             <View style={styles.searchRow}>
               <EmoteSearchFilter
                 placeholder='Search emotes'
