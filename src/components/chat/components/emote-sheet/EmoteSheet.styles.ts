@@ -72,7 +72,7 @@ export const emoteSheetStyles = StyleSheet.create({
     position: 'relative',
     width: '100%',
   },
-  headerRow: {
+  headerLandscape: {
     alignItems: 'center',
     flexDirection: 'row',
   },
@@ -93,7 +93,7 @@ export const emoteSheetStyles = StyleSheet.create({
   providerBar: {
     maxHeight: 54,
   },
-  providerBarRow: {
+  providerBarLandscape: {
     flexGrow: 0,
     flexShrink: 1,
   },
@@ -136,7 +136,7 @@ export const emoteSheetStyles = StyleSheet.create({
     marginTop: theme.space8,
     paddingHorizontal: theme.space16,
   },
-  searchContainerRow: {
+  searchContainerLandscape: {
     flex: 1,
     marginTop: 0,
     minWidth: 160,

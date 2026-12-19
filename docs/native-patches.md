@@ -11,7 +11,7 @@ Sizing is different on each platform on purpose:
 - iOS gets the snap points as real `presentationDetents`. The sheet drags between them and lays itself out again on rotation, and the content flexes to fill it.
 - Android's `ModalBottomSheet` has only a partial and an expanded state, so it cannot stop at a fraction such as `0.78`. The wrapper omits detents there, lets the sheet size to its content, and puts the resolved pixel height on the content view.
 
-Material 3 caps the Android sheet at 640dp wide. `@expo/ui` gave the hosted content the full window width, so in landscape the content was wider than the sheet and both sides were clipped (#1040). `patches/@expo%2Fui@58.0.30.patch` caps that width at 640dp in `BottomSheet.android.tsx` and its built `.js`. This part of the patch is JS only, so it does not need the source build.
+Material 3 caps the Android sheet at 640dp wide. `@expo/ui` gave the hosted content the full window width, so in landscape the content was wider than the sheet and the sheet clipped both sides (#1040). `patches/@expo%2Fui@58.0.30.patch` caps that width at 640dp in `BottomSheet.android.tsx` and its built `.js`. This part of the patch is JS only, so it does not need the source build.
 
 A flexed child inside a sheet that sizes to its content measures as zero, and the sheet shows blank. For that reason the wrapper applies `flex: 1` only when the sheet has detents.
 
