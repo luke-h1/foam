@@ -1,5 +1,5 @@
 import { createRef, useEffect, useImperativeHandle } from 'react';
-import { AppState, Platform, StyleSheet } from 'react-native';
+import { AppState, StyleSheet } from 'react-native';
 import type { Ref } from 'react';
 import type { ReactTestRendererJSON } from 'react-test-renderer';
 import type { AppStateStatus, ViewStyle } from 'react-native';
@@ -461,24 +461,11 @@ describe('StreamPlayer component messaging', () => {
     expect(mockInjectJavaScript).not.toHaveBeenCalled();
   });
 
-  describe('on android in the background', () => {
-    const originalOS = Platform.OS;
-
+  describe('in the background', () => {
     beforeEach(() => {
-      Object.defineProperty(Platform, 'OS', {
-        configurable: true,
-        value: 'android',
-      });
       AppState.currentState = 'background';
       jest.spyOn(ReactNative, 'findNodeHandle').mockReturnValue(42);
       jest.mocked(BackgroundAudio.evaluateJavascript).mockClear();
-    });
-
-    afterEach(() => {
-      Object.defineProperty(Platform, 'OS', {
-        configurable: true,
-        value: originalOS,
-      });
     });
 
     test('runs scripts on the WebView directly, because injectJavaScript waits for a frame', () => {
