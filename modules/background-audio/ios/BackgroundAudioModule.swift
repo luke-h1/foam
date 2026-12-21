@@ -13,6 +13,7 @@ struct BackgroundAudioOptions: Record {
 public class BackgroundAudioModule: Module {
   private var commandTargets: [(MPRemoteCommand, Any)] = []
   private var artworkTask: URLSessionDataTask?
+  private var artworkUrl: String?
 
   public func definition() -> ModuleDefinition {
     Name("BackgroundAudio")
@@ -97,6 +98,7 @@ public class BackgroundAudioModule: Module {
   private func stop() {
     artworkTask?.cancel()
     artworkTask = nil
+    artworkUrl = nil
 
     for (command, target) in commandTargets {
       command.removeTarget(target)
@@ -135,12 +137,13 @@ public class BackgroundAudioModule: Module {
 
   private func loadArtwork(_ urlString: String?) {
     artworkTask?.cancel()
+    artworkUrl = urlString
 
     guard let urlString, let url = URL(string: urlString) else {
       return
     }
 
-    let task = URLSession.shared.dataTask(with: url) { data, _, _ in
+    let task = URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
       guard let data, let image = UIImage(data: data) else {
         return
       }
@@ -148,7 +151,7 @@ public class BackgroundAudioModule: Module {
       let artwork = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
       DispatchQueue.main.async {
         let center = MPNowPlayingInfoCenter.default()
-        guard var info = center.nowPlayingInfo else {
+        guard self?.artworkUrl == urlString, var info = center.nowPlayingInfo else {
           return
         }
 
