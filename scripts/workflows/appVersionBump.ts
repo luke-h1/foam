@@ -64,7 +64,7 @@ A bump stops OTA updates for builds on the old version. Run this only for a
 native release.
 
 Options:
-  --dry-run       Print the plan and the What's New text. Change nothing.
+  --dry-run       Print the plan and the What's New text. Change no files.
   --bump LEVEL    Use patch, minor or major instead of the changesets.
   --allow-dirty   Run with uncommitted changes in the working tree.
   -h, --help      Show this help.`;
@@ -231,7 +231,7 @@ interface PlanPlatformOptions {
   platform: AppPlatform;
   currentVersion: string;
   lastReleaseVersion: string | null;
-  bumpLevel: BumpLevel;
+  bumpLevel: BumpLevel | null;
 }
 
 export function planPlatform({
@@ -251,8 +251,19 @@ export function planPlatform({
     );
   }
 
-  const nextVersion = bumpVersion(baseVersion, bumpLevel);
   const isAhead = compareVersions(currentVersion, baseVersion) > 0;
+
+  if (isAhead && bumpLevel === null) {
+    return {
+      platform,
+      currentVersion,
+      lastReleaseVersion,
+      nextVersion: currentVersion,
+      needsWrite: false,
+    };
+  }
+
+  const nextVersion = bumpVersion(baseVersion, bumpLevel ?? 'patch');
 
   if (isAhead && currentVersion !== nextVersion) {
     throw new Error(
@@ -261,7 +272,7 @@ export function planPlatform({
         currentVersion,
         baseVersion,
         nextVersion,
-        bumpLevel,
+        bumpLevel ?? 'patch',
       ),
     );
   }
@@ -284,7 +295,7 @@ export function planBump(input: BumpInput): BumpPlan {
       platform,
       currentVersion: readAppVersion(input.appConfig, platform),
       lastReleaseVersion: findLastReleaseVersion(input.tags, platform),
-      bumpLevel,
+      bumpLevel: input.options.bumpOverride ?? changesetBumpLevel,
     }),
   );
 

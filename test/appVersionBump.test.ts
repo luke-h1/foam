@@ -228,6 +228,23 @@ describe('planPlatform', () => {
     });
   });
 
+  test('a version already bumped, with nothing asking for another bump', () => {
+    expect(
+      planPlatform({
+        platform: 'ios',
+        currentVersion: '1.1.0',
+        lastReleaseVersion: '1.0.16',
+        bumpLevel: null,
+      }),
+    ).toEqual<PlatformPlan>({
+      platform: 'ios',
+      currentVersion: '1.1.0',
+      lastReleaseVersion: '1.0.16',
+      nextVersion: '1.1.0',
+      needsWrite: false,
+    });
+  });
+
   test('ahead by a smaller bump', () => {
     expect(() =>
       planPlatform({

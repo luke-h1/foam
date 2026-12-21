@@ -16,8 +16,9 @@ the heading the note lands under:
 | `minor` | New              |
 | `patch` | Fixed            |
 
-A change with nothing to tell a user (a refactor, a test, CI) still has to pass
-the check. Add an empty note:
+A change with nothing to tell a user (a refactor, a test, CI, tooling) still has
+to pass the check. Add an empty note, not a `patch` note, or it ships in the
+release notes:
 
 ```sh
 bunx changeset --empty

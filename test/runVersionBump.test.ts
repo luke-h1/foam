@@ -202,7 +202,7 @@ const ANDROID_VERSION = '1.0.1';
     'readAppConfig',
     'readChangesets',
     'listTags',
-    'recordReleaseNotes',
+    'writeAppConfig',
   ])('%s failing leaves everything unwritten', async port => {
     const ports = new FakePorts();
     ports.failing = port;
@@ -214,17 +214,17 @@ const ANDROID_VERSION = '1.0.1';
     expect(sideEffects(ports)).toEqual(NO_SIDE_EFFECTS);
   });
 
-  test('writeAppConfig failing keeps the recorded notes', async () => {
+  test('recordReleaseNotes failing keeps the written version', async () => {
     const ports = new FakePorts();
-    ports.failing = 'writeAppConfig';
+    ports.failing = 'recordReleaseNotes';
 
     await expect(runVersionBump(['ios'], ports)).rejects.toThrow(
-      new Error('writeAppConfig failed'),
+      new Error('recordReleaseNotes failed'),
     );
 
     expect(sideEffects(ports)).toEqual({
-      recordedVersions: ['1.0.17'],
-      writtenAppConfigs: [],
+      recordedVersions: [],
+      writtenAppConfigs: [IOS_BUMPED_APP_CONFIG],
       formatCount: 0,
     });
   });

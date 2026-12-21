@@ -51,11 +51,12 @@ export async function runVersionBump(
   });
 
   if (!options.dryRun) {
+    ports.writeAppConfig(plan.updatedAppConfig);
+
     if (plan.changelogVersion) {
       ports.recordReleaseNotes(plan.changelogVersion);
     }
 
-    ports.writeAppConfig(plan.updatedAppConfig);
     ports.formatReleaseFiles();
   }
 
