@@ -80,7 +80,7 @@ export const VARIANT_CONFIG = {
 const variant =
   (process.env.EXPO_PUBLIC_APP_VARIANT as Variant) || 'development';
 
-const IOS_VERSION = '1.0.16';
+const IOS_VERSION = '1.1.0';
 const ANDROID_VERSION = '1.0.0';
 
 const appConfig: AppVariantConfig = VARIANT_CONFIG[variant];
