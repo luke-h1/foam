@@ -154,7 +154,7 @@ export function readAppVersion(
 
 export function replaceAppVersion(
   appConfig: string,
-  platform: Platform,
+  platform: Exclude<Platform, 'all'>,
   version: string,
 ): string {
   readAppVersion(appConfig, platform);

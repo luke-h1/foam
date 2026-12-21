@@ -37,9 +37,16 @@ export async function runVersionBump(
 
   try {
     ports.fetchTags();
-  } catch {
+  } catch (error) {
+    if (!options.dryRun) {
+      throw new Error(
+        'Could not fetch tags from origin, so the last release is unknown. Fix the connection and run again, or use --dry-run to plan from the local tags.',
+        { cause: error },
+      );
+    }
+
     ports.warn(
-      'Could not fetch tags from origin. The last release comes from the local tags.',
+      'Could not fetch tags from origin. The plan uses the local tags.',
     );
   }
 

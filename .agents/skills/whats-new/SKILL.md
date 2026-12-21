@@ -36,8 +36,9 @@ Read, in this order:
    `bun run version:app ios --dry-run` prints. It lists the changeset notes for
    the next version. Use it as raw material, not as final copy. After the bump,
    skip this step.
-2. The top section of `CHANGELOG.md` (the changeset notes, already grouped
-   under New and Fixed).
+2. After the bump, the top section of `CHANGELOG.md`. `version:app ios` moves
+   the changeset notes there under the new version, grouped under New and
+   Fixed.
 3. `git log --oneline <last-version-tag>..HEAD`, or the commits since the last
    release file in `appeeky/releases/`.
 4. Merged PRs if the git history is thin.

@@ -30,7 +30,7 @@ whatsNew: |-
 
   - Scrub with a seek bar, tap to skip 10 seconds, or double-tap either side of the video
   - Change playback speed from the player menu
-  - Animated emotes in busy chats are much lighter on your phone
+  - Animated emotes in busy chats now use less CPU
   - Switching between 7TV, Twitch and FFZ emotes works with the keyboard open
   - Fixed a startup issue where streams and chat could fail to load
 marketingUrl: https://foam-app.com

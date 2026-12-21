@@ -184,17 +184,28 @@ const ANDROID_VERSION = '1.0.1';
     expect(ports.writtenAppConfigs).toEqual([IOS_BUMPED_APP_CONFIG]);
   });
 
-  test('a failed tag fetch warns and uses the local tags', async () => {
+  test('a failed tag fetch stops a real run before it writes anything', async () => {
     const ports = new FakePorts();
     ports.failing = 'fetchTags';
 
-    await runVersionBump(['ios'], ports);
+    await expect(runVersionBump(['ios'], ports)).rejects.toThrow(
+      'Could not fetch tags from origin, so the last release is unknown.',
+    );
+
+    expect(sideEffects(ports)).toEqual(NO_SIDE_EFFECTS);
+  });
+
+  test('a failed tag fetch in a dry run warns and plans from the local tags', async () => {
+    const ports = new FakePorts();
+    ports.failing = 'fetchTags';
+
+    await runVersionBump(['ios', '--dry-run'], ports);
 
     expect(ports.warnings).toEqual([
-      'Could not fetch tags from origin. The last release comes from the local tags.',
+      'Could not fetch tags from origin. The plan uses the local tags.',
     ]);
 
-    expect(ports.writtenAppConfigs).toEqual([IOS_BUMPED_APP_CONFIG]);
+    expect(sideEffects(ports)).toEqual(NO_SIDE_EFFECTS);
   });
 
   test.each<FailablePort>([

@@ -218,10 +218,6 @@ function formatAheadOfReleaseError(
     lines.push(
       `To ship ${currentVersion} as it is, pass --bump ${bumpLevelToCurrent}.`,
     );
-  } else if (compareVersions(currentVersion, nextVersion) > 0) {
-    lines.push(
-      `To ship ${currentVersion}, add a changeset with a bigger bump.`,
-    );
   }
 
   return lines.join('\n');
@@ -253,7 +249,11 @@ export function planPlatform({
 
   const isAhead = compareVersions(currentVersion, baseVersion) > 0;
 
-  if (isAhead && bumpLevel === null) {
+  const isOneBumpAhead = BUMP_LEVELS_HIGHEST_FIRST.some(
+    candidate => bumpVersion(baseVersion, candidate) === currentVersion,
+  );
+
+  if (isAhead && isOneBumpAhead && bumpLevel === null) {
     return {
       platform,
       currentVersion,
@@ -351,7 +351,7 @@ export function formatBumpReport(
     'Warning: IOS_VERSION and ANDROID_VERSION are the EAS runtime versions.',
     ...plan.platformPlans.map(
       platformPlan =>
-        `  Builds on ${platformPlan.platform} ${platformPlan.lastReleaseVersion ?? platformPlan.currentVersion} stop getting OTA updates once ${platformPlan.nextVersion} ships.`,
+        `  Builds on ${platformPlan.platform} ${platformPlan.lastReleaseVersion ?? platformPlan.currentVersion} stop getting OTA updates from the first update published with ${platformPlan.nextVersion}.`,
     ),
     '  Run this only for a native release.',
   ];

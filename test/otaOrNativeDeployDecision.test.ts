@@ -21,14 +21,6 @@ const ANDROID_VERSION = '2.0.0';
     );
   });
 
-  test('all platforms writes the iOS version', () => {
-    expect(replaceAppVersion(APP_CONFIG, 'all', '2.0.0')).toEqual(
-      `const IOS_VERSION = '2.0.0';
-const ANDROID_VERSION = '1.0.0';
-`,
-    );
-  });
-
   test('a config with no version line', () => {
     expect(() =>
       replaceAppVersion("const IOS_VERSION = '1.0.16';\n", 'android', '2.0.0'),

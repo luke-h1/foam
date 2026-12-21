@@ -33,7 +33,7 @@ request, `detect-fp-changes.yml` compares it against the PR base and comments
 whether the PR is OTA compatible.
 
 **Release version** — the `IOS_VERSION` or `ANDROID_VERSION` a deploy ships
-under. Bump it with `bun run version:app` before a native build.
+under. Bump it with `bun run version:app <ios|android|both>` before a native build.
 `deploy-ota-or-native` reads the one for its platform for the release tag,
 Sentry release, and (iOS only) the changelog. An Android tag carries an
 `android-` prefix. `fingerprint.config.js` skips both versions, so a bump never
@@ -41,7 +41,8 @@ changes the fingerprint.
 
 **Bump level** - `major`, `minor` or `patch`: how much a release raises the
 release version. The highest level in the pending changesets applies, unless
-`--bump` overrides it.
+`--bump` overrides it. With no pending changesets and no `--bump`, the level is
+`patch`.
 
 **Changeset** — one release note, written for the user by the pull request that
 makes the change. A production native build records the pending changesets in

@@ -279,7 +279,25 @@ describe('planPlatform', () => {
           'IOS_VERSION is 1.0.20, ahead of the last ios release 1.0.16.',
           'A patch release makes the next ios version 1.0.17.',
           'Set IOS_VERSION to 1.0.17 in app.config.ts.',
-          'To ship 1.0.20, add a changeset with a bigger bump.',
+        ].join('\n'),
+      ),
+    );
+  });
+
+  test('ahead by no single bump, with nothing asking for a bump', () => {
+    expect(() =>
+      planPlatform({
+        platform: 'ios',
+        currentVersion: '1.0.20',
+        lastReleaseVersion: '1.0.16',
+        bumpLevel: null,
+      }),
+    ).toThrow(
+      new Error(
+        [
+          'IOS_VERSION is 1.0.20, ahead of the last ios release 1.0.16.',
+          'A patch release makes the next ios version 1.0.17.',
+          'Set IOS_VERSION to 1.0.17 in app.config.ts.',
         ].join('\n'),
       ),
     );
@@ -497,7 +515,7 @@ describe('formatBumpReport', () => {
       '- Fix.',
       '',
       'Warning: IOS_VERSION and ANDROID_VERSION are the EAS runtime versions.',
-      '  Builds on ios 1.0.16 stop getting OTA updates once 1.0.17 ships.',
+      '  Builds on ios 1.0.16 stop getting OTA updates from the first update published with 1.0.17.',
       '  Run this only for a native release.',
     ]);
   });
@@ -540,7 +558,7 @@ describe('formatBumpReport', () => {
       'Bug fixes and improvements.',
       '',
       'Warning: IOS_VERSION and ANDROID_VERSION are the EAS runtime versions.',
-      '  Builds on ios 1.0.16 stop getting OTA updates once 1.1.0 ships.',
+      '  Builds on ios 1.0.16 stop getting OTA updates from the first update published with 1.1.0.',
       '  Run this only for a native release.',
     ]);
   });
@@ -583,7 +601,7 @@ describe('formatBumpReport', () => {
       'Bug fixes and improvements.',
       '',
       'Warning: IOS_VERSION and ANDROID_VERSION are the EAS runtime versions.',
-      '  Builds on android 1.0.0 stop getting OTA updates once 1.0.1 ships.',
+      '  Builds on android 1.0.0 stop getting OTA updates from the first update published with 1.0.1.',
       '  Run this only for a native release.',
     ]);
   });
