@@ -39,6 +39,10 @@ Sentry release, and (iOS only) the changelog. An Android tag carries an
 `android-` prefix. `fingerprint.config.js` skips both versions, so a bump never
 changes the fingerprint.
 
+**Bump level** - `major`, `minor` or `patch`: how much a release raises the
+release version. The highest level in the pending changesets applies, unless
+`--bump` overrides it.
+
 **Changeset** — one release note, written for the user by the pull request that
 makes the change. A production native build records the pending changesets in
 the changelog under the release version; every other release only previews

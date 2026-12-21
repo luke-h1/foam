@@ -2,58 +2,52 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import readChangesets from '@changesets/read';
-import { parseArgs, planBump, report, USAGE } from './workflows/appVersionBump';
+import { runVersionBump } from './workflows/runVersionBump';
 
-const APP_CONFIG = 'app.config.ts';
+const ROOT = join(import.meta.dirname, '..');
+const APP_CONFIG_FILE = 'app.config.ts';
 
-function gitTags(cwd: string): string[] {
-  return execFileSync('git', ['tag', '--list'], { cwd, encoding: 'utf8' })
-    .split('\n')
-    .map(tag => tag.trim())
-    .filter(Boolean);
+function git(...args: string[]): string {
+  return execFileSync('git', args, {
+    cwd: ROOT,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
 }
 
-async function main(argv: string[], cwd: string): Promise<void> {
-  if (argv.some(arg => arg === '-h' || arg === '--help')) {
-    console.log(USAGE);
-    return;
-  }
-
-  const options = parseArgs(argv);
-  const appConfigPath = join(cwd, APP_CONFIG);
-
-  const plan = planBump({
-    options,
-    appConfig: readFileSync(appConfigPath, 'utf8'),
-    changesets: await readChangesets(cwd),
-    tags: gitTags(cwd),
-  });
-
-  const ios = plan.plans.find(item => item.platform === 'ios');
-
-  if (!options.dryRun) {
-    writeFileSync(appConfigPath, plan.appConfig);
-  }
-
-  if (!options.dryRun && ios) {
+runVersionBump(process.argv.slice(2), {
+  hasUncommittedChanges: () => git('status', '--porcelain') !== '',
+  fetchTags: () => {
+    git('fetch', '--tags', '--quiet', 'origin');
+  },
+  listTags: () => git('tag', '--list').split('\n'),
+  readAppConfig: () => readFileSync(join(ROOT, APP_CONFIG_FILE), 'utf8'),
+  readChangesets: () => readChangesets(ROOT),
+  recordReleaseNotes: version => {
     execFileSync(
       'bun',
       [
         join(import.meta.dirname, 'release-notes.ts'),
         'release',
         '--version',
-        ios.next,
+        version,
       ],
-      { cwd, stdio: ['ignore', 'ignore', 'inherit'] },
+      { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] },
     );
-  }
-
-  for (const line of report(plan, options)) {
-    console.log(line);
-  }
-}
-
-main(process.argv.slice(2), process.cwd()).catch((error: unknown) => {
+  },
+  writeAppConfig: appConfig => {
+    writeFileSync(join(ROOT, APP_CONFIG_FILE), appConfig);
+  },
+  formatReleaseFiles: () => {
+    execFileSync(
+      join(ROOT, 'node_modules/.bin/oxfmt'),
+      ['CHANGELOG.md', APP_CONFIG_FILE],
+      { cwd: ROOT, stdio: 'inherit' },
+    );
+  },
+  log: line => console.log(line),
+  warn: line => console.error(line),
+}).catch((error: unknown) => {
   console.error(error instanceof Error ? error.message : String(error));
   process.exit(1);
 });

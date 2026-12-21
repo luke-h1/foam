@@ -199,6 +199,7 @@ jobs:
                 echo 'Dependabot bumps CI actions only, so it needs no changeset.'
                 exit 0
               fi
+              # git can read an added empty changeset as a rename of a deleted one.
               if [ -z "$(git diff --name-only --no-renames --diff-filter=A "origin/${BASE_REF}...HEAD" -- '.changeset/*.md' | grep -v '/README.md$')" ]; then
                 echo "::error title=Changeset present::This pull request adds no .changeset/*.md file. Run bunx changeset, or bunx changeset --empty when there is nothing to tell a user."
                 exit 1

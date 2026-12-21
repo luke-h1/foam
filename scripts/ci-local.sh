@@ -207,6 +207,7 @@ fi
 
 if wants changeset; then
   if git rev-parse --verify --quiet origin/main >/dev/null; then
+    # git can read an added empty changeset as a rename of a deleted one.
     run 'Changeset added' bash -c "git diff --name-only --no-renames --diff-filter=A origin/main...HEAD -- '.changeset/*.md' | grep -qv '/README.md$'"
     run 'Changesets' bunx changeset status --since=origin/main
   else

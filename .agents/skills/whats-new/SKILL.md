@@ -32,9 +32,10 @@ These are defects. If the draft reads like any of them, rewrite it.
 
 Read, in this order:
 
-1. The What's New text that `bun run version:app ios --dry-run` prints: the
-   changeset notes for the next version, as a list. Treat it as raw material,
-   not the final copy.
+1. If the version is not bumped yet, the What's New text that
+   `bun run version:app ios --dry-run` prints. It lists the changeset notes for
+   the next version. Use it as raw material, not as final copy. After the bump,
+   skip this step.
 2. The top section of `CHANGELOG.md` (the changeset notes, already grouped
    under New and Fixed).
 3. `git log --oneline <last-version-tag>..HEAD`, or the commits since the last

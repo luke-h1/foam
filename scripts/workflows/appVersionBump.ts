@@ -1,26 +1,36 @@
-import { parseArgs as parseArgv } from 'node:util';
-import { BUMP_ORDER, bullet, collectNotes } from './changesetNotes';
-import type { Changeset } from './changesetNotes';
-import { readAppVersion, writeAppVersion } from './otaOrNativeDeployDecision';
+import { parseArgs } from 'node:util';
+import {
+  BUMP_LEVELS_HIGHEST_FIRST,
+  formatBullet,
+  groupNotesByBumpLevel,
+} from './changesetNotes';
+import type { BumpLevel, Changeset } from './changesetNotes';
+import {
+  type Platform,
+  readAppVersion,
+  releaseTagPrefix,
+  versionConstant,
+  replaceAppVersion,
+} from './otaOrNativeDeployDecision';
 
-export type AppPlatform = 'ios' | 'android';
-export type Level = 'major' | 'minor' | 'patch';
+type AppPlatform = Exclude<Platform, 'all'>;
 
 export interface BumpOptions {
   platforms: AppPlatform[];
   dryRun: boolean;
-  bump: Level | null;
+  bumpOverride: BumpLevel | null;
+  allowDirty: boolean;
 }
 
 export interface PlatformPlan {
   platform: AppPlatform;
-  current: string;
-  lastRelease: string | null;
-  next: string;
-  write: boolean;
+  currentVersion: string;
+  lastReleaseVersion: string | null;
+  nextVersion: string;
+  needsWrite: boolean;
 }
 
-export interface BumpInput {
+interface BumpInput {
   options: BumpOptions;
   appConfig: string;
   changesets: Changeset[];
@@ -28,21 +38,15 @@ export interface BumpInput {
 }
 
 export interface BumpPlan {
-  plans: PlatformPlan[];
-  appConfig: string;
-  level: Level;
-  changesetLevel: Level | null;
+  platformPlans: PlatformPlan[];
+  updatedAppConfig: string;
+  bumpLevel: BumpLevel;
+  changesetBumpLevel: BumpLevel | null;
+  changelogVersion: string | null;
   whatsNew: string;
 }
 
-export const DEFAULT_NOTE = 'Bug fixes and improvements.';
-
-const LEVELS: Level[] = ['major', 'minor', 'patch'];
-
-const CONSTANTS: Record<AppPlatform, string> = {
-  ios: 'IOS_VERSION',
-  android: 'ANDROID_VERSION',
-};
+export const DEFAULT_WHATS_NEW = 'Bug fixes and improvements.';
 
 export const USAGE = `Usage: bun run version:app <ios|android|both> [--dry-run] [--bump patch|minor|major] [--allow-dirty]
 
@@ -50,7 +54,7 @@ Set the next app version from the pending changesets.
 
 The highest bump among the changesets (major, then minor, then patch) applies
 to the last released version of each platform. With no changesets that carry a
-bump, the release is a patch with the note "${DEFAULT_NOTE}".
+bump, the release is a patch with the note "${DEFAULT_WHATS_NEW}".
 
 An iOS bump also writes CHANGELOG.md under the new version and deletes the
 changeset files. An Android-only bump leaves the notes pending.
@@ -65,32 +69,31 @@ Options:
   --allow-dirty   Run with uncommitted changes in the working tree.
   -h, --help      Show this help.`;
 
-const VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+const VERSION_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
-type Parts = [number, number, number];
+type VersionParts = [number, number, number];
 
-function parts(version: string): Parts | null {
-  const match = VERSION.exec(version);
-  return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
+function parseVersion(text: string, label: string): VersionParts {
+  const match = VERSION_PATTERN.exec(text);
+  if (!match) {
+    throw new Error(
+      `${label} '${text}' is not a valid version. Use MAJOR.MINOR.PATCH with non-negative integers and no leading zeros, for example 1.2.3. The store version and the EAS runtime version cannot carry a pre-release or build part.`,
+    );
+  }
+
+  return [Number(match[1]), Number(match[2]), Number(match[3])];
 }
 
-function compare(a: string, b: string): number {
-  const [left, right] = [parts(a), parts(b)];
-  if (!left || !right) {
-    throw new Error(`Cannot compare '${a}' and '${b}'`);
-  }
+function compareVersions(a: string, b: string): number {
+  const left = parseVersion(a, 'The version');
+  const right = parseVersion(b, 'The version');
 
   return left[0] - right[0] || left[1] - right[1] || left[2] - right[2];
 }
 
-function increment(version: string, level: Level): string | null {
-  const current = parts(version);
-  if (!current) {
-    return null;
-  }
-
-  const [major, minor, patch] = current;
-  switch (level) {
+function bumpVersion(version: string, bumpLevel: BumpLevel): string {
+  const [major, minor, patch] = parseVersion(version, 'The version');
+  switch (bumpLevel) {
     case 'major':
       return `${major + 1}.0.0`;
     case 'minor':
@@ -100,32 +103,15 @@ function increment(version: string, level: Level): string | null {
   }
 }
 
-export function strictVersion(text: string, label: string): string {
-  if (!parts(text)) {
-    throw new Error(
-      `${label} '${text}' is not a valid version. Use MAJOR.MINOR.PATCH with non-negative integers and no leading zeros, for example 1.2.3. The store version and the EAS runtime version cannot carry a pre-release or build part.`,
-    );
-  }
-
-  return text;
-}
-
-export function nextVersion(current: string, level: Level): string {
-  const next = increment(strictVersion(current, 'The version'), level);
-  if (!next) {
-    throw new Error(`Could not ${level} bump ${current}`);
-  }
-
-  return next;
-}
-
-export function parseLevel(text: string): Level {
-  const level = LEVELS.find(candidate => candidate === text);
-  if (!level) {
+function parseBumpLevel(text: string): BumpLevel {
+  const bumpLevel = BUMP_LEVELS_HIGHEST_FIRST.find(
+    candidate => candidate === text,
+  );
+  if (!bumpLevel) {
     throw new Error(`--bump must be patch, minor or major, not '${text}'`);
   }
 
-  return level;
+  return bumpLevel;
 }
 
 function parsePlatforms(text: string): AppPlatform[] {
@@ -142,8 +128,8 @@ function parsePlatforms(text: string): AppPlatform[] {
   }
 }
 
-export function parseArgs(argv: string[]): BumpOptions {
-  const { values, positionals } = parseArgv({
+export function parseBumpArgs(argv: string[]): BumpOptions {
+  const { values, positionals } = parseArgs({
     args: argv,
     allowPositionals: true,
     options: {
@@ -153,9 +139,9 @@ export function parseArgs(argv: string[]): BumpOptions {
     },
   });
 
-  const [platform, extra] = positionals;
-  if (extra !== undefined) {
-    throw new Error(`Unknown argument '${extra}'`);
+  const [platform, extraArg] = positionals;
+  if (extraArg !== undefined) {
+    throw new Error(`Unknown argument '${extraArg}'`);
   }
 
   if (platform === undefined) {
@@ -165,64 +151,77 @@ export function parseArgs(argv: string[]): BumpOptions {
   return {
     platforms: parsePlatforms(platform),
     dryRun: values['dry-run'] ?? false,
-    bump: values.bump === undefined ? null : parseLevel(values.bump),
+    bumpOverride:
+      values.bump === undefined ? null : parseBumpLevel(values.bump),
+    allowDirty: values['allow-dirty'] ?? false,
   };
 }
 
-export function changesetLevel(changesets: Changeset[]): Level | null {
-  const types = new Set(
+export function highestBumpLevel(changesets: Changeset[]): BumpLevel | null {
+  const releaseTypes = new Set(
     changesets.flatMap(changeset =>
       changeset.releases.map(release => release.type),
     ),
   );
 
-  return LEVELS.find(level => types.has(level)) ?? null;
+  return (
+    BUMP_LEVELS_HIGHEST_FIRST.find(bumpLevel => releaseTypes.has(bumpLevel)) ??
+    null
+  );
 }
 
-export function whatsNew(changesets: Changeset[]): string {
-  const notes = collectNotes(changesets);
-  const lines = BUMP_ORDER.flatMap(bump => notes.get(bump) ?? []);
+export function formatWhatsNew(changesets: Changeset[]): string {
+  const notesByBumpLevel = groupNotesByBumpLevel(changesets);
+  const notes = BUMP_LEVELS_HIGHEST_FIRST.flatMap(
+    bumpLevel => notesByBumpLevel.get(bumpLevel) ?? [],
+  );
 
-  return lines.length > 0 ? lines.map(bullet).join('\n') : DEFAULT_NOTE;
+  return notes.length > 0
+    ? notes.map(formatBullet).join('\n')
+    : DEFAULT_WHATS_NEW;
 }
 
-export function lastRelease(
+export function findLastReleaseVersion(
   tags: string[],
   platform: AppPlatform,
 ): string | null {
-  const prefix = platform === 'android' ? 'android-' : '';
+  const prefix = releaseTagPrefix(platform);
 
   const versions = tags
     .filter(tag => tag.startsWith(prefix))
     .map(tag => tag.slice(prefix.length))
-    .filter(version => parts(version) !== null)
-    .sort(compare);
+    .filter(version => VERSION_PATTERN.test(version))
+    .sort(compareVersions);
 
   return versions.at(-1) ?? null;
 }
 
-function aheadMessage(
+function formatAheadOfReleaseError(
   platform: AppPlatform,
-  current: string,
-  released: string,
-  next: string,
-  level: Level,
+  currentVersion: string,
+  lastReleaseVersion: string,
+  nextVersion: string,
+  bumpLevel: BumpLevel,
 ): string {
-  const constant = CONSTANTS[platform];
-  const matching = LEVELS.find(
-    candidate => increment(released, candidate) === current,
+  const constant = versionConstant(platform);
+  const bumpLevelToCurrent = BUMP_LEVELS_HIGHEST_FIRST.find(
+    candidate => bumpVersion(lastReleaseVersion, candidate) === currentVersion,
   );
 
   const lines = [
-    `${constant} is ${current}, ahead of the last ${platform} release ${released}.`,
-    `A ${level} release makes the next ${platform} version ${next}.`,
-    `Set ${constant} to ${next} in app.config.ts.`,
+    `${constant} is ${currentVersion}, ahead of the last ${platform} release ${lastReleaseVersion}.`,
+    `A ${bumpLevel} release makes the next ${platform} version ${nextVersion}.`,
+    `Set ${constant} to ${nextVersion} in app.config.ts.`,
   ];
 
-  if (matching) {
-    lines.push(`To ship ${current} as it is, pass --bump ${matching}.`);
-  } else if (compare(current, next) > 0) {
-    lines.push(`To ship ${current}, add a changeset with a bigger bump.`);
+  if (bumpLevelToCurrent) {
+    lines.push(
+      `To ship ${currentVersion} as it is, pass --bump ${bumpLevelToCurrent}.`,
+    );
+  } else if (compareVersions(currentVersion, nextVersion) > 0) {
+    lines.push(
+      `To ship ${currentVersion}, add a changeset with a bigger bump.`,
+    );
   }
 
   return lines.join('\n');
@@ -230,103 +229,118 @@ function aheadMessage(
 
 interface PlanPlatformOptions {
   platform: AppPlatform;
-  current: string;
-  lastRelease: string | null;
-  level: Level;
+  currentVersion: string;
+  lastReleaseVersion: string | null;
+  bumpLevel: BumpLevel;
 }
 
-export function planPlatform(input: PlanPlatformOptions): PlatformPlan {
-  const constant = CONSTANTS[input.platform];
-  const current = strictVersion(input.current, `${constant} in app.config.ts`);
-  const released = input.lastRelease ?? current;
+export function planPlatform({
+  platform,
+  currentVersion,
+  lastReleaseVersion,
+  bumpLevel,
+}: PlanPlatformOptions): PlatformPlan {
+  const constant = versionConstant(platform);
+  parseVersion(currentVersion, `${constant} in app.config.ts`);
 
-  if (compare(current, released) < 0) {
+  const baseVersion = lastReleaseVersion ?? currentVersion;
+
+  if (compareVersions(currentVersion, baseVersion) < 0) {
     throw new Error(
-      `${constant} is ${current}, behind the last ${input.platform} release ${released}. Set it to ${released} and run again.`,
+      `${constant} is ${currentVersion}, behind the last ${platform} release ${baseVersion}. Set it to ${baseVersion} and run again.`,
     );
   }
 
-  const next = nextVersion(released, input.level);
-  const ahead = compare(current, released) > 0;
+  const nextVersion = bumpVersion(baseVersion, bumpLevel);
+  const isAhead = compareVersions(currentVersion, baseVersion) > 0;
 
-  if (ahead && current !== next) {
+  if (isAhead && currentVersion !== nextVersion) {
     throw new Error(
-      aheadMessage(input.platform, current, released, next, input.level),
+      formatAheadOfReleaseError(
+        platform,
+        currentVersion,
+        baseVersion,
+        nextVersion,
+        bumpLevel,
+      ),
     );
   }
 
   return {
-    platform: input.platform,
-    current,
-    lastRelease: input.lastRelease,
-    next,
-    write: !ahead,
+    platform,
+    currentVersion,
+    lastReleaseVersion,
+    nextVersion,
+    needsWrite: !isAhead,
   };
 }
 
 export function planBump(input: BumpInput): BumpPlan {
-  const fromChangesets = changesetLevel(input.changesets);
-  const level = input.options.bump ?? fromChangesets ?? 'patch';
+  const changesetBumpLevel = highestBumpLevel(input.changesets);
+  const bumpLevel = input.options.bumpOverride ?? changesetBumpLevel ?? 'patch';
 
-  const plans = input.options.platforms.map(platform =>
+  const platformPlans = input.options.platforms.map(platform =>
     planPlatform({
       platform,
-      current: readAppVersion(input.appConfig, platform),
-      lastRelease: lastRelease(input.tags, platform),
-      level,
+      currentVersion: readAppVersion(input.appConfig, platform),
+      lastReleaseVersion: findLastReleaseVersion(input.tags, platform),
+      bumpLevel,
     }),
   );
 
   return {
-    plans,
-    appConfig: plans.reduce(
-      (text, plan) => writeAppVersion(text, plan.platform, plan.next),
+    platformPlans,
+    updatedAppConfig: platformPlans.reduce(
+      (text, plan) => replaceAppVersion(text, plan.platform, plan.nextVersion),
       input.appConfig,
     ),
-    level,
-    changesetLevel: fromChangesets,
-    whatsNew: whatsNew(input.changesets),
+    bumpLevel,
+    changesetBumpLevel,
+    changelogVersion:
+      platformPlans.find(plan => plan.platform === 'ios')?.nextVersion ?? null,
+    whatsNew: formatWhatsNew(input.changesets),
   };
 }
 
-function levelSource(plan: BumpPlan, options: BumpOptions): string {
-  if (options.bump) {
-    return `--bump ${options.bump}`;
+function bumpLevelSource(plan: BumpPlan, options: BumpOptions): string {
+  if (options.bumpOverride) {
+    return `--bump ${options.bumpOverride}`;
   }
 
-  return plan.changesetLevel
+  return plan.changesetBumpLevel
     ? 'the highest changeset'
     : 'no changesets, so a patch release';
 }
 
-export function report(plan: BumpPlan, options: BumpOptions): string[] {
-  const ios = plan.plans.find(item => item.platform === 'ios');
-
-  const changelogLine = ios
-    ? `CHANGELOG.md: ${options.dryRun ? 'would get' : 'gets'} the ${ios.next} entry, and the changeset files ${options.dryRun ? 'would be' : 'are'} deleted.`
+export function formatBumpReport(
+  plan: BumpPlan,
+  options: BumpOptions,
+): string[] {
+  const changelogLine = plan.changelogVersion
+    ? `CHANGELOG.md: ${options.dryRun ? 'would get' : 'gets'} the ${plan.changelogVersion} entry, and the changeset files ${options.dryRun ? 'would be' : 'are'} deleted.`
     : 'CHANGELOG.md: unchanged. An Android-only release does not consume the changesets.';
 
   return [
     options.dryRun ? 'Dry run: nothing is written.' : 'App version bump',
     '',
-    `Bump: ${plan.level} (${levelSource(plan, options)})`,
-    ...plan.plans.map(item => {
-      const constant = CONSTANTS[item.platform];
-      const action = item.write
-        ? `${constant} ${item.current} -> ${item.next}`
-        : `${constant} is already ${item.next}`;
-      return `${item.platform}: last release ${item.lastRelease ?? 'not tagged'}. ${action}`;
+    `Bump: ${plan.bumpLevel} (${bumpLevelSource(plan, options)})`,
+    ...plan.platformPlans.map(platformPlan => {
+      const constant = versionConstant(platformPlan.platform);
+      const action = platformPlan.needsWrite
+        ? `${constant} ${platformPlan.currentVersion} -> ${platformPlan.nextVersion}`
+        : `${constant} is already ${platformPlan.nextVersion}`;
+      return `${platformPlan.platform}: last release ${platformPlan.lastReleaseVersion ?? 'not tagged'}. ${action}`;
     }),
     changelogLine,
     '',
-    `What's New for ${plan.plans.map(item => `${item.platform} ${item.next}`).join(', ')}:`,
+    `What's New for ${plan.platformPlans.map(platformPlan => `${platformPlan.platform} ${platformPlan.nextVersion}`).join(', ')}:`,
     '',
     plan.whatsNew,
     '',
     'Warning: IOS_VERSION and ANDROID_VERSION are the EAS runtime versions.',
-    ...plan.plans.map(
-      item =>
-        `  Builds on ${item.platform} ${item.lastRelease ?? item.current} stop getting OTA updates once ${item.next} ships.`,
+    ...plan.platformPlans.map(
+      platformPlan =>
+        `  Builds on ${platformPlan.platform} ${platformPlan.lastReleaseVersion ?? platformPlan.currentVersion} stop getting OTA updates once ${platformPlan.nextVersion} ships.`,
     ),
     '  Run this only for a native release.',
   ];
