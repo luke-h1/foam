@@ -32,11 +32,14 @@ These are defects. If the draft reads like any of them, rewrite it.
 
 Read, in this order:
 
-1. The top section of `CHANGELOG.md` (conventional commits, already grouped by
-   Features, Bug Fixes, Refactor and so on).
-2. `git log --oneline <last-version-tag>..HEAD`, or the commits since the last
+1. The What's New text that `bun run version:app ios --dry-run` prints: the
+   changeset notes for the next version, as a list. Treat it as raw material,
+   not the final copy.
+2. The top section of `CHANGELOG.md` (the changeset notes, already grouped
+   under New and Fixed).
+3. `git log --oneline <last-version-tag>..HEAD`, or the commits since the last
    release file in `appeeky/releases/`.
-3. Merged PRs if the git history is thin.
+4. Merged PRs if the git history is thin.
 
 Then filter hard. Keep only what a viewer notices while watching:
 
@@ -123,6 +126,7 @@ Good (en-GB), same version:
 2. `whatsNew`, name, subtitle and keywords only change with a new App Store
    version. Push with the next version:
    `npx @appeeky/spec push --store app-store --create-version <x.y.z> --yes --note "<the change>"`
-   (match `<x.y.z>` to `VERSION` in `app.config.ts`).
+   (match `<x.y.z>` to `IOS_VERSION` in `app.config.ts`, which
+   `bun run version:app ios` sets).
 3. Pushing is live. Do it only when asked. Commit the release file appeeky
    writes under `appeeky/releases/`.

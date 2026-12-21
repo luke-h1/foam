@@ -23,11 +23,11 @@ the check. Add an empty note:
 bunx changeset --empty
 ```
 
-The notes stay here until a production native build ships. The release job
-then moves them into `CHANGELOG.md` under that version and deletes the files.
-Nothing here changes a version number: `VERSION` in `app.config.ts` stays the
-source of truth, because it is the EAS runtime version and a bump there cuts
-installed builds off from OTA updates.
+The notes stay here until a native iOS release. `bun run version:app ios` then
+bumps `IOS_VERSION` in `app.config.ts` by the highest bump type here, moves the
+notes into `CHANGELOG.md` under the new version and deletes the files. Adding a
+note never changes a version on its own: `IOS_VERSION` and `ANDROID_VERSION` are
+the EAS runtime versions, and a bump cuts installed builds off from OTA updates.
 
 Preview the notes that are waiting:
 

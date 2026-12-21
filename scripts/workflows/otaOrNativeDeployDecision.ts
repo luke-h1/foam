@@ -148,6 +148,19 @@ export function readAppVersion(
   return version;
 }
 
+export function writeAppVersion(
+  appConfig: string,
+  platform: Platform,
+  version: string,
+): string {
+  readAppVersion(appConfig, platform);
+
+  return appConfig.replace(
+    versionLine(platform),
+    `const ${versionConstant(platform)} = '${version}';`,
+  );
+}
+
 export function parsePublishedUpdateJson(updateJson: string) {
   let updates: PublishedUpdate[] = [];
 

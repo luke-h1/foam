@@ -1,15 +1,17 @@
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import readChangesets from '@changesets/read';
-
-type Changeset = Awaited<ReturnType<typeof readChangesets>>[number];
-type Bump = Changeset['releases'][number]['type'];
+import {
+  BUMP_ORDER,
+  bullet,
+  collectNotes,
+  type Bump,
+  type Notes,
+} from './workflows/changesetNotes';
 
 const CHANGESET_DIR = '.changeset';
 const DEFAULT_CHANGELOG = 'CHANGELOG.md';
 const NO_CHANGES = 'This release has no user-facing changes.';
-
-const BUMP_ORDER: Bump[] = ['major', 'minor', 'patch'];
 
 const BUMP_HEADINGS: Record<Bump, string> = {
   major: 'Breaking changes',
@@ -17,8 +19,6 @@ const BUMP_HEADINGS: Record<Bump, string> = {
   patch: 'Fixed',
   none: '',
 };
-
-type Notes = Map<Bump, string[]>;
 
 function flag(args: string[], name: string): string | undefined {
   const index = args.indexOf(name);
@@ -46,32 +46,6 @@ function requiredFlag(args: string[], name: string): string {
     throw new Error(`${name} is required`);
   }
   return value;
-}
-
-function collectNotes(changesets: Changeset[]): Notes {
-  const notes: Notes = new Map();
-  for (const changeset of changesets) {
-    const summary = changeset.summary.trim();
-    if (!summary) {
-      continue;
-    }
-    for (const release of changeset.releases) {
-      if (release.type === 'none') {
-        continue;
-      }
-      const list = notes.get(release.type) ?? [];
-      list.push(summary);
-      notes.set(release.type, list);
-    }
-  }
-  return notes;
-}
-
-function bullet(summary: string): string {
-  const [first, ...rest] = summary.split('\n');
-  return [`- ${first}`, ...rest.map(line => (line ? `  ${line}` : ''))].join(
-    '\n',
-  );
 }
 
 function renderNotes(notes: Notes, level: number): string {

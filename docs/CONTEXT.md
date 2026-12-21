@@ -33,7 +33,7 @@ request, `detect-fp-changes.yml` compares it against the PR base and comments
 whether the PR is OTA compatible.
 
 **Release version** — the `IOS_VERSION` or `ANDROID_VERSION` a deploy ships
-under. Bump it by hand in `app.config.ts` before a native build.
+under. Bump it with `bun run version:app` before a native build.
 `deploy-ota-or-native` reads the one for its platform for the release tag,
 Sentry release, and (iOS only) the changelog. An Android tag carries an
 `android-` prefix. `fingerprint.config.js` skips both versions, so a bump never
