@@ -535,10 +535,10 @@ flowchart TD
   U --> R
 ```
 
-Bump `IOS_VERSION` in [`app.config.ts`](app.config.ts) by hand before a native
-build. The deploy workflow reads that value for the release tag, Sentry
-release, and changelog. OTA updates keep the same version as the build they
-target.
+Bump `IOS_VERSION` in [`app.config.ts`](app.config.ts) with
+`bun run version:app ios` before a native build. The deploy workflow reads
+that value for the release tag, Sentry release, and changelog. OTA updates
+keep the same version as the build they target.
 
 Android has its own `ANDROID_VERSION`. An Android-only run
 (`platform: android`) reads that constant instead, and its tags carry an
@@ -737,7 +737,7 @@ You can inspect build history on the [EAS Builds dashboard](https://expo.dev/acc
 
 ## Versioning strategy
 
-- **Marketing / release tag version** — bump `IOS_VERSION` or `ANDROID_VERSION` in [`app.config.ts`](app.config.ts) by hand before a native release. `deploy-ota-or-native` reads the one for the platform it deploys, for tags and (iOS only) the changelog.
+- **Marketing / release tag version** - bump `IOS_VERSION` or `ANDROID_VERSION` in [`app.config.ts`](app.config.ts) with `bun run version:app <ios|android|both>` before a native release. The pending changesets set the bump level. `deploy-ota-or-native` reads the one for the platform it deploys, for tags and (iOS only) the changelog.
 - **Store build numbers** — [`eas.json`](eas.json) sets `"appVersionSource": "remote"` so compatible native version fields are managed on Expo’s side for production builds (see [EAS app version](https://docs.expo.dev/build-reference/app-versions/)).
 
 ## Store assets (fastlane submodule)

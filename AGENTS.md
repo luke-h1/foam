@@ -69,15 +69,23 @@ uses the app. The `Changesets` check fails a pull request that adds no
 `.changeset/*.md` file (it looks for an added file, so a CI-only change is not
 exempt, except a Dependabot pull request) or that changes the package with no note; `bunx changeset --empty`
 is the answer for a change with nothing to tell a user. `major`, `minor` and `patch` select the heading (Breaking changes, New,
-Fixed). They never change a version: `IOS_VERSION` and `ANDROID_VERSION` in
-`app.config.ts` are the EAS runtime versions, so a bump there cuts installed
-builds off from OTA updates, and only a person bumps them.
+Fixed). Adding a changeset never changes a version. `IOS_VERSION` and
+`ANDROID_VERSION` in `app.config.ts` are the EAS runtime versions, so a bump
+there cuts installed builds off from OTA updates.
+
+Bump them only for a native release, with `bun run version:app <ios|android|both>`.
+The script takes the highest bump in the pending changesets and applies it to
+the last release tag (`1.0.16`, `android-1.0.0`). It prints the What's New
+text for the `whats-new` skill. An iOS bump also writes `CHANGELOG.md` under the
+new version and deletes the changeset files. Run `--dry-run` first. `--bump`
+sets the level by hand.
 
 `scripts/release-notes.ts` renders the files. `pending` prints what is waiting
 and is what an internal, TestFlight, Android or OTA release gets as its GitHub
-release notes. A production iOS build runs `release --version <IOS_VERSION>`: it writes
-the notes into `CHANGELOG.md` under that version, deletes the files and commits
-to `main` before the tag. git-cliff is gone.
+release notes. A production iOS build runs `release --version <IOS_VERSION>`. When
+`version:app` already wrote that section, it keeps it. Otherwise it writes the
+notes into `CHANGELOG.md` under that version, deletes the files and commits to
+`main` before the tag.
 
 ## Folder structure and file names
 

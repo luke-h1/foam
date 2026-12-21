@@ -1,24 +1,23 @@
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import readChangesets from '@changesets/read';
-
-type Changeset = Awaited<ReturnType<typeof readChangesets>>[number];
-type Bump = Changeset['releases'][number]['type'];
+import {
+  BUMP_LEVELS_HIGHEST_FIRST,
+  type BumpLevel,
+  formatBullet,
+  groupNotesByBumpLevel,
+  type NotesByBumpLevel,
+} from './workflows/changesetNotes';
 
 const CHANGESET_DIR = '.changeset';
 const DEFAULT_CHANGELOG = 'CHANGELOG.md';
 const NO_CHANGES = 'This release has no user-facing changes.';
 
-const BUMP_ORDER: Bump[] = ['major', 'minor', 'patch'];
-
-const BUMP_HEADINGS: Record<Bump, string> = {
+const BUMP_HEADINGS: Record<BumpLevel, string> = {
   major: 'Breaking changes',
   minor: 'New',
   patch: 'Fixed',
-  none: '',
 };
-
-type Notes = Map<Bump, string[]>;
 
 function flag(args: string[], name: string): string | undefined {
   const index = args.indexOf(name);
@@ -48,40 +47,14 @@ function requiredFlag(args: string[], name: string): string {
   return value;
 }
 
-function collectNotes(changesets: Changeset[]): Notes {
-  const notes: Notes = new Map();
-  for (const changeset of changesets) {
-    const summary = changeset.summary.trim();
-    if (!summary) {
-      continue;
-    }
-    for (const release of changeset.releases) {
-      if (release.type === 'none') {
-        continue;
-      }
-      const list = notes.get(release.type) ?? [];
-      list.push(summary);
-      notes.set(release.type, list);
-    }
-  }
-  return notes;
-}
-
-function bullet(summary: string): string {
-  const [first, ...rest] = summary.split('\n');
-  return [`- ${first}`, ...rest.map(line => (line ? `  ${line}` : ''))].join(
-    '\n',
-  );
-}
-
-function renderNotes(notes: Notes, level: number): string {
+function renderNotes(notes: NotesByBumpLevel, level: number): string {
   const heading = '#'.repeat(level);
-  return BUMP_ORDER.filter(bump => notes.has(bump))
+  return BUMP_LEVELS_HIGHEST_FIRST.filter(bump => notes.has(bump))
     .map(bump =>
       [
         `${heading} ${BUMP_HEADINGS[bump]}`,
         '',
-        ...(notes.get(bump) ?? []).map(bullet),
+        ...(notes.get(bump) ?? []).map(formatBullet),
       ].join('\n'),
     )
     .join('\n\n');
@@ -135,7 +108,7 @@ function appendToSection(
 }
 
 async function pending(args: string[]): Promise<void> {
-  const notes = collectNotes(await readChangesets(process.cwd()));
+  const notes = groupNotesByBumpLevel(await readChangesets(process.cwd()));
   const rendered = renderNotes(notes, levelFlag(args));
   console.log(
     rendered || 'No release notes are waiting since the last release.',
@@ -147,7 +120,7 @@ async function release(args: string[]): Promise<void> {
   const date = flag(args, '--date') ?? today();
   const changelogPath = flag(args, '--changelog') ?? DEFAULT_CHANGELOG;
   const changesets = await readChangesets(process.cwd());
-  const body = renderNotes(collectNotes(changesets), 3);
+  const body = renderNotes(groupNotesByBumpLevel(changesets), 3);
 
   const changelog = readFileSync(changelogPath, 'utf8');
   const existing = findSection(changelog, version);

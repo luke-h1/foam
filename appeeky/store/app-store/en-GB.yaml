@@ -26,11 +26,12 @@ description: |-
 
   Foam is a free, open-source companion app for Twitch. It is not affiliated with Twitch Interactive, Inc.
 whatsNew: |-
-  Chat stays smooth on the busiest channels now, through emote floods, raids and fast scrolling.
+  Past broadcasts now play with Foam's own controls instead of Twitch's, which were too big on phones and covered the back button.
 
-  - Busy chat uses less battery, so long watch sessions last longer
-  - Painted names and animated 7TV paints no longer slow chat down
-  - iPhone Duo: lists, the categories grid and the chat composer now fit the open display
-  - iPhone Duo: the screen no longer sticks in portrait after a search
+  - Scrub with a seek bar, tap to skip 10 seconds, or double-tap either side of the video
+  - Change playback speed from the player menu
+  - Animated emotes in busy chats now use less CPU
+  - Switching between 7TV, Twitch and FFZ emotes works with the keyboard open
+  - Fixed a startup issue where streams and chat could fail to load
 marketingUrl: https://foam-app.com
 supportUrl: https://github.com/luke-h1/foam/issues

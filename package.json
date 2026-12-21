@@ -99,6 +99,7 @@
     "use-build-number": "./scripts/useBuildNumberEnv.sh",
     "use-build-number-with-bump": "./scripts/useBuildNumberEnvWithBump.sh",
     "variants:check": "bun run scripts/check-platform-variants.ts",
+    "version:app": "bun scripts/bump-app-version.ts",
     "web": "expo start --web",
     "lsp:android": "./scripts/kotlin-lsp.sh",
     "lsp:ios": "./scripts/swift-lsp.sh",

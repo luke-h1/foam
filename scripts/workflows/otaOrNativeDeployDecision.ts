@@ -119,10 +119,14 @@ function getNativeReleaseTag(
 ): string {
   const tag = appendVariant(version, variant);
 
-  return platform === 'android' ? `android-${tag}` : tag;
+  return `${releaseTagPrefix(platform)}${tag}`;
 }
 
-function versionConstant(platform: Platform): string {
+export function releaseTagPrefix(platform: Platform): string {
+  return platform === 'android' ? 'android-' : '';
+}
+
+export function versionConstant(platform: Platform): string {
   return platform === 'android' ? 'ANDROID_VERSION' : 'IOS_VERSION';
 }
 
@@ -146,6 +150,19 @@ export function readAppVersion(
   }
 
   return version;
+}
+
+export function replaceAppVersion(
+  appConfig: string,
+  platform: Exclude<Platform, 'all'>,
+  version: string,
+): string {
+  readAppVersion(appConfig, platform);
+
+  return appConfig.replace(
+    versionLine(platform),
+    `const ${versionConstant(platform)} = '${version}';`,
+  );
 }
 
 export function parsePublishedUpdateJson(updateJson: string) {
