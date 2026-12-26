@@ -14,6 +14,7 @@ import { Text } from '@app/components/ui/text/Text';
 import { useScrollToTop } from '@app/hooks/use-scroll-to-top';
 import { updatePreferences, usePreference } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
+import BackgroundAudio from '@modules/background-audio/src/BackgroundAudioModule';
 
 import { ANALYTICS_FOOTER } from './constants';
 
@@ -22,7 +23,11 @@ const NOTIFICATION_PERMISSION_API_LEVEL = 33;
 function handleBackgroundAudioChange(value: boolean) {
   updatePreferences({ backgroundAudio: value });
 
-  if (value && Number(Platform.Version) >= NOTIFICATION_PERMISSION_API_LEVEL) {
+  const needsNotificationPermission =
+    Platform.OS === 'android' &&
+    Number(Platform.Version) >= NOTIFICATION_PERMISSION_API_LEVEL;
+
+  if (value && needsNotificationPermission) {
     void PermissionsAndroid.request(
       PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
     );
@@ -60,7 +65,7 @@ export function SettingsOtherScreen() {
             }
           />
         </SettingsSection>
-        {process.env.EXPO_OS === 'android' ? (
+        {BackgroundAudio.isAvailable ? (
           <SettingsSection>
             <SettingsToggleRow
               title='Background audio'

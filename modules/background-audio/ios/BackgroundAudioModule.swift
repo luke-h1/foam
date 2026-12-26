@@ -1,0 +1,181 @@
+import AVFoundation
+import ExpoModulesCore
+import MediaPlayer
+import UIKit
+import WebKit
+
+struct BackgroundAudioOptions: Record {
+  @Field var title: String = "Stream"
+  @Field var subtitle: String?
+  @Field var artworkUrl: String?
+}
+
+public class BackgroundAudioModule: Module {
+  private var commandTargets: [(MPRemoteCommand, Any)] = []
+  private var artworkTask: URLSessionDataTask?
+  private var artworkUrl: String?
+
+  public func definition() -> ModuleDefinition {
+    Name("BackgroundAudio")
+
+    Events("onRemoteCommand")
+
+    Function("start") { (options: BackgroundAudioOptions) in
+      DispatchQueue.main.async {
+        self.start(options)
+      }
+    }
+
+    AsyncFunction("setPlaying") { (playing: Bool) in
+      self.setPlaying(playing)
+    }.runOnQueue(.main)
+
+    Function("stop") {
+      DispatchQueue.main.async {
+        self.stop()
+      }
+    }
+
+    // A backgrounded app draws no frames, so a Fabric command such as
+    // `injectJavaScript` can wait until the app is back. This runs the script
+    // on the WKWebView itself.
+    AsyncFunction("evaluateJavascript") { (containerTag: Int, script: String) -> Bool in
+      guard let webView = self.appContext?.findView(withTag: containerTag, ofType: UIView.self)?.findWebView() else {
+        return false
+      }
+
+      webView.evaluateJavaScript(script, completionHandler: nil)
+      return true
+    }.runOnQueue(.main)
+
+    Function("setKeepMediaPlayingWhenHidden") { (enabled: Bool) in
+      guard enabled else {
+        return
+      }
+
+      try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+    }
+
+    OnDestroy {
+      DispatchQueue.main.async {
+        self.stop()
+      }
+    }
+  }
+
+  private func start(_ options: BackgroundAudioOptions) {
+    let session = AVAudioSession.sharedInstance()
+    try? session.setCategory(.playback, mode: .moviePlayback)
+    try? session.setActive(true)
+
+    registerRemoteCommands()
+
+    var info: [String: Any] = [
+      MPMediaItemPropertyTitle: options.title,
+      MPNowPlayingInfoPropertyIsLiveStream: true,
+      MPNowPlayingInfoPropertyPlaybackRate: 1.0,
+      MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.video.rawValue
+    ]
+
+    if let subtitle = options.subtitle {
+      info[MPMediaItemPropertyArtist] = subtitle
+    }
+
+    MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+    loadArtwork(options.artworkUrl)
+  }
+
+  private func setPlaying(_ playing: Bool) {
+    let center = MPNowPlayingInfoCenter.default()
+    guard var info = center.nowPlayingInfo else {
+      return
+    }
+
+    info[MPNowPlayingInfoPropertyPlaybackRate] = playing ? 1.0 : 0.0
+    center.nowPlayingInfo = info
+  }
+
+  private func stop() {
+    artworkTask?.cancel()
+    artworkTask = nil
+    artworkUrl = nil
+
+    for (command, target) in commandTargets {
+      command.removeTarget(target)
+    }
+    commandTargets.removeAll()
+
+    MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+  }
+
+  private func registerRemoteCommands() {
+    guard commandTargets.isEmpty else {
+      return
+    }
+
+    let center = MPRemoteCommandCenter.shared()
+    add(center.playCommand, sending: "play")
+    add(center.pauseCommand, sending: "pause")
+
+    let toggle = center.togglePlayPauseCommand.addTarget { [weak self] _ in
+      let isPlaying = (MPNowPlayingInfoCenter.default()
+        .nowPlayingInfo?[MPNowPlayingInfoPropertyPlaybackRate] as? Double ?? 0) > 0
+      self?.sendEvent("onRemoteCommand", ["command": isPlaying ? "pause" : "play"])
+      return .success
+    }
+    commandTargets.append((center.togglePlayPauseCommand, toggle))
+  }
+
+  private func add(_ command: MPRemoteCommand, sending name: String) {
+    command.isEnabled = true
+    let target = command.addTarget { [weak self] _ in
+      self?.sendEvent("onRemoteCommand", ["command": name])
+      return .success
+    }
+    commandTargets.append((command, target))
+  }
+
+  private func loadArtwork(_ urlString: String?) {
+    artworkTask?.cancel()
+    artworkUrl = urlString
+
+    guard let urlString, let url = URL(string: urlString) else {
+      return
+    }
+
+    let task = URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
+      guard let data, let image = UIImage(data: data) else {
+        return
+      }
+
+      let artwork = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+      DispatchQueue.main.async {
+        let center = MPNowPlayingInfoCenter.default()
+        guard self?.artworkUrl == urlString, var info = center.nowPlayingInfo else {
+          return
+        }
+
+        info[MPMediaItemPropertyArtwork] = artwork
+        center.nowPlayingInfo = info
+      }
+    }
+    artworkTask = task
+    task.resume()
+  }
+}
+
+private extension UIView {
+  func findWebView() -> WKWebView? {
+    if let webView = self as? WKWebView {
+      return webView
+    }
+
+    for subview in subviews {
+      if let webView = subview.findWebView() {
+        return webView
+      }
+    }
+
+    return nil
+  }
+}
