@@ -7,10 +7,15 @@ import render from '@app/test/render';
 import { TopStreamsScreen } from '../TopStreamsScreen';
 
 const getTopStreamsSpy = jest.spyOn(twitchService, 'getTopStreams');
+const getUsersByIdSpy = jest.spyOn(twitchService, 'getUsersById');
 
 const mockStream = createTwitchStream();
 
 describe('TopStreamsScreen', () => {
+  beforeEach(() => {
+    getUsersByIdSpy.mockResolvedValue([]);
+  });
+
   test('shows loading skeletons while fetching', () => {
     getTopStreamsSpy.mockReturnValue(new Promise(() => {}));
 
