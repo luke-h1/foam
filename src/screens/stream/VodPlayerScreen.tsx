@@ -58,6 +58,7 @@ export function VodPlayerScreen({ id }: VodPlayerScreenProps) {
   const { onPlaybackEnded } = useStreamPlayerScreenLifecycle({
     backgroundAudioOptions: {
       artworkUrl: getBackgroundAudioArtworkUrl(video?.thumbnail_url),
+      isLive: false,
       subtitle: video?.title,
       title: video?.user_name ?? 'Foam',
     },

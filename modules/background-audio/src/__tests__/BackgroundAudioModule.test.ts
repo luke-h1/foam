@@ -35,12 +35,16 @@ describe('BackgroundAudioModule', () => {
 
     const backgroundAudio = loadWithNativeModule(nativeModule);
 
-    backgroundAudio.start({ subtitle: 'chatting', title: 'sodapoppin' });
+    backgroundAudio.start({
+      isLive: true,
+      subtitle: 'chatting',
+      title: 'sodapoppin',
+    });
 
     expect(backgroundAudio.hasMediaSession).toBe(true);
 
     expect(jest.mocked(nativeModule.start).mock.calls).toEqual([
-      [{ subtitle: 'chatting', title: 'sodapoppin' }],
+      [{ isLive: true, subtitle: 'chatting', title: 'sodapoppin' }],
     ]);
   });
 
@@ -53,7 +57,11 @@ describe('BackgroundAudioModule', () => {
 
     const backgroundAudio = loadWithNativeModule(legacyModule);
 
-    backgroundAudio.start({ subtitle: 'chatting', title: 'sodapoppin' });
+    backgroundAudio.start({
+      isLive: true,
+      subtitle: 'chatting',
+      title: 'sodapoppin',
+    });
 
     expect(backgroundAudio.hasMediaSession).toBe(false);
 
@@ -64,5 +72,19 @@ describe('BackgroundAudioModule', () => {
 
   test('reports no media session without the native module', () => {
     expect(loadWithNativeModule(null).hasMediaSession).toBe(false);
+  });
+
+  test('is unavailable without the native module, so the setting stays hidden', () => {
+    expect(loadWithNativeModule(null).isAvailable).toBe(false);
+  });
+
+  test('is available on a build from before the media session', () => {
+    const legacyModule: LegacyBackgroundAudioNativeModule = {
+      setKeepMediaPlayingWhenHidden: jest.fn(),
+      start: jest.fn(),
+      stop: jest.fn(),
+    };
+
+    expect(loadWithNativeModule(legacyModule).isAvailable).toBe(true);
   });
 });

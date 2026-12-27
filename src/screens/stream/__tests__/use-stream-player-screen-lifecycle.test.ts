@@ -33,6 +33,7 @@ jest.mock('@modules/background-audio/src/BackgroundAudioModule', () => ({
         return { remove: mockRemoveRemoteCommandListener };
       },
     ),
+    isAvailable: true,
     setKeepMediaPlayingWhenHidden: jest.fn(),
     setPlaying: jest.fn(),
     start: jest.fn(),
@@ -42,6 +43,7 @@ jest.mock('@modules/background-audio/src/BackgroundAudioModule', () => ({
 
 const sodapoppinAudio: BackgroundAudioOptions = {
   artworkUrl: 'https://example.com/sodapoppin.png',
+  isLive: true,
   subtitle: 'chatting',
   title: 'sodapoppin',
 };
@@ -90,7 +92,7 @@ describe('useStreamPlayerScreenLifecycle', () => {
 
     const { unmount } = renderHook(() =>
       useStreamPlayerScreenLifecycle({
-        backgroundAudioOptions: { title: 'Foam' },
+        backgroundAudioOptions: { isLive: false, title: 'Foam' },
         keepAwakeTag: 'vod-player',
         onBlur,
         streamPlayerRef: { current: player },

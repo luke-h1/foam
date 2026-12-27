@@ -1,6 +1,9 @@
 {
-  "platforms": ["android"],
+  "platforms": ["android", "ios"],
   "android": {
     "modules": ["expo.modules.backgroundaudio.BackgroundAudioModule"]
+  },
+  "apple": {
+    "modules": ["BackgroundAudioModule"]
   }
 }

@@ -2,6 +2,7 @@ import type { EventSubscription } from 'expo-modules-core';
 
 export interface BackgroundAudioOptions {
   artworkUrl?: string;
+  isLive: boolean;
   subtitle?: string;
   title: string;
 }
@@ -38,6 +39,12 @@ export interface LegacyBackgroundAudioNativeModule {
 }
 
 export interface BackgroundAudioModule extends BackgroundAudioNativeModule {
+  /**
+   * False when the native build has no background audio module, such as an
+   * iOS build from before the iOS module.
+   */
+  isAvailable: boolean;
+
   /**
    * False when the native build has no media session, so the notification
    * has no controls and `evaluateJavascript` does nothing.

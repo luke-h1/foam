@@ -209,6 +209,7 @@ const iosConfig: NonNullable<ExpoConfig['ios']> = {
   },
   infoPlist: {
     NSSupportsLiveActivities: true,
+    UIBackgroundModes: ['audio'],
     NSPhotoLibraryUsageDescription:
       'Foam uses your photo library to save downloaded clips, emotes, and badges so you can use them outside the app.',
     NSPhotoLibraryAddUsageDescription:
