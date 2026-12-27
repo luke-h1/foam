@@ -52,6 +52,8 @@ export interface PlayerScriptWindow {
   __foamSetMuted?: (muted: boolean) => void;
   __foamSyncToLive?: () => void;
   __foamEnsurePlaying?: () => void;
+  __foamKeepPlaying?: boolean;
+  __foamReleasePause?: () => void;
 }
 
 interface RunPlayerScriptOptions {
