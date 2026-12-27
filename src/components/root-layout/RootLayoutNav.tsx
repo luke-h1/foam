@@ -25,12 +25,7 @@ const navigationTheme = {
   },
 };
 
-const rootStackScreens = [
-  'chat',
-  'auth',
-  'preferences',
-  'dev-tools',
-] as const;
+const rootStackScreens = ['chat', 'auth', 'preferences', 'dev-tools'] as const;
 
 export function RootLayoutNav() {
   useStartupMark('root_layout_render');

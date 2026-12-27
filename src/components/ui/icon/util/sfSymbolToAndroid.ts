@@ -112,6 +112,7 @@ const MAP: AndroidSymbolBySfSymbol = {
   pip: 'picture_in_picture',
   'play.fill': 'play_arrow',
   'play.rectangle': 'smart_display',
+  'play.tv': 'live_tv',
   'play.tv.fill': 'live_tv',
   plus: 'add',
   'questionmark.circle': 'help',
