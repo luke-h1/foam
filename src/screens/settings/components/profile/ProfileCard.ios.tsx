@@ -11,6 +11,7 @@ import {
 } from '@expo/ui/swift-ui';
 import { router } from 'expo-router';
 
+import { FormNavigationRow } from '@app/components/form-navigation-row/FormNavigationRow';
 import { Image } from '@app/components/image/Image';
 import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
@@ -18,7 +19,6 @@ import { useAuthContext } from '@app/context/AuthContext';
 import { SWIFTUI_ROW_CONTENT_INSET } from '@app/styles/native-form';
 import { theme } from '@app/styles/themes';
 
-import { FormNavigationRow } from '../FormNavigationRow';
 import {
   confirmDeleteAccount,
   confirmLogout,

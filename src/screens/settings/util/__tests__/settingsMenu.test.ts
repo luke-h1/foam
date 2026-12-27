@@ -54,13 +54,12 @@ describe('getSettingsMenuSections', () => {
   test('lists Audio when the build supports background audio', () => {
     expect(appRowLabels(true)).toEqual([
       'Audio',
-      'Haptics',
+      'Haptics and privacy',
       'Storage',
-      'Privacy',
     ]);
   });
 
   test('leaves out Audio when the build has no background audio module', () => {
-    expect(appRowLabels(false)).toEqual(['Haptics', 'Storage', 'Privacy']);
+    expect(appRowLabels(false)).toEqual(['Haptics and privacy', 'Storage']);
   });
 });
