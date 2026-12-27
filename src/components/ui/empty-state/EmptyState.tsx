@@ -22,7 +22,7 @@ import { theme } from '@app/styles/themes';
 const supportsContentUnavailableView =
   Platform.OS === 'ios' && Number.parseInt(String(Platform.Version), 10) >= 17;
 
-interface EmptyStateProps {
+export interface EmptyStateProps {
   heading: string;
   content?: string;
   iconName?: SFSymbol;

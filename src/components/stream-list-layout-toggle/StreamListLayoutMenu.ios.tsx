@@ -2,18 +2,23 @@ import { Stack } from 'expo-router';
 
 import { selection } from '@app/lib/haptics';
 import {
-  type Preferences,
+  type StreamListLayout,
   updatePreferences,
   usePreference,
 } from '@app/store/preference-store';
 
-function chooseLayout(layout: Preferences['streamListLayout']) {
-  selection();
-  updatePreferences({ streamListLayout: layout });
-}
+import type { StreamListLayoutMenuProps } from './StreamListLayoutMenu.types';
 
-export function StreamListLayoutMenu({ hidden = false }: { hidden?: boolean }) {
-  const streamListLayout = usePreference('streamListLayout');
+export function StreamListLayoutMenu({
+  preference,
+  hidden = false,
+}: StreamListLayoutMenuProps) {
+  const layout = usePreference(preference);
+
+  const chooseLayout = (next: StreamListLayout) => {
+    selection();
+    updatePreferences({ [preference]: next });
+  };
 
   return (
     <Stack.Toolbar placement='right'>
@@ -25,7 +30,7 @@ export function StreamListLayoutMenu({ hidden = false }: { hidden?: boolean }) {
       >
         <Stack.Toolbar.MenuAction
           icon='list.bullet'
-          isOn={streamListLayout === 'compact'}
+          isOn={layout === 'compact'}
           onPress={() => chooseLayout('compact')}
         >
           {/* oxlint-disable-next-line react-doctor/rn-no-raw-text -- MenuAction reads its title from string children and renders a native UIAction, not a View. */}
@@ -33,7 +38,7 @@ export function StreamListLayoutMenu({ hidden = false }: { hidden?: boolean }) {
         </Stack.Toolbar.MenuAction>
         <Stack.Toolbar.MenuAction
           icon='rectangle.grid.1x2'
-          isOn={streamListLayout === 'media'}
+          isOn={layout === 'media'}
           onPress={() => chooseLayout('media')}
         >
           {/* oxlint-disable-next-line react-doctor/rn-no-raw-text -- MenuAction reads its title from string children and renders a native UIAction, not a View. */}

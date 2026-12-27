@@ -28,6 +28,7 @@ function buildPreferencesSchema() {
     updatedAt: z.number(),
     hapticFeedback: z.boolean(),
     streamListLayout: z.enum(['compact', 'media']),
+    browseListLayout: z.enum(['compact', 'media']),
     chatDensity: z.enum(['comfortable', 'compact']),
     showAlternatingChatRows: z.boolean(),
     animate: z.boolean(),
@@ -83,6 +84,7 @@ function buildPreferencesSchema() {
 export type Preferences = z.infer<ReturnType<typeof buildPreferencesSchema>>;
 
 export type StreamListLayout = Preferences['streamListLayout'];
+export type StreamListLayoutKey = 'browseListLayout' | 'streamListLayout';
 
 export type SavedPhrase = Preferences['savedPhrases'][number];
 export type ChatDensity = Preferences['chatDensity'];
@@ -112,6 +114,7 @@ export const initialPreferences: Preferences = {
   updatedAt: 0,
   hapticFeedback: true,
   streamListLayout: 'compact',
+  browseListLayout: 'media',
   chatDensity: 'comfortable',
   showAlternatingChatRows: false,
   animate: false,

@@ -1,21 +1,39 @@
+import { useCallback } from 'react';
+
 import { Stack } from 'expo-router';
 
 import { StreamListLayoutToggle } from '@app/components/stream-list-layout-toggle/StreamListLayoutToggle';
-import { updatePreferences, usePreference } from '@app/store/preference-store';
+import {
+  type StreamListLayoutKey,
+  updatePreferences,
+  usePreference,
+} from '@app/store/preference-store';
 
-function HeaderLayoutToggle() {
-  const streamListLayout = usePreference('streamListLayout');
+import type { StreamListLayoutMenuProps } from './StreamListLayoutMenu.types';
+
+function HeaderLayoutToggle({
+  preference,
+}: {
+  preference: StreamListLayoutKey;
+}) {
+  const layout = usePreference(preference);
 
   return (
     <StreamListLayoutToggle
-      value={streamListLayout}
-      onChange={layout => updatePreferences({ streamListLayout: layout })}
+      value={layout}
+      onChange={next => updatePreferences({ [preference]: next })}
     />
   );
 }
 
-const headerRight = () => <HeaderLayoutToggle />;
+export function StreamListLayoutMenu({
+  preference,
+  hidden = false,
+}: StreamListLayoutMenuProps) {
+  const headerRight = useCallback(
+    () => <HeaderLayoutToggle preference={preference} />,
+    [preference],
+  );
 
-export function StreamListLayoutMenu({ hidden = false }: { hidden?: boolean }) {
   return <Stack.Screen options={hidden ? {} : { headerRight }} />;
 }

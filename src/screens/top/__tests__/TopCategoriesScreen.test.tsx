@@ -14,7 +14,7 @@ describe('TopCategoriesScreen', () => {
   test('shows skeleton while loading', () => {
     getTopCategoriesSpy.mockReturnValue(new Promise(() => {}));
 
-    render(<TopCategoriesScreen />);
+    render(<TopCategoriesScreen header={<></>} />);
 
     expect(screen.getAllByTestId('category-skeleton')[0]).toBeOnTheScreen();
   });
@@ -22,7 +22,7 @@ describe('TopCategoriesScreen', () => {
   test('shows error empty state when fetch fails', async () => {
     getTopCategoriesSpy.mockRejectedValue(new Error('network error'));
 
-    render(<TopCategoriesScreen />);
+    render(<TopCategoriesScreen header={<></>} />);
 
     expect(
       await screen.findByText("Couldn't load categories"),
@@ -32,7 +32,7 @@ describe('TopCategoriesScreen', () => {
   test('shows empty state when no categories returned', async () => {
     getTopCategoriesSpy.mockResolvedValue({ data: [] });
 
-    render(<TopCategoriesScreen />);
+    render(<TopCategoriesScreen header={<></>} />);
 
     expect(
       await screen.findByText('No categories right now'),
@@ -47,7 +47,7 @@ describe('TopCategoriesScreen', () => {
       ],
     });
 
-    render(<TopCategoriesScreen />);
+    render(<TopCategoriesScreen header={<></>} />);
 
     expect(await screen.findByText('Just Chatting')).toBeOnTheScreen();
 

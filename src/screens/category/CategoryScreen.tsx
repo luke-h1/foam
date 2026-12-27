@@ -19,6 +19,7 @@ import { SectionHeader } from '@app/components/section-header/SectionHeader';
 import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
 import { Skeleton } from '@app/components/ui/skeleton/Skeleton';
 import { Text } from '@app/components/ui/text/Text';
+import { useStreamProfilePictures } from '@app/hooks/queries/use-stream-profile-pictures';
 import { useFlattenedInfiniteQuery } from '@app/hooks/use-flattened-infinite-query';
 import { useInfiniteQueryLoadMore } from '@app/hooks/use-infinite-query-load-more';
 import { useScrollToTop } from '@app/hooks/use-scroll-to-top';
@@ -112,7 +113,7 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
     }),
     [insets.left, insets.right],
   );
-  const streamListLayout = usePreference('streamListLayout');
+  const streamListLayout = usePreference('browseListLayout');
 
   useScrollToTop(flashListRef);
 
@@ -139,7 +140,12 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
     isFetchingNextPage,
   });
 
-  const allStreams = useFlattenedInfiniteQuery(streams?.pages);
+  const flattenedStreams = useFlattenedInfiniteQuery(streams?.pages);
+
+  const allStreams = useStreamProfilePictures(
+    flattenedStreams,
+    streamListLayout === 'media',
+  );
 
   const totalViewers = useMemo(
     () => allStreams.reduce((acc, stream) => acc + stream.viewer_count, 0),

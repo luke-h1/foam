@@ -13,11 +13,13 @@ const FOOTNOTE_LINE_HEIGHT = sizeStyles.footnote.lineHeight;
 const LINE_GAP = 2;
 
 function getSkeletonRowHeight(layout: StreamListLayout, width: number) {
+  const titleLines = layout === 'media' ? 1 : 2;
+
   const textHeight =
     CALLOUT_LINE_HEIGHT +
-    SUBHEAD_LINE_HEIGHT * 2 +
+    SUBHEAD_LINE_HEIGHT * titleLines +
     FOOTNOTE_LINE_HEIGHT +
-    LINE_GAP * 3;
+    LINE_GAP * (titleLines + 1);
 
   if (layout === 'media') {
     const imageHeight = ((width - theme.space16 * 2) * 9) / 16;
@@ -54,7 +56,7 @@ function LiveStreamCardSkeleton({ layout }: { layout: StreamListLayout }) {
         <Skeleton style={styles.mediaImage} />
         <View style={styles.mediaDetailsRow}>
           <Skeleton style={styles.avatar} />
-          <TextLines />
+          <TextLines titleLines={1} />
         </View>
       </View>
     );
@@ -63,12 +65,12 @@ function LiveStreamCardSkeleton({ layout }: { layout: StreamListLayout }) {
   return (
     <View style={styles.row} testID='stream-skeleton'>
       <Skeleton style={styles.thumbnail} />
-      <TextLines />
+      <TextLines titleLines={2} />
     </View>
   );
 }
 
-function TextLines() {
+function TextLines({ titleLines }: { titleLines: 1 | 2 }) {
   return (
     <View style={styles.details}>
       <View style={styles.calloutLine}>
@@ -77,9 +79,11 @@ function TextLines() {
       <View style={styles.subheadLine}>
         <Skeleton style={styles.titleLong} />
       </View>
-      <View style={styles.subheadLine}>
-        <Skeleton style={styles.titleShort} />
-      </View>
+      {titleLines === 2 ? (
+        <View style={styles.subheadLine}>
+          <Skeleton style={styles.titleShort} />
+        </View>
+      ) : null}
       <View style={styles.footnoteLine}>
         <Skeleton style={styles.meta} />
       </View>

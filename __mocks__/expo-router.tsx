@@ -1,5 +1,11 @@
 import React from 'react';
-import { Text, TextInput, type TextInputInstance, View } from 'react-native';
+import {
+  type GestureResponderEvent,
+  Text,
+  TextInput,
+  type TextInputInstance,
+  View,
+} from 'react-native';
 
 import { mockExpoRouterSegments } from '../test/expoRouterSegments';
 
@@ -89,6 +95,51 @@ export const Stack = {
     },
   ),
 };
+
+interface PressProps {
+  onPress?: (event?: GestureResponderEvent) => void;
+}
+
+type MockHref = string | { pathname: string; params?: Record<string, string> };
+
+export const Link = Object.assign(
+  ({ children, href }: { children?: React.ReactNode; href: MockHref }) => {
+    const [trigger, ...rest] = React.Children.toArray(children);
+
+    if (
+      !React.isValidElement<{ children: React.ReactElement<PressProps> }>(
+        trigger,
+      )
+    ) {
+      return null;
+    }
+
+    const target = trigger.props.children;
+
+    return (
+      <>
+        {React.cloneElement(target, {
+          onPress: (event?: GestureResponderEvent) => {
+            target.props.onPress?.(event);
+            router.navigate(href);
+          },
+        })}
+        {rest}
+      </>
+    );
+  },
+  {
+    Trigger: ({ children }: { children?: React.ReactNode }) => children,
+    Menu: ({ children }: { children?: React.ReactNode }) => children,
+    MenuAction: ({
+      children,
+      onPress,
+    }: {
+      children?: React.ReactNode;
+      onPress?: () => void;
+    }) => <Text onPress={onPress}>{children}</Text>,
+  },
+);
 
 export const useFocusEffect = jest.fn((effect: () => void | (() => void)) => {
   React.useEffect(effect, [effect]);

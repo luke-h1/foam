@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { SegmentedControl } from '@app/components/segmented-control/SegmentedControl';
 import { TOP_TAB_ROUTES } from '@app/constants/top-tab-routes';
+import { theme } from '@app/styles/themes';
 
 interface TopSegmentedControlProps {
   index: number;
@@ -25,8 +26,8 @@ export function TopSegmentedControl({
 
 const styles = StyleSheet.create({
   segmentFrame: {
-    height: 36,
-    justifyContent: 'center',
-    width: 232,
+    paddingBottom: theme.space8,
+    paddingHorizontal: theme.space16,
+    paddingTop: theme.space4,
   },
 });
