@@ -1,13 +1,19 @@
+import { useState } from 'react';
+
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import { NativeTabs } from 'expo-router/native-tabs';
 
 import { useAuthContext } from '@app/context/AuthContext';
 import { useDuoLandscapeTabBarNudge } from '@app/hooks/use-duo-landscape-tab-bar-nudge';
 import { theme } from '@app/styles/themes';
+import { wasSignedIn } from '@app/utils/navigation/homeTab';
 
 export default function TabsLayout() {
-  const { authState } = useAuthContext();
-  const isLoggedIn = authState?.isLoggedIn ?? false;
+  const { authState, ready } = useAuthContext();
+
+  // NativeTabs remounts every tab when the visible set changes, so a launch that opened on Following keeps it.
+  const [openedOnFollowing] = useState(() => !ready && wasSignedIn());
+  const showFollowing = authState?.isLoggedIn || openedOnFollowing;
   const nudgeTabBar = useDuoLandscapeTabBarNudge();
 
   // Below iOS 26 the default scroll-edge appearance is transparent, so pin an opaque material.
@@ -37,7 +43,7 @@ export default function TabsLayout() {
     >
       <NativeTabs.Trigger
         name='following'
-        hidden={!isLoggedIn}
+        hidden={!showFollowing}
         disableScrollToTop
       >
         <NativeTabs.Trigger.Label>Following</NativeTabs.Trigger.Label>

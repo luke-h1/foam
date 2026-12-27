@@ -1,11 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import {
-  ScrollView,
-  type StyleProp,
-  StyleSheet,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import type { ListRenderItem } from '@shopify/flash-list';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -15,7 +9,6 @@ import {
   type FlashListRef,
 } from '@app/components/flash-list/FlashList';
 import { LiveStreamCard } from '@app/components/live-stream-card/LiveStreamCard';
-import { LiveStreamCardSkeletons } from '@app/components/live-stream-card/LiveStreamCardSkeleton';
 import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
 import { useStreamProfilePictures } from '@app/hooks/queries/use-stream-profile-pictures';
 import { useDebouncedCallback } from '@app/hooks/use-debounced-callback';
@@ -29,6 +22,8 @@ import { markFirstScreenInteractive } from '@app/lib/startupMarks';
 import { usePreference } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 import type { TwitchStream } from '@app/types/twitch/stream';
+
+import { TopStreamsSkeleton } from './components/TopStreamsSkeleton';
 
 export function TopStreamsScreen() {
   const [refreshing, setRefreshing] = useState<boolean>(false);
@@ -84,16 +79,7 @@ export function TopStreamsScreen() {
   const showSkeleton = isLoading || (isFetching && allStreams.length === 0);
 
   if (showSkeleton) {
-    return (
-      <ScrollView
-        contentInsetAdjustmentBehavior='automatic'
-        scrollEnabled={false}
-        contentContainerStyle={contentContainerStyle}
-        style={styles.container}
-      >
-        <LiveStreamCardSkeletons layout={streamListLayout} />
-      </ScrollView>
-    );
+    return <TopStreamsSkeleton />;
   }
 
   if (isError && allStreams.length === 0) {

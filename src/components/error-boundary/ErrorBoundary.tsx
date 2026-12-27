@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
 
+import { hideLaunchSplash } from '@app/lib/launchSplash';
 import { logger } from '@app/utils/logger';
 import { markSessionError } from '@app/utils/store-review/sessionErrorFlag';
 
@@ -37,6 +38,7 @@ export class ErrorBoundary extends Component<Props, State> {
       errorInfo,
     });
 
+    hideLaunchSplash({ fade: false });
     markSessionError();
 
     logger.main.error(error.message || 'Unhandled error boundary exception', {

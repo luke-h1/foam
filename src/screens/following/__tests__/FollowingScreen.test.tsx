@@ -46,14 +46,20 @@ const mockStream = createTwitchStream({
   thumbnail_url: '',
 });
 
-function renderFollowingScreen({ loggedIn }: { loggedIn: boolean }) {
+function renderFollowingScreen({
+  loggedIn,
+  ready = true,
+}: {
+  loggedIn: boolean;
+  ready?: boolean;
+}) {
   const queryClient = createTestQueryClient();
 
   const wrapper = ({ children }: { children: ReactNode }) => (
     <SafeAreaProvider initialMetrics={TEST_SAFE_AREA_METRICS}>
       <QueryClientProvider client={queryClient}>
         <AuthContextTestProvider
-          ready
+          ready={ready}
           authState={{
             isLoggedIn: loggedIn,
             isAnonAuth: !loggedIn,
@@ -97,6 +103,14 @@ describe('FollowingScreen', () => {
     expect(screen.getByText('Your followed streams')).toBeOnTheScreen();
 
     expect(screen.getByText('Sign in')).toBeOnTheScreen();
+  });
+
+  test('shows loading skeletons while auth is still pending', () => {
+    renderFollowingScreen({ loggedIn: false, ready: false });
+
+    expect(screen.getAllByTestId('stream-skeleton')[0]).toBeOnTheScreen();
+
+    expect(screen.queryByText('Sign in')).toBeNull();
   });
 
   test('shows loading skeletons while fetching for authenticated user', () => {

@@ -73,7 +73,7 @@ const getFollowingItemKey = (item: FollowingListItem) => {
 const getFollowingItemType = (item: FollowingListItem) => item.type;
 
 export default function FollowingScreen() {
-  const { authState, user } = useAuthContext();
+  const { authState, ready, user } = useAuthContext();
   const queryClient = useQueryClient();
   const tabBarOverflow = useBottomTabOverflow();
   const streamListLayout = usePreference('streamListLayout');
@@ -220,6 +220,10 @@ export default function FollowingScreen() {
     }),
     [insets.left, insets.right, tabBarOverflow],
   );
+
+  if (!ready) {
+    return <FollowingSkeleton streamListLayout={streamListLayout} />;
+  }
 
   if (!authState?.isLoggedIn) {
     return (
