@@ -128,7 +128,7 @@ jobs:
           cat "$RUNNER_TEMP/ota-compat.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: 💬 Comment on PR
-        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88
+        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe
         with:
           header: fingerprint-diff
           GITHUB_TOKEN: ${{ secrets.PR_COMMENT_GITHUB_TOKEN || github.token }}
