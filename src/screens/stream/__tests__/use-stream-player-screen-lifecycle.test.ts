@@ -33,6 +33,7 @@ jest.mock('@modules/background-audio/src/BackgroundAudioModule', () => ({
         return { remove: mockRemoveRemoteCommandListener };
       },
     ),
+    isAvailable: true,
     setKeepMediaPlayingWhenHidden: jest.fn(),
     setPlaying: jest.fn(),
     start: jest.fn(),

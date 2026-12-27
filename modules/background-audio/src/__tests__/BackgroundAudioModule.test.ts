@@ -65,4 +65,18 @@ describe('BackgroundAudioModule', () => {
   test('reports no media session without the native module', () => {
     expect(loadWithNativeModule(null).hasMediaSession).toBe(false);
   });
+
+  test('is unavailable without the native module, so the setting stays hidden', () => {
+    expect(loadWithNativeModule(null).isAvailable).toBe(false);
+  });
+
+  test('is available on a build from before the media session', () => {
+    const legacyModule: LegacyBackgroundAudioNativeModule = {
+      setKeepMediaPlayingWhenHidden: jest.fn(),
+      start: jest.fn(),
+      stop: jest.fn(),
+    };
+
+    expect(loadWithNativeModule(legacyModule).isAvailable).toBe(true);
+  });
 });

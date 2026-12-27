@@ -11,6 +11,7 @@ function fromLegacyModule(
 ): BackgroundAudioModule {
   return {
     hasMediaSession: false,
+    isAvailable: true,
     evaluateJavascript: () => Promise.resolve(false),
     setKeepMediaPlayingWhenHidden: enabled =>
       legacyModule.setKeepMediaPlayingWhenHidden(enabled),
@@ -22,6 +23,7 @@ function fromLegacyModule(
 
 const unavailableModule: BackgroundAudioModule = {
   hasMediaSession: false,
+  isAvailable: false,
   evaluateJavascript() {
     return Promise.resolve(false);
   },
@@ -29,13 +31,7 @@ const unavailableModule: BackgroundAudioModule = {
   setPlaying() {
     return Promise.resolve();
   },
-  start() {
-    if (process.env.EXPO_OS === 'android') {
-      console.warn(
-        'BackgroundAudio native module is missing. Rebuild the Android app to keep audio playing in the background.',
-      );
-    }
-  },
+  start() {},
   stop() {},
 };
 
@@ -54,6 +50,7 @@ function resolveBackgroundAudioModule(): BackgroundAudioModule {
 
   return {
     hasMediaSession: true,
+    isAvailable: true,
     addListener: nativeModule.addListener?.bind(nativeModule),
     evaluateJavascript: (containerTag, script) =>
       nativeModule.evaluateJavascript(containerTag, script),

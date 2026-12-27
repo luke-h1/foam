@@ -95,8 +95,13 @@ NSPrivacyTracking = false, so no ATT prompt is required.
 
 Background audio
 
-The app does not provide persistent background audio; the previously declared
-"audio" UIBackgroundMode has been removed.
+The app declares the "audio" UIBackgroundMode for one opt-in feature. Turn on
+Settings -> Other -> Background audio, open a live stream, then lock the device
+or leave the app. The stream's audio keeps playing, and the lock screen and
+Control Center show the channel with play and pause controls. The setting is
+off by default. With it off, the stream pauses when the app leaves the
+foreground. Playback stays inside Twitch's own embedded player; the app does
+not extract or re-host the stream.
 
 Contact
 
