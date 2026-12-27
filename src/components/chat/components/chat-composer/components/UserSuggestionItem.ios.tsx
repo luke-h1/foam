@@ -23,7 +23,7 @@ export function UserSuggestionItem({
           },
         ]}
       />
-      <Text type='callout' family='brand' style={styles.userSuggestionText}>
+      <Text type='callout' style={styles.userSuggestionText}>
         {item.name}
       </Text>
     </Button>

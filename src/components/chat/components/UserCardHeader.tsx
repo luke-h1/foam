@@ -81,12 +81,7 @@ export function UserCardHeader({
             }}
           />
           {showLogin ? (
-            <Text
-              type='callout'
-              family='brand'
-              style={styles.login}
-              numberOfLines={1}
-            >
+            <Text type='callout' style={styles.login} numberOfLines={1}>
               @{login}
             </Text>
           ) : null}
@@ -102,12 +97,7 @@ export function UserCardHeader({
                 useAppleWebpCodec={false}
                 style={styles.badgeImage}
               />
-              <Text
-                type='callout'
-                family='brand'
-                style={styles.chipText}
-                numberOfLines={1}
-              >
+              <Text type='callout' style={styles.chipText} numberOfLines={1}>
                 {sevenTvBadge.title}
               </Text>
             </View>
@@ -121,7 +111,6 @@ export function UserCardHeader({
               />
               <Text
                 type='callout'
-                family='brand'
                 style={[styles.chipText, styles.paintChipText]}
                 numberOfLines={1}
               >
@@ -136,12 +125,7 @@ export function UserCardHeader({
                 size={11}
                 tintColor={theme.color.textSecondary.dark}
               />
-              <Text
-                type='callout'
-                family='brand'
-                style={styles.chipText}
-                numberOfLines={1}
-              >
+              <Text type='callout' style={styles.chipText} numberOfLines={1}>
                 Joined {joinedDate}
               </Text>
             </View>

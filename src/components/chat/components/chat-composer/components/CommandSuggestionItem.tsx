@@ -17,7 +17,6 @@ export function CommandSuggestionItem({
       <View style={styles.commandTextContainer}>
         <Text
           type='callout'
-          family='brand'
           style={styles.commandName}
           numberOfLines={1}
           ellipsizeMode='tail'
@@ -26,7 +25,6 @@ export function CommandSuggestionItem({
         </Text>
         <Text
           type='callout'
-          family='brand'
           style={styles.commandDescription}
           numberOfLines={1}
           ellipsizeMode='tail'

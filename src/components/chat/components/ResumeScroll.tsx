@@ -36,11 +36,11 @@ function ResumeScrollComponent({ onScrollToBottom }: ResumeScrollProps) {
           size={16}
           tintColor={theme.colorAmberAlpha}
         />
-        <Text type='callout' family='brand' style={styles.resumeText}>
+        <Text type='callout' style={styles.resumeText}>
           Jump to latest
         </Text>
         {unreadCount > 0 && (
-          <Text type='callout' family='brand' style={styles.resumeCount}>
+          <Text type='callout' style={styles.resumeCount}>
             {' '}
             {unreadCount}
           </Text>

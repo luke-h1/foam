@@ -16,7 +16,7 @@ function SetRailIcon({
 }) {
   if (set.icon.startsWith('emoji:')) {
     return (
-      <Text type='callout' family='brand' style={styles.setRailEmoji}>
+      <Text type='callout' style={styles.setRailEmoji}>
         {set.icon.slice(6)}
       </Text>
     );
@@ -37,7 +37,6 @@ function SetRailIcon({
   return (
     <Text
       type='callout'
-      family='brand'
       style={[styles.setRailLabel, isActive && styles.setRailLabelActive]}
     >
       {set.shortLabel}
