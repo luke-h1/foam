@@ -19,3 +19,11 @@
 - Switching between 7TV, Twitch and FFZ emotes now works when the keyboard is open.
 - The Android app no longer asks for camera or physical activity permissions. Foam never used either.
 - Updated the Expo SDK 58 packages to their latest patch releases, including expo-image and expo-router, to get their fixes.
+
+### New
+
+- On iPhone, turn on Background audio in Settings -> Audio to keep a stream's audio playing when you leave the app or lock the screen. The lock screen and Control Center show the channel with play and pause controls.
+
+### Fixed
+
+- Background audio is easier to find. It moved from Settings -> Privacy to its own Audio page in Settings.
