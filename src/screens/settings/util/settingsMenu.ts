@@ -6,6 +6,7 @@ import type { SFSymbol } from 'sf-symbols-typescript';
 import type { Preferences } from '@app/store/preference-store';
 import { openLinkInBrowser } from '@app/utils/browser/openLinkInBrowser';
 import { isDevToolsEnabled } from '@app/utils/dev-tools/isDevToolsEnabled';
+import BackgroundAudio from '@modules/background-audio/src/BackgroundAudioModule';
 
 export interface SettingsMenuRow {
   label: string;
@@ -53,6 +54,9 @@ const CHAT_MENU_ROWS: SettingsMenuRow[] = [
 ];
 
 const APP_MENU_ROWS: SettingsMenuRow[] = [
+  ...(BackgroundAudio.isAvailable
+    ? [pushRow('Audio', 'speaker.wave.2', '/tabs/settings/audio')]
+    : []),
   pushRow('Haptics', 'hand.tap', '/tabs/settings/appearance'),
   pushRow('Storage', 'externaldrive', '/tabs/settings/cache'),
   pushRow('Privacy', 'hand.raised', '/tabs/settings/other'),
