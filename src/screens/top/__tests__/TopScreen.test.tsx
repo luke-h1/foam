@@ -9,6 +9,7 @@ import { TopScreen } from '../TopScreen';
 
 const getTopStreamsSpy = jest.spyOn(twitchService, 'getTopStreams');
 const getTopCategoriesSpy = jest.spyOn(twitchService, 'getTopCategories');
+const getUsersByIdSpy = jest.spyOn(twitchService, 'getUsersById');
 
 const mockStream = createTwitchStream();
 
@@ -22,6 +23,7 @@ function pressVisibleSegment(label: 'Categories' | 'Streams') {
 
 describe('TopScreen', () => {
   beforeEach(() => {
+    getUsersByIdSpy.mockResolvedValue([]);
     getTopStreamsSpy.mockResolvedValue({ data: [mockStream] });
     getTopCategoriesSpy.mockResolvedValue({ data: [mockCategory] });
   });
