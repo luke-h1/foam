@@ -75,6 +75,8 @@ jest.mock('expo-screen-orientation', () => ({
 
 function createPlayer() {
   return {
+    getContainerTag: jest.fn(() => 42),
+    getMuted: jest.fn(() => false),
     getPaused: jest.fn(() => false),
     hasStartedPlaying: jest.fn(() => true),
     isPictureInPicture: jest.fn(() => false),
@@ -208,10 +210,24 @@ describe('useStreamPlayerScreenLifecycle', () => {
       );
 
       expect(jest.mocked(BackgroundAudio.start).mock.calls).toEqual([
-        [sodapoppinAudio],
+        [{ ...sodapoppinAudio, containerTag: 42, isMuted: false }],
       ]);
 
       expect(player.pause).not.toHaveBeenCalled();
+    });
+
+    test('keeps a muted stream muted in the background', () => {
+      const player = createPlayer();
+      player.getMuted.mockReturnValue(true);
+      renderLifecycle(player);
+
+      act(() =>
+        mockEmitTransition({ previous: 'active', current: 'background' }),
+      );
+
+      expect(jest.mocked(BackgroundAudio.start).mock.calls).toEqual([
+        [{ ...sodapoppinAudio, containerTag: 42, isMuted: true }],
+      ]);
     });
 
     test('keeps the player WebView visible while focused and releases it on blur', () => {

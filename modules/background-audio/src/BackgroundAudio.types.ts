@@ -2,7 +2,17 @@ import type { EventSubscription } from 'expo-modules-core';
 
 export interface BackgroundAudioOptions {
   artworkUrl?: string;
+  /**
+   * The view that holds the WebView. iOS keeps this WebView's process awake
+   * during a silence, such as a stall or an ad break.
+   */
+  containerTag?: number;
   isLive: boolean;
+  /**
+   * The mute state to keep in the background. The page can mute itself when
+   * the app goes to the background.
+   */
+  isMuted?: boolean;
   subtitle?: string;
   title: string;
 }

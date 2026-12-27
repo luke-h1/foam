@@ -2,6 +2,16 @@ import type { Ref } from 'react';
 import type { DimensionValue } from 'react-native';
 
 export interface StreamPlayerRef {
+  /**
+   * The native tag of the view that holds the WebView. It stays the same when
+   * the WebView remounts.
+   */
+  getContainerTag: () => number | undefined;
+  /**
+   * The mute state the user chose. The page can mute itself to get past the
+   * autoplay block, and this does not report that.
+   */
+  getMuted: () => boolean;
   getPaused: () => boolean;
   hasStartedPlaying: () => boolean;
   pause: () => void;

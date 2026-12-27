@@ -34,6 +34,7 @@ import {
 } from '../util/playerTelemetry';
 import { createStabilityRecovery } from '../util/stabilityRecovery';
 import { buildTwitchPlayPauseClickScript } from '../util/twitch-player-source/buildTwitchPlayPauseClickScript';
+import { buildTwitchStayPausedScript } from '../util/twitch-player-source/buildTwitchStayPausedScript';
 import { useVodPlayback } from './use-vod-playback';
 
 interface BridgePlaybackUi {
@@ -59,6 +60,7 @@ interface UsePlayerBridgeOptions extends Pick<
   deferOverlayUntilUserUnmute: boolean;
   enhancedStabilityEnabled: boolean;
   forceRefresh: () => void;
+  getContainerTag: () => number | undefined;
   initialMuted: boolean;
   ref?: Ref<StreamPlayerRef>;
 
@@ -82,6 +84,7 @@ export function usePlayerBridge({
   deferOverlayUntilUserUnmute,
   enhancedStabilityEnabled,
   forceRefresh,
+  getContainerTag,
   initialMuted,
   onEnded,
   onPlaybackLatencyChange,
@@ -108,6 +111,7 @@ export function usePlayerBridge({
 
   const pipActiveRef = useRef(false);
   const userPausedRef = useRef(!autoplay);
+  const userMutedRef = useRef(initialMuted);
 
   const transientPauseResumeTimeoutRef = useRef<ReturnType<
     typeof setTimeout
@@ -192,8 +196,16 @@ export function usePlayerBridge({
     stability.reset({ preserveBudget });
 
     userPausedRef.current = !autoplay;
+    userMutedRef.current = initialMuted;
     setPlaybackUi(INITIAL_BRIDGE_PLAYBACK_UI);
-  }, [autoplay, playerMountedAtRef, sourceKey, stability, webViewKey]);
+  }, [
+    autoplay,
+    initialMuted,
+    playerMountedAtRef,
+    sourceKey,
+    stability,
+    webViewKey,
+  ]);
 
   const clearTransientPauseResume = useCallback(() => {
     if (transientPauseResumeTimeoutRef.current) {
@@ -248,7 +260,8 @@ export function usePlayerBridge({
   const play = useCallback(() => {
     userPausedRef.current = false;
     injectJS(
-      `${buildTwitchPlayPauseClickScript('paused')}` +
+      'if (window.__foamReleasePause) { window.__foamReleasePause(); }' +
+        `${buildTwitchPlayPauseClickScript('paused')}` +
         'if (window.__foamEnsurePlaying) { window.__foamEnsurePlaying(); }',
     );
   }, [injectJS]);
@@ -260,12 +273,15 @@ export function usePlayerBridge({
     injectJS(
       'if (window.__foamStopEnsurePlaying) { window.__foamStopEnsurePlaying(); }' +
         `${buildTwitchPlayPauseClickScript('playing')}` +
-        'var v = document.querySelector("video"); if (v) { v.pause(); }',
+        'var v = document.querySelector("video"); if (v) { v.pause(); }' +
+        buildTwitchStayPausedScript(),
     );
   }, [clearTransientPauseResume, injectJS]);
 
   const applyMuted = useCallback(
     (muted: boolean) => {
+      userMutedRef.current = muted;
+
       setPlayerState(prev =>
         prev.muted === muted ? prev : { ...prev, muted },
       );
@@ -291,6 +307,8 @@ export function usePlayerBridge({
   useImperativeHandle(
     ref,
     () => ({
+      getContainerTag,
+      getMuted: () => userMutedRef.current,
       getPaused: () => playerStateRef.current.isPaused,
       hasStartedPlaying: () => reportedFirstPlayingRef.current,
       pause,
@@ -308,7 +326,14 @@ export function usePlayerBridge({
       syncToLive: () =>
         injectJS('window.__foamSyncToLive && window.__foamSyncToLive();'),
     }),
-    [clearTransientPauseResume, injectJS, pause, play, playerStateRef],
+    [
+      clearTransientPauseResume,
+      getContainerTag,
+      injectJS,
+      pause,
+      play,
+      playerStateRef,
+    ],
   );
 
   const executeBridgeAction = (action: PlayerBridgeAction) => {
