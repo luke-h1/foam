@@ -111,6 +111,10 @@ describe('getChatScale', () => {
         expect(scale.emoteLineHeight - scale.emoteSize).toBe(
           scale.bodyLineHeight - scale.bodyFontSize,
         );
+
+        expect(scale.replyEmoteLineHeight - scale.replyEmoteSize).toBe(
+          scale.bodyLineHeight - scale.bodyFontSize,
+        );
       }
     }
   });

@@ -6,5 +6,5 @@ export const useVideoLatencySeconds = () =>
   useSelector(() => {
     const seconds = videoLatencyDisplay$.get();
 
-    return seconds === null ? null : Math.round(seconds);
+    return seconds === null ? null : Math.max(1, Math.round(seconds));
   });

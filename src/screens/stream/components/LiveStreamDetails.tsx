@@ -32,7 +32,7 @@ export function LiveStreamDetails({
   return (
     <PressableArea
       accessibilityHint='Opens the profile'
-      accessibilityLabel={[name, title, category].filter(Boolean).join(', ')}
+      accessibilityLabel={[name, category, title].filter(Boolean).join(', ')}
       feedback='highlight'
       onPress={handlePress}
       testID='live-stream-details'

@@ -306,7 +306,7 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
         category={stream.game_name}
         login={resolvedChannelLogin}
         name={stream.user_name}
-        profileImageUrl={profileImageUrl}
+        profileImageUrl={profileImageUrl ?? stream.profilePicture}
         title={stream.title}
       />
     ) : null;
