@@ -110,6 +110,7 @@ export function usePlayerBridge({
 
   const pipActiveRef = useRef(false);
   const userPausedRef = useRef(!autoplay);
+  const userMutedRef = useRef(initialMuted);
 
   const transientPauseResumeTimeoutRef = useRef<ReturnType<
     typeof setTimeout
@@ -268,6 +269,8 @@ export function usePlayerBridge({
 
   const applyMuted = useCallback(
     (muted: boolean) => {
+      userMutedRef.current = muted;
+
       setPlayerState(prev =>
         prev.muted === muted ? prev : { ...prev, muted },
       );
@@ -294,7 +297,7 @@ export function usePlayerBridge({
     ref,
     () => ({
       getContainerTag,
-      getMuted: () => playerStateRef.current.muted,
+      getMuted: () => userMutedRef.current,
       getPaused: () => playerStateRef.current.isPaused,
       hasStartedPlaying: () => reportedFirstPlayingRef.current,
       pause,

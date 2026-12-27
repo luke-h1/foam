@@ -7,6 +7,10 @@ export interface StreamPlayerRef {
    * the WebView remounts.
    */
   getContainerTag: () => number | undefined;
+  /**
+   * The mute state the user chose. The page can mute itself to get past the
+   * autoplay block, and this does not report that.
+   */
   getMuted: () => boolean;
   getPaused: () => boolean;
   hasStartedPlaying: () => boolean;

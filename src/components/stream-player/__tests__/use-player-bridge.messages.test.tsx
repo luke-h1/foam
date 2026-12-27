@@ -1,3 +1,4 @@
+import { createRef } from 'react';
 import type { WebViewMessageEvent } from 'react-native-webview';
 
 import { act, renderHook } from '@testing-library/react-native';
@@ -6,6 +7,7 @@ import { silenceLogger } from '@app/test/silence-logger';
 import { logger } from '@app/utils/logger';
 
 import { usePlayerBridge } from '../hooks/use-player-bridge';
+import type { StreamPlayerRef } from '../types';
 
 silenceLogger();
 
@@ -19,6 +21,7 @@ function messageEvent(data: string): WebViewMessageEvent {
 function renderBridge(onReady?: () => void) {
   const resumeTimeRef = { current: 0 };
   const runJavaScript = jest.fn();
+  const playerRef = createRef<StreamPlayerRef>();
 
   const { result } = renderHook(() =>
     usePlayerBridge({
@@ -31,6 +34,7 @@ function renderBridge(onReady?: () => void) {
       getContainerTag: () => 42,
       initialMuted: true,
       onReady,
+      ref: playerRef,
       resumeTimeRef,
       runJavaScript,
       scheduleAuthCompletionReload: jest.fn(),
@@ -39,7 +43,7 @@ function renderBridge(onReady?: () => void) {
     }),
   );
 
-  return { result, resumeTimeRef, runJavaScript };
+  return { playerRef, result, resumeTimeRef, runJavaScript };
 }
 
 function sendVodProgress(
@@ -97,6 +101,26 @@ describe('usePlayerBridge handleMessage', () => {
         'try { if (window.__foamSeekTo) { window.__foamSeekTo(7210); } } catch(e) {}; true;',
       ],
     ]);
+  });
+
+  test('getMuted keeps the choice of the user when the page mutes itself', () => {
+    const { playerRef, result } = renderBridge();
+
+    act(() => {
+      result.current.setMuted(false);
+    });
+
+    act(() => {
+      result.current.handleMessage(
+        messageEvent(
+          '{"type":"muteState","payload":{"muted":true,"volume":1}}',
+        ),
+      );
+    });
+
+    expect(result.current.playerState.muted).toBe(true);
+
+    expect(playerRef.current?.getMuted()).toBe(false);
   });
 
   test('ignores a message that is not JSON', () => {

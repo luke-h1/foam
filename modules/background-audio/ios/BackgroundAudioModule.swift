@@ -364,7 +364,7 @@ private extension BackgroundAudioModule {
     let reason = (notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt)
       .flatMap(AVAudioSession.RouteChangeReason.init)
 
-    if reason == .oldDeviceUnavailable, keepPlayingTimer != nil {
+    if reason == .oldDeviceUnavailable, keepPlayingTimer != nil || isInterrupted {
       command(playing: false)
     }
   }
