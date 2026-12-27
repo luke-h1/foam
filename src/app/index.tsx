@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Redirect, router } from 'expo-router';
@@ -7,12 +7,20 @@ import { Button } from '@app/components/button/Button';
 import { Text } from '@app/components/ui/text/Text';
 import { useAuthContext } from '@app/context/AuthContext';
 import { useStartupMark } from '@app/hooks/use-startup-mark';
-import { hideLaunchSplash, isLaunchSplashVisible } from '@app/lib/launchSplash';
+import {
+  hideLaunchSplash,
+  isLaunchSplashVisible,
+  subscribeToLaunchSplash,
+} from '@app/lib/launchSplash';
 import { storage } from '@app/lib/storage';
 import { ONBOARDING_SEEN_KEY } from '@app/screens/onboarding/constants';
 import { isE2EMode } from '@app/services/api/env';
 import { theme } from '@app/styles/themes';
-import { getHomeTab, wasSignedIn } from '@app/utils/navigation/homeTab';
+import {
+  getHomeTab,
+  setGuessedHomeTab,
+  wasSignedIn,
+} from '@app/utils/navigation/homeTab';
 
 const MAX_AUTH_WAIT_MS = 2000;
 
@@ -21,14 +29,19 @@ const MAX_AUTH_WAIT_MS = 2000;
  * can open with its own skeleton.
  */
 function useShouldStopWaitingForAuth(): boolean {
-  const [shouldStop, setShouldStop] = useState(() => !isLaunchSplashVisible());
+  const [hasTimedOut, setHasTimedOut] = useState(false);
+  const isSplashVisible = useSyncExternalStore(
+    subscribeToLaunchSplash,
+    isLaunchSplashVisible,
+    isLaunchSplashVisible,
+  );
 
   useEffect(() => {
-    const timeout = setTimeout(() => setShouldStop(true), MAX_AUTH_WAIT_MS);
+    const timeout = setTimeout(() => setHasTimedOut(true), MAX_AUTH_WAIT_MS);
     return () => clearTimeout(timeout);
   }, []);
 
-  return shouldStop;
+  return hasTimedOut || !isSplashVisible;
 }
 
 export default function IndexRoute() {
@@ -42,9 +55,7 @@ export default function IndexRoute() {
   }
 
   if (!ready) {
-    return shouldStopWaitingForAuth ? (
-      <Redirect href={getHomeTab(wasSignedIn())} />
-    ) : null;
+    return shouldStopWaitingForAuth ? <GuessedHomeTabRedirect /> : null;
   }
 
   if (!authState) {
@@ -52,6 +63,16 @@ export default function IndexRoute() {
   }
 
   return <Redirect href={getHomeTab(authState.isLoggedIn)} />;
+}
+
+function GuessedHomeTabRedirect() {
+  const tab = getHomeTab(wasSignedIn());
+
+  useEffect(() => {
+    setGuessedHomeTab(tab);
+  }, [tab]);
+
+  return <Redirect href={tab} />;
 }
 
 function AuthStateMissing() {
