@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -274,21 +274,20 @@ export default function FollowingScreen() {
   }
 
   return (
-    <View collapsable={false} style={styles.container}>
-      <FlashList<FollowingListItem>
-        ref={listRef}
-        onLoad={markFirstScreenInteractive}
-        data={listItems}
-        keyExtractor={getFollowingItemKey}
-        contentInsetAdjustmentBehavior='automatic'
-        drawDistance={500}
-        getItemType={getFollowingItemType}
-        contentContainerStyle={listContentStyle}
-        renderItem={renderItem}
-        refreshing={isRefreshing}
-        onRefresh={handleRefreshFollowing}
-      />
-    </View>
+    <FlashList<FollowingListItem>
+      style={styles.container}
+      ref={listRef}
+      onLoad={markFirstScreenInteractive}
+      data={listItems}
+      keyExtractor={getFollowingItemKey}
+      contentInsetAdjustmentBehavior='automatic'
+      drawDistance={500}
+      getItemType={getFollowingItemType}
+      contentContainerStyle={listContentStyle}
+      renderItem={renderItem}
+      refreshing={isRefreshing}
+      onRefresh={handleRefreshFollowing}
+    />
   );
 }
 

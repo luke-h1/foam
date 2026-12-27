@@ -14,7 +14,7 @@ describe('TopStreamsScreen', () => {
   test('shows loading skeletons while fetching', () => {
     getTopStreamsSpy.mockReturnValue(new Promise(() => {}));
 
-    render(<TopStreamsScreen />);
+    render(<TopStreamsScreen header={<></>} />);
 
     expect(screen.getAllByTestId('stream-skeleton')[0]).toBeOnTheScreen();
   });
@@ -22,7 +22,7 @@ describe('TopStreamsScreen', () => {
   test('shows empty state when no streams returned', async () => {
     getTopStreamsSpy.mockResolvedValue({ data: [] });
 
-    render(<TopStreamsScreen />);
+    render(<TopStreamsScreen header={<></>} />);
 
     expect(await screen.findByText('No streams right now')).toBeOnTheScreen();
   });
@@ -30,7 +30,7 @@ describe('TopStreamsScreen', () => {
   test('shows error state when the fetch fails', async () => {
     getTopStreamsSpy.mockRejectedValue(new Error('network error'));
 
-    render(<TopStreamsScreen />);
+    render(<TopStreamsScreen header={<></>} />);
 
     expect(
       await screen.findByText("Couldn't load top streams"),
@@ -42,7 +42,7 @@ describe('TopStreamsScreen', () => {
       data: [mockStream, { ...mockStream, id: '2', user_name: 'Streamer2' }],
     });
 
-    render(<TopStreamsScreen />);
+    render(<TopStreamsScreen header={<></>} />);
 
     expect(await screen.findByText('Streamer1')).toBeOnTheScreen();
 

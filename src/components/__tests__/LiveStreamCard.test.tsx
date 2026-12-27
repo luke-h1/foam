@@ -20,9 +20,10 @@ describe('LiveStreamCard', () => {
   afterEach(() => {
     jest.restoreAllMocks();
     jest.mocked(router.push).mockClear();
+    jest.mocked(router.navigate).mockClear();
   });
 
-  test('pushes the live stream route on press', () => {
+  test('opens the live stream on press', () => {
     render(<LiveStreamCard stream={mockStream} />);
 
     fireEvent.press(
@@ -31,8 +32,19 @@ describe('LiveStreamCard', () => {
       ),
     );
 
-    expect(router.push).toHaveBeenCalledWith({
+    expect(router.navigate).toHaveBeenCalledWith({
       pathname: '/streams/live-stream/[id]',
+      params: { id: mockStream.user_login },
+    });
+  });
+
+  test('opens the profile from the long press menu', () => {
+    render(<LiveStreamCard stream={mockStream} />);
+
+    fireEvent.press(screen.getByText('View profile'));
+
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/streams/streamer-profile/[id]',
       params: { id: mockStream.user_login },
     });
   });

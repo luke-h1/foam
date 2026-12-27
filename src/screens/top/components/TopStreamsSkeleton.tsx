@@ -1,13 +1,14 @@
+import type { ReactElement } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 
 import { LiveStreamCardSkeletons } from '@app/components/live-stream-card/LiveStreamCardSkeleton';
-import { useHeaderInsetContentStyle } from '@app/hooks/use-header-inset-content-style';
+import { useSideInsetContentStyle } from '@app/hooks/use-side-inset-content-style';
 import { usePreference } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 
-export function TopStreamsSkeleton() {
-  const streamListLayout = usePreference('streamListLayout');
-  const contentContainerStyle = useHeaderInsetContentStyle(styles.content);
+export function TopStreamsSkeleton({ header }: { header: ReactElement }) {
+  const browseListLayout = usePreference('browseListLayout');
+  const contentContainerStyle = useSideInsetContentStyle(styles.content);
 
   return (
     <ScrollView
@@ -16,7 +17,8 @@ export function TopStreamsSkeleton() {
       contentContainerStyle={contentContainerStyle}
       style={styles.container}
     >
-      <LiveStreamCardSkeletons layout={streamListLayout} />
+      {header}
+      <LiveStreamCardSkeletons layout={browseListLayout} />
     </ScrollView>
   );
 }

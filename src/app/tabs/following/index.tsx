@@ -32,8 +32,8 @@ function FollowingRouteContent() {
 export default function FollowingRoute() {
   return (
     <>
-      <StreamListLayoutMenu />
       <FollowingRouteContent />
+      <StreamListLayoutMenu preference='streamListLayout' />
     </>
   );
 }
