@@ -292,10 +292,6 @@ const config: ExpoConfig = {
         imageWidth: 200,
         resizeMode: 'contain',
         backgroundColor: appConfig.splashBackgroundColor,
-        dark: {
-          image: appConfig.splashImage,
-          backgroundColor: appConfig.splashBackgroundColor,
-        },
       },
     ],
     '@rnrepo/expo-config-plugin',

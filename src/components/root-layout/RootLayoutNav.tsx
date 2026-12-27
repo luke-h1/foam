@@ -47,6 +47,7 @@ export function RootLayoutNav() {
         <Stack
           screenOptions={{
             headerShown: false,
+            statusBarStyle: 'light',
             contentStyle: {
               backgroundColor: theme.color.background.dark,
             },
