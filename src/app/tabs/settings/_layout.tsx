@@ -19,6 +19,7 @@ export default function SettingsLayout() {
       />
       <Stack.Screen name='about' options={{ title: 'About' }} />
       <Stack.Screen name='appearance' options={{ title: 'Haptics' }} />
+      <Stack.Screen name='audio' options={{ title: 'Audio' }} />
       <Stack.Screen name='cache' options={{ title: 'Storage' }} />
       <Stack.Screen name='cached-images' options={{ title: 'Cached images' }} />
       <Stack.Screen name='blocked-terms' options={{ title: 'Blocked terms' }} />

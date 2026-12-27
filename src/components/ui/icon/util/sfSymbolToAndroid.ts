@@ -126,6 +126,7 @@ const MAP: AndroidSymbolBySfSymbol = {
   'slash.circle': 'block',
   sparkles: 'auto_awesome',
   'speaker.slash.fill': 'volume_off',
+  'speaker.wave.2': 'volume_up',
   'speaker.wave.2.fill': 'volume_up',
   speedometer: 'speed',
   'square.and.arrow.down': 'download',

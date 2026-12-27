@@ -89,14 +89,14 @@ analytics (Firebase Analytics) are anonymous - events are never linked to a
 Twitch account ID (screen views can include visited channel names, but not who
 viewed them), and ad-id collection is disabled on both platforms (the iOS build
 uses the FirebaseAnalytics pod without IdentitySupport, so no IDFA). Analytics
-can be turned off in Settings -> Other. Crash reporting
+can be turned off in Settings -> Privacy. Crash reporting
 (Sentry) is sent with PII scrubbed. The app's privacy manifest declares
 NSPrivacyTracking = false, so no ATT prompt is required.
 
 Background audio
 
 The app declares the "audio" UIBackgroundMode for one opt-in feature. Turn on
-Settings -> Other -> Background audio, open a live stream, then lock the device
+Settings -> Audio -> Background audio, open a live stream, then lock the device
 or leave the app. The stream's audio keeps playing, and the lock screen and
 Control Center show the channel with play and pause controls. The setting is
 off by default. With it off, the stream pauses when the app leaves the
@@ -136,7 +136,7 @@ in the App Review notes.
 Foam does not track users as defined by ATT: no IDFA, no Device ID used for
 tracking, and no sharing with advertisers or data brokers. Analytics (Firebase
 Analytics) are anonymous - no Twitch account ID, no ad ids - and can be disabled
-in Settings -> Other. Crash reports (Sentry) are PII-scrubbed. Our privacy manifest
+in Settings -> Privacy. Crash reports (Sentry) are PII-scrubbed. Our privacy manifest
 sets NSPrivacyTracking = false, so no ATT prompt is required. We corrected the
 App Privacy info in App Store Connect so it no longer indicates tracking or
 Device ID collection.

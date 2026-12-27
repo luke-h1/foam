@@ -9,13 +9,11 @@ import {
 } from '@expo/ui/swift-ui';
 
 import { updatePreferences, usePreference } from '@app/store/preference-store';
-import BackgroundAudio from '@modules/background-audio/src/BackgroundAudioModule';
 
 import { ANALYTICS_FOOTER } from './constants';
 
 export function SettingsOtherScreen() {
   const analyticsEnabled = usePreference('analyticsEnabled');
-  const backgroundAudio = usePreference('backgroundAudio');
 
   return (
     <Host style={styles.host}>
@@ -30,25 +28,6 @@ export function SettingsOtherScreen() {
             }
           />
         </Section>
-        {BackgroundAudio.isAvailable ? (
-          <Section
-            footer={
-              <NativeText>
-                Keep stream audio playing when you leave the app or lock the
-                screen.
-              </NativeText>
-            }
-          >
-            <Toggle
-              label='Background audio'
-              systemImage='headphones'
-              isOn={backgroundAudio}
-              onIsOnChange={value =>
-                updatePreferences({ backgroundAudio: value })
-              }
-            />
-          </Section>
-        ) : null}
       </Form>
     </Host>
   );
