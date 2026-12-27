@@ -21,7 +21,6 @@ import {
   SIGNED_IN_MENU_ROWS,
 } from '../util/settingsMenu';
 import { toLinkRow } from '../util/toLinkRow';
-import { BuildStatus } from './BuildStatus';
 
 export function SettingsIndexAndroidList({
   user,
@@ -70,20 +69,12 @@ export function SettingsIndexAndroidList({
             {section.rows.map(toLinkRow)}
           </SettingsSection>
         ))}
-
-        <View style={styles.buildWrap}>
-          <BuildStatus />
-        </View>
       </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  buildWrap: {
-    alignItems: 'center',
-    marginTop: theme.space12,
-  },
   container: {
     backgroundColor: theme.color.background.dark,
     flex: 1,

@@ -8,15 +8,17 @@ import {
 
 import { SettingsSection } from '@app/components/settings-section/SettingsSection';
 import { SettingsToggleRow } from '@app/components/settings-section/SettingsToggleRow';
+import { Text } from '@app/components/ui/text/Text';
 import { useScrollToTop } from '@app/hooks/use-scroll-to-top';
 import { updatePreferences, usePreference } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 
-import { SHAKE_TO_REPORT_ICON } from './constants';
+import { ANALYTICS_FOOTER, SHAKE_TO_REPORT_ICON } from './constants';
 
-export function SettingsAppearanceScreen() {
+export function SettingsHapticsAndPrivacyScreen() {
   const hapticFeedback = usePreference('hapticFeedback');
   const shakeToReport = usePreference('shakeToReport');
+  const analyticsEnabled = usePreference('analyticsEnabled');
   const scrollRef = useRef<ScrollViewInstance>(null);
 
   useScrollToTop(scrollRef);
@@ -45,6 +47,24 @@ export function SettingsAppearanceScreen() {
             icon={{ icon: SHAKE_TO_REPORT_ICON }}
             value={shakeToReport}
             onValueChange={value => updatePreferences({ shakeToReport: value })}
+          />
+        </SettingsSection>
+
+        <SettingsSection
+          footer={
+            <Text type='subhead' color='gray.textLow'>
+              {ANALYTICS_FOOTER}
+            </Text>
+          }
+        >
+          <SettingsToggleRow
+            title='Share analytics'
+            subtitle='Help improve Foam with anonymous usage data'
+            icon={{ icon: 'chart.bar' }}
+            value={analyticsEnabled}
+            onValueChange={value =>
+              updatePreferences({ analyticsEnabled: value })
+            }
           />
         </SettingsSection>
       </ScrollView>
