@@ -136,6 +136,8 @@ export const Link = Object.assign(
     );
   },
   {
+    AppleZoom: ({ children }: { children?: React.ReactNode }) => children,
+    AppleZoomTarget: ({ children }: { children?: React.ReactNode }) => children,
     Trigger: LinkTrigger,
     Menu: ({ children }: { children?: React.ReactNode }) => children,
     MenuAction: ({

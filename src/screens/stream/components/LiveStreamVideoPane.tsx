@@ -3,6 +3,8 @@ import type { ViewStyle } from 'react-native';
 import { SystemBars } from 'react-native-edge-to-edge';
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 
+import { Link } from 'expo-router';
+
 import { StreamPlayer } from '@app/components/stream-player/StreamPlayer';
 import type { StreamPlayerRef } from '@app/components/stream-player/types';
 import { theme } from '@app/styles/themes';
@@ -69,59 +71,62 @@ export function LiveStreamVideoPane({
   const showsOwnBackButton = !isAndroid;
 
   return (
-    <Animated.View
-      testID='stream-player-container'
-      style={[styles.videoContainer, animatedStyle]}
-    >
-      {shouldRenderStreamPlayer ? (
-        <StreamPlayer
-          height='100%'
-          width='100%'
-          autoplay
-          muted={false}
-          {...{
-            ref: playerRef,
-            channel: resolvedChannelLogin,
-            isLandscape,
-            showOverlayControls: true,
-            onBackPress: showsOwnBackButton ? onBackPress : undefined,
-            onEnded: onPlaybackEnded,
-            onPlay: onPlayerLoaded,
-            onPlaybackLatencyChange,
-            onReady: onPlayerLoaded,
-            onCreateClipPress: canCreateClip ? onCreateClipPress : undefined,
-            onSharePress: resolvedChannelLogin ? onSharePress : undefined,
-            onSleepTimerPress,
-            sleepTimerActive,
-            onVideoAreaPress: landscapeOnly(isLandscape, onVideoAreaPress),
-            onVideoAreaSwipeDown: landscapeOnly(isLandscape, onExitLandscape),
-            onWebViewLoaded: onPlayerLoaded,
-            posterUrl,
-            streamInfo,
-          }}
-        />
-      ) : null}
+    <Link.AppleZoomTarget>
+      <Animated.View
+        collapsable={false}
+        testID='stream-player-container'
+        style={[styles.videoContainer, animatedStyle]}
+      >
+        {shouldRenderStreamPlayer ? (
+          <StreamPlayer
+            height='100%'
+            width='100%'
+            autoplay
+            muted={false}
+            {...{
+              ref: playerRef,
+              channel: resolvedChannelLogin,
+              isLandscape,
+              showOverlayControls: true,
+              onBackPress: showsOwnBackButton ? onBackPress : undefined,
+              onEnded: onPlaybackEnded,
+              onPlay: onPlayerLoaded,
+              onPlaybackLatencyChange,
+              onReady: onPlayerLoaded,
+              onCreateClipPress: canCreateClip ? onCreateClipPress : undefined,
+              onSharePress: resolvedChannelLogin ? onSharePress : undefined,
+              onSleepTimerPress,
+              sleepTimerActive,
+              onVideoAreaPress: landscapeOnly(isLandscape, onVideoAreaPress),
+              onVideoAreaSwipeDown: landscapeOnly(isLandscape, onExitLandscape),
+              onWebViewLoaded: onPlayerLoaded,
+              posterUrl,
+              streamInfo,
+            }}
+          />
+        ) : null}
 
-      {isStreamUnavailable ? (
-        <StreamUnavailablePanel
-          {...{
-            channelLogin: resolvedChannelLogin,
-            displayName,
-            onRetry,
-            profileImageUrl,
-            reason: isChannelOffline ? 'offline' : 'error',
-          }}
-        />
-      ) : null}
+        {isStreamUnavailable ? (
+          <StreamUnavailablePanel
+            {...{
+              channelLogin: resolvedChannelLogin,
+              displayName,
+              onRetry,
+              profileImageUrl,
+              reason: isChannelOffline ? 'offline' : 'error',
+            }}
+          />
+        ) : null}
 
-      {isLandscape ? (
-        <SystemBars hidden={{ navigationBar: true, statusBar: true }} />
-      ) : null}
+        {isLandscape ? (
+          <SystemBars hidden={{ navigationBar: true, statusBar: true }} />
+        ) : null}
 
-      {showsOwnBackButton ? null : (
-        <PlayerFallbackBackButton onPress={onBackPress} />
-      )}
-    </Animated.View>
+        {showsOwnBackButton ? null : (
+          <PlayerFallbackBackButton onPress={onBackPress} />
+        )}
+      </Animated.View>
+    </Link.AppleZoomTarget>
   );
 }
 
