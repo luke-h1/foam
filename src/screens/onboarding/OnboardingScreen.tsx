@@ -1,5 +1,4 @@
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { router } from 'expo-router';
@@ -8,7 +7,6 @@ import { ActionButton } from '@app/components/action-button/ActionButton';
 import { EnergyOrb } from '@app/components/energy-orb/EnergyOrb';
 import { Text } from '@app/components/ui/text/Text';
 import { storage } from '@app/lib/storage';
-import { motion } from '@app/styles/motion';
 import { theme } from '@app/styles/themes';
 
 import { ONBOARDING_SEEN_KEY } from './constants';
@@ -17,13 +15,6 @@ function handleGetStarted() {
   storage.set(ONBOARDING_SEEN_KEY, true);
   router.replace('/');
 }
-
-const gentleSpring = (entering: typeof FadeInUp) =>
-  entering
-    .springify()
-    .damping(motion.spring.gentle.damping)
-    .stiffness(motion.spring.gentle.stiffness)
-    .mass(motion.spring.gentle.mass);
 
 export function OnboardingScreen() {
   const { width } = useWindowDimensions();
@@ -42,10 +33,7 @@ export function OnboardingScreen() {
         },
       ]}
     >
-      <Animated.View
-        entering={gentleSpring(FadeInUp).delay(50)}
-        style={styles.orbContainer}
-      >
+      <View style={styles.orbContainer}>
         <EnergyOrb
           width={orbSize}
           height={orbSize}
@@ -58,12 +46,9 @@ export function OnboardingScreen() {
           glowRadius={0.42}
           speed={0.9}
         />
-      </Animated.View>
+      </View>
 
-      <Animated.View
-        entering={gentleSpring(FadeInDown).delay(150)}
-        style={styles.content}
-      >
+      <View style={styles.content}>
         <Text type='title1' align='center'>
           Welcome to Foam
         </Text>
@@ -71,19 +56,16 @@ export function OnboardingScreen() {
           The fastest way to watch Twitch. Browse live streams, explore
           categories and follow your favourite creators.
         </Text>
-      </Animated.View>
+      </View>
 
-      <Animated.View
-        entering={gentleSpring(FadeInDown).delay(250)}
-        style={styles.footer}
-      >
+      <View style={styles.footer}>
         <ActionButton
           title='Get started'
           haptic='medium'
           onPress={handleGetStarted}
           style={styles.cta}
         />
-      </Animated.View>
+      </View>
     </View>
   );
 }

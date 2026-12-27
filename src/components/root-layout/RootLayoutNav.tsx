@@ -5,10 +5,12 @@ import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import { ForceUpdateModal } from '@app/components/force-update-modal/ForceUpdateModal';
 import { useOTAUpdates } from '@app/hooks/use-ota-updates';
 import { useStartupMark } from '@app/hooks/use-startup-mark';
+import { isLaunchSplashVisible } from '@app/lib/launchSplash';
 import { Providers } from '@app/providers/Providers';
 import { theme } from '@app/styles/themes';
 import { nativeStackScreenOptions } from '@app/utils/navigation/nativeStackOptions';
 
+import { LaunchEffects } from './LaunchEffects';
 import { RouterEffects } from './RouterEffects';
 
 const navigationTheme = {
@@ -24,8 +26,6 @@ const navigationTheme = {
 };
 
 const rootStackScreens = [
-  'index',
-  'tabs',
   'streams',
   'chat',
   'auth',
@@ -42,6 +42,7 @@ export function RootLayoutNav() {
       <Providers>
         <SystemBars style='light' />
         <RouterEffects />
+        <LaunchEffects />
         <ForceUpdateModal />
         <Stack
           screenOptions={{
@@ -51,6 +52,14 @@ export function RootLayoutNav() {
             },
           }}
         >
+          <Stack.Screen name='index' options={{ animation: 'none' }} />
+          <Stack.Screen name='onboarding' options={{ animation: 'none' }} />
+          <Stack.Screen
+            name='tabs'
+            options={() => ({
+              animation: isLaunchSplashVisible() ? 'none' : 'fade',
+            })}
+          />
           {rootStackScreens.map(screenName => (
             <Stack.Screen key={screenName} name={screenName} />
           ))}

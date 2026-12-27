@@ -103,6 +103,7 @@ export const useNavigation = jest.fn(() => ({
 }));
 
 export const useScrollToTop = jest.fn();
+export const Redirect = jest.fn(() => null);
 export const usePathname = jest.fn(() => '/');
 
 export const useSegments = jest.fn(
