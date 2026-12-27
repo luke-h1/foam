@@ -59,6 +59,7 @@ interface UsePlayerBridgeOptions extends Pick<
   deferOverlayUntilUserUnmute: boolean;
   enhancedStabilityEnabled: boolean;
   forceRefresh: () => void;
+  getContainerTag: () => number | undefined;
   initialMuted: boolean;
   ref?: Ref<StreamPlayerRef>;
 
@@ -82,6 +83,7 @@ export function usePlayerBridge({
   deferOverlayUntilUserUnmute,
   enhancedStabilityEnabled,
   forceRefresh,
+  getContainerTag,
   initialMuted,
   onEnded,
   onPlaybackLatencyChange,
@@ -291,6 +293,8 @@ export function usePlayerBridge({
   useImperativeHandle(
     ref,
     () => ({
+      getContainerTag,
+      getMuted: () => playerStateRef.current.muted,
       getPaused: () => playerStateRef.current.isPaused,
       hasStartedPlaying: () => reportedFirstPlayingRef.current,
       pause,
@@ -308,7 +312,14 @@ export function usePlayerBridge({
       syncToLive: () =>
         injectJS('window.__foamSyncToLive && window.__foamSyncToLive();'),
     }),
-    [clearTransientPauseResume, injectJS, pause, play, playerStateRef],
+    [
+      clearTransientPauseResume,
+      getContainerTag,
+      injectJS,
+      pause,
+      play,
+      playerStateRef,
+    ],
   );
 
   const executeBridgeAction = (action: PlayerBridgeAction) => {

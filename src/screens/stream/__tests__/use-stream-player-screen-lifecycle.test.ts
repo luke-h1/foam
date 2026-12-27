@@ -75,6 +75,8 @@ jest.mock('expo-screen-orientation', () => ({
 
 function createPlayer() {
   return {
+    getContainerTag: jest.fn(() => 42),
+    getMuted: jest.fn(() => false),
     getPaused: jest.fn(() => false),
     hasStartedPlaying: jest.fn(() => true),
     isPictureInPicture: jest.fn(() => false),
@@ -208,7 +210,7 @@ describe('useStreamPlayerScreenLifecycle', () => {
       );
 
       expect(jest.mocked(BackgroundAudio.start).mock.calls).toEqual([
-        [sodapoppinAudio],
+        [{ ...sodapoppinAudio, containerTag: 42, isMuted: false }],
       ]);
 
       expect(player.pause).not.toHaveBeenCalled();

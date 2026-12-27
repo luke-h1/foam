@@ -499,6 +499,21 @@ describe('StreamPlayer component messaging', () => {
       expect(mockInjectJavaScript).not.toHaveBeenCalled();
     });
 
+    test('gives the tag of the view that holds the WebView', () => {
+      const playerRef = createRef<StreamPlayerRef>();
+
+      render(
+        <StreamPlayer
+          ref={playerRef}
+          channel='cohhcarnage'
+          height={200}
+          width={300}
+        />,
+      );
+
+      expect(playerRef.current?.getContainerTag()).toBe(42);
+    });
+
     test('falls back to injectJavaScript when the native path finds no WebView', async () => {
       jest
         .mocked(BackgroundAudio.evaluateJavascript)

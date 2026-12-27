@@ -86,6 +86,8 @@ export function StreamPlayer({
   useImperativeHandle(
     ref,
     () => ({
+      getContainerTag: () => undefined,
+      getMuted: () => false,
       getPaused: () => false,
       hasStartedPlaying: () => true,
       pause: () => undefined,

@@ -106,7 +106,11 @@ export function useStreamPlayerScreenLifecycle({
       transition.current === 'background' &&
       wasPlayingBeforeBackgroundRef.current
     ) {
-      BackgroundAudio.start(backgroundAudioOptions);
+      BackgroundAudio.start({
+        ...backgroundAudioOptions,
+        containerTag: player.getContainerTag(),
+        isMuted: player.getMuted(),
+      });
     }
 
     if (pausePlayer) {

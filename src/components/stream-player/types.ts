@@ -2,6 +2,12 @@ import type { Ref } from 'react';
 import type { DimensionValue } from 'react-native';
 
 export interface StreamPlayerRef {
+  /**
+   * The native tag of the view that holds the WebView. It stays the same when
+   * the WebView remounts.
+   */
+  getContainerTag: () => number | undefined;
+  getMuted: () => boolean;
   getPaused: () => boolean;
   hasStartedPlaying: () => boolean;
   pause: () => void;

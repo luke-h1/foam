@@ -238,15 +238,18 @@ export const StreamPlayer = memo(function StreamPlayer({
 
   useWatchTimeTracking();
 
+  const getContainerTag = useCallback(
+    () => findNodeHandle(webViewContainerRef.current) ?? undefined,
+    [],
+  );
+
   const runJavaScript = (script: string) => {
     const isInBackground =
       BackgroundAudio.hasMediaSession && AppState.currentState !== 'active';
 
-    const containerTag = isInBackground
-      ? findNodeHandle(webViewContainerRef.current)
-      : null;
+    const containerTag = isInBackground ? getContainerTag() : undefined;
 
-    if (containerTag == null) {
+    if (containerTag === undefined) {
       webViewRef.current?.injectJavaScript(script);
       return;
     }
@@ -290,6 +293,7 @@ export const StreamPlayer = memo(function StreamPlayer({
     deferOverlayUntilUserUnmute,
     enhancedStabilityEnabled: enhancedVideoStability,
     forceRefresh: remountEmbedWebView,
+    getContainerTag,
     initialMuted,
     onEnded,
     onPlaybackLatencyChange,

@@ -28,6 +28,7 @@ function renderBridge(onReady?: () => void) {
       deferOverlayUntilUserUnmute: false,
       enhancedStabilityEnabled: false,
       forceRefresh: jest.fn(),
+      getContainerTag: () => 42,
       initialMuted: true,
       onReady,
       resumeTimeRef,
