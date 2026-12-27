@@ -1,12 +1,11 @@
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { router } from 'expo-router';
-
 import { ActionButton } from '@app/components/action-button/ActionButton';
 import { StreamPlayer } from '@app/components/stream-player/StreamPlayer';
 import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
 import { theme } from '@app/styles/themes';
+import { goBackOrHome } from '@app/utils/navigation/goBackOrHome';
 import { shareDeepLink } from '@app/utils/sharing/shareDeepLink';
 
 interface ClipPlayerScreenProps {
@@ -24,7 +23,7 @@ export function ClipPlayerScreen({ id }: ClipPlayerScreenProps) {
           heading='Clip not found'
           content='This link does not point to a clip.'
           button='Close'
-          buttonOnPress={() => router.back()}
+          buttonOnPress={goBackOrHome}
         />
       </View>
     );
@@ -61,7 +60,7 @@ export function ClipPlayerScreen({ id }: ClipPlayerScreenProps) {
           title='Done'
           variant='secondary'
           style={styles.action}
-          onPress={() => router.back()}
+          onPress={goBackOrHome}
         />
       </View>
     </View>

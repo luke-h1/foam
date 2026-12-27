@@ -26,7 +26,6 @@ const navigationTheme = {
 };
 
 const rootStackScreens = [
-  'streams',
   'chat',
   'auth',
   'preferences',
@@ -70,6 +69,42 @@ export function RootLayoutNav() {
               ...nativeStackScreenOptions,
               title: '',
               headerBackButtonDisplayMode: 'minimal',
+            }}
+          />
+          {/* iOS 27 can refuse an expo orientation lock. The screen mask rotates the player. */}
+          <Stack.Screen
+            name='streams/live-stream/[id]'
+            options={{
+              fullScreenGestureEnabled: true,
+              orientation: 'default',
+            }}
+          />
+          <Stack.Screen
+            name='streams/vod/[id]'
+            options={{
+              fullScreenGestureEnabled: true,
+              orientation: 'default',
+            }}
+          />
+          <Stack.Screen
+            name='streams/streamer-profile/[id]'
+            options={{
+              ...nativeStackScreenOptions,
+              title: '',
+              headerBackButtonDisplayMode: 'minimal',
+              fullScreenGestureEnabled: true,
+            }}
+          />
+          <Stack.Screen
+            name='streams/clip/[id]'
+            options={{
+              presentation: 'formSheet',
+              sheetGrabberVisible: true,
+              sheetAllowedDetents: 'fitToContents',
+              sheetCornerRadius: theme.radius.xl,
+              contentStyle: {
+                backgroundColor: theme.color.surface.dark,
+              },
             }}
           />
           <Stack.Screen

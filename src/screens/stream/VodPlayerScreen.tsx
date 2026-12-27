@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { SystemBars } from 'react-native-edge-to-edge';
 
 import { useQuery } from '@tanstack/react-query';
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 import { StreamPlayer } from '@app/components/stream-player/StreamPlayer';
@@ -11,6 +11,7 @@ import type { StreamPlayerRef } from '@app/components/stream-player/types';
 import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
 import { videoQueryOptions } from '@app/lib/react-query/queries/twitch';
 import { theme } from '@app/styles/themes';
+import { goBackOrHome } from '@app/utils/navigation/goBackOrHome';
 
 import { PlayerFallbackBackButton } from './components/PlayerFallbackBackButton';
 import { useLiveStreamOrientation } from './hooks/use-live-stream-orientation';
@@ -25,16 +26,10 @@ interface VodPlayerScreenProps {
   id: string;
 }
 
-function goBack() {
-  if (router.canGoBack()) {
-    router.back();
-  }
-}
-
 export function VodPlayerScreen({ id }: VodPlayerScreenProps) {
   const streamPlayerRef = useRef<StreamPlayerRef>(null);
 
-  const sleepTimer = useSleepTimer({ onExpire: goBack });
+  const sleepTimer = useSleepTimer({ onExpire: goBackOrHome });
 
   const handleSleepTimerPress = useCallback(() => {
     showSleepTimerMenu(sleepTimer);
@@ -73,7 +68,7 @@ export function VodPlayerScreen({ id }: VodPlayerScreenProps) {
         heading='Video not found'
         content='This video may have been deleted or made private.'
         button='Close'
-        buttonOnPress={() => router.back()}
+        buttonOnPress={goBackOrHome}
       />
     );
   }
@@ -106,7 +101,7 @@ export function VodPlayerScreen({ id }: VodPlayerScreenProps) {
           width='100%'
           isLandscape={isLandscape}
           showOverlayControls
-          onBackPress={isAndroid ? undefined : goBack}
+          onBackPress={isAndroid ? undefined : goBackOrHome}
           onSleepTimerPress={handleSleepTimerPress}
           sleepTimerActive={sleepTimer.isActive}
           streamInfo={
@@ -120,7 +115,7 @@ export function VodPlayerScreen({ id }: VodPlayerScreenProps) {
           }
         />
 
-        {isAndroid ? <PlayerFallbackBackButton onPress={goBack} /> : null}
+        {isAndroid ? <PlayerFallbackBackButton onPress={goBackOrHome} /> : null}
       </View>
     </View>
   );

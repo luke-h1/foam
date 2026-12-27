@@ -156,15 +156,17 @@ function LiveStreamCardComponent({
   const card =
     layout === 'media' ? (
       <Button {...pressProps} style={styles.mediaCard}>
-        <View>
-          <Image
-            source={thumbnailUrl}
-            style={styles.mediaImage}
-            containerStyle={styles.mediaImage}
-            transition={150}
-          />
-          <LiveBadge label={viewerLabel} style={styles.mediaBadge} />
-        </View>
+        <Link.AppleZoom>
+          <View collapsable={false}>
+            <Image
+              source={thumbnailUrl}
+              style={styles.mediaImage}
+              containerStyle={styles.mediaImage}
+              transition={150}
+            />
+            <LiveBadge label={viewerLabel} style={styles.mediaBadge} />
+          </View>
+        </Link.AppleZoom>
 
         <View style={styles.mediaDetailsRow}>
           <PressableArea

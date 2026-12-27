@@ -44,6 +44,20 @@ describe('useReleaseAndGoBack', () => {
     expect(router.back).toHaveBeenCalledTimes(1);
   });
 
+  test('opens the home screen when a link opened the stream', () => {
+    canGoBack.mockReturnValueOnce(false);
+    const { result } = renderHook(() => useReleaseAndGoBack(createPlayerRef()));
+
+    act(() => {
+      result.current();
+      jest.runAllTimers();
+    });
+
+    expect(router.replace).toHaveBeenCalledWith('/');
+
+    expect(router.back).not.toHaveBeenCalled();
+  });
+
   test('goes back once when the sleep timer and the back button both fire', () => {
     const { result } = renderHook(() => useReleaseAndGoBack(createPlayerRef()));
 
