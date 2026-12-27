@@ -18,11 +18,15 @@ export function buildTwitchStayPausedScript(): string {
     event.target.pause();
   }
 
+  var releaseTimer;
+
   function onVisibilityChange() {
-    if (!document.hidden) { setTimeout(release, 2000); }
+    clearTimeout(releaseTimer);
+    if (!document.hidden) { releaseTimer = setTimeout(release, 2000); }
   }
 
   function release() {
+    clearTimeout(releaseTimer);
     document.removeEventListener('play', refuse, true);
     document.removeEventListener('playing', refuse, true);
     document.removeEventListener('visibilitychange', onVisibilityChange);

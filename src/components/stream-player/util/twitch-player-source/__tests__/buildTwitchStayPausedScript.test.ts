@@ -67,6 +67,21 @@ describe('buildTwitchStayPausedScript', () => {
     expect(video.pause).not.toHaveBeenCalled();
   });
 
+  test('keeps refusing when the app goes back to the background within 2 seconds', () => {
+    const video = addPausedVideo();
+    setHidden(true);
+    page = runPlayerScript(buildTwitchStayPausedScript());
+
+    setHidden(false);
+    jest.advanceTimersByTime(1000);
+    setHidden(true);
+    jest.advanceTimersByTime(5000);
+    setHidden(false);
+    video.start();
+
+    expect(video.pause).toHaveBeenCalledTimes(1);
+  });
+
   test('does not fight the native loop that keeps the stream playing', () => {
     const video = addPausedVideo();
     setHidden(true);

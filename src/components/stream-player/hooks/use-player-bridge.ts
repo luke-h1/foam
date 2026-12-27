@@ -196,8 +196,16 @@ export function usePlayerBridge({
     stability.reset({ preserveBudget });
 
     userPausedRef.current = !autoplay;
+    userMutedRef.current = initialMuted;
     setPlaybackUi(INITIAL_BRIDGE_PLAYBACK_UI);
-  }, [autoplay, playerMountedAtRef, sourceKey, stability, webViewKey]);
+  }, [
+    autoplay,
+    initialMuted,
+    playerMountedAtRef,
+    sourceKey,
+    stability,
+    webViewKey,
+  ]);
 
   const clearTransientPauseResume = useCallback(() => {
     if (transientPauseResumeTimeoutRef.current) {

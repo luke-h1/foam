@@ -23,27 +23,35 @@ function renderBridge(onReady?: () => void) {
   const runJavaScript = jest.fn();
   const playerRef = createRef<StreamPlayerRef>();
 
-  const { result } = renderHook(() =>
-    usePlayerBridge({
-      autoplay: true,
-      channel: 'foo',
-      contentKind: 'vod',
-      deferOverlayUntilUserUnmute: false,
-      enhancedStabilityEnabled: false,
-      forceRefresh: jest.fn(),
-      getContainerTag: () => 42,
-      initialMuted: true,
-      onReady,
-      ref: playerRef,
-      resumeTimeRef,
-      runJavaScript,
-      scheduleAuthCompletionReload: jest.fn(),
-      sourceKey: 'foo',
-      webViewKey: 0,
-    }),
+  const { rerender, result } = renderHook(
+    ({
+      initialMuted,
+      sourceKey,
+    }: {
+      initialMuted: boolean;
+      sourceKey: string;
+    }) =>
+      usePlayerBridge({
+        autoplay: true,
+        channel: 'foo',
+        contentKind: 'vod',
+        deferOverlayUntilUserUnmute: false,
+        enhancedStabilityEnabled: false,
+        forceRefresh: jest.fn(),
+        getContainerTag: () => 42,
+        initialMuted,
+        onReady,
+        ref: playerRef,
+        resumeTimeRef,
+        runJavaScript,
+        scheduleAuthCompletionReload: jest.fn(),
+        sourceKey,
+        webViewKey: 0,
+      }),
+    { initialProps: { initialMuted: true, sourceKey: 'foo' } },
   );
 
-  return { playerRef, result, resumeTimeRef, runJavaScript };
+  return { playerRef, rerender, result, resumeTimeRef, runJavaScript };
 }
 
 function sendVodProgress(
@@ -119,6 +127,16 @@ describe('usePlayerBridge handleMessage', () => {
     });
 
     expect(result.current.playerState.muted).toBe(true);
+
+    expect(playerRef.current?.getMuted()).toBe(false);
+  });
+
+  test('getMuted starts again from initialMuted when the source changes', () => {
+    const { playerRef, rerender } = renderBridge();
+
+    act(() => {
+      rerender({ initialMuted: false, sourceKey: 'bar' });
+    });
 
     expect(playerRef.current?.getMuted()).toBe(false);
   });
