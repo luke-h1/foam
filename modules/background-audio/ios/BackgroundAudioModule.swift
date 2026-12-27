@@ -14,6 +14,7 @@ public class BackgroundAudioModule: Module {
   private var commandTargets: [(MPRemoteCommand, Any)] = []
   private var artworkTask: URLSessionDataTask?
   private var artworkUrl: String?
+  private var hasActivatedSession = false
 
   public func definition() -> ModuleDefinition {
     Name("BackgroundAudio")
@@ -52,6 +53,9 @@ public class BackgroundAudioModule: Module {
 
     Function("setKeepMediaPlayingWhenHidden") { (enabled: Bool) in
       guard enabled else {
+        DispatchQueue.main.async {
+          self.deactivateSession()
+        }
         return
       }
 
@@ -61,6 +65,7 @@ public class BackgroundAudioModule: Module {
     OnDestroy {
       DispatchQueue.main.async {
         self.stop()
+        self.deactivateSession()
       }
     }
   }
@@ -68,7 +73,10 @@ public class BackgroundAudioModule: Module {
   private func start(_ options: BackgroundAudioOptions) {
     let session = AVAudioSession.sharedInstance()
     try? session.setCategory(.playback, mode: .moviePlayback)
-    try? session.setActive(true)
+
+    if (try? session.setActive(true)) != nil {
+      hasActivatedSession = true
+    }
 
     registerRemoteCommands()
 
@@ -107,6 +115,20 @@ public class BackgroundAudioModule: Module {
     }
     commandTargets.removeAll()
     MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+
+    let streamMayStillPlayInApp = UIApplication.shared.applicationState == .active
+    if !streamMayStillPlayInApp {
+      deactivateSession()
+    }
+  }
+
+  private func deactivateSession() {
+    guard hasActivatedSession else {
+      return
+    }
+
+    hasActivatedSession = false
+    try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
   }
 
   private func registerRemoteCommands() {
