@@ -87,7 +87,7 @@ export function StreamPlayer({
     ref,
     () => ({
       getContainerTag: () => undefined,
-      getMuted: () => false,
+      getMuted: () => muted,
       getPaused: () => false,
       hasStartedPlaying: () => true,
       pause: () => undefined,
@@ -96,7 +96,7 @@ export function StreamPlayer({
       releaseMedia: () => undefined,
       syncToLive: () => undefined,
     }),
-    [],
+    [muted],
   );
 
   const playerWidth = width ?? '100%';

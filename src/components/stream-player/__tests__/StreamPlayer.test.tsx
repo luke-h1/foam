@@ -1,6 +1,12 @@
-import { createRef, useEffect, useImperativeHandle } from 'react';
+import {
+  Component,
+  createRef,
+  isValidElement,
+  useEffect,
+  useImperativeHandle,
+} from 'react';
 import { AppState, StyleSheet } from 'react-native';
-import type { Ref } from 'react';
+import type { PropsWithChildren, Ref } from 'react';
 import type { ReactTestRendererJSON } from 'react-test-renderer';
 import type { AppStateStatus, ViewStyle } from 'react-native';
 import type { WebViewNavigation, WebViewProps } from 'react-native-webview';
@@ -139,6 +145,24 @@ function emitWebViewNavigationStateChange(url: string) {
   act(() => {
     onNavigationStateChange(webViewNavigation(url));
   });
+}
+
+type FindNodeHandle = typeof ReactNative.findNodeHandle;
+
+function findWebViewContainerTag(
+  view: Parameters<FindNodeHandle>[0],
+): ReturnType<FindNodeHandle> {
+  if (!(view instanceof Component)) {
+    return undefined;
+  }
+
+  // SAFETY: every React component accepts optional `children`.
+  const { children } = view.props as PropsWithChildren;
+
+  const holdsWebView =
+    isValidElement(children) && children.type === RNWebView.WebView;
+
+  return holdsWebView ? 42 : undefined;
 }
 
 type RenderedTree = ReturnType<ReturnType<typeof render>['toJSON']>;
@@ -464,7 +488,11 @@ describe('StreamPlayer component messaging', () => {
   describe('in the background', () => {
     beforeEach(() => {
       AppState.currentState = 'background';
-      jest.spyOn(ReactNative, 'findNodeHandle').mockReturnValue(42);
+
+      jest
+        .spyOn(ReactNative, 'findNodeHandle')
+        .mockImplementation(findWebViewContainerTag);
+
       jest.mocked(BackgroundAudio.evaluateJavascript).mockClear();
     });
 

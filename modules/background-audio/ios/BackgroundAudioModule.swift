@@ -14,7 +14,8 @@ struct BackgroundAudioOptions: Record {
 }
 
 /// The page can fall back to muted playback, and iOS suspends an app that plays
-/// no sound in the background.
+/// no sound in the background. After Twitch's own pause, `video.play()` alone
+/// waits for data that Twitch does not load, so the script presses its button.
 private let keepPlayingScript = """
 const deadline = Date.now() + 5000;
 window.__foamKeepPlaying = true;
@@ -23,8 +24,14 @@ while (window.__foamKeepPlaying && Date.now() < deadline) {
   const video = document.querySelector('video');
 
   if (video && !video.ended && (video.paused || video.muted !== muted)) {
+    const button = document.querySelector('[data-a-target="player-play-pause-button"]');
     video.muted = muted;
-    video.play().catch(() => {});
+
+    if (button?.getAttribute('data-a-player-state') === 'paused') {
+      button.click();
+    } else {
+      video.play().catch(() => {});
+    }
   }
 
   await new Promise(resolve => setTimeout(resolve, 250));
