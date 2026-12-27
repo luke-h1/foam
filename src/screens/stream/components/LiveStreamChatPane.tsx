@@ -1,4 +1,5 @@
 import { StyleSheet, View, type ViewStyle } from 'react-native';
+import type { ReactNode } from 'react';
 import type { StyleProp } from 'react-native';
 import {
   GestureDetector,
@@ -14,7 +15,6 @@ import { Text } from '@app/components/ui/text/Text';
 import { theme } from '@app/styles/themes';
 
 import type { FullscreenChatMode } from '../types';
-import { ChatLatencyPill } from './ChatLatencyPill';
 
 function ChatPendingNotice() {
   return (
@@ -31,6 +31,7 @@ function ChatPendingNotice() {
 }
 
 interface ChatPaneContentProps {
+  details: ReactNode;
   isLandscape: boolean;
   isOverlayChat: boolean;
   isStreamEnabled: boolean;
@@ -44,6 +45,7 @@ interface ChatPaneContentProps {
 }
 
 function ChatPaneContent({
+  details,
   isLandscape,
   isOverlayChat,
   isStreamEnabled,
@@ -60,7 +62,7 @@ function ChatPaneContent({
         isOverlayChat ? styles.overlayChatContent : null,
       ]}
     >
-      {isStreamEnabled ? <ChatLatencyPill /> : null}
+      {details}
       {isStreamEnabled && prediction ? (
         <ChannelPredictionCard
           channelLogin={resolvedChannelLogin}
@@ -102,6 +104,7 @@ export function LiveStreamChatPane({
   animatedResizeHandleStyle,
   animatedStyle,
   containerStyle,
+  details,
   fullscreenChatMode,
   isLandscape,
   isStreamEnabled,
@@ -124,6 +127,7 @@ export function LiveStreamChatPane({
     >
       {hasChatContent ? (
         <ChatPaneContent
+          details={details}
           isLandscape={isLandscape}
           isOverlayChat={isOverlayChat}
           isStreamEnabled={isStreamEnabled}

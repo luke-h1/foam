@@ -90,6 +90,19 @@ describe('buildOverlaySecondaryActions', () => {
       ]);
     });
 
+    test('a measured delay shows as an entry that cannot be pressed', () => {
+      expect(
+        buildOverlaySecondaryActions({ delaySeconds: 12 }).actions,
+      ).toEqual<MenuAction[]>([
+        {
+          id: 'delay',
+          title: '12s behind live',
+          image: 'clock',
+          attributes: { disabled: true },
+        },
+      ]);
+    });
+
     test('picture in picture and the sleep timer off', () => {
       const { actions } = buildOverlaySecondaryActions({
         onPipPress: jest.fn(),

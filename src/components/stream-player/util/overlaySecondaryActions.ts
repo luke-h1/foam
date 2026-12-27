@@ -3,6 +3,7 @@ import type { MenuAction } from '@expo/ui/community/menu';
 import { VOD_PLAYBACK_RATES, type VodPlaybackRate } from '../constants';
 
 export interface OverlaySecondaryActionsOptions {
+  delaySeconds?: number | null;
   onCreateClipPress?: () => void;
   onPipPress?: () => void;
   onPlaybackRateChange?: (rate: VodPlaybackRate) => void;
@@ -35,6 +36,7 @@ function formatPlaybackRate(rate: VodPlaybackRate): string {
 }
 
 export function buildOverlaySecondaryActions({
+  delaySeconds,
   onCreateClipPress,
   onPipPress,
   onPlaybackRateChange,
@@ -111,6 +113,15 @@ export function buildOverlaySecondaryActions({
     { id: 'share', title: 'Share', image: 'square.and.arrow.up' },
     onSharePress,
   );
+
+  if (delaySeconds != null) {
+    actions.push({
+      id: 'delay',
+      title: `${delaySeconds}s behind live`,
+      image: 'clock',
+      attributes: { disabled: true },
+    });
+  }
 
   return {
     actions,

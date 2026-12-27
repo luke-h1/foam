@@ -640,7 +640,7 @@ describe('ChatRow', () => {
 
       const bodyText = findTextAncestor(getByTestId('emote-token'));
 
-      expect(StyleSheet.flatten(bodyText?.props['style']).lineHeight).toBe(34);
+      expect(StyleSheet.flatten(bodyText?.props['style']).lineHeight).toBe(37);
     });
   });
 

@@ -13,13 +13,13 @@ describe('getChatScale', () => {
       badgeSize: 18,
       bodyFontSize: 14,
       bodyLineHeight: 21,
-      emoteLineHeight: 34,
+      emoteLineHeight: 37,
       emoteSize: 30,
       gap: 4,
       gifSize: 112,
       metaIconSize: 12,
       pillPaddingVertical: 3,
-      replyEmoteLineHeight: 24,
+      replyEmoteLineHeight: 27,
       replyEmoteSize: 20,
       rowPaddingHorizontal: 8,
       rowPaddingVertical: 5,
@@ -98,6 +98,18 @@ describe('getChatScale', () => {
 
         expect(scale.replyEmoteLineHeight).toBeGreaterThan(
           scale.replyEmoteSize,
+        );
+      }
+    }
+  });
+
+  test('leaves the same gap around an emote line as around a text line', () => {
+    for (const fontScale of FONT_SCALES) {
+      for (const density of DENSITIES) {
+        const scale = getChatScale(fontScale, density);
+
+        expect(scale.emoteLineHeight - scale.emoteSize).toBe(
+          scale.bodyLineHeight - scale.bodyFontSize,
         );
       }
     }
