@@ -1,6 +1,9 @@
 import type {
   CosmeticCreate,
-  EntitlementCreate,
+  CosmeticKind,
+  EntitlementCreateCallbackData,
+  EntitlementDeleteCallbackData,
+  EntitlementUpdateCallbackData,
 } from '@app/types/seven-tv/cosmetics';
 import { logger } from '@app/utils/logger';
 import { get7TvCosmeticId } from '@app/utils/seven-tv/cosmetics/get7TvCosmeticId';
@@ -71,7 +74,7 @@ const cacheCreatedPaint = (
 
 export const applyCosmeticCreateEvent = (
   cosmetic: CosmeticCreate,
-  kind: 'PAINT' | 'BADGE',
+  kind: CosmeticKind,
 ): void => {
   if (kind === 'BADGE' && cosmetic.object.kind === 'BADGE') {
     cacheCreatedBadge(cosmetic.object.data);
@@ -113,13 +116,9 @@ const applyEmoteSetEntitlement = (
   }
 };
 
-export const applyEntitlementCreateEvent = (data: {
-  entitlement: EntitlementCreate;
-  kind: 'BADGE' | 'PAINT' | 'EMOTE_SET';
-  ttvUserId: string | null;
-  paintId: string | null;
-  badgeId: string | null;
-}): void => {
+export const applyEntitlementCreateEvent = (
+  data: EntitlementCreateCallbackData,
+): void => {
   const { entitlement, kind, ttvUserId } = data;
   const cosmeticId = entitlement.object.ref_id;
   const sevenTvUserId = entitlement.object.user?.id;
@@ -165,11 +164,12 @@ export const applyEntitlementResetEvent = (sevenTvUserId: string): void => {
   logger.stvWs.info(`Reset entitlements for 7TV user: ${sevenTvUserId}`);
 };
 
-export const applyEntitlementUpdateEvent = (data: {
-  ttvUserId: string | null;
-  paintId: string | null;
-  badgeId: string | null;
-}): void => {
+export const applyEntitlementUpdateEvent = (
+  data: Pick<
+    EntitlementUpdateCallbackData,
+    'ttvUserId' | 'paintId' | 'badgeId'
+  >,
+): void => {
   const { ttvUserId, paintId, badgeId } = data;
 
   if (!ttvUserId) {
@@ -185,10 +185,9 @@ export const applyEntitlementUpdateEvent = (data: {
   }
 };
 
-export const applyEntitlementDeleteEvent = (data: {
-  entitlementId: string;
-  ttvUserId: string | null;
-}): void => {
+export const applyEntitlementDeleteEvent = (
+  data: EntitlementDeleteCallbackData,
+): void => {
   const rememberedLink = getEntitlementTwitchLink(data.entitlementId);
   const ttvUserId = data.ttvUserId ?? rememberedLink?.twitchUserId ?? null;
 

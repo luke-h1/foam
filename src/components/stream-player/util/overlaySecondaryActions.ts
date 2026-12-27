@@ -2,7 +2,7 @@ import type { MenuAction } from '@expo/ui/community/menu';
 
 import { VOD_PLAYBACK_RATES, type VodPlaybackRate } from '../constants';
 
-interface OverlaySecondaryActionsOptions {
+export interface OverlaySecondaryActionsOptions {
   onCreateClipPress?: () => void;
   onPipPress?: () => void;
   onPlaybackRateChange?: (rate: VodPlaybackRate) => void;

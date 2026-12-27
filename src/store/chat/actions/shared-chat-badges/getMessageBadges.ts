@@ -1,14 +1,12 @@
-import type { getCurrentEmoteData } from '@app/store/chat/actions/channel-load';
 import { getUserBadge } from '@app/store/chat/actions/cosmetics';
+import type { GatedEmoteData } from '@app/store/chat/types/chat-resource-slices';
 import { getPreferences } from '@app/store/preference-store';
 import type { UserStateTags } from '@app/types/chat/irc-tags/userstate';
 import type { SanitisedBadgeSet } from '@app/types/twitch/badge';
 import { findBadges } from '@app/utils/chat/findBadges';
 
-type ChatEmoteData = NonNullable<ReturnType<typeof getCurrentEmoteData>>;
-
 interface GetMessageBadgesOptions {
-  emoteData: ChatEmoteData;
+  emoteData: GatedEmoteData;
   sourceBadge?: SanitisedBadgeSet | null;
   sourceChannelBadges?: SanitisedBadgeSet[] | null;
   userstate: UserStateTags;

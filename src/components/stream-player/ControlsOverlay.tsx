@@ -36,7 +36,10 @@ import { useOverlayLayout } from './hooks/use-overlay-layout';
 import { OverlayBackButton } from './OverlayBackButton';
 import type { StreamInfo } from './types';
 import { formatDuration } from './util/formatStreamDuration';
-import { buildOverlaySecondaryActions } from './util/overlaySecondaryActions';
+import {
+  buildOverlaySecondaryActions,
+  type OverlaySecondaryActionsOptions,
+} from './util/overlaySecondaryActions';
 import { VodScrubber, type VodScrubberProps } from './VodScrubber';
 
 export interface VodControls extends VodScrubberProps {
@@ -44,23 +47,19 @@ export interface VodControls extends VodScrubberProps {
   playbackRate: VodPlaybackRate;
 }
 
-interface ControlsOverlayProps {
+interface ControlsOverlayProps extends Omit<
+  OverlaySecondaryActionsOptions,
+  'onPlaybackRateChange' | 'playbackRate'
+> {
   isLandscape: boolean;
   isVisible: boolean;
   isVod: boolean;
   muted?: boolean;
   opacity: SharedValue<number>;
   onBackPress?: () => void;
-  onCreateClipPress?: () => void;
   onMutePress?: () => void;
-  onPipPress?: () => void;
   onPlayPausePress: () => void;
-  onRefresh?: () => void;
-  onSharePress?: () => void;
-  onSleepTimerPress?: () => void;
   paused: boolean;
-  pipActive?: boolean;
-  sleepTimerActive?: boolean;
   streamInfo?: StreamInfo;
   vodControls?: VodControls;
 }

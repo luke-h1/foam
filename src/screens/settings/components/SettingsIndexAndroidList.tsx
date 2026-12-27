@@ -12,11 +12,10 @@ import { SettingsSection } from '@app/components/settings-section/SettingsSectio
 import { Text } from '@app/components/ui/text/Text';
 import { useScrollToTop } from '@app/hooks/use-scroll-to-top';
 import { theme } from '@app/styles/themes';
-import type { UserInfoResponse } from '@app/types/twitch/user';
 
 import {
   PROFILE_ROW,
-  type SettingsMenuSection,
+  type SettingsIndexListProps,
   SIGN_IN_FOOTER,
   SIGN_IN_ROW,
   SIGNED_IN_MENU_ROWS,
@@ -24,15 +23,10 @@ import {
 import { toLinkRow } from '../util/toLinkRow';
 import { BuildStatus } from './BuildStatus';
 
-interface SettingsIndexAndroidListProps {
-  user: UserInfoResponse | undefined;
-  sections: SettingsMenuSection[];
-}
-
 export function SettingsIndexAndroidList({
   user,
   sections,
-}: SettingsIndexAndroidListProps) {
+}: SettingsIndexListProps) {
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<ScrollViewInstance>(null);
 

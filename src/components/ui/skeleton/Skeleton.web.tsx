@@ -1,17 +1,12 @@
-import { type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { theme } from '@app/styles/themes';
 
+import type { SkeletonProps } from './Skeleton.types';
 import { SHIMMER_GRADIENT_COLORS } from './util/shimmerGradient';
-
-interface SkeletonProps {
-  shimmer?: boolean;
-  style?: StyleProp<ViewStyle>;
-  testID?: string;
-}
 
 export function Skeleton({ shimmer = true, style, testID }: SkeletonProps) {
   return (

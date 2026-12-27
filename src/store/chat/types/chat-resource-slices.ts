@@ -125,6 +125,10 @@ export type ChatResourceSliceRecord<TKey extends ChatResourceSliceKey> = {
   [Key in TKey]: SliceItems<Key>;
 };
 
+export type EmoteSliceRecord = ChatResourceSliceRecord<
+  ChatResourceSliceKey<SliceScope, 'emote'>
+>;
+
 function sliceKeys<TScope extends SliceScope, TKind extends SliceKind>(
   scopes: readonly TScope[],
   kinds: readonly TKind[],

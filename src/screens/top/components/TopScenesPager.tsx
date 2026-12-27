@@ -1,20 +1,11 @@
-import { Activity, type Ref, useImperativeHandle } from 'react';
+import { Activity, useImperativeHandle } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { TOP_TAB_ROUTES } from '@app/constants/top-tab-routes';
 
 import { TopCategoriesScreen } from '../TopCategoriesScreen';
 import { TopStreamsScreen } from '../TopStreamsScreen';
-
-export interface TopScenesPagerHandle {
-  setPage: (index: number) => void;
-}
-
-interface TopScenesPagerProps {
-  index: number;
-  onIndexChange: (index: number) => void;
-  ref?: Ref<TopScenesPagerHandle>;
-}
+import type { TopScenesPagerProps } from './TopScenesPager.types';
 
 export function TopScenesPager({
   index,

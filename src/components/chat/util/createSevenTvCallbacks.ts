@@ -34,6 +34,7 @@ import { generateStvEmoteNotice } from '@app/utils/emote/stv/generateSevenTvEmot
 import { logger } from '@app/utils/logger';
 import { normalizeSevenTvPaint } from '@app/utils/seven-tv/cosmetics/normalizeSevenTvPaint';
 import { sanitise7TvBadge } from '@app/utils/seven-tv/cosmetics/sanitise7TvBadge';
+import type { EmoteUpdateCallbackData } from '@app/utils/seven-tv/sevenTvWsInterpreter';
 
 type CosmeticChangeValue = NonNullable<
   ChangeMap<CosmeticCreate>['updated' | 'pushed']
@@ -175,11 +176,7 @@ export function createSevenTvCallbacks({
     added,
     removed,
     channelId: cId,
-  }: {
-    added: SanitisedEmote[];
-    removed: SanitisedEmote[];
-    channelId: string;
-  }) => {
+  }: EmoteUpdateCallbackData) => {
     logger.stvWs.info(
       `Channel ${cId}: +${added.length} -${removed.length} emotes`,
     );

@@ -5,7 +5,6 @@ import { useSelector } from '@legendapp/state/react';
 
 import { getChatColorStyle } from '@app/components/chat/util/chatColorStyles';
 import { chatStore$ } from '@app/store/chat/observables/chat-store';
-import type { ChatDensity, ChatFontScale } from '@app/store/preference-store';
 import { normaliseChatUsername } from '@app/utils/chat/chat-usernames/normaliseChatUsername';
 import { formatMentionContent } from '@app/utils/chat/resolve-mention-login/formatMentionContent';
 import { resolveMentionColor } from '@app/utils/chat/resolveMentionColor';
@@ -14,18 +13,23 @@ import { styles } from '../ChatRow.styles';
 import { ChatRowText } from '../ChatRowText';
 import { getChatTextStyles } from '../ChatText.styles';
 import { getChatRowTextStyle } from '../util/chatRowTextStyle';
+import type { ChatTokenRenderProps } from './types/chat-token-render-props';
 
-interface MentionTokenProps {
+interface MentionTokenProps extends Partial<
+  Pick<
+    ChatTokenRenderProps,
+    | 'density'
+    | 'effectiveHighlightedUserSet'
+    | 'fontScale'
+    | 'getMentionColor'
+    | 'isModerated'
+    | 'normalisedCurrentUsername'
+    | 'replyPlainMentionTarget'
+  >
+> {
   content: string;
   baseRowTextStyle: TextStyle;
   emoteLineStyle?: TextStyle;
-  density?: ChatDensity;
-  fontScale?: ChatFontScale;
-  isModerated?: boolean;
-  getMentionColor?: (username: string) => string;
-  effectiveHighlightedUserSet?: ReadonlySet<string>;
-  normalisedCurrentUsername?: string;
-  replyPlainMentionTarget?: string;
 }
 
 function MentionTokenComponent({

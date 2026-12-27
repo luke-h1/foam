@@ -1,3 +1,7 @@
+import type {
+  ChatResourceSliceKey,
+  ChatResourceSliceRecord,
+} from '@app/store/chat/types/chat-resource-slices';
 import type { SanitisedEmote } from '@app/types/emote';
 import { chunk } from '@app/utils/collection/chunk';
 import { describeEmoteUrl } from '@app/utils/emote/describeEmoteUrl';
@@ -76,12 +80,9 @@ export async function preloadEmotes(
   }
 }
 
-interface GlobalEmoteData {
-  twitchGlobalEmotes?: SanitisedEmote[];
-  sevenTvGlobalEmotes?: SanitisedEmote[];
-  bttvGlobalEmotes?: SanitisedEmote[];
-  ffzGlobalEmotes?: SanitisedEmote[];
-}
+type GlobalEmoteData = Partial<
+  ChatResourceSliceRecord<ChatResourceSliceKey<'global', 'emote'>>
+>;
 
 export async function preloadGlobalEmotes(
   emoteData: GlobalEmoteData,
@@ -98,12 +99,12 @@ export async function preloadGlobalEmotes(
   );
 }
 
-interface ChannelEmoteData {
-  twitchChannelEmotes?: SanitisedEmote[];
-  sevenTvChannelEmotes?: SanitisedEmote[];
-  bttvChannelEmotes?: SanitisedEmote[];
-  ffzChannelEmotes?: SanitisedEmote[];
-}
+type ChannelEmoteData = Partial<
+  Omit<
+    ChatResourceSliceRecord<ChatResourceSliceKey<'channel', 'emote'>>,
+    'twitchSubscriberEmotes'
+  >
+>;
 
 export async function preloadChannelEmotes(
   emoteData: ChannelEmoteData,

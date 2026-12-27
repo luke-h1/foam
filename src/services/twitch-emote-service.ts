@@ -15,17 +15,15 @@ interface TwitchEmotePage {
   };
 }
 
-interface TwitchGlobalEmote {
-  id: string;
-  name: string;
+interface TwitchGlobalEmote extends Pick<
+  TwitchEmote,
+  'format' | 'id' | 'name' | 'scale' | 'theme_mode'
+> {
   images: {
     url_1x: string;
     url_2x: string;
     url_4x: string;
   };
-  format: ['static' | 'animated'];
-  scale: ['1.0', '2.0', '3.0'];
-  theme_mode: ['light', 'dark'];
 }
 
 interface SanitisableTwitchEmote extends Pick<TwitchEmote, 'id' | 'name'> {

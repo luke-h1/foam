@@ -1,9 +1,11 @@
+import type { ProcessSampleSummary } from './process-metrics';
+
 export interface SuitePhase {
   preset: string;
   measureMs: number;
 }
 
-export interface PhaseResult {
+export interface PhaseResult extends ProcessSampleSummary {
   preset: string;
   fpsAvg: number;
   fpsMin: number;
@@ -13,12 +15,6 @@ export interface PhaseResult {
   messages: number;
   uiFpsAvg: number;
   uiJankPerSec: number;
-  memStartMb: number;
-  memEndMb: number;
-  memPeakMb: number;
-  memDeltaMb: number;
-  cpuAvg: number;
-  cpuPeak: number;
 }
 
 export const WARMUP_MS = 5000;

@@ -1,6 +1,6 @@
 // "shape" here is @expo/ui API naming (clipShape, contentShape), not a naming choice.
 // oxlint-disable anti-slop/no-shape-in-symbol-names
-import { type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import {
   Button,
@@ -13,12 +13,7 @@ import { size } from '@expo/ui/jetpack-compose/modifiers';
 import { FoamComposeHost } from '@app/components/compose-host/FoamComposeHost';
 import { theme } from '@app/styles/themes';
 
-export interface BlockedUsersActionButtonProps {
-  label: string;
-  onPress: () => void;
-  style?: StyleProp<ViewStyle>;
-  variant?: 'destructive' | 'primary';
-}
+import type { BlockedUsersActionButtonProps } from './BlockedUsersActionButton.types';
 
 export function BlockedUsersActionButton({
   label,

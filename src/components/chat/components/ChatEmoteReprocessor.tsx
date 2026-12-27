@@ -1,20 +1,23 @@
-import { memo, type RefObject, useEffect } from 'react';
+import { memo, useEffect } from 'react';
 
-import type { ChatMessagesSource } from '@app/components/chat/types/chat-messages-source';
 import { setEmojiEmotes } from '@app/store/chat/actions/emoji-emotes';
 import { useChannelEmoteDataForReprocess } from '@app/store/chat/react/selectors';
 import { usePreference } from '@app/store/preference-store';
 
-import type { EmoteLoadingStatus } from '../hooks/use-chat-emote-loader';
-import { useEmoteReprocessing } from '../hooks/use-emote-reprocessing';
+import {
+  useEmoteReprocessing,
+  type UseEmoteReprocessingOptions,
+} from '../hooks/use-emote-reprocessing';
 
-interface ChatEmoteReprocessorProps {
-  channelId: string;
-  emoteLoadStatus: EmoteLoadingStatus;
-  messages$: ChatMessagesSource;
-  processedMessageIdsRef: RefObject<Set<string>>;
+interface ChatEmoteReprocessorProps extends Pick<
+  UseEmoteReprocessingOptions,
+  | 'channelId'
+  | 'emoteLoadStatus'
+  | 'messages$'
+  | 'processedMessageIdsRef'
+  | 'userLogin'
+> {
   reprocessKey: string;
-  userLogin?: string | null;
 }
 
 export const ChatEmoteReprocessor = memo(

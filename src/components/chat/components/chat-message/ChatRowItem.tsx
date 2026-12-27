@@ -12,7 +12,7 @@ import type {
   MessageActionData,
   UsernamePressData,
 } from '@app/store/chat/types/chat-press-data';
-import type { ChatDensity, ChatFontScale } from '@app/store/preference-store';
+import type { ChatDensity, Preferences } from '@app/store/preference-store';
 import type { AnyChatMessageType } from '@app/types/chat/chatMessage';
 import type { CustomHighlight } from '@app/types/chat/customHighlight';
 import type { UserNoticeTags } from '@app/types/chat/irc-tags/usernotice';
@@ -49,17 +49,19 @@ function getRowNoticeTags(
   return isUserNoticeTags(tags) ? tags : undefined;
 }
 
-export interface ChatRowPreferences {
-  animate: boolean;
-  chatDensity: ChatDensity;
-  chatFontScale?: ChatFontScale;
-  chatTimestamps: boolean;
-  customHighlights: CustomHighlight[];
-  disableEmoteAnimations: boolean;
-  highlightOwnMentions?: boolean;
-  showAlternatingChatRows: boolean;
-  showInlineReplyContext: boolean;
-}
+export interface ChatRowPreferences
+  extends
+    Pick<
+      Preferences,
+      | 'animate'
+      | 'chatDensity'
+      | 'chatTimestamps'
+      | 'customHighlights'
+      | 'disableEmoteAnimations'
+      | 'showAlternatingChatRows'
+      | 'showInlineReplyContext'
+    >,
+    Partial<Pick<Preferences, 'chatFontScale' | 'highlightOwnMentions'>> {}
 
 interface ChatMessageRowProps {
   chatDensity: ChatDensity;

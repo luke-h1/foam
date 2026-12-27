@@ -1,3 +1,5 @@
+import type { ChatFontScale, Preferences } from '@app/store/preference-store';
+
 export type ChatPaneFlags = {
   canModerateChat: boolean;
   connected: boolean;
@@ -28,11 +30,13 @@ export type UserActionVisibilityFlags = {
   isHighlighted: boolean;
 };
 
-export type ChatRowDisplayFlags = {
-  animate: boolean;
-  disableEmoteAnimations: boolean;
-  fontScale?: 'small' | 'default' | 'large';
-  showAlternatingChatRows: boolean;
-  showInlineReplyContext: boolean;
+export interface ChatRowDisplayFlags extends Pick<
+  Preferences,
+  | 'animate'
+  | 'disableEmoteAnimations'
+  | 'showAlternatingChatRows'
+  | 'showInlineReplyContext'
+> {
+  fontScale?: ChatFontScale;
   showTimestamps: boolean;
-};
+}

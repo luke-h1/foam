@@ -1,26 +1,24 @@
 import { View } from 'react-native';
 
-import type { BadgePressData } from '@app/store/chat/types/chat-press-data';
-import type { SanitisedBadgeSet } from '@app/types/twitch/badge';
-
 import { styles } from '../ChatRow.styles';
 import { getChatTextStyles } from '../ChatText.styles';
 import { ChatNoticeMetaRow } from './ChatNoticeMetaRow';
-import type { ChatTokenRenderProps } from './types/chat-token-render-props';
-import { UserChatBody } from './UserChatBody';
+import { UserChatBody, type UserChatBodyProps } from './UserChatBody';
 
-interface AnnouncementChatBodyProps {
+interface AnnouncementChatBodyProps extends Pick<
+  UserChatBodyProps,
+  | 'badgeList'
+  | 'cachedSenderColor'
+  | 'onBadgePress'
+  | 'onUsernamePress'
+  | 'timestamp'
+  | 'tokenRenderProps'
+  | 'userId'
+  | 'username'
+  | 'userstateColor'
+> {
   accentColor?: string;
-  badgeList: SanitisedBadgeSet[];
-  cachedSenderColor?: string;
-  onBadgePress?: (badge: BadgePressData) => void;
-  onUsernamePress?: () => void;
   showTimestamp: boolean;
-  timestamp?: string;
-  tokenRenderProps: ChatTokenRenderProps;
-  userId?: string;
-  userstateColor?: string;
-  username?: string;
 }
 
 export function AnnouncementChatBody({

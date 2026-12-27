@@ -1,13 +1,8 @@
 import { theme } from '@app/styles/themes';
+import type { RgbChannels } from '@app/utils/color/hexToRgb';
 
 import { hexToRgb } from './hexToRgb';
 import { rgbToHex } from './rgbToHex';
-
-interface RgbChannels {
-  r: number;
-  g: number;
-  b: number;
-}
 
 interface HslChannels {
   h: number;

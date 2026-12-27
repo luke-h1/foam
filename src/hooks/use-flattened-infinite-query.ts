@@ -1,10 +1,9 @@
 import { useMemo } from 'react';
 
-import { flattenInfiniteQueryPages } from '@app/utils/pagination/flattenInfiniteQueryPages';
-
-interface PageWithData<TItem> {
-  data?: readonly (TItem | undefined | null)[];
-}
+import {
+  flattenInfiniteQueryPages,
+  type PageWithData,
+} from '@app/utils/pagination/flattenInfiniteQueryPages';
 
 export function useFlattenedInfiniteQuery<TItem extends { id: string }>(
   pages: readonly (PageWithData<TItem> | undefined | null)[] | undefined,

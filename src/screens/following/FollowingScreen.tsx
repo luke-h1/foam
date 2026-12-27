@@ -24,7 +24,10 @@ import { useScrollToTop } from '@app/hooks/use-scroll-to-top';
 import { followedStreamsQueryOptions } from '@app/lib/react-query/queries/twitch';
 import { twitchKeys } from '@app/lib/react-query/queryKeys';
 import { markFirstScreenInteractive } from '@app/lib/startupMarks';
-import { usePreference } from '@app/store/preference-store';
+import {
+  type StreamListLayout,
+  usePreference,
+} from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 import type { FollowedChannelWithProfile } from '@app/types/twitch/channel';
 import type { TwitchStream } from '@app/types/twitch/stream';
@@ -38,7 +41,7 @@ type FollowingListItem =
 function FollowingSkeleton({
   streamListLayout,
 }: {
-  streamListLayout: 'compact' | 'media';
+  streamListLayout: StreamListLayout;
 }) {
   return (
     <ScrollView

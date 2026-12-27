@@ -5,8 +5,10 @@ import { Button } from '@app/components/button/Button';
 import { Text } from '@app/components/ui/text/Text';
 import { theme } from '@app/styles/themes';
 
+import type { PlayerHttpError } from './types';
+
 interface DebugErrorOverlayProps {
-  error: { statusCode: number; url: string };
+  error: PlayerHttpError;
   onDismiss: () => void;
 }
 

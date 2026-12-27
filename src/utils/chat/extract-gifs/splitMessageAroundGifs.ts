@@ -4,12 +4,7 @@ import type { TwitchGifSpan } from './parseTwitchGifsTag';
 
 export type MessageGifSegment =
   | { kind: 'text'; text: string }
-  | {
-      content: string;
-      gifId: string;
-      kind: 'gif';
-      url: string;
-    };
+  | ({ kind: 'gif' } & Pick<TwitchGifSpan, 'content' | 'gifId' | 'url'>);
 
 function sliceBody(
   message: string,

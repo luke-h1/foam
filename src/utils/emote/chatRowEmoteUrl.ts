@@ -1,17 +1,11 @@
-import type { EmoteImageVariants } from '@app/types/emote';
+import type { ChatDisplayEmote } from '@app/utils/emote/getChatEmoteDisplayUrl';
 import {
   CHAT_ROW_EMOTE_SCALE,
   getChatRowAnimatedEmoteScale,
 } from '@app/utils/emote/resolveEmoteScale';
 
-interface ChatRowEmoteSource {
-  image_variants?: EmoteImageVariants | null;
-  url?: string | null;
-  static_url?: string | null;
-}
-
 export function getChatRowEmoteUrl(
-  emote: ChatRowEmoteSource,
+  emote: ChatDisplayEmote,
   { disableAnimations = false }: { disableAnimations?: boolean } = {},
 ): string {
   if (disableAnimations) {
@@ -21,7 +15,7 @@ export function getChatRowEmoteUrl(
   return getChatRowAnimatedEmoteUrl(emote);
 }
 
-export function getChatRowAnimatedEmoteUrl(emote: ChatRowEmoteSource): string {
+export function getChatRowAnimatedEmoteUrl(emote: ChatDisplayEmote): string {
   const animated = emote.image_variants?.animated;
 
   return (
@@ -33,7 +27,7 @@ export function getChatRowAnimatedEmoteUrl(emote: ChatRowEmoteSource): string {
 }
 
 export function getChatRowStaticEmoteUrl(
-  emote: ChatRowEmoteSource,
+  emote: ChatDisplayEmote,
 ): string | undefined {
   if (!emote.static_url) {
     return emote.static_url ?? undefined;

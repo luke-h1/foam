@@ -19,7 +19,7 @@ import { StackedMessageLine } from './StackedMessageLine';
 import type { ChatTokenRenderProps } from './types/chat-token-render-props';
 import type { ReplyFlags } from './types/reply-flags';
 
-interface UserChatBodyProps {
+export interface UserChatBodyProps {
   badgeList: SanitisedBadgeSet[];
   cachedSenderColor?: string;
   onBadgePress?: (badge: BadgePressData) => void;

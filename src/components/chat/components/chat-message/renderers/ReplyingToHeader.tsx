@@ -9,6 +9,7 @@ import { getMessageStructure } from '@app/utils/chat/derive-chat-body/getMessage
 
 import { ChatMessagePressable } from '../ChatMessagePressable';
 import { styles } from '../ChatRow.styles';
+import type { ChatRowBodyState } from '../ChatRow.types';
 import { ChatRowText } from '../ChatRowText';
 import { getChatTextStyles } from '../ChatText.styles';
 import { getChatRowTextStyle } from '../util/chatRowTextStyle';
@@ -18,13 +19,15 @@ import { InlineTokens } from './InlineTokens';
 import type { ChatTokenRenderProps } from './types/chat-token-render-props';
 import { WrappedTokens } from './WrappedTokens';
 
-interface ReplyingToHeaderProps {
-  canJumpToReplyTarget: boolean;
-  isReplyingToCurrentUser: boolean;
-  onReplyContextPress?: (replyParentMessageId: string) => void;
-  parentDisplayName?: string;
-  replyBody?: string;
-  replyParentMessageId?: string;
+interface ReplyingToHeaderProps extends Pick<
+  ChatRowBodyState,
+  | 'canJumpToReplyTarget'
+  | 'isReplyingToCurrentUser'
+  | 'onReplyContextPress'
+  | 'parentDisplayName'
+  | 'replyBody'
+  | 'replyParentMessageId'
+> {
   rendererArgs: ChatTokenRenderProps;
 }
 

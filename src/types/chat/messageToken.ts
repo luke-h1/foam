@@ -63,6 +63,18 @@ interface SubscriptionEventBase {
   message?: string;
 }
 
+interface SubscriptionStreakEventBase extends SubscriptionEventBase {
+  plan: string; // 'Prime', '1000', '2000' or '3000' (Tier 1 to Tier 3)
+  planName?: string; // Prime, Tier 1, Tier 2, Tier 3
+  streakMonths?: number;
+  shouldShareStreak?: boolean;
+}
+
+export interface StvEmoteEvent {
+  type: 'added' | 'removed';
+  data: SanitisedEmote;
+}
+
 interface MessageTokenByKind {
   text: { type: 'text'; content: string };
   mention: {
@@ -105,11 +117,11 @@ interface MessageTokenByKind {
 
   stvEmoteAdded: {
     type: 'stvEmoteAdded';
-    stvEvents: { type: 'added' | 'removed'; data: SanitisedEmote };
+    stvEvents: StvEmoteEvent;
   };
   stvEmoteRemoved: {
     type: 'stvEmoteRemoved';
-    stvEvents: { type: 'added' | 'removed'; data: SanitisedEmote };
+    stvEvents: StvEmoteEvent;
   };
   gif: {
     type: 'gif';
@@ -120,24 +132,16 @@ interface MessageTokenByKind {
 
   sub: {
     type: 'sub';
-    subscriptionEvent: SubscriptionEventBase & {
+    subscriptionEvent: SubscriptionStreakEventBase & {
       msgId: 'sub';
-      plan: string;
-      planName?: string; // Prime, Tier 1, Tier 2, Tier 3
       months?: number; // cumulative-months
-      streakMonths?: number;
-      shouldShareStreak?: boolean;
     };
   };
   resub: {
     type: 'resub';
-    subscriptionEvent: SubscriptionEventBase & {
+    subscriptionEvent: SubscriptionStreakEventBase & {
       msgId: 'resub' | 'extendsub' | 'standardpayforward';
-      plan: string; // 'Prime', '1000', '2000' or '3000' (Tier 1 to Tier 3)
-      planName?: string;
       months: number;
-      streakMonths?: number;
-      shouldShareStreak?: boolean;
     };
   };
   anongift: {

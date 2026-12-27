@@ -1,12 +1,8 @@
 import {
-  type StyleProp,
   StyleSheet,
   TextInput,
   type TextInputInstance,
-  type TextInputProps,
-  type TextStyle,
   useColorScheme,
-  type ViewStyle,
 } from 'react-native';
 import type { Ref } from 'react';
 
@@ -16,15 +12,12 @@ import {
   type InputColorConfig,
   RADIUS_VALUES,
   type UIColor,
-  type UIRadius,
-  type UISize,
 } from '@app/styles/ui';
 
-type InputVariant = 'outline' | 'soft' | 'subtle' | 'underline';
+import type { BaseInputProps, InputVariant } from './Input.types';
 
 type InputVariantConfig = { [TVariant in InputVariant]: InputColorConfig };
 export type InputRef = TextInputInstance;
-export type InputSelection = { start: number; end: number };
 
 const generateVariantConfig = (
   color: UIColor,
@@ -181,30 +174,9 @@ const generateVariantConfigFromBase = (
   };
 };
 
-export type ThemedInputProps = Omit<
-  TextInputProps,
-  | 'onBlur'
-  | 'onContentSizeChange'
-  | 'onFocus'
-  | 'onSelectionChange'
-  | 'onSubmitEditing'
-  | 'style'
-> & {
-  size?: UISize;
-  variant?: InputVariant;
-  color?: UIColor;
-  onBlur?: () => void;
-  onChangeText?: (value: string) => void;
-  onContentSizeChange?: (size: { width: number; height: number }) => void;
-  onFocus?: () => void;
-  onSelectionChange?: (selection: InputSelection) => void;
-  onSubmitEditing?: (text: string) => void;
-  placeholder?: string;
-  radius?: UIRadius;
-  style?: StyleProp<TextStyle & ViewStyle>;
+export interface ThemedInputProps extends BaseInputProps {
   ref?: Ref<InputRef>;
-  value?: string;
-};
+}
 
 export function Input({
   onBlur,

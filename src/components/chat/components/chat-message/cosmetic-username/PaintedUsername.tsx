@@ -10,7 +10,10 @@ import type { PaintData } from '@app/types/seven-tv/cosmetics';
 import { ChatRowText } from '../ChatRowText';
 import { getChatRowTextStyleForProp } from '../util/chatRowTextStyle';
 import { chatLineMetrics } from '../util/chatScale';
-import { PaintedUsernameHostedLayers } from './PaintedUsernameHostedLayers';
+import {
+  PaintedUsernameHostedLayers,
+  type PaintedUsernameHostedLayersProps,
+} from './PaintedUsernameHostedLayers';
 import { PaintedUsernameSkia } from './PaintedUsernameSkia';
 import { getPaintBaseColor } from './util/paint-layer/getPaintBaseColor';
 
@@ -24,16 +27,12 @@ interface PaintedUsernameProps {
   usernameTextStyle?: StyleProp<TextStyle>;
 }
 
-interface PaintedUsernameWithPaintProps {
-  displayUsername: string;
-  fallbackColor: string;
-  fontSize?: number;
-  lineHeight?: number;
+interface PaintedUsernameWithPaintProps extends Omit<
+  PaintedUsernameHostedLayersProps,
+  'useWebView'
+> {
   isModerated: boolean;
   opacity?: number;
-  paint: PaintData;
-  plainColor: string;
-  usernameTextStyle?: StyleProp<TextStyle>;
 }
 
 function PaintedUsernameWithPaint({

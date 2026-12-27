@@ -34,6 +34,7 @@ import {
   buildResumeMessage,
   buildUserUpdateSubscribeMessage,
   buildUserUpdateUnsubscribeMessage,
+  type EmoteSetSwitchCallbackData,
   type EmoteUpdateCallbackData,
   type HandledSevenTvEventType,
   HISTORICAL_EVENT_BUFFER,
@@ -44,12 +45,6 @@ import {
 type SendSevenTvWsMessage = (
   message: SevenTvWsMessage<never, SevenTvEventType>,
 ) => void;
-
-interface EmoteSetSwitchCallbackData {
-  oldSetId: string | null;
-  newSetId: string;
-  newSetName: string | null;
-}
 
 interface UseSevenTvWsOptions {
   onEmoteUpdate?: (data: EmoteUpdateCallbackData) => void;

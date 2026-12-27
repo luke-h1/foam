@@ -7,10 +7,8 @@ import { StreamListLayoutMenu } from '@app/components/stream-list-layout-toggle/
 import { TOP_TAB_ROUTES } from '@app/constants/top-tab-routes';
 import { theme } from '@app/styles/themes';
 
-import {
-  TopScenesPager,
-  type TopScenesPagerHandle,
-} from './components/TopScenesPager';
+import { TopScenesPager } from './components/TopScenesPager';
+import type { TopScenesPagerHandle } from './components/TopScenesPager.types';
 import { TopSegmentedControl } from './components/TopSegmentedControl';
 
 export function TopScreen() {

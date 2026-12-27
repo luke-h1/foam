@@ -2,18 +2,9 @@ import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ChatText } from '@app/components/chat/components/chat-text/ChatText';
-import type { MessageToken } from '@app/types/chat/messageToken';
 
-import type { ChatTextStyles } from '../ChatText.styles';
 import { ChatInlineImage } from './ChatInlineImage';
-
-interface CheermoteTokenProps {
-  disableAnimations?: boolean;
-  isModerated?: boolean;
-  textStyles: ChatTextStyles;
-  token: MessageToken<'cheermote'>;
-  targetSize: number;
-}
+import type { MediaTokenProps } from './types/media-token-props';
 
 export const CheermoteToken = memo(
   ({
@@ -22,7 +13,7 @@ export const CheermoteToken = memo(
     isModerated = false,
     textStyles,
     targetSize,
-  }: CheermoteTokenProps) => {
+  }: MediaTokenProps<'cheermote'>) => {
     const sourceUrl = disableAnimations
       ? token.cheermote.static_url || token.cheermote.url
       : token.cheermote.url || token.cheermote.static_url;

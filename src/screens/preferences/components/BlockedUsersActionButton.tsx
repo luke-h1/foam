@@ -1,15 +1,10 @@
-import { type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { PressableArea } from '@app/components/pressable-area/PressableArea';
 import { Text } from '@app/components/ui/text/Text';
 import { theme } from '@app/styles/themes';
 
-export interface BlockedUsersActionButtonProps {
-  label: string;
-  onPress: () => void;
-  style?: StyleProp<ViewStyle>;
-  variant?: 'destructive' | 'primary';
-}
+import type { BlockedUsersActionButtonProps } from './BlockedUsersActionButton.types';
 
 export function BlockedUsersActionButton({
   label,

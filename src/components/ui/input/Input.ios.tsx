@@ -11,7 +11,6 @@ import {
 import {
   type ColorValue,
   type DimensionValue,
-  type StyleProp,
   StyleSheet,
   type TextInputProps,
   type TextStyle,
@@ -61,13 +60,9 @@ import { isLiquidGlassAvailable } from 'expo-glass-effect';
 
 import { useSyncRef } from '@app/hooks/use-sync-ref';
 import { theme } from '@app/styles/themes';
-import {
-  RADIUS_VALUES,
-  type UIColor,
-  type UIRadius,
-  type UISize,
-} from '@app/styles/ui';
+import { type InputColorConfig, RADIUS_VALUES } from '@app/styles/ui';
 
+import type { BaseInputProps, InputSelection } from './Input.types';
 import {
   getIosInputSubmitInvoker,
   registerIosInputSubmitHandler,
@@ -76,48 +71,20 @@ import {
 import {
   generateVariantConfig,
   generateVariantConfigFromBase,
-  type InputVariant,
 } from './util/inputVariants.ios';
 
 export type InputRef = TextFieldRef;
-export type InputSelection = { start: number; end: number };
 
-export type ThemedInputProps = Omit<
-  TextInputProps,
-  | 'onBlur'
-  | 'onContentSizeChange'
-  | 'onFocus'
-  | 'onSelectionChange'
-  | 'onSubmitEditing'
-  | 'style'
-> & {
-  size?: UISize;
-  variant?: InputVariant;
-  color?: UIColor;
-  onBlur?: () => void;
-  onChangeText?: (value: string) => void;
-  onContentSizeChange?: (size: { width: number; height: number }) => void;
-  onFocus?: () => void;
-  onSelectionChange?: (selection: InputSelection) => void;
-  onSubmitEditing?: (text: string) => void;
-  placeholder?: string;
-  radius?: UIRadius;
-  style?: StyleProp<TextStyle & ViewStyle>;
+export interface ThemedInputProps extends BaseInputProps {
   ref?: Ref<InputRef>;
-  value?: string;
-};
+}
 
 interface ResolveInputColorsOptions {
   cursorColor: ThemedInputProps['cursorColor'];
   flattenedStyle: TextStyle & ViewStyle;
   placeholderTextColor: ThemedInputProps['placeholderTextColor'];
   selectionColor: ThemedInputProps['selectionColor'];
-  variantConfig: {
-    backgroundColor: string;
-    borderColor: string;
-    placeholderColor: string;
-    textColor: string;
-  };
+  variantConfig: Omit<InputColorConfig, 'borderWidth'>;
 }
 
 function resolveInputColors({

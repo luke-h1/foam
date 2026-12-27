@@ -1,15 +1,8 @@
 import { chatLineMetrics } from '@app/components/chat/components/chat-message/util/chatScale';
 import { ChatText } from '@app/components/chat/components/chat-text/ChatText';
 import { theme } from '@app/styles/themes';
-import type { PaintData } from '@app/types/seven-tv/cosmetics';
 
-interface PaintedUsernameWebViewProps {
-  username: string;
-  paint: PaintData;
-  fallbackColor?: string;
-  fontSize?: number;
-  lineHeight?: number;
-}
+import type { PaintedUsernameWebViewProps } from './PaintedUsernameWebView.types';
 
 export function PaintedUsernameWebView({
   username,

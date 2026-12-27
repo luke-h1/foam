@@ -1,17 +1,8 @@
-type OnMessage = (
-  channel: string,
-  tags: Record<string, string>,
-  text: string,
-) => void;
+import type { UseSyntheticChatFloodOptions } from './use-synthetic-chat-flood';
 
-interface SyntheticChatFloodArgs {
-  channelName: string;
-  channelId: string;
-  onMessage: OnMessage;
-  enabled: boolean;
-}
-
-let useSyntheticChatFlood: (args: SyntheticChatFloodArgs) => void = () => {};
+let useSyntheticChatFlood: (
+  args: UseSyntheticChatFloodOptions,
+) => void = () => {};
 
 if (
   process.env.EXPO_PUBLIC_APP_VARIANT === 'development' ||

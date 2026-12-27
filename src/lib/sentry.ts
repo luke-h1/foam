@@ -202,12 +202,11 @@ interface FeedbackPayload {
   name?: string;
 }
 
-export function sendFeedback(feedback: {
+interface TypedFeedback extends FeedbackPayload {
   type: FeedbackType;
-  message: string;
-  email?: string;
-  name?: string;
-}): void {
+}
+
+export function sendFeedback(feedback: TypedFeedback): void {
   init();
 
   Sentry.withScope(scope => {

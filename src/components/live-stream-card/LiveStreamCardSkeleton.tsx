@@ -2,12 +2,10 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Skeleton } from '@app/components/ui/skeleton/Skeleton';
 import { sizeStyles } from '@app/components/ui/text/Text.styles';
-import type { Preferences } from '@app/store/preference-store';
+import type { StreamListLayout } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 
 import { COMPACT_THUMBNAIL_WIDTH } from './util/thumbnailSizes';
-
-type StreamListLayout = Preferences['streamListLayout'];
 
 const CALLOUT_LINE_HEIGHT = sizeStyles.callout.lineHeight;
 const SUBHEAD_LINE_HEIGHT = sizeStyles.subhead.lineHeight;

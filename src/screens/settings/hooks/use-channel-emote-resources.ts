@@ -8,14 +8,16 @@ import {
   buildEmoteResourceSpecs,
   settleSpecs,
 } from '@app/store/chat/actions/channel-resources';
-import type { SanitisedEmote } from '@app/types/emote';
+import type {
+  ChatResourceSliceKey,
+  ChatResourceSliceRecord,
+} from '@app/store/chat/types/chat-resource-slices';
 import type { SanitisedBadgeSet } from '@app/types/twitch/badge';
 
-export interface ChannelEmoteResources {
-  bttvChannelEmotes: SanitisedEmote[];
-  ffzChannelEmotes: SanitisedEmote[];
-  sevenTvChannelEmotes: SanitisedEmote[];
-  twitchChannelEmotes: SanitisedEmote[];
+export interface ChannelEmoteResources extends Omit<
+  ChatResourceSliceRecord<ChatResourceSliceKey<'channel', 'emote'>>,
+  'twitchSubscriberEmotes'
+> {
   channelBadges: SanitisedBadgeSet[];
 }
 

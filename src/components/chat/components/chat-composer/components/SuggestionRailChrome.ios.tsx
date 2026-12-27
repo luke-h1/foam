@@ -1,14 +1,9 @@
 import { StyleSheet, View } from 'react-native';
-import type { ReactNode } from 'react';
 
 import { theme } from '@app/styles/themes';
 
 import { suggestionRailColors } from './SuggestionRail.styles';
-
-interface SuggestionRailChromeProps {
-  children: ReactNode;
-  title: string;
-}
+import type { SuggestionRailChromeProps } from './SuggestionRailChrome.types';
 
 export function SuggestionRailChrome({ children }: SuggestionRailChromeProps) {
   return (

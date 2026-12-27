@@ -1,11 +1,11 @@
 import type { EmoteImageScale, EmoteImageVariants } from '@app/types/emote';
 import { getDisplayEmoteUrl } from '@app/utils/emote/getDisplayEmoteUrl';
 
-export type ChatDisplayEmote = Partial<{
-  image_variants: EmoteImageVariants | null;
-  url: string | null;
-  static_url: string | null;
-}>;
+export interface ChatDisplayEmote {
+  image_variants?: EmoteImageVariants | null;
+  url?: string | null;
+  static_url?: string | null;
+}
 
 interface ChatEmoteDisplayOptions {
   disableAnimations: boolean;

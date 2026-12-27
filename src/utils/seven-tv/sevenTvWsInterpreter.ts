@@ -4,9 +4,11 @@ import type {
   EmoteImageVariantSet,
 } from '@app/types/emote';
 import type {
-  ChangeMap,
-  CosmeticCreate,
-  EntitlementCreate,
+  CosmeticCreateCallbackData,
+  CosmeticDeleteCallbackData,
+  CosmeticUpdateCallbackData,
+  EntitlementCreateCallbackData,
+  EntitlementUpdateCallbackData,
   EntitlementUser,
   SevenTvEventData,
   SevenTvEventType,
@@ -61,13 +63,14 @@ export type HandledSevenTvEventType =
   | 'entitlement.delete'
   | 'entitlement.reset';
 
+export interface EmoteSetSwitchCallbackData {
+  oldSetId: string | null;
+  newSetId: string;
+  newSetName: string | null;
+}
+
 export type SevenTvWsDecision =
-  | {
-      type: 'applyEmoteUpdate';
-      added: SanitisedEmote[];
-      removed: SanitisedEmote[];
-      channelId: string;
-    }
+  | ({ type: 'applyEmoteUpdate' } & EmoteUpdateCallbackData)
   | {
       type: 'ignoreEmoteSetUpdate';
       reason: 'inactiveEmoteSet' | 'historicalEvent' | 'noChanges';
@@ -76,42 +79,18 @@ export type SevenTvWsDecision =
       type: 'emoteSetUpdateForOtherSet';
       emoteSetId: string;
     }
-  | {
-      type: 'applyCosmeticCreate';
-      cosmetic: CosmeticCreate;
-      kind: 'PAINT' | 'BADGE';
-    }
+  | ({ type: 'applyCosmeticCreate' } & CosmeticCreateCallbackData)
   | { type: 'ignoreCosmeticCreate'; reason: 'unsupportedKind' }
-  | {
-      type: 'applyCosmeticUpdate';
-      changes: ChangeMap<CosmeticCreate>;
-      kind: 'PAINT' | 'BADGE' | null;
-    }
-  | { type: 'applyCosmeticDelete'; cosmeticId: string }
-  | {
+  | ({ type: 'applyCosmeticUpdate' } & CosmeticUpdateCallbackData)
+  | ({ type: 'applyCosmeticDelete' } & CosmeticDeleteCallbackData)
+  | ({
       type: 'applyEntitlementCreate';
-      entitlement: EntitlementCreate;
-      kind: 'BADGE' | 'PAINT' | 'EMOTE_SET';
-      ttvUserId: string | null;
-      paintId: string | null;
-      badgeId: string | null;
       userDisplayName: string;
-    }
-  | {
-      type: 'applyEntitlementUpdate';
-      changes: ChangeMap<EntitlementCreate>;
-      ttvUserId: string | null;
-      paintId: string | null;
-      badgeId: string | null;
-    }
+    } & EntitlementCreateCallbackData)
+  | ({ type: 'applyEntitlementUpdate' } & EntitlementUpdateCallbackData)
   | { type: 'applyEntitlementDelete'; entitlementId: string; ttvUserId: null }
   | { type: 'applyEntitlementReset'; sevenTvUserId: string }
-  | {
-      type: 'applyEmoteSetSwitch';
-      oldSetId: string | null;
-      newSetId: string;
-      newSetName: string | null;
-    }
+  | ({ type: 'applyEmoteSetSwitch' } & EmoteSetSwitchCallbackData)
   | { type: 'ignoreUserUpdate'; reason: 'noEmoteSetChange' | 'historicalEvent' }
   | {
       type: 'eventInterpretationFailed';
@@ -434,7 +413,7 @@ function interpretCosmeticUpdate(
       ...(changes.pushed ?? []),
     ].find(change => change.value?.object)?.value?.object;
 
-    let kind: 'PAINT' | 'BADGE' | null = null;
+    let kind: CosmeticUpdateCallbackData['kind'] = null;
 
     if (firstCosmetic) {
       kind = firstCosmetic.kind === 'BADGE' ? 'BADGE' : 'PAINT';

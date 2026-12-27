@@ -86,21 +86,15 @@ function ChatPaneContent({
   );
 }
 
-interface LiveStreamChatPaneProps {
+interface LiveStreamChatPaneProps extends Omit<
+  ChatPaneContentProps,
+  'isOverlayChat'
+> {
   animatedResizeHandleStyle: AnimatedStyle<ViewStyle>;
   animatedStyle: AnimatedStyle<ViewStyle>;
   containerStyle: StyleProp<ViewStyle>;
   fullscreenChatMode: FullscreenChatMode;
-  isLandscape: boolean;
-  isStreamEnabled: boolean;
-  poll: React.ComponentProps<typeof ChannelPollCard>['poll'] | null;
-  prediction:
-    | React.ComponentProps<typeof ChannelPredictionCard>['prediction']
-    | null;
   resizeChatGesture: GestureType;
-  resolvedChannelId: string | undefined;
-  resolvedChannelLogin: string;
-  shouldMountChat: boolean;
   shouldShowChatConnectionNotice: boolean;
 }
 

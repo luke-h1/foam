@@ -5,7 +5,6 @@ import { BrandIcon } from '@app/components/brand-icon/BrandIcon';
 import { ChatText } from '@app/components/chat/components/chat-text/ChatText';
 import { CHAT_NOTICE_ACCENTS } from '@app/components/chat/util/chatNoticeAccents';
 import { Image } from '@app/components/image/Image';
-import type { ChatDensity, ChatFontScale } from '@app/store/preference-store';
 import { resolveThemeColor } from '@app/styles/themes';
 import type { MessageToken } from '@app/types/chat/messageToken';
 import { getDisplayEmoteUrl } from '@app/utils/emote/getDisplayEmoteUrl';
@@ -14,11 +13,9 @@ import { styles as chatStyles } from './chat-message/ChatRow.styles';
 import { getChatTextStyles } from './chat-message/ChatText.styles';
 import { ChatNoticeMetaRow } from './chat-message/renderers/ChatNoticeMetaRow';
 import { getChatScale } from './chat-message/util/chatScale';
+import type { NoticeRenderOptions } from './user-notices/util/userNoticeProps';
 
-interface StvEmoteEventProps {
-  density?: ChatDensity;
-  disableEmoteAnimations?: boolean;
-  fontScale?: ChatFontScale;
+interface StvEmoteEventProps extends NoticeRenderOptions {
   token: MessageToken<'stvEmoteAdded' | 'stvEmoteRemoved'>;
 }
 

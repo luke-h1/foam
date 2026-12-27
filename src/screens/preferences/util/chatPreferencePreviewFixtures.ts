@@ -1,13 +1,9 @@
 import { EmoteSetKind } from '@app/graphql/generated/gql';
-import type { SanitisedEmote } from '@app/types/emote';
-import type { SanitisedBadgeSet } from '@app/types/twitch/badge';
 
-type PreviewProvider = '7tv' | 'bttv' | 'ffz' | 'twitch';
-
-type ProviderPreviewFixtures = {
-  badges: SanitisedBadgeSet[];
-  emotes: SanitisedEmote[];
-};
+import type {
+  PreviewProvider,
+  ProviderPreviewFixtures,
+} from './chatPreferenceTypes';
 
 export const chatPreferencePreviewFixtures = {
   '7tv': {

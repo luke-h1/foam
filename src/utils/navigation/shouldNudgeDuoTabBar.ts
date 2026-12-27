@@ -1,4 +1,4 @@
-interface ShouldNudgeDuoTabBarOptions {
+export interface ShouldNudgeDuoTabBarOptions {
   hingePresent: boolean;
   platform: string;
   windowHeight: number;

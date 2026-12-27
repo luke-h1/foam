@@ -4,6 +4,7 @@ import { type Href, router } from 'expo-router';
 import type { SFSymbol } from 'sf-symbols-typescript';
 
 import type { Preferences } from '@app/store/preference-store';
+import type { UserInfoResponse } from '@app/types/twitch/user';
 import { openLinkInBrowser } from '@app/utils/browser/openLinkInBrowser';
 import { isDevToolsEnabled } from '@app/utils/dev-tools/isDevToolsEnabled';
 import BackgroundAudio from '@modules/background-audio/src/BackgroundAudioModule';
@@ -145,6 +146,11 @@ export function getUpdateMenuRows({
 export interface SettingsMenuSection {
   title: string;
   rows: SettingsMenuRow[];
+}
+
+export interface SettingsIndexListProps {
+  user: UserInfoResponse | undefined;
+  sections: SettingsMenuSection[];
 }
 
 interface GetSettingsMenuSectionsOptions {

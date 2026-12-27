@@ -1,16 +1,19 @@
 import type { SFSymbol } from 'sf-symbols-typescript';
 
+import type { Preferences } from '@app/store/preference-store';
+
 export interface PreferenceOption<Value> {
   label: string;
   value: Value;
 }
 
-export interface ContextPreviewValue {
-  chatTimestamps: boolean;
-  highlightOwnMentions: boolean;
-  showInlineReplyContext: boolean;
-  showUnreadJumpPill: boolean;
-}
+export type ContextPreviewValue = Pick<
+  Preferences,
+  | 'chatTimestamps'
+  | 'highlightOwnMentions'
+  | 'showInlineReplyContext'
+  | 'showUnreadJumpPill'
+>;
 
 export interface ContextToggleRow {
   key: keyof ContextPreviewValue;

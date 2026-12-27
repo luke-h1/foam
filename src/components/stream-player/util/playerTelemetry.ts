@@ -168,7 +168,7 @@ export function createPlayerTelemetry() {
   }
 
   function finishLoad(
-    outcome: 'failed' | 'started' | 'timeout',
+    outcome: PlayerLoadTelemetryAttributes['outcome'],
     details: {
       elapsedMs: number;
       error?: unknown;

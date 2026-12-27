@@ -29,8 +29,8 @@ import { getBuildInfoLabel } from '@app/utils/version/buildInfoLabel';
 
 import {
   PROFILE_ROW,
+  type SettingsIndexListProps,
   type SettingsMenuRow,
-  type SettingsMenuSection,
   SIGN_IN_FOOTER,
   SIGN_IN_ROW,
   SIGNED_IN_MENU_ROWS,
@@ -55,11 +55,6 @@ function MenuRows({ rows }: { rows: SettingsMenuRow[] }) {
       />
     ),
   );
-}
-
-interface SettingsIndexIOSFormProps {
-  user: UserInfoResponse | undefined;
-  sections: SettingsMenuSection[];
 }
 
 function AccountRow({ user }: { user: UserInfoResponse }) {
@@ -107,7 +102,7 @@ function AccountRow({ user }: { user: UserInfoResponse }) {
 export function SettingsIndexIOSForm({
   user,
   sections,
-}: SettingsIndexIOSFormProps) {
+}: SettingsIndexListProps) {
   return (
     <Host style={styles.iosHost}>
       <Form>

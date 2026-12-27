@@ -1,20 +1,13 @@
-import { type StyleProp, StyleSheet, type TextStyle, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { MaskedView } from '@expo/ui/community/masked-view';
 
 import { getChatColorStyle } from '@app/components/chat/util/chatColorStyles';
-import type { PaintData } from '@app/types/seven-tv/cosmetics';
 
 import { ChatRowText } from '../ChatRowText';
 import { getChatRowTextStyleForProp } from '../util/chatRowTextStyle';
 import { PaintedUsernameFill } from './PaintedUsernameFill';
-
-interface PaintedUsernameMaskedFillProps {
-  displayUsername: string;
-  fallbackColor: string;
-  paint: PaintData;
-  maskTextStyle: StyleProp<TextStyle>;
-}
+import type { PaintedUsernameMaskedFillProps } from './PaintedUsernameMaskedFill.types';
 
 /**
  * Clips the painted fill to the username glyphs via Expo UI MaskedView;

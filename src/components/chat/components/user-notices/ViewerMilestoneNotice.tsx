@@ -3,7 +3,6 @@ import { View } from 'react-native';
 
 import { ChatText } from '@app/components/chat/components/chat-text/ChatText';
 import { CHAT_NOTICE_ACCENTS } from '@app/components/chat/util/chatNoticeAccents';
-import type { ChatDensity, ChatFontScale } from '@app/store/preference-store';
 import type { MessageToken } from '@app/types/chat/messageToken';
 import { reportUnrenderableNotice } from '@app/utils/chat/chat-health/reportUnrenderableNotice';
 
@@ -14,14 +13,7 @@ import { MilestoneReward } from './MilestoneReward';
 import { MilestoneSystemMessage } from './MilestoneSystemMessage';
 import { NoticeUserMessage } from './NoticeUserMessage';
 import { splitNoticeSubject } from './util/noticeSentence';
-
-interface ViewerMilestoneNoticeProps {
-  density?: ChatDensity;
-  disableEmoteAnimations?: boolean;
-  fontScale?: ChatFontScale;
-  messageTokens: MessageToken[];
-  token: MessageToken<'viewermilestone'>;
-}
+import type { UserNoticeProps } from './util/userNoticeProps';
 
 function getMilestoneMetaLabel(category: string): string {
   switch (category) {
@@ -40,7 +32,7 @@ function ViewerMilestoneNoticeComponent({
   fontScale,
   messageTokens,
   token,
-}: ViewerMilestoneNoticeProps) {
+}: UserNoticeProps<MessageToken<'viewermilestone'>>) {
   const textStyles = getChatTextStyles(fontScale, density);
   const displayName = token.displayName?.trim() || '';
   const systemMsg = token.systemMsg?.trim() || '';

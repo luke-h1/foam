@@ -19,7 +19,6 @@ import {
 
 import { chatLineMetrics } from '@app/components/chat/components/chat-message/util/chatScale';
 import { theme } from '@app/styles/themes';
-import type { PaintData } from '@app/types/seven-tv/cosmetics';
 import {
   releasePaintBitmaps,
   retainPaintBitmaps,
@@ -28,6 +27,7 @@ import {
 import { ChatRowText } from '../ChatRowText';
 import { getChatRowTextStyleForProp } from '../util/chatRowTextStyle';
 import { RowVisibilityContext } from '../util/rowVisibility';
+import type { PaintedUsernameSkiaProps } from './PaintedUsernameSkia.types';
 import {
   getPaintTextureUrl,
   paintDependsOnTexture,
@@ -48,16 +48,6 @@ import {
   type PaintImageLayer,
 } from './util/skiaPaintedUsernameRasterizer';
 import { useSkiaPaintFontProvider } from './util/skiaPaintFonts';
-
-interface PaintedUsernameSkiaProps {
-  username: string;
-  paint: PaintData;
-  fallbackColor?: string;
-  fontSize?: number;
-  lineHeight?: number;
-  strikethrough?: boolean;
-  opacity?: number;
-}
 
 function useCanvasRedrawOnVisible(
   canvasRef: PaintCanvasRedrawTarget,

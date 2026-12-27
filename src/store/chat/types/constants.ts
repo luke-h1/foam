@@ -1,6 +1,3 @@
-import type { SanitisedEmote } from '@app/types/emote';
-import type { SanitisedBadgeSet } from '@app/types/twitch/badge';
-
 import {
   CHANNEL_SLICE_KEYS,
   type ChatResourceSliceKey,
@@ -26,15 +23,8 @@ export interface ChannelCacheType extends ChatResourceSliceRecord<
   ChatResourceSliceKey<'channel'>
 > {
   lastUpdated: number;
-  twitchChannelEmotes: SanitisedEmote[];
-  twitchSubscriberEmotes: SanitisedEmote[];
   twitchSubscriberEmotesUserId?: string;
   twitchSubscriberChannelProfiles?: Record<string, SubscriberChannelProfile>;
-  sevenTvChannelEmotes: SanitisedEmote[];
-  ffzChannelEmotes: SanitisedEmote[];
-  bttvChannelEmotes: SanitisedEmote[];
-  twitchChannelBadges: SanitisedBadgeSet[];
-  ffzChannelBadges: SanitisedBadgeSet[];
   sevenTvEmoteSetId?: string;
   badgesLastUpdated?: number;
   sevenTvUpdatedAt?: number;
@@ -44,12 +34,6 @@ export interface GlobalCacheType extends ChatResourceSliceRecord<
   ChatResourceSliceKey<'global'>
 > {
   lastUpdated: number;
-  twitchGlobalEmotes: SanitisedEmote[];
-  sevenTvGlobalEmotes: SanitisedEmote[];
-  ffzGlobalEmotes: SanitisedEmote[];
-  bttvGlobalEmotes: SanitisedEmote[];
-  twitchGlobalBadges: SanitisedBadgeSet[];
-  ffzGlobalBadges: SanitisedBadgeSet[];
 }
 
 /**

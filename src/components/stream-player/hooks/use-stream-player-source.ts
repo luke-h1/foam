@@ -1,24 +1,21 @@
 import { useMemo } from 'react';
 import type { RefObject } from 'react';
 
+import type { PlayerContentKind } from '../util/playerTelemetry';
 import { buildRawTwitchPlayerUrl } from '../util/twitch-player-source/buildRawTwitchPlayerUrl';
 import {
   buildStreamPlayerInjectedJavaScript,
+  type BuildStreamPlayerInjectedJavaScriptOptions,
   buildTwitchAuthHelperScript,
 } from '../util/twitch-player-source/buildStreamPlayerInjectedJavaScript';
 import { buildTwitchClipPlayerUrl } from '../util/twitch-player-source/buildTwitchClipPlayerUrl';
 import { buildTwitchPlayerAudioDefaultScript } from '../util/twitch-player-source/buildTwitchPlayerAudioDefaultScript';
 import { buildTwitchPlayerQualityDefaultScript } from '../util/twitch-player-source/buildTwitchPlayerQualityDefaultScript';
 
-interface UseStreamPlayerSourceOptions {
-  autoplay: boolean;
+interface UseStreamPlayerSourceOptions extends BuildStreamPlayerInjectedJavaScriptOptions {
   channel: string | undefined;
-  clip: string | undefined;
   embedParent: string;
-  initialMuted: boolean;
   resumeTimeRef: RefObject<number>;
-  showOverlayControls: boolean;
-  video: string | undefined;
   webViewKey: number;
 }
 
@@ -35,7 +32,7 @@ export function useStreamPlayerSource({
 }: UseStreamPlayerSourceOptions) {
   const channelName = channel || 'twitch';
 
-  let contentKind: 'clip' | 'vod' | 'live' = 'live';
+  let contentKind: PlayerContentKind = 'live';
 
   if (clip) {
     contentKind = 'clip';

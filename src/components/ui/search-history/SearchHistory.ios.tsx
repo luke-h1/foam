@@ -23,12 +23,7 @@ import {
 
 import { theme } from '@app/styles/themes';
 
-interface SearchHistoryProps {
-  history: string[];
-  onClearItem: (id: string) => void;
-  onSelectItem: (query: string) => void;
-  onClearAll: () => void;
-}
+import type { SearchHistoryProps } from './SearchHistory.types';
 
 const SECONDARY = theme.color.textSecondary.dark;
 

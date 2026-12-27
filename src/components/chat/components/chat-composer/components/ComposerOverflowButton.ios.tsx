@@ -12,13 +12,8 @@ import { disabled as disabledModifier } from '@expo/ui/swift-ui/modifiers';
 import { theme } from '@app/styles/themes';
 
 import { composerButtonAppearance } from '../util/composerButtonAppearance';
-import type { ComposerOverflowAction } from '../util/composerOverflowActions';
 import { COMPOSER_CONTROL_SIZE } from '../util/composerSizing';
-
-export interface ComposerOverflowButtonProps {
-  actions: ComposerOverflowAction[];
-  busy?: boolean;
-}
+import type { ComposerOverflowButtonProps } from './ComposerOverflowButton.types';
 
 export function ComposerOverflowButton({
   actions,

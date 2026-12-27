@@ -6,6 +6,15 @@ export interface ProcessMetricsSample {
   cpu: number;
 }
 
+export interface ProcessSampleSummary {
+  memStartMb: number;
+  memEndMb: number;
+  memPeakMb: number;
+  memDeltaMb: number;
+  cpuAvg: number;
+  cpuPeak: number;
+}
+
 const SAMPLE_MS = 1000;
 
 let latest: ProcessMetricsSample = { t: 0, memMb: 0, cpu: 0 };

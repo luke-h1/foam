@@ -1,11 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  type LayoutChangeEvent,
-  type StyleProp,
-  StyleSheet,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -21,13 +15,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useScreenFocused } from '@app/hooks/use-screen-focused';
 import { theme } from '@app/styles/themes';
 
+import type { SkeletonProps } from './Skeleton.types';
 import { SHIMMER_GRADIENT_COLORS } from './util/shimmerGradient';
-
-interface SkeletonProps {
-  shimmer?: boolean;
-  style?: StyleProp<ViewStyle>;
-  testID?: string;
-}
 
 const SHIMMER_WIDTH = 180;
 const SHIMMER_DURATION_MS = 1450;

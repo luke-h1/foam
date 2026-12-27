@@ -13,6 +13,7 @@ import { countMetric } from '@app/lib/sentry';
 import { theme } from '@app/styles/themes';
 import { logger } from '@app/utils/logger';
 
+import type { PlayerHttpError } from './types';
 import { PIP_ENABLED } from './util/pipFeature';
 import { isAppUrl } from './util/twitch-player-source/isAppUrl';
 import { isTwitchPassportCallbackUrl } from './util/twitch-player-source/isTwitchPassportCallbackUrl';
@@ -29,7 +30,7 @@ interface StreamPlayerWebViewProps {
   clip?: string;
   injectedJavaScript?: string;
   injectedJavaScriptBeforeContentLoaded?: string;
-  onHttpError: (error: { statusCode: number; url: string }) => void;
+  onHttpError: (error: PlayerHttpError) => void;
   onLoadFailed?: (
     reason: string,
     error: WebViewError | WebViewHttpError,

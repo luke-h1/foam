@@ -1,17 +1,14 @@
 import type { TokenResponse } from 'expo-auth-session';
 
 import { twitchService } from '@app/services/twitch-service';
+import type { ParsedTwitchAuthToken } from '@app/utils/authentication/twitchAuth';
 import { logger } from '@app/utils/logger';
 
 const TOKEN_EXPIRATION_BUFFER = 60;
 
 const USER_TOKEN_REFRESH_BUFFER_MS = 5 * 60 * 1000;
 
-export interface TwitchToken {
-  accessToken: string;
-  expiresIn: number;
-  tokenType: string;
-  refreshToken?: string;
+export interface TwitchToken extends ParsedTwitchAuthToken {
   expiresAt?: number;
 }
 

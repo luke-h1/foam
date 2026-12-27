@@ -1,10 +1,10 @@
+import type { AnyChatMessageType } from '@app/types/chat/chatMessage';
 import { getChatMessageKey } from '@app/utils/chat/message-identity/getChatMessageKey';
 
-export interface MessageIdentity {
-  id: string;
-  message_id: string;
-  message_nonce: string;
-}
+export type MessageIdentity = Pick<
+  AnyChatMessageType,
+  'id' | 'message_id' | 'message_nonce'
+>;
 
 export function createMessageIdentity(
   messageId: string,

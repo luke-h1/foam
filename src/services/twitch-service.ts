@@ -218,6 +218,13 @@ async function requestAuthProxy<T>({
   return parseJsonOnWorklet<T>(await res.text());
 }
 
+interface ListBroadcasterItemsOptions {
+  broadcasterId: string;
+  id?: string | string[];
+  first?: number;
+  after?: string;
+}
+
 export const twitchService = {
   /**
    * @see https://dev.twitch.tv/docs/authentication/refresh-tokens#refreshing-access-tokens
@@ -809,12 +816,7 @@ export const twitchService = {
     id,
     first,
     after,
-  }: {
-    broadcasterId: string;
-    id?: string | string[];
-    first?: number;
-    after?: string;
-  }) => {
+  }: ListBroadcasterItemsOptions) => {
     let ids: string[] | undefined;
 
     if (Array.isArray(id)) {
@@ -838,12 +840,7 @@ export const twitchService = {
     id,
     first,
     after,
-  }: {
-    broadcasterId: string;
-    id?: string | string[];
-    first?: number;
-    after?: string;
-  }) => {
+  }: ListBroadcasterItemsOptions) => {
     let ids: string[] | undefined;
 
     if (Array.isArray(id)) {

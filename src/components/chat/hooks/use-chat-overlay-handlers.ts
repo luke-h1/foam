@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 
 import { toast } from 'sonner-native';
 
+import type { ChatOverlayLayerProps } from '@app/components/chat/components/ChatOverlayLayer';
 import type { ModCommand } from '@app/components/chat/util/mod-commands/parseModCommand';
 import { resolveModTarget } from '@app/components/chat/util/mod-commands/resolveModTarget';
 import { runModCommand } from '@app/components/chat/util/mod-commands/runModCommand';
@@ -21,7 +22,6 @@ import type {
   UsernamePressData,
 } from '@app/store/chat/types/chat-press-data';
 import { showActionMenu } from '@app/store/overlays/show-action-menu';
-import type { ChatMessageType } from '@app/types/chat/chatMessage';
 import { openLinkInBrowser } from '@app/utils/browser/openLinkInBrowser';
 import { normaliseChatUsername } from '@app/utils/chat/chat-usernames/normaliseChatUsername';
 import { replaceEmotesWithText } from '@app/utils/chat/replaceEmotesWithText';
@@ -37,18 +37,20 @@ const TIMEOUT_DURATION_OPTIONS = [
   { label: '24 hours', seconds: 86_400 },
 ] as const satisfies readonly { label: string; seconds: number }[];
 
-interface UseChatOverlayHandlersOptions {
-  channelId: string;
-  currentUserId?: string;
-  hidePhraseFromView: (phrase?: string) => void;
-  hideUserFromView: (username?: string) => void;
-  onAppendMention: (username: string) => void;
-  onPinMessage: (message: MessageActionData<'usernotice'>) => void;
-  onRefreshPinnedMessage: (messageId: string) => void;
-  onReply: (message: ChatMessageType<'usernotice'>) => void;
+interface UseChatOverlayHandlersOptions extends Pick<
+  ChatOverlayLayerProps,
+  | 'channelId'
+  | 'currentUserId'
+  | 'hidePhraseFromView'
+  | 'hideUserFromView'
+  | 'onAppendMention'
+  | 'onPinMessage'
+  | 'onRefreshPinnedMessage'
+  | 'onReply'
+  | 'toggleHighlightedUser'
+> {
   selectedMessage: MessageActionData<'usernotice'> | null;
   selectedUser: UsernamePressData | null;
-  toggleHighlightedUser: (username?: string) => void;
 }
 
 type ChatUserSelection =

@@ -4,7 +4,6 @@ import { View } from 'react-native';
 import { ChatText } from '@app/components/chat/components/chat-text/ChatText';
 import { CHAT_NOTICE_ACCENTS } from '@app/components/chat/util/chatNoticeAccents';
 import { SymbolView } from '@app/components/ui/icon/Icon';
-import type { ChatDensity, ChatFontScale } from '@app/store/preference-store';
 import type { MessageToken } from '@app/types/chat/messageToken';
 import { reportUnrenderableNotice } from '@app/utils/chat/chat-health/reportUnrenderableNotice';
 
@@ -12,14 +11,7 @@ import { styles } from '../chat-message/ChatRow.styles';
 import { getChatTextStyles } from '../chat-message/ChatText.styles';
 import { ChatNoticeMetaRow } from '../chat-message/renderers/ChatNoticeMetaRow';
 import { NoticeUserMessage } from './NoticeUserMessage';
-
-interface RitualNoticeProps {
-  density?: ChatDensity;
-  disableEmoteAnimations?: boolean;
-  fontScale?: ChatFontScale;
-  messageTokens: MessageToken[];
-  token: MessageToken<'ritual'>;
-}
+import type { UserNoticeProps } from './util/userNoticeProps';
 
 function isNewChatterRitual(ritualName: string): boolean {
   return ritualName === 'new_chatter';
@@ -55,7 +47,7 @@ function RitualNoticeComponent({
   fontScale,
   messageTokens,
   token,
-}: RitualNoticeProps) {
+}: UserNoticeProps<MessageToken<'ritual'>>) {
   const textStyles = getChatTextStyles(fontScale, density);
   const displayName = token.displayName?.trim();
   const systemMsg = token.systemMsg;

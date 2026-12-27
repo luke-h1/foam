@@ -1,11 +1,13 @@
 import type { ChatMessageDisplayFlags } from '@app/components/chat/types/chat-ui-flags';
 
-interface ResolveMessageDisplayFlagsOptions {
-  isAnnouncement?: boolean;
-  isChannelPointRedemption?: boolean;
-  isHighlightedMessage?: boolean;
-  isSharedChatDuplicated?: boolean;
-  isTwitchSystemNotice?: boolean;
+interface ResolveMessageDisplayFlagsOptions extends Pick<
+  ChatMessageDisplayFlags,
+  | 'isAnnouncement'
+  | 'isChannelPointRedemption'
+  | 'isHighlightedMessage'
+  | 'isSharedChatDuplicated'
+  | 'isTwitchSystemNotice'
+> {
   messageDisplay?: ChatMessageDisplayFlags;
 }
 

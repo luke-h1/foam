@@ -1,5 +1,9 @@
 import type { BrandIconName } from '@app/components/brand-icon/util/brandIconRegistry';
-import type { SubscriberChannelProfile } from '@app/store/chat/types/constants';
+import type { EmoteSliceRecord } from '@app/store/chat/types/chat-resource-slices';
+import type {
+  ChannelCacheType,
+  SubscriberChannelProfile,
+} from '@app/store/chat/types/constants';
 import type { SanitisedEmote } from '@app/types/emote';
 import { normaliseChatText } from '@app/utils/chat/normaliseChatText';
 import { chunk } from '@app/utils/collection/chunk';
@@ -32,26 +36,19 @@ export interface EmoteMenuProvider {
   title: string;
 }
 
-export interface EmoteMenuDataInput {
-  bttvChannelEmotes?: SanitisedEmote[];
-  bttvGlobalEmotes?: SanitisedEmote[];
-  emojiSets?:
-    | {
-        data: string[];
-        icon: `emoji:${string}`;
-        id: string;
-        title: string;
-      }[]
-    | undefined;
-  ffzChannelEmotes?: SanitisedEmote[];
-  ffzGlobalEmotes?: SanitisedEmote[];
-  sevenTvChannelEmotes?: SanitisedEmote[];
-  sevenTvGlobalEmotes?: SanitisedEmote[];
+interface EmojiMenuGroup {
+  data: string[];
+  icon: `emoji:${string}`;
+  id: string;
+  title: string;
+}
+
+export interface EmoteMenuDataInput
+  extends
+    Partial<EmoteSliceRecord>,
+    Pick<ChannelCacheType, 'twitchSubscriberChannelProfiles'> {
+  emojiSets?: EmojiMenuGroup[];
   sevenTvPersonalEmotes?: SanitisedEmote[];
-  twitchChannelEmotes?: SanitisedEmote[];
-  twitchGlobalEmotes?: SanitisedEmote[];
-  twitchSubscriberEmotes?: SanitisedEmote[];
-  twitchSubscriberChannelProfiles?: Record<string, SubscriberChannelProfile>;
 }
 
 function makeShortLabel(title: string): string {
@@ -204,14 +201,7 @@ function groupSubscriberSets(
 }
 
 function createEmojiSetsFromInput(
-  emojiSets:
-    | {
-        data: string[];
-        icon: `emoji:${string}`;
-        id: string;
-        title: string;
-      }[]
-    | undefined,
+  emojiSets: EmojiMenuGroup[] | undefined,
 ): EmoteMenuSet[] {
   if (!emojiSets?.length) {
     return [];

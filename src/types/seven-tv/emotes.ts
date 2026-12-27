@@ -1,4 +1,4 @@
-import type { StvConnection } from '@app/types/seven-tv/users';
+import type { StvUser, StvUserStyle } from '@app/types/seven-tv/users';
 
 export interface SevenTvFile {
   name: string;
@@ -13,6 +13,12 @@ export interface SevenTvFile {
 export interface SevenTvHost {
   url: string;
   files: SevenTvFile[];
+}
+
+interface SevenTvEmoteOwner extends Omit<StvUser, 'avatar_url' | 'style'> {
+  avatar_url?: string;
+  style: StvUserStyle;
+  roles?: string[];
 }
 
 export interface SevenTvEmote {
@@ -30,20 +36,7 @@ export interface SevenTvEmote {
     listed: boolean;
     animated: boolean;
     tags?: string[];
-    owner: {
-      id: string;
-      username: string;
-      display_name: string;
-      avatar_url?: string;
-      style: {
-        paint_id?: string;
-        badge_id?: string;
-        color?: number;
-      };
-      role_ids: string[];
-      connection: StvConnection[];
-      roles?: string[];
-    };
+    owner: SevenTvEmoteOwner;
     host: {
       url: string;
       files: SevenTvFile[];

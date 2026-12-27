@@ -1,20 +1,18 @@
 import { useMemo } from 'react';
 
-import type { FullscreenChatMode } from '../types';
 import { getLiveStreamChatDimensions } from '../util/getLiveStreamChatDimensions';
-import { getLiveStreamVideoDimensions } from '../util/getLiveStreamVideoDimensions';
+import {
+  getLiveStreamVideoDimensions,
+  type GetLiveStreamVideoDimensionsOptions,
+} from '../util/getLiveStreamVideoDimensions';
 
-type LiveStreamDimensionsInput = {
+interface LiveStreamDimensionsInput extends Omit<
+  GetLiveStreamVideoDimensionsOptions,
+  'screenWidth'
+> {
   contentWidth: number;
-  fullscreenChatMode: FullscreenChatMode;
-  isChatEnabled: boolean;
-  isChatVisible: boolean;
   isChatVisibleForLayout: boolean;
-  isLandscape: boolean;
-  isStreamEnabled: boolean;
-  landscapeChatWidth: number | null;
-  layoutHeight: number;
-};
+}
 
 export function useLiveStreamDimensions({
   contentWidth,

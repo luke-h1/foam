@@ -16,8 +16,8 @@ import { getPreferences, preferences$ } from '@app/store/preference-store';
 import { TEST_SAFE_AREA_METRICS } from '@app/test/safe-area';
 import type { UserInfoResponse } from '@app/types/twitch/user';
 
-import type { ChatComposerProps } from '../chat-composer/ChatComposer';
 import * as chatComposerModule from '../chat-composer/ChatComposer';
+import type { ChatComposerProps } from '../chat-composer/ChatComposer.types';
 import { ChatInputShell, type ChatInputShellHandle } from '../ChatInputShell';
 
 const mockChatComposer = jest.fn((_props: ChatComposerProps) => {});

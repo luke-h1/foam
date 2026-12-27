@@ -1,16 +1,12 @@
 import type { RefObject } from 'react';
 
 import type { MessageToken } from '@app/types/chat/messageToken';
+import type { OptimisticReplyTarget } from '@app/utils/chat/message-handlers/createOptimisticUserState';
 
 import type { ChatComposerHandle } from './chat-composer/hooks/use-chat-composer-controller';
 
-export interface ReplyToData {
-  messageId: string;
-  username: string;
-  message: string;
+export interface ReplyToData extends OptimisticReplyTarget {
   messageParts?: MessageToken[];
-  login: string;
-  color?: string;
   userId?: string;
 }
 

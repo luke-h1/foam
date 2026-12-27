@@ -9,6 +9,7 @@ import { Text } from '@app/components/ui/text/Text';
 import { impact } from '@app/lib/haptics';
 import { twitchKeys } from '@app/lib/react-query/queryKeys';
 import { showActionMenu } from '@app/store/overlays/show-action-menu';
+import type { StreamListLayout } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 import type { TwitchStream } from '@app/types/twitch/stream';
 import { elapsedStreamTime } from '@app/utils/date-time/elapsedStreamTime';
@@ -31,7 +32,7 @@ import {
 
 interface Props {
   stream: TwitchStream;
-  layout?: 'compact' | 'media';
+  layout?: StreamListLayout;
   showCategory?: boolean;
 }
 

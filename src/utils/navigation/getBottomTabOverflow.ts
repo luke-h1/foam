@@ -1,12 +1,10 @@
+import type { ShouldNudgeDuoTabBarOptions } from '@app/utils/navigation/shouldNudgeDuoTabBar';
+
 const DUO_INNER_DISPLAY_MIN_WIDTH = 600;
 
-interface GetBottomTabOverflowOptions {
+interface GetBottomTabOverflowOptions extends ShouldNudgeDuoTabBarOptions {
   contextTabBarHeight: number | undefined;
   fallbackTabBarHeight: number;
-  hingePresent: boolean;
-  platform: string;
-  windowHeight: number;
-  windowWidth: number;
 }
 
 export function getBottomTabOverflow({

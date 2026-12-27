@@ -17,3 +17,9 @@ export interface StvUser {
   role_ids: string[];
   connection: StvConnection[];
 }
+
+export interface StvUserStyle {
+  color?: number;
+  paint_id?: string;
+  badge_id?: string;
+}

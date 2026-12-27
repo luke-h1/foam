@@ -6,16 +6,11 @@ import { SymbolView } from '@app/components/ui/icon/Icon';
 import { showActionMenu } from '@app/store/overlays/show-action-menu';
 import { theme } from '@app/styles/themes';
 
-import type { ComposerOverflowAction } from '../util/composerOverflowActions';
 import {
   COMPOSER_CONTROL_RADIUS,
   COMPOSER_CONTROL_SIZE,
 } from '../util/composerSizing';
-
-export interface ComposerOverflowButtonProps {
-  actions: ComposerOverflowAction[];
-  busy?: boolean;
-}
+import type { ComposerOverflowButtonProps } from './ComposerOverflowButton.types';
 
 export function ComposerOverflowButton({
   actions,

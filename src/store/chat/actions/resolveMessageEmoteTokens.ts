@@ -1,6 +1,6 @@
-import type { getCurrentEmoteData } from '@app/store/chat/actions/channel-load';
 import { getUserPersonalEmotes } from '@app/store/chat/actions/personal-emotes';
 import { chatStore$ } from '@app/store/chat/observables/chat-store';
+import type { GatedEmoteData } from '@app/store/chat/types/chat-resource-slices';
 import type { UserStateTags } from '@app/types/chat/irc-tags/userstate';
 import type { MessageToken } from '@app/types/chat/messageToken';
 import { applyCheermotesToTokens } from '@app/utils/chat/applyCheermotesToTokens';
@@ -11,11 +11,9 @@ import { extractEmotesFromTag } from '@app/utils/chat/extract-emotes/extractEmot
 import { parseTwitchGifsTag } from '@app/utils/chat/extract-gifs/parseTwitchGifsTag';
 import { splitMessageAroundGifs } from '@app/utils/chat/extract-gifs/splitMessageAroundGifs';
 
-type EmoteData = ReturnType<typeof getCurrentEmoteData>;
-
-interface ResolveMessageEmoteTokensOptions {
+export interface ResolveMessageEmoteTokensOptions {
   channelId: string;
-  emoteData: EmoteData;
+  emoteData: GatedEmoteData;
   show7TvEmotes: boolean;
   showChatGifs?: boolean;
   taggedSubscriberEmotes?: ReturnType<typeof extractEmotesFromTag>;
@@ -26,9 +24,9 @@ interface ResolveMessageEmoteTokensOptions {
 }
 
 interface ProcessTextChunkOptions {
-  emoteData: EmoteData;
+  emoteData: GatedEmoteData;
   personalEmotes: ReturnType<typeof getUserPersonalEmotes>;
-  scopedTwitchSubscriberEmotes: EmoteData['twitchSubscriberEmotes'];
+  scopedTwitchSubscriberEmotes: GatedEmoteData['twitchSubscriberEmotes'];
   text: string;
   userstate: UserStateTags;
 }

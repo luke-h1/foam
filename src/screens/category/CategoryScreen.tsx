@@ -26,7 +26,10 @@ import {
   categoryQueryOptions,
   streamsByCategoryInfiniteQueryOptions,
 } from '@app/lib/react-query/queries/twitch';
-import { usePreference } from '@app/store/preference-store';
+import {
+  type StreamListLayout,
+  usePreference,
+} from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 import type { Category } from '@app/types/twitch/category';
 import type { TwitchStream } from '@app/types/twitch/stream';
@@ -73,7 +76,7 @@ const CategoryStreamsHeader = memo(function CategoryStreamsHeader({
   );
 });
 
-function CategorySkeleton({ layout }: { layout: 'compact' | 'media' }) {
+function CategorySkeleton({ layout }: { layout: StreamListLayout }) {
   return (
     <ScrollView
       contentInsetAdjustmentBehavior='automatic'

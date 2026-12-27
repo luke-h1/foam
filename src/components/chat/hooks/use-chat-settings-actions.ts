@@ -12,7 +12,7 @@ import { createSystemMessage } from '@app/utils/chat/message-handlers/createSyst
 import { clearImageCache } from '@app/utils/image/clearImageCache';
 import { logger } from '@app/utils/logger';
 
-interface UseChatSettingsActionsOptions {
+export interface UseChatSettingsActionsOptions {
   channelId: string;
   channelName: string;
   forceFlush: () => void;
