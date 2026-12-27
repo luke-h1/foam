@@ -47,7 +47,7 @@ function EmoteMenuIconComponent({
 
   if (icon.startsWith('emoji:')) {
     return (
-      <Text type='callout' family='brand' style={styles.emojiIconText}>
+      <Text type='callout' style={styles.emojiIconText}>
         {icon.slice(6)}
       </Text>
     );
@@ -57,7 +57,6 @@ function EmoteMenuIconComponent({
     return (
       <Text
         type='callout'
-        family='brand'
         style={[
           styles.fallbackIconLabel,
           styles.ffzTextIcon,
@@ -92,7 +91,7 @@ function EmoteMenuIconComponent({
   }
 
   return fallbackLabel ? (
-    <Text type='callout' family='brand' style={styles.fallbackIconLabel}>
+    <Text type='callout' style={styles.fallbackIconLabel}>
       {fallbackLabel}
     </Text>
   ) : null;

@@ -1,18 +1,9 @@
-import { Platform } from 'react-native';
-
 import * as Device from 'expo-device';
 
 import { Color } from './palette';
 
 const SPACE_SCALE = 1.4;
 const FONT_SCALE = 1.4;
-
-/**
- * iOS resolves the fonts embedded by the expo-font config plugin by PostScript
- * name; Android and web register them under the file name.
- */
-const fontFamilyFor = (fileName: string, postScriptName: string) =>
-  Platform.OS === 'ios' ? postScriptName : fileName;
 
 const isIpad = Device.osName === 'iPadOS';
 
@@ -248,54 +239,6 @@ export const theme = {
   fontSize17: fontScale(17),
   fontSize18: fontScale(18),
   fontSize20: fontScale(20),
-
-  fontFamilyLight: fontFamilyFor('Montserrat_300Light', 'Montserrat-Light'),
-  fontFamilyLightItalic: fontFamilyFor(
-    'Montserrat_300Light_Italic',
-    'Montserrat-LightItalic',
-  ),
-
-  fontFamily: fontFamilyFor('Montserrat_500Medium', 'Montserrat-Medium'),
-  fontFamilyItalic: fontFamilyFor(
-    'Montserrat_500Medium_Italic',
-    'Montserrat-MediumItalic',
-  ),
-
-  fontFamilySemiBold: fontFamilyFor(
-    'Montserrat_600SemiBold',
-    'Montserrat-SemiBold',
-  ),
-  fontFamilySemiBoldItalic: fontFamilyFor(
-    'Montserrat_600SemiBold_Italic',
-    'Montserrat-SemiBoldItalic',
-  ),
-
-  fontFamilyBold: fontFamilyFor('Montserrat_700Bold', 'Montserrat-Bold'),
-  fontFamilyBoldItalic: fontFamilyFor(
-    'Montserrat_700Bold_Italic',
-    'Montserrat-BoldItalic',
-  ),
-  fontFamilyHeavy: fontFamilyFor(
-    'Montserrat_800ExtraBold',
-    'Montserrat-ExtraBold',
-  ),
-  fontFamilyHeavyItalic: fontFamilyFor(
-    'Montserrat_800ExtraBold_Italic',
-    'Montserrat-ExtraBoldItalic',
-  ),
-  fontFamilyBlack: fontFamilyFor('Montserrat_900Black', 'Montserrat-Black'),
-  fontFamilyBlackItalic: fontFamilyFor(
-    'Montserrat_900Black_Italic',
-    'Montserrat-BlackItalic',
-  ),
-  fontFamilyRegular: fontFamilyFor(
-    'Montserrat_400Regular',
-    'Montserrat-Regular',
-  ),
-  fontFamilyRegularItalic: fontFamilyFor(
-    'Montserrat_400Regular_Italic',
-    'Montserrat-Italic',
-  ),
 
   /**
    * Corner radii: `sm` for badges and small chips, `md` for thumbnails and

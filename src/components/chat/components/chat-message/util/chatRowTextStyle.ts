@@ -1,9 +1,6 @@
 import { type StyleProp, StyleSheet, type TextStyle } from 'react-native';
 
-import {
-  getChatTextStyle,
-  resolveBrandWeightOverride,
-} from '@app/components/chat/components/chat-text/util/chatTextStyle';
+import { getChatTextStyle } from '@app/components/chat/components/chat-text/util/chatTextStyle';
 
 export type ChatRowTextTone = 'muted' | 'text' | 'tabular';
 
@@ -14,7 +11,6 @@ const toneStyles = {
     align: 'left',
     color: 'gray',
     contrast: undefined,
-    family: 'brand',
     highContrast: undefined,
     italic: undefined,
     tabular: undefined,
@@ -26,7 +22,6 @@ const toneStyles = {
     align: 'left',
     color: 'gray.text',
     contrast: undefined,
-    family: 'brand',
     highContrast: undefined,
     italic: undefined,
     tabular: undefined,
@@ -38,7 +33,6 @@ const toneStyles = {
     align: 'left',
     color: 'gray',
     contrast: undefined,
-    family: 'brand',
     highContrast: undefined,
     italic: undefined,
     tabular: true,
@@ -84,13 +78,7 @@ function buildRowTextStyle(
   tone: ChatRowTextTone,
   parts: readonly StyleProp<TextStyle>[],
 ): TextStyle {
-  const spanStyles: StyleProp<TextStyle> = [
-    toneStyles[tone],
-    ...parts,
-    resolveBrandWeightOverride(parts, undefined),
-  ];
-
-  return StyleSheet.flatten(spanStyles) ?? {};
+  return StyleSheet.flatten([toneStyles[tone], ...parts]) ?? {};
 }
 
 export function getChatRowTextStyle(

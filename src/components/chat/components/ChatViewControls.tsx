@@ -58,7 +58,7 @@ export const ChatViewControls = memo(
                 size={14}
                 tintColor={theme.colorGreyHoverAlpha}
               />
-              <Text type='callout' family='brand' style={styles.filterChipText}>
+              <Text type='callout' style={styles.filterChipText}>
                 Mentions
               </Text>
             </Button>
@@ -74,7 +74,7 @@ export const ChatViewControls = memo(
                 size={14}
                 tintColor={theme.colorGreyHoverAlpha}
               />
-              <Text type='callout' family='brand' style={styles.filterChipText}>
+              <Text type='callout' style={styles.filterChipText}>
                 Clear
               </Text>
             </Button>

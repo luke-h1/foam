@@ -11,10 +11,6 @@ import { convertV4PaintToPaintData } from '@app/utils/seven-tv/gql/convertV4Pain
 
 import { PaintedUsernameSkia } from '../PaintedUsernameSkia';
 
-jest.mock('../util/skiaPaintFonts', () => ({
-  useSkiaPaintFontProvider: () => ({}),
-}));
-
 jest.mock('../util/skiaPaintedUsernameRasterizer', () => ({
   ...jest.requireActual<typeof import('../util/skiaPaintedUsernameRasterizer')>(
     '../util/skiaPaintedUsernameRasterizer',

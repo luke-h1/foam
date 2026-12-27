@@ -163,12 +163,7 @@ function EmoteActionSheetComponent({
                 />
               </View>
             ) : null}
-            <Text
-              type='callout'
-              family='brand'
-              style={styles.previewName}
-              numberOfLines={1}
-            >
+            <Text type='callout' style={styles.previewName} numberOfLines={1}>
               {emoteName || 'Emote'}
             </Text>
           </View>

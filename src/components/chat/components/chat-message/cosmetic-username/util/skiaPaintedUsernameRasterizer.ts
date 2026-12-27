@@ -1,6 +1,6 @@
 // "shape" is the 7TV paint API field (types/seven-tv/cosmetics.ts), not a naming choice.
 // oxlint-disable anti-slop/no-shape-in-symbol-names
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import type {
   SkCanvas,
@@ -8,7 +8,6 @@ import type {
   SkImageFilter,
   SkPaint,
   SkShader,
-  SkTypefaceFontProvider,
 } from '@shopify/react-native-skia';
 import {
   ClipOp,
@@ -68,12 +67,14 @@ export interface RasterizePaintedUsernameOptions {
   fallbackColor: string;
   fontSize: number;
   pixelRatio: number;
-  fontProvider: SkTypefaceFontProvider;
-  fontFamily: string;
   strikethrough: boolean;
 }
 
 const LAYOUT_WIDTH = 8192;
+
+// SkParagraph does not resolve React Native's 'System' alias.
+const SYSTEM_FONT_FAMILY =
+  Platform.OS === 'ios' ? '.AppleSystemUIFont' : 'sans-serif';
 
 const GRADIENT_PREMUL_FLAG = 1;
 
@@ -233,20 +234,19 @@ function paintUsernameText(paint: PaintData, displayUsername: string): string {
 }
 
 function buildUsernameParagraph(
-  opts: RasterizePaintedUsernameOptions,
   layout: Pick<PaintUsernameLayout, 'text' | 'fontSizePx' | 'fontWeight'>,
   fillPaint: SkPaint,
 ) {
   const skiaTextStyle = {
-    fontFamilies: [opts.fontFamily],
+    fontFamilies: [SYSTEM_FONT_FAMILY],
     fontSize: layout.fontSizePx,
     fontStyle: { weight: layout.fontWeight },
   };
 
-  const builder = Skia.ParagraphBuilder.Make(
-    { maxLines: 1, textStyle: skiaTextStyle },
-    opts.fontProvider,
-  );
+  const builder = Skia.ParagraphBuilder.Make({
+    maxLines: 1,
+    textStyle: skiaTextStyle,
+  });
 
   builder.pushStyle(skiaTextStyle, fillPaint);
   builder.addText(layout.text);
@@ -274,7 +274,7 @@ function buildPaintLayout(
     fontWeight,
   };
 
-  const measured = buildUsernameParagraph(opts, partial, Skia.Paint());
+  const measured = buildUsernameParagraph(partial, Skia.Paint());
   const glyphWidthPx = Math.ceil(measured.getLongestLine());
   const glyphHeightPx = Math.ceil(measured.getHeight());
   const baselinePx = measured.getLineMetrics()[0]?.baseline ?? glyphHeightPx;
@@ -328,11 +328,10 @@ function buildPaintLayout(
 
 function drawUsernameGlyphs(
   canvas: SkCanvas,
-  opts: RasterizePaintedUsernameOptions,
   layout: PaintUsernameLayout,
   fillPaint: SkPaint,
 ): void {
-  buildUsernameParagraph(opts, layout, fillPaint).paint(
+  buildUsernameParagraph(layout, fillPaint).paint(
     canvas,
     layout.originX,
     layout.originY,
@@ -371,7 +370,7 @@ function drawPaintedUsername(
   const measurePaint = Skia.Paint();
 
   const drawGlyphs = (fillPaint: SkPaint) => {
-    drawUsernameGlyphs(canvas, opts, layout, fillPaint);
+    drawUsernameGlyphs(canvas, layout, fillPaint);
   };
 
   let dropShadowChain: SkImageFilter | null = null;
@@ -769,10 +768,7 @@ function renderUrlLayeredSurfaces(
   };
 }
 
-function renderUsernameMask(
-  opts: RasterizePaintedUsernameOptions,
-  layout: PaintUsernameLayout,
-): SkImage | null {
+function renderUsernameMask(layout: PaintUsernameLayout): SkImage | null {
   const maskSurface = Skia.Surface.Make(
     layout.surfaceWidthPx,
     layout.surfaceHeightPx,
@@ -785,7 +781,7 @@ function renderUsernameMask(
   const whitePaint = Skia.Paint();
   whitePaint.setColor(Skia.Color('white'));
 
-  drawUsernameGlyphs(maskSurface.getCanvas(), opts, layout, whitePaint);
+  drawUsernameGlyphs(maskSurface.getCanvas(), layout, whitePaint);
 
   const maskImage = maskSurface.makeImageSnapshot();
   maskSurface.dispose();
@@ -829,8 +825,7 @@ export function getPaintBitmaps(
 
   const { scale } = layout;
 
-  const maskImage =
-    imageLayers.length > 0 ? renderUsernameMask(opts, layout) : null;
+  const maskImage = imageLayers.length > 0 ? renderUsernameMask(layout) : null;
 
   const bitmaps: PaintBitmaps = {
     staticImage,

@@ -128,7 +128,6 @@ function ChatComposerComponent({
 
       {showCharacterCount ? (
         <Text
-          family='brand'
           type='caption'
           weight='semibold'
           style={[

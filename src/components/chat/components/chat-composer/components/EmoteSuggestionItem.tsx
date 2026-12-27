@@ -29,7 +29,6 @@ export const EmoteSuggestionItem = memo(function EmoteSuggestionItem({
       <View style={styles.emoteTextContainer}>
         <Text
           type='callout'
-          family='brand'
           style={styles.emoteName}
           numberOfLines={1}
           ellipsizeMode='tail'
@@ -38,7 +37,6 @@ export const EmoteSuggestionItem = memo(function EmoteSuggestionItem({
         </Text>
         <Text
           type='callout'
-          family='brand'
           style={styles.emoteSite}
           numberOfLines={1}
           ellipsizeMode='tail'

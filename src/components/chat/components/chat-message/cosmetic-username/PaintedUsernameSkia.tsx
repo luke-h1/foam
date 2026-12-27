@@ -33,7 +33,6 @@ import {
   paintDependsOnTexture,
 } from './util/paint-layer/paintDependsOnTexture';
 import { skiaDecodableLayerUrl } from './util/paint-layer/skiaDecodableLayerUrl';
-import { PAINT_FONT_FAMILY } from './util/paint-text-style/paintFont';
 import {
   cancelPaintCanvasRedraw,
   type PaintCanvasRedrawTarget,
@@ -47,7 +46,6 @@ import {
   type PaintBitmaps,
   type PaintImageLayer,
 } from './util/skiaPaintedUsernameRasterizer';
-import { useSkiaPaintFontProvider } from './util/skiaPaintFonts';
 
 function useCanvasRedrawOnVisible(
   canvasRef: PaintCanvasRedrawTarget,
@@ -209,7 +207,6 @@ export function PaintedUsernameSkia({
   strikethrough = false,
   opacity,
 }: PaintedUsernameSkiaProps) {
-  const fontProvider = useSkiaPaintFontProvider();
   const pixelRatio = PixelRatio.get();
   const [rebuildToken, setRebuildToken] = useState(0);
   const rawTextureUrl = getPaintTextureUrl(paint);
@@ -223,20 +220,15 @@ export function PaintedUsernameSkia({
   const bitmaps = useMemo(() => {
     void rebuildToken;
 
-    return fontProvider
-      ? getPaintBitmaps({
-          displayUsername: username,
-          paint,
-          fallbackColor,
-          fontSize,
-          pixelRatio,
-          fontProvider,
-          fontFamily: PAINT_FONT_FAMILY,
-          strikethrough,
-        })
-      : null;
+    return getPaintBitmaps({
+      displayUsername: username,
+      paint,
+      fallbackColor,
+      fontSize,
+      pixelRatio,
+      strikethrough,
+    });
   }, [
-    fontProvider,
     username,
     paint,
     fallbackColor,

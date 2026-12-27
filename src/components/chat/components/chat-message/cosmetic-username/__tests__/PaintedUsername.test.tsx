@@ -18,6 +18,13 @@ import {
 } from '../util/paint-css/__fixtures__/paintCss.fixture';
 import * as sharedPaintAnimationFrames from '../util/sharedPaintAnimationFrames';
 
+jest.mock('../util/skiaPaintedUsernameRasterizer', () => ({
+  ...jest.requireActual<typeof import('../util/skiaPaintedUsernameRasterizer')>(
+    '../util/skiaPaintedUsernameRasterizer',
+  ),
+  getPaintBitmaps: () => null,
+}));
+
 /**
  * Pin the texture state: the jest Skia mock resolves Data.fromURI a microtask
  * after mount, after the assertions run.

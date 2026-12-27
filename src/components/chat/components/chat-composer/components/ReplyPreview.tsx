@@ -39,12 +39,7 @@ function ReplyPreviewMessage({ replyTo }: { replyTo: ReplyToData }) {
   }
 
   return (
-    <Text
-      type='callout'
-      family='brand'
-      numberOfLines={1}
-      style={styles.messagePreview}
-    >
+    <Text type='callout' numberOfLines={1} style={styles.messagePreview}>
       {truncate(replyTo.message.trim() || replyTo.message, 72)}
     </Text>
   );
@@ -68,7 +63,7 @@ export const ReplyPreview = memo(function ReplyPreview({
         <View style={styles.indicator} />
         <View style={styles.content}>
           <View style={styles.labelRow}>
-            <Text type='callout' family='brand' style={styles.label}>
+            <Text type='callout' style={styles.label}>
               Replying to
             </Text>
             <PaintedUsername

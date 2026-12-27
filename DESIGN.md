@@ -39,8 +39,8 @@ Every rounded rectangle also sets `borderCurve: 'continuous'`. Pills and the 2 t
 
 ## Type
 
-- One family: Montserrat (400, 500, 600, 700). No serif, no second sans.
-- Ramp is the `Text` component's `type` prop: `title` 32/40, `xl` 22/28, `lg` 20/28, `md` 18/28, `sm` 16/24, `body` 14/20, `caption` 12/16, `xxs` 12/16. One display size per screen.
+- One family: the system font (SF Pro on iOS, Roboto on Android). Do not bundle or name another text font. Code uses the `mono` variant.
+- Ramp is the `Text` component's `type` prop: `largeTitle` 34/41, `title1` 28/34, `title2` 22/28, `title3` 20/25, `headline` and `body` 17/22, `callout` 16/21, `subhead` 15/20, `footnote` 13/18, `caption` 12/16, `caption2` 11/13. One display size per screen.
 - Navigation titles belong to the navigator. Tab roots use `nativeStackTabRootScreenOptions` (large title that collapses). Pushed screens use `nativeStackScreenOptions`.
 - Counts, times and prices use `tabular` on `Text`.
 

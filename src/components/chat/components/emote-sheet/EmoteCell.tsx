@@ -101,7 +101,6 @@ function EmoteCellComponent({
       >
         <Text
           type='callout'
-          family='brand'
           style={[styles.emojiText, { fontSize: innerSize * 0.84 }]}
         >
           {item}

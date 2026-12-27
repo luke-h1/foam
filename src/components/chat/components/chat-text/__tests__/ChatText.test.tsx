@@ -20,7 +20,7 @@ function renderBoth(props: Omit<TextProps, 'children'>) {
   render(
     <>
       <ChatText {...props}>chat</ChatText>
-      <Text type='callout' family='brand' {...props}>
+      <Text type='callout' {...props}>
         design
       </Text>
     </>,
@@ -60,7 +60,7 @@ const cases: [string, Omit<TextProps, 'children'>][] = [
   ['italic with a style weight', { italic: true, style: { fontWeight: 800 } }],
   ['italic without a style weight', { italic: true }],
   ['the mono variant', { variant: 'mono', weight: 'semibold' }],
-  ['the system family', { family: 'system', weight: 'bold', italic: true }],
+  ['bold italic', { weight: 'bold', italic: true }],
   [
     'a caption with an explicit weight',
     { type: 'caption', weight: 'semibold' },
