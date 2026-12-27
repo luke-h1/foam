@@ -1,21 +1,14 @@
-import type { FullscreenChatMode } from '../types';
 import { clampLandscapeChatWidth } from './clampLandscapeChatWidth';
 import { getDefaultLandscapeChatWidth } from './getDefaultLandscapeChatWidth';
+import type { GetLiveStreamChatDimensionsOptions } from './getLiveStreamChatDimensions';
 
 export type LiveStreamVideoDimensions = {
   width: number;
   height: number;
 };
 
-interface GetLiveStreamVideoDimensionsOptions {
-  fullscreenChatMode: FullscreenChatMode;
-  isChatEnabled: boolean;
+export interface GetLiveStreamVideoDimensionsOptions extends GetLiveStreamChatDimensionsOptions {
   isChatVisible: boolean;
-  isLandscape: boolean;
-  landscapeChatWidth: number | null;
-  layoutHeight: number;
-  isStreamEnabled: boolean;
-  screenWidth: number;
 }
 
 export function getLiveStreamVideoDimensions({

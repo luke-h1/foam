@@ -6,8 +6,8 @@ import { render } from '@testing-library/react-native';
 
 import { TEST_SAFE_AREA_METRICS } from '@app/test/safe-area';
 
-import type { ChatComposerProps } from '../chat-composer/ChatComposer';
 import * as chatComposerModule from '../chat-composer/ChatComposer';
+import type { ChatComposerProps } from '../chat-composer/ChatComposer.types';
 import { ChatInputSection } from '../ChatInputSection';
 
 const mockChatComposer = jest.fn((_props: ChatComposerProps) => {});

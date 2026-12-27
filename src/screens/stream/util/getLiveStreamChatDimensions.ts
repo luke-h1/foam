@@ -7,7 +7,7 @@ export type LiveStreamChatDimensions = {
   height: number;
 };
 
-interface GetLiveStreamChatDimensionsOptions {
+export interface GetLiveStreamChatDimensionsOptions {
   fullscreenChatMode: FullscreenChatMode;
   isChatEnabled: boolean;
   isLandscape: boolean;

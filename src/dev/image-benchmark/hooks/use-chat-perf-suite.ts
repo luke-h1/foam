@@ -19,7 +19,10 @@ import {
   recordChatPerfSuitePhase,
   resetChatPerfSuiteResults,
 } from '../chat-perf-suite-results';
-import { retainProcessMetricsPolling } from '../process-metrics';
+import {
+  type ProcessSampleSummary,
+  retainProcessMetricsPolling,
+} from '../process-metrics';
 import {
   SYNTHETIC_PRESETS,
   syntheticChatControl,
@@ -79,15 +82,6 @@ function accumulateWindow(
   accum.fps.push(fps);
   accum.jank += jank;
   accum.frames += frames;
-}
-
-interface ProcessSampleSummary {
-  memStartMb: number;
-  memEndMb: number;
-  memPeakMb: number;
-  memDeltaMb: number;
-  cpuAvg: number;
-  cpuPeak: number;
 }
 
 const EMPTY_PROCESS_SUMMARY: ProcessSampleSummary = {

@@ -1,11 +1,6 @@
 import { useEffect } from 'react';
 
-import { appendFrames } from './bench-results';
-
-interface FrameSample {
-  t: number;
-  fps: number;
-}
+import { appendFrames, type FrameSample } from './bench-results';
 
 export function BenchFrameProbe() {
   useEffect(() => {

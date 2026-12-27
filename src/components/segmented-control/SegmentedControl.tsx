@@ -8,11 +8,7 @@ import {
 import { selection } from '@app/lib/haptics';
 import { theme } from '@app/styles/themes';
 
-interface SegmentedControlProps {
-  items: readonly { label: string }[];
-  currentIndex: number;
-  onChange: (index: number) => void;
-}
+import type { SegmentedControlProps } from './SegmentedControl.types';
 
 export function SegmentedControl({
   items,

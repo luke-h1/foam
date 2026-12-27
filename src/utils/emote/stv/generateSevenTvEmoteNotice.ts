@@ -1,12 +1,12 @@
 import type { ChatMessageType } from '@app/types/chat/chatMessage';
 import type { UserStateTags } from '@app/types/chat/irc-tags/userstate';
-import type { MessageToken } from '@app/types/chat/messageToken';
+import type { MessageToken, StvEmoteEvent } from '@app/types/chat/messageToken';
 import type { SanitisedEmote } from '@app/types/emote';
 import { getChatMessageKey } from '@app/utils/chat/message-identity/getChatMessageKey';
 import { generateNonce } from '@app/utils/string/generateNonce';
 
 interface GenerateStvEmoteNoticeArgs {
-  type: 'added' | 'removed';
+  type: StvEmoteEvent['type'];
   emote: SanitisedEmote;
   channelName: string;
 }

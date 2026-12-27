@@ -16,15 +16,15 @@ import {
   useChatOverlayActions,
 } from './use-chat-interaction-handlers';
 import { useChatRowRenderer } from './use-chat-row-renderer';
-import { useChatSettingsActions } from './use-chat-settings-actions';
+import {
+  useChatSettingsActions,
+  type UseChatSettingsActionsOptions,
+} from './use-chat-settings-actions';
 import { useChatUserState } from './use-chat-user-state';
 import { usePinnedChatMessage } from './use-pinned-chat-message';
 
-interface UseChatSurfaceOptions {
+interface UseChatSurfaceOptions extends UseChatSettingsActionsOptions {
   messages$: ChatMessagesSource;
-  channelId: string;
-  channelName: string;
-  forceFlush: () => void;
   hiddenUsers: string[];
   hidePhraseFromView: (phrase?: string) => void;
   hideUserFromView: (username?: string) => void;
@@ -36,10 +36,6 @@ interface UseChatSurfaceOptions {
   listRef: RefObject<ChatListRef | null>;
   noteScrollAwayIntent: () => void;
   preferences: ChatRenderPreferences;
-  reconnect: () => void;
-  refetchEmotes: () => Promise<void>;
-  reprocessAllMessages: () => void;
-  scrollToBottom: () => void;
   setHighlightedReplyTargetMessageId: (
     value: string | null | ((current: string | null) => string | null),
   ) => void;

@@ -37,7 +37,7 @@ import { useStreamPlayerSource } from './hooks/use-stream-player-source';
 import { StreamPlayerOverlayStack } from './StreamPlayerOverlayStack';
 import { StreamPlayerPoster } from './StreamPlayerPoster';
 import { StreamPlayerWebView } from './StreamPlayerWebView';
-import type { StreamPlayerProps } from './types';
+import type { PlayerHttpError, StreamPlayerProps } from './types';
 import { buildStreamSourceKey } from './util/buildStreamSourceKey';
 import { getStreamPlayerVisibility } from './util/getStreamPlayerVisibility';
 
@@ -81,10 +81,9 @@ export const StreamPlayer = memo(function StreamPlayer({
   const webViewRef = useRef<WebView>(null);
   const webViewContainerRef = useRef<ViewInstance>(null);
 
-  const [lastHttpError, setLastHttpError] = useState<{
-    url: string;
-    statusCode: number;
-  } | null>(null);
+  const [lastHttpError, setLastHttpError] = useState<PlayerHttpError | null>(
+    null,
+  );
 
   /**
    * Mount after the JS thread is idle and the native screen transition has
@@ -311,12 +310,9 @@ export const StreamPlayer = memo(function StreamPlayer({
     webViewKey,
   });
 
-  const handleWebViewHttpError = useCallback(
-    (error: { statusCode: number; url: string }) => {
-      setLastHttpError(error);
-    },
-    [],
-  );
+  const handleWebViewHttpError = useCallback((error: PlayerHttpError) => {
+    setLastHttpError(error);
+  }, []);
 
   const handleVideoAreaDoubleTap = useCallback(
     (side: VideoTapSide) => {

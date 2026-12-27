@@ -1,6 +1,10 @@
-export function hexToRgb(
-  hex: string,
-): { r: number; g: number; b: number } | null {
+export interface RgbChannels {
+  r: number;
+  g: number;
+  b: number;
+}
+
+export function hexToRgb(hex: string): RgbChannels | null {
   hex = hex.replace(/^#/, '');
 
   if (hex.length === 3) {

@@ -1,3 +1,4 @@
+import type { EmoteSliceRecord } from '@app/store/chat/types/chat-resource-slices';
 import type { UserStateTags } from '@app/types/chat/irc-tags/userstate';
 import type { MessageToken } from '@app/types/chat/messageToken';
 import type { SanitisedEmote } from '@app/types/emote';
@@ -16,20 +17,15 @@ import {
 import { applyMentionLoginCasing } from './resolve-mention-login/applyMentionLoginCasing';
 import { stripInvisibleChars } from './stripInvisibleChars';
 
-interface EmoteProcessorParams {
+interface EmoteProcessorParams extends Omit<
+  EmoteSliceRecord,
+  'twitchSubscriberEmotes'
+> {
   inputString: string;
   userstate: UserStateTags | null;
   emojiEmotes?: SanitisedEmote[];
-  sevenTvGlobalEmotes: SanitisedEmote[];
-  sevenTvChannelEmotes: SanitisedEmote[];
   sevenTvPersonalEmotes?: SanitisedEmote[];
-  twitchGlobalEmotes: SanitisedEmote[];
-  twitchChannelEmotes: SanitisedEmote[];
   twitchSubscriberEmotes?: SanitisedEmote[];
-  ffzChannelEmotes: SanitisedEmote[];
-  ffzGlobalEmotes: SanitisedEmote[];
-  bttvChannelEmotes: SanitisedEmote[];
-  bttvGlobalEmotes: SanitisedEmote[];
 }
 
 const CACHE_GENERATION_SIZE = 500;

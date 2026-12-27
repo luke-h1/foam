@@ -28,10 +28,10 @@ function getNoticeUserMessage(token: MessageToken): string | undefined {
   }
 }
 
-interface NoticeTokenProps {
-  density: ChatTokenRenderProps['density'];
-  disableEmoteAnimations: ChatTokenRenderProps['disableEmoteAnimations'];
-  fontScale: ChatTokenRenderProps['fontScale'];
+interface NoticeTokenProps extends Pick<
+  ChatTokenRenderProps,
+  'density' | 'disableEmoteAnimations' | 'fontScale'
+> {
   parseTextForEmotes: ChatTokenRenderProps['parseTextForEmotes'];
   token: MessageToken;
 }

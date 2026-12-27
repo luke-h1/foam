@@ -3,17 +3,14 @@ import { StyleSheet, View } from 'react-native';
 
 import { ChatText } from '@app/components/chat/components/chat-text/ChatText';
 import { getTokenIdentity } from '@app/components/chat/util/chat-row/getTokenIdentity';
-import type { ChatDensity, ChatFontScale } from '@app/store/preference-store';
 import type { MessageToken } from '@app/types/chat/messageToken';
 
 import { getChatTextStyles } from '../chat-message/ChatText.styles';
 import { EmoteToken } from '../chat-message/renderers/EmoteToken';
 import { getChatScale } from '../chat-message/util/chatScale';
+import type { NoticeRenderOptions } from './util/userNoticeProps';
 
-interface NoticeUserMessageProps {
-  density?: ChatDensity;
-  disableEmoteAnimations?: boolean;
-  fontScale?: ChatFontScale;
+interface NoticeUserMessageProps extends NoticeRenderOptions {
   tokens: MessageToken[];
 }
 

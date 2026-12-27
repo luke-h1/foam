@@ -1,9 +1,10 @@
+import type { EntitlementKind } from '@app/types/seven-tv/cosmetics';
 import { evictOldestWhenFull } from '@app/utils/collection/evictOldestWhenFull';
 
 const MAX_SEVEN_TV_USER_LINK_ENTRIES = 2000;
 
 type EntitlementLink = {
-  kind: 'BADGE' | 'PAINT' | 'EMOTE_SET';
+  kind: EntitlementKind;
   twitchUserId: string;
 };
 

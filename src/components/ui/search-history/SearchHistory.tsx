@@ -18,6 +18,8 @@ import { Text } from '@app/components/ui/text/Text';
 import { impact } from '@app/lib/haptics';
 import { theme } from '@app/styles/themes';
 
+import type { SearchHistoryProps } from './SearchHistory.types';
+
 const SWIPE_THRESHOLD = -80;
 const DELETE_THRESHOLD = -150;
 const HISTORY_ROW_HEIGHT = 44;
@@ -158,13 +160,6 @@ function SwipeableHistoryItem({
       </View>
     </Animated.View>
   );
-}
-
-interface SearchHistoryProps {
-  history: string[];
-  onClearItem: (id: string) => void;
-  onSelectItem: (query: string) => void;
-  onClearAll: () => void;
 }
 
 const MAX_VISIBLE_HISTORY = 8;

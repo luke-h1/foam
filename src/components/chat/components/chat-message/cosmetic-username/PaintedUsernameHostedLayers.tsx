@@ -29,7 +29,7 @@ import { getPaintTextStroke } from './util/paint-text-style/getPaintTextStroke';
 import { paintStrokeToShadow } from './util/paint-text-style/paintStrokeToShadow';
 import { useSharedPaintAnimationReady } from './util/sharedPaintAnimationFrames';
 
-interface PaintedUsernameHostedLayersProps {
+export interface PaintedUsernameHostedLayersProps {
   displayUsername: string;
   fallbackColor: string;
   fontSize?: number;

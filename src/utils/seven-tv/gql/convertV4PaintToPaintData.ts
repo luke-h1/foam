@@ -2,6 +2,7 @@
 import { PaintRadialGradientShape } from '@app/graphql/generated/gql';
 import type { PaintData, PaintShadow } from '@app/types/seven-tv/cosmetics';
 import type { IndexedCollection } from '@app/utils/collection/indexedCollection';
+import type { SevenTvRgba } from '@app/utils/color/sevenTvColorToRgba';
 import { normalizeSevenTvPaint } from '@app/utils/seven-tv/cosmetics/normalizeSevenTvPaint';
 import type { PaintGradientLayer } from '@app/utils/seven-tv/cosmetics/types';
 import { pickBestPaintLayerImage } from '@app/utils/seven-tv/gql/pickBestPaintLayerImage';
@@ -10,12 +11,7 @@ import type {
   V4Paint,
 } from '@app/utils/seven-tv/gql/types';
 
-const packRgba = (color: {
-  r: number;
-  g: number;
-  b: number;
-  a: number;
-}): number =>
+const packRgba = (color: SevenTvRgba): number =>
   ((color.r << 24) | (color.g << 16) | (color.b << 8) | color.a) >>> 0;
 
 const convertV4Layer = (

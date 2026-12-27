@@ -6,8 +6,8 @@ import type {
   PaintShadow,
   PaintShape,
   PaintStop,
+  PaintTextStroke,
   PaintTextStyle,
-  SevenTvColor,
 } from '@app/types/seven-tv/cosmetics';
 import type { IndexedCollection } from '@app/utils/collection/indexedCollection';
 
@@ -15,22 +15,19 @@ import { absoluteSevenTvUrl } from './absoluteSevenTvUrl';
 import { get7TvCosmeticId } from './get7TvCosmeticId';
 import type { PaintGradientLayer, RawSevenTvPaintInput } from './types';
 
-interface RawPaintTextStrokeInput {
-  color?: SevenTvColor;
-  width?: number;
+interface RawPaintShadowInput extends Partial<Omit<PaintShadow, 'color'>> {
+  color: PaintShadow['color'];
 }
 
-interface RawPaintShadowInput {
-  color: SevenTvColor;
-  radius?: number;
-  x_offset?: number;
-  y_offset?: number;
-}
+type PaintFlatLayerFields = Pick<
+  PaintData,
+  'function' | 'repeat' | 'angle' | 'shape' | 'image_url' | 'stops'
+>;
 
 interface RawPaintTextStyleInput {
   weight?: number;
   transform?: string;
-  stroke?: RawPaintTextStrokeInput | null;
+  stroke?: Partial<PaintTextStroke> | null;
   shadows?: RawPaintShadowInput[] | IndexedCollection<PaintShadow> | null;
 }
 
@@ -214,12 +211,7 @@ function parsePaintTextStyle(
   return Object.keys(style).length > 0 ? style : null;
 }
 
-function syncFlatFieldsFromLayer(
-  layer: PaintLayerData,
-): Pick<
-  PaintData,
-  'function' | 'repeat' | 'angle' | 'shape' | 'image_url' | 'stops'
-> {
+function syncFlatFieldsFromLayer(layer: PaintLayerData): PaintFlatLayerFields {
   return {
     function: layer.function,
     repeat: layer.repeat,
@@ -290,10 +282,7 @@ export function normalizeSevenTvPaint(
   const layers = layersToIndexed(sourceLayers);
   const primary = layers[0];
 
-  const flat: Pick<
-    PaintData,
-    'function' | 'repeat' | 'angle' | 'shape' | 'image_url' | 'stops'
-  > = primary
+  const flat: PaintFlatLayerFields = primary
     ? syncFlatFieldsFromLayer(primary)
     : {
         function: 'LINEAR_GRADIENT',

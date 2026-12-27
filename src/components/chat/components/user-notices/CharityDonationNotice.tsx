@@ -3,21 +3,13 @@ import { View } from 'react-native';
 
 import { ChatText } from '@app/components/chat/components/chat-text/ChatText';
 import { CHAT_NOTICE_ACCENTS } from '@app/components/chat/util/chatNoticeAccents';
-import type { ChatDensity, ChatFontScale } from '@app/store/preference-store';
 import type { MessageToken } from '@app/types/chat/messageToken';
 
 import { styles } from '../chat-message/ChatRow.styles';
 import { getChatTextStyles } from '../chat-message/ChatText.styles';
 import { ChatNoticeMetaRow } from '../chat-message/renderers/ChatNoticeMetaRow';
 import { NoticeUserMessage } from './NoticeUserMessage';
-
-interface CharityDonationNoticeProps {
-  density?: ChatDensity;
-  disableEmoteAnimations?: boolean;
-  fontScale?: ChatFontScale;
-  messageTokens: MessageToken[];
-  token: MessageToken<'charitydonation'>;
-}
+import type { UserNoticeProps } from './util/userNoticeProps';
 
 function CharityDonationNoticeComponent({
   density,
@@ -25,7 +17,7 @@ function CharityDonationNoticeComponent({
   fontScale,
   messageTokens,
   token,
-}: CharityDonationNoticeProps) {
+}: UserNoticeProps<MessageToken<'charitydonation'>>) {
   const displayName = token.displayName?.trim();
   const systemMsg = token.systemMsg;
   const message = token.message?.trim() ?? '';

@@ -61,7 +61,7 @@ const TWITCH_AUTH_HELPER_SCRIPT = `
 true;
 `;
 
-interface BuildStreamPlayerInjectedJavaScriptOptions {
+export interface BuildStreamPlayerInjectedJavaScriptOptions {
   autoplay: boolean;
   clip: string | undefined;
   initialMuted: boolean;

@@ -381,14 +381,10 @@ export function getChatDebugBadgeSources():
   };
 }
 
-interface ChatDebugResolvedBadge {
-  id: string;
-  set: string;
-  title: string;
-  type: SanitisedBadgeSet['type'];
-  provider: SanitisedBadgeSet['provider'];
-  url: string;
-}
+type ChatDebugResolvedBadge = Pick<
+  SanitisedBadgeSet,
+  'id' | 'provider' | 'set' | 'title' | 'type' | 'url'
+>;
 
 interface ChatDebugLatestMessage {
   messageId: string;

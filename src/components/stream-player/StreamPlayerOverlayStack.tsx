@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react';
 import { ControlsOverlay } from './ControlsOverlay';
 import { StandaloneOverlayBackButton } from './StandaloneOverlayBackButton';
 import { DebugErrorOverlay, TouchBlockOverlay } from './StreamPlayerOverlays';
+import type { PlayerHttpError } from './types';
 import { PIP_ENABLED } from './util/pipFeature';
 
 interface StreamPlayerOverlayStackProps {
@@ -12,7 +13,7 @@ interface StreamPlayerOverlayStackProps {
   controlsVisible: boolean;
   isLandscape: boolean;
   isVod: boolean;
-  lastHttpError: { statusCode: number; url: string } | null;
+  lastHttpError: PlayerHttpError | null;
   muted: boolean;
   onBackPress: ComponentProps<typeof ControlsOverlay>['onBackPress'];
   onCreateClipPress: ComponentProps<

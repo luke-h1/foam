@@ -1,19 +1,12 @@
+import type {
+  CachedImageFile,
+  CacheImageOptions,
+} from '@app/utils/image/imageCache.types';
 import { isCacheableWebUri } from '@app/utils/image/isCacheableWebUri';
-
-export interface CachedImageInfo {
-  uri: string;
-  name: string;
-  size: number;
-}
-
-export interface CacheImageOptions {
-  signal?: AbortSignal;
-  variant?: string;
-}
 
 const WEB_IMAGE_CACHE_NAME = 'foam-image-cache-v1';
 const MAX_MEMORY_CACHE_ENTRIES = 750;
-const objectUrlCache = new Map<string, CachedImageInfo>();
+const objectUrlCache = new Map<string, CachedImageFile>();
 
 function canUseWebImageCache() {
   return (
@@ -144,7 +137,7 @@ export function clearSessionCache(): void {
   }
 }
 
-export function listCachedImages(): CachedImageInfo[] {
+export function listCachedImages(): CachedImageFile[] {
   return Array.from(objectUrlCache.values());
 }
 

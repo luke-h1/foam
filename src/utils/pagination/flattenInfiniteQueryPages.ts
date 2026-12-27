@@ -1,4 +1,4 @@
-interface PageWithData<TItem> {
+export interface PageWithData<TItem> {
   data?: readonly (TItem | undefined | null)[];
 }
 

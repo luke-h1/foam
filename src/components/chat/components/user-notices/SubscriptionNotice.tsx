@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native';
 
 import { ChatText } from '@app/components/chat/components/chat-text/ChatText';
 import { CHAT_NOTICE_ACCENTS } from '@app/components/chat/util/chatNoticeAccents';
-import type { ChatDensity, ChatFontScale } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 import type { MessageToken } from '@app/types/chat/messageToken';
 import type { SubscriptionNoticeTokenType } from '@app/utils/chat/subscription-notice-token-types';
@@ -13,21 +12,14 @@ import { getChatTextStyles } from '../chat-message/ChatText.styles';
 import { ChatNoticeMetaRow } from '../chat-message/renderers/ChatNoticeMetaRow';
 import { NoticeUserMessage } from './NoticeUserMessage';
 import { buildSubscriptionNoticeDescription } from './util/buildSubscriptionNoticeDescription';
-
-interface SubscriptionNoticeProps {
-  density?: ChatDensity;
-  disableEmoteAnimations?: boolean;
-  fontScale?: ChatFontScale;
-  messageTokens: MessageToken[];
-  token: MessageToken<SubscriptionNoticeTokenType>;
-}
+import type { UserNoticeProps } from './util/userNoticeProps';
 
 /**
  * Twitch's usernotice payload is a union: each subscription kind carries a
  * different subset of these fields, so each is read only when present.
  */
 function pickSubscriptionDescriptionFields(
-  subscriptionEvent: SubscriptionNoticeProps['token']['subscriptionEvent'],
+  subscriptionEvent: MessageToken<SubscriptionNoticeTokenType>['subscriptionEvent'],
 ) {
   return {
     cumulativeMonths:
@@ -72,7 +64,7 @@ function pickSubscriptionDescriptionFields(
 }
 
 function getTierDisplay(
-  subscriptionEvent: SubscriptionNoticeProps['token']['subscriptionEvent'],
+  subscriptionEvent: MessageToken<SubscriptionNoticeTokenType>['subscriptionEvent'],
 ): string {
   return (
     ('planName' in subscriptionEvent
@@ -87,7 +79,7 @@ function SubscriptionNoticeComponent({
   fontScale,
   messageTokens,
   token,
-}: SubscriptionNoticeProps) {
+}: UserNoticeProps<MessageToken<SubscriptionNoticeTokenType>>) {
   const { subscriptionEvent } = token;
   const textStyles = getChatTextStyles(fontScale, density);
   const tierDisplay = getTierDisplay(subscriptionEvent);

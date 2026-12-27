@@ -2,18 +2,9 @@ import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ChatText } from '@app/components/chat/components/chat-text/ChatText';
-import type { MessageToken } from '@app/types/chat/messageToken';
 
-import type { ChatTextStyles } from '../ChatText.styles';
 import { ChatInlineImage } from './ChatInlineImage';
-
-interface GifTokenProps {
-  disableAnimations?: boolean;
-  isModerated?: boolean;
-  targetSize: number;
-  textStyles: ChatTextStyles;
-  token: MessageToken<'gif'>;
-}
+import type { MediaTokenProps } from './types/media-token-props';
 
 export const GifToken = memo(
   ({
@@ -22,7 +13,7 @@ export const GifToken = memo(
     targetSize,
     textStyles,
     token,
-  }: GifTokenProps) => {
+  }: MediaTokenProps<'gif'>) => {
     if (!token.url) {
       return (
         <ChatText style={[textStyles.body, styles.fallbackText]}>

@@ -22,10 +22,13 @@ export interface BumpOptions {
   allowDirty: boolean;
 }
 
-export interface PlatformPlan {
+interface PlatformVersionState {
   platform: AppPlatform;
   currentVersion: string;
   lastReleaseVersion: string | null;
+}
+
+export interface PlatformPlan extends PlatformVersionState {
   nextVersion: string;
   needsWrite: boolean;
 }
@@ -223,10 +226,7 @@ function formatAheadOfReleaseError(
   return lines.join('\n');
 }
 
-interface PlanPlatformOptions {
-  platform: AppPlatform;
-  currentVersion: string;
-  lastReleaseVersion: string | null;
+interface PlanPlatformOptions extends PlatformVersionState {
   bumpLevel: BumpLevel | null;
 }
 

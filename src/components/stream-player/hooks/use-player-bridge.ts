@@ -30,7 +30,7 @@ import {
 } from '../util/playerBridgeInterpreter';
 import {
   createPlayerTelemetry,
-  type PlayerContentKind,
+  type PlayerTelemetryContext,
 } from '../util/playerTelemetry';
 import { createStabilityRecovery } from '../util/stabilityRecovery';
 import { buildTwitchPlayPauseClickScript } from '../util/twitch-player-source/buildTwitchPlayPauseClickScript';
@@ -49,14 +49,13 @@ const INITIAL_BRIDGE_PLAYBACK_UI: BridgePlaybackUi = {
   status: { isBuffering: true, isReady: false },
 };
 
-interface UsePlayerBridgeOptions extends Pick<
-  StreamPlayerProps,
-  'onEnded' | 'onPlaybackLatencyChange' | 'onPlay' | 'onReady'
-> {
-  autoplay: boolean;
-  channel?: string;
-  clip?: string;
-  contentKind: PlayerContentKind;
+interface UsePlayerBridgeOptions
+  extends
+    PlayerTelemetryContext,
+    Pick<
+      StreamPlayerProps,
+      'onEnded' | 'onPlaybackLatencyChange' | 'onPlay' | 'onReady'
+    > {
   deferOverlayUntilUserUnmute: boolean;
   enhancedStabilityEnabled: boolean;
   forceRefresh: () => void;
@@ -68,7 +67,6 @@ interface UsePlayerBridgeOptions extends Pick<
   runJavaScript: (script: string) => void;
   scheduleAuthCompletionReload: () => void;
   sourceKey: string;
-  video?: string;
   webViewKey: number;
 }
 

@@ -6,14 +6,13 @@ import type {
   CosmeticCreate,
   EntitlementCreate,
   EntitlementUser,
-  EntitlementUserStyle,
   PaintCosmetic,
   SevenTvEventData,
   SevenTvEventType,
   SevenTvWsMessage,
 } from '@app/types/seven-tv/cosmetics';
 import type { SevenTvEmote, SevenTvFile } from '@app/types/seven-tv/emotes';
-import type { StvUser } from '@app/types/seven-tv/users';
+import type { StvUser, StvUserStyle } from '@app/types/seven-tv/users';
 import { EMOTE_CDNS } from '@app/utils/emote/cdn/emoteCdnRegistry';
 import type { SevenTvWsInterpreterContext } from '@app/utils/seven-tv/sevenTvWsInterpreter';
 
@@ -208,7 +207,7 @@ export function createEntitlementUser(
       }
     : { length: 0 };
 
-  const style: EntitlementUserStyle = {};
+  const style: StvUserStyle = {};
 
   if (overrides.paintId) {
     style.paint_id = overrides.paintId;

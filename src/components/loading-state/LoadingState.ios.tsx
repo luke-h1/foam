@@ -1,19 +1,11 @@
 import { StyleSheet, View } from 'react-native';
-import type {
-  ActivityIndicatorProps,
-  StyleProp,
-  ViewStyle,
-} from 'react-native';
 
 import { Host, ProgressView } from '@expo/ui/swift-ui';
 import { controlSize, tint } from '@expo/ui/swift-ui/modifiers';
 
 import { theme } from '@app/styles/themes';
 
-interface LoadingStateProps {
-  indicatorSize?: ActivityIndicatorProps['size'];
-  style?: StyleProp<ViewStyle>;
-}
+import type { LoadingStateProps } from './LoadingState.types';
 
 const LARGE_SPINNER_MIN_SIZE = 30;
 

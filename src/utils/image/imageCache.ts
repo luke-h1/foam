@@ -3,6 +3,10 @@ import { createMMKV } from 'react-native-mmkv';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as FileSystemLegacy from 'expo-file-system/legacy';
 
+import type {
+  CachedImageFile,
+  CacheImageOptions,
+} from '@app/utils/image/imageCache.types';
 import { isCacheableWebUri } from '@app/utils/image/isCacheableWebUri';
 
 const CACHE_DIR_NAME = 'chat-img-cache';
@@ -14,29 +18,17 @@ const EVICTION_TARGET_RATIO = 0.9;
 
 const DOWNLOAD_CONCURRENCY = 4;
 
-export interface CacheImageOptions {
-  signal?: AbortSignal;
-  variant?: string;
-}
-
-export interface CachedImageInfo {
-  uri: string;
-  name: string;
-  size: number;
+export interface CachedImageInfo extends CachedImageFile {
   key?: string;
   lastAccessed?: number;
   sourceUrl?: string;
   variant?: string;
 }
 
-interface CacheRecord {
+interface CacheRecord extends CachedImageInfo {
   key: string;
   lastAccessed: number;
-  name: string;
-  size: number;
-  uri: string;
   sourceUrl: string;
-  variant?: string;
 }
 
 interface DownloadTask {

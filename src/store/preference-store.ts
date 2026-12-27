@@ -82,6 +82,8 @@ function buildPreferencesSchema() {
 
 export type Preferences = z.infer<ReturnType<typeof buildPreferencesSchema>>;
 
+export type StreamListLayout = Preferences['streamListLayout'];
+
 export type SavedPhrase = Preferences['savedPhrases'][number];
 export type ChatDensity = Preferences['chatDensity'];
 export type ChatFontScale = Preferences['chatFontScale'];

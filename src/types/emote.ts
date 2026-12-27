@@ -41,6 +41,7 @@ interface SanitisedEmoteBase {
   original_name: string;
   creator: string | null;
   emote_link: string;
+  actor?: StvUser;
 }
 
 type SevenTvSite = '7TV Channel' | '7TV Global' | '7TV Personal';
@@ -56,53 +57,38 @@ export interface SevenTvSanitisedEmote extends SanitisedEmoteBase {
   width: number;
   height: number;
   set_metadata: SevenTvEmoteSetMetadata;
-  actor?: StvUser;
 }
 
-export interface BttvSanitisedEmote extends SanitisedEmoteBase {
+interface OptionalMetadataEmote
+  extends
+    SanitisedEmoteBase,
+    Partial<
+      Pick<
+        SevenTvSanitisedEmote,
+        'aspect_ratio' | 'flags' | 'height' | 'width' | 'zero_width'
+      >
+    > {}
+
+export interface BttvSanitisedEmote extends OptionalMetadataEmote {
   provider: 'bttv';
   site: 'BTTV' | 'Global BTTV';
-  flags?: number;
-  aspect_ratio?: number;
-  zero_width?: boolean;
-  width?: number;
-  height?: number;
-  actor?: StvUser;
 }
 
-export interface FfzSanitisedEmote extends SanitisedEmoteBase {
+export interface FfzSanitisedEmote extends OptionalMetadataEmote {
   provider: 'ffz';
   site: 'FFZ' | 'Global FFZ';
-  flags?: number;
-  aspect_ratio?: number;
-  zero_width?: boolean;
-  width?: number;
-  height?: number;
-  actor?: StvUser;
 }
 
-export interface TwitchSanitisedEmote extends SanitisedEmoteBase {
+export interface TwitchSanitisedEmote extends OptionalMetadataEmote {
   provider: 'twitch';
   site: 'Twitch Channel' | 'Twitch Global' | 'Twitch Subscriber';
-  flags?: number;
-  aspect_ratio?: number;
-  zero_width?: boolean;
-  width?: number;
-  height?: number;
-  actor?: StvUser;
   owner_id?: string;
 }
 
-export interface EmojiSanitisedEmote extends SanitisedEmoteBase {
+export interface EmojiSanitisedEmote extends OptionalMetadataEmote {
   provider: 'emoji';
   site: 'Emoji';
   emoji_hexcode?: string;
-  flags?: number;
-  aspect_ratio?: number;
-  zero_width?: boolean;
-  width?: number;
-  height?: number;
-  actor?: StvUser;
 }
 
 export type SanitisedEmote =

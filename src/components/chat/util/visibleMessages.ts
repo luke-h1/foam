@@ -1,4 +1,5 @@
-import type { UserStateTags } from '@app/types/chat/irc-tags/userstate';
+import type { ChatTransientChannelState } from '@app/store/chat/observables/chat-transient-state';
+import type { AnyChatMessageType } from '@app/types/chat/chatMessage';
 import type { MessageToken } from '@app/types/chat/messageToken';
 import { normaliseChatUsername } from '@app/utils/chat/chat-usernames/normaliseChatUsername';
 import { messageMentionsLogin } from '@app/utils/chat/derive-chat-body/scanChatBody';
@@ -17,19 +18,18 @@ const normalisedMessageFieldsCache = new WeakMap<
   }
 >();
 
-interface FilterableMessage {
-  message: MessageToken[];
-  message_id: string;
-  sender: string;
-  userstate: UserStateTags;
-}
+type FilterableMessage = Pick<
+  AnyChatMessageType,
+  'message' | 'message_id' | 'sender' | 'userstate'
+>;
 
-export interface VisibleMessagesOptions {
+export interface VisibleMessagesOptions extends Partial<
+  Pick<
+    ChatTransientChannelState,
+    'hiddenPhrases' | 'hiddenUsers' | 'searchQuery' | 'showOnlyMentions'
+  >
+> {
   currentUsername?: string;
-  hiddenPhrases?: string[];
-  hiddenUsers?: string[];
-  searchQuery?: string;
-  showOnlyMentions?: boolean;
 }
 
 function getMessageText(message: FilterableMessage): string {

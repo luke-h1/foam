@@ -1,4 +1,4 @@
-import { type Ref, useImperativeHandle, useRef, useState } from 'react';
+import { useImperativeHandle, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import PagerView, {
@@ -10,16 +10,7 @@ import { selection } from '@app/lib/haptics';
 
 import { TopCategoriesScreen } from '../TopCategoriesScreen';
 import { TopStreamsScreen } from '../TopStreamsScreen';
-
-export interface TopScenesPagerHandle {
-  setPage: (index: number) => void;
-}
-
-interface TopScenesPagerProps {
-  index: number;
-  onIndexChange: (index: number) => void;
-  ref?: Ref<TopScenesPagerHandle>;
-}
+import type { TopScenesPagerProps } from './TopScenesPager.types';
 
 export function TopScenesPager({
   index,

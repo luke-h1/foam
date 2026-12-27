@@ -1,4 +1,7 @@
-import { resolveMessageEmoteTokens } from '@app/store/chat/actions/resolveMessageEmoteTokens';
+import {
+  resolveMessageEmoteTokens,
+  type ResolveMessageEmoteTokensOptions,
+} from '@app/store/chat/actions/resolveMessageEmoteTokens';
 import { getCachedSharedChatBadgeContext } from '@app/store/chat/actions/shared-chat-badges/getCachedSharedChatBadgeContext';
 import { getMessageBadges } from '@app/store/chat/actions/shared-chat-badges/getMessageBadges';
 import { getSharedChatBadgeContext } from '@app/store/chat/actions/shared-chat-badges/getSharedChatBadgeContext';
@@ -11,11 +14,12 @@ import { isSystemSender } from '@app/utils/chat/isSystemSender';
 import { logger } from '@app/utils/logger';
 
 import { chatStore$ } from '../observables/chat-store';
-import { EMOTE_SLICE_KEYS } from '../types/chat-resource-slices';
+import {
+  EMOTE_SLICE_KEYS,
+  type GatedEmoteData,
+} from '../types/chat-resource-slices';
 import { getCurrentEmoteData } from './channel-load';
 import { type MessageUpdateInput, updateMessages } from './messages';
-
-type ChatEmoteData = ReturnType<typeof getCurrentEmoteData>;
 
 const ENRICH_BATCH_SIZE = 6;
 const ENRICH_BATCH_DELAY_MS = 32;
@@ -44,7 +48,7 @@ export function shouldEnrichMessage(message: AnyChatMessageType): boolean {
  * are per-sender, so a personal-emote-only channel would skip enrichment.
  */
 export function hasEnrichmentEmoteSources(
-  emoteData: ChatEmoteData,
+  emoteData: GatedEmoteData,
   options?: { includePersonalEmotes?: boolean },
 ): boolean {
   if (options?.includePersonalEmotes) {
@@ -66,7 +70,7 @@ const UNPROCESSED_SCOPE: EnrichScope = { kind: 'unprocessed' };
 
 interface EnrichMessageSetOptions {
   channelId: string;
-  emoteData: ChatEmoteData;
+  emoteData: GatedEmoteData;
   messages: (AnyChatMessageType | undefined)[];
   onComplete?: () => void;
   processedMessageIds?: Set<string>;
@@ -354,7 +358,7 @@ export async function resolveVisibleMessageUpdate({
 }
 
 interface RefreshSharedChatBadgesOptions {
-  emoteData: ChatEmoteData;
+  emoteData: GatedEmoteData;
   messageId: string;
   messageNonce: string;
   userstate: UserStateTags;
@@ -551,15 +555,12 @@ function getMessageTokenContent(token: MessageToken) {
   return 'content' in token ? token.content : undefined;
 }
 
-interface ResolveStoredMessageTokensOptions {
-  channelId: string;
-  emoteData: ChatEmoteData;
-  show7TvEmotes: boolean;
+interface ResolveStoredMessageTokensOptions extends Omit<
+  ResolveMessageEmoteTokensOptions,
+  'taggedSubscriberEmotes' | 'text'
+> {
   showChatGifs: boolean;
   tokens: MessageToken[];
-  userId?: string;
-  userLogin?: string | null;
-  userstate: UserStateTags;
 }
 
 function resolveStoredMessageTokens({

@@ -20,7 +20,11 @@ import { processEmotes } from '@app/utils/chat/emoteProcessor';
 import { getMessageTokenText } from '@app/utils/chat/messageTokenContent';
 
 import { chatPreferencePreviewFixtures } from '../util/chatPreferencePreviewFixtures';
-import type { PreviewProvider } from '../util/chatPreferenceTypes';
+import type {
+  PreviewProvider,
+  ProviderPreviewFixtures,
+  ProviderPreviewVariant,
+} from '../util/chatPreferenceTypes';
 
 const PREVIEW_CHANNEL = 'preview';
 const PREVIEW_VIEWER_LOGIN = 'foamviewer';
@@ -38,11 +42,6 @@ type PreviewState = Pick<
   | 'showInlineReplyContext'
   | 'showUnreadJumpPill'
 >;
-
-type ProviderPreviewSample = {
-  badges: SanitisedBadgeSet[];
-  emotes: SanitisedEmote[];
-};
 
 export type ChatPreferencePreviewProps =
   | {
@@ -366,7 +365,7 @@ interface ProviderAssetPreviewProps {
   enabled: boolean;
   provider: PreviewProvider;
   testID: string;
-  variant: 'badges' | 'emotes';
+  variant: ProviderPreviewVariant;
 }
 
 const ProviderAssetPreview = function ProviderAssetPreview({
@@ -523,7 +522,7 @@ function mentionPart(content: string): MessageToken<'mention'> {
 
 function getProviderPreviewSample(
   provider: PreviewProvider,
-): ProviderPreviewSample {
+): ProviderPreviewFixtures {
   const fixtures = chatPreferencePreviewFixtures[provider];
 
   return {

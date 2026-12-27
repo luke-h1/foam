@@ -1,25 +1,13 @@
 import { memo, useImperativeHandle } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import type { PropsWithChildren, Ref } from 'react';
 
 import { theme } from '@app/styles/themes';
 
+import type { BottomSheetProps } from './BottomSheet.types';
 import { SheetDragHandle } from './SheetDragHandle';
 import type { BottomSheetHandle } from './util/bottomSheetHandle';
 
 export type { BottomSheetHandle };
-export type SnapPoint = { fraction: number } | { height: number } | 'full';
-
-type BottomSheetProps = PropsWithChildren<{
-  backgroundColor?: string;
-  enableFixedSnapPoints?: boolean;
-  isPresented: boolean;
-  onDismiss: () => void;
-  ref?: Ref<BottomSheetHandle>;
-  showDragIndicator?: boolean;
-  snapPoints?: SnapPoint[];
-  testID?: string;
-}>;
 
 function BottomSheetComponent({
   backgroundColor = theme.color.surface.dark,

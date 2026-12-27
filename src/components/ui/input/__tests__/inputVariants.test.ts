@@ -1,9 +1,7 @@
 import type { InputColorConfig } from '@app/styles/ui';
 
-import {
-  generateVariantConfig,
-  type InputVariant,
-} from '../util/inputVariants.ios';
+import type { InputVariant } from '../Input.types';
+import { generateVariantConfig } from '../util/inputVariants.ios';
 
 describe('generateVariantConfig', () => {
   test('does not append alpha suffixes to transparent', () => {

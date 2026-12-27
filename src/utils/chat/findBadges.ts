@@ -1,16 +1,19 @@
+import type { GatedEmoteData } from '@app/store/chat/types/chat-resource-slices';
 import type { UserStateTags } from '@app/types/chat/irc-tags/userstate';
 import type { SanitisedBadgeSet } from '@app/types/twitch/badge';
 import { normaliseChatUsername } from '@app/utils/chat/chat-usernames/normaliseChatUsername';
 import { normalizeSevenTvBadge } from '@app/utils/seven-tv/cosmetics/normalizeSevenTvBadge';
 
-interface FindBadgesParams {
+interface FindBadgesParams extends Pick<
+  GatedEmoteData,
+  | 'twitchChannelBadges'
+  | 'twitchGlobalBadges'
+  | 'ffzGlobalBadges'
+  | 'ffzChannelBadges'
+  | 'bttvBadges'
+  | 'chatterinoBadges'
+> {
   userstate: UserStateTags;
-  twitchChannelBadges: SanitisedBadgeSet[];
-  twitchGlobalBadges: SanitisedBadgeSet[];
-  ffzGlobalBadges: SanitisedBadgeSet[];
-  ffzChannelBadges: SanitisedBadgeSet[];
-  bttvBadges: SanitisedBadgeSet[];
-  chatterinoBadges: SanitisedBadgeSet[];
   getEntitledBadge: (userId: string) => SanitisedBadgeSet | null | undefined;
 }
 

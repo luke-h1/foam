@@ -40,7 +40,7 @@ export function resetFloodReplay(): void {
   replayEpoch += 1;
 }
 
-interface UseSyntheticChatFloodOptions {
+export interface UseSyntheticChatFloodOptions {
   channelName: string;
   channelId: string;
   onMessage: OnMessage;

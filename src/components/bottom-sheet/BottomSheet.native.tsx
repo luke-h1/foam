@@ -1,6 +1,5 @@
 import { useEffect, useImperativeHandle, useMemo, useRef } from 'react';
 import { Platform, StyleSheet, useWindowDimensions } from 'react-native';
-import type { PropsWithChildren, Ref } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import {
@@ -13,22 +12,11 @@ import { useSyncRef } from '@app/hooks/use-sync-ref';
 import { theme } from '@app/styles/themes';
 import { toastStyle } from '@app/styles/toast';
 
+import type { BottomSheetProps, SnapPoint } from './BottomSheet.types';
 import { SheetDragHandle } from './SheetDragHandle';
 import type { BottomSheetHandle } from './util/bottomSheetHandle';
 
 export type { BottomSheetHandle };
-export type SnapPoint = { fraction: number } | { height: number } | 'full';
-
-type BottomSheetProps = PropsWithChildren<{
-  backgroundColor?: string;
-  enableFixedSnapPoints?: boolean;
-  isPresented: boolean;
-  onDismiss: () => void;
-  ref?: Ref<BottomSheetHandle>;
-  showDragIndicator?: boolean;
-  snapPoints?: SnapPoint[];
-  testID?: string;
-}>;
 
 /**
  * The wrapper fires `onDismiss` when the dismissal starts and consumers unmount

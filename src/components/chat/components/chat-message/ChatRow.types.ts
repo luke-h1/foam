@@ -17,6 +17,8 @@ import type { MessageToken } from '@app/types/chat/messageToken';
 import type { SanitisedBadgeSet } from '@app/types/twitch/badge';
 import type { ChatBodyVariant } from '@app/utils/chat/derive-chat-body/types';
 
+import type { ReplyFlags } from './renderers/types/reply-flags';
+
 interface ChatRowSurfaceState {
   announcementAccentColor?: string;
   bodyVariant: ChatBodyVariant;
@@ -37,18 +39,15 @@ interface ChatRowSurfaceState {
   style?: StyleProp<ViewStyle>;
 }
 
-export interface ChatRowBodyState {
+export interface ChatRowBodyState extends ReplyFlags {
   announcementAccentColor?: string;
   badges: SanitisedBadgeSet[];
   bodyVariant: ChatBodyVariant;
   cachedSenderColor?: string;
-  canJumpToReplyTarget: boolean;
   handleBadgePress: (badge: BadgePressData) => void;
   isAction: boolean;
   isChannelPointRedemption: boolean;
-  isFirstMessage: boolean;
   isHighlightedMessage: boolean;
-  isReplyingToCurrentUser: boolean;
   isReturningChatter: boolean;
   isSharedChatDuplicated: boolean;
   onReplyContextPress?: (replyParentMessageId: string) => void;
@@ -58,9 +57,6 @@ export interface ChatRowBodyState {
   replyBody?: string;
   replyParentMessageId?: string;
   roomId?: string;
-  shouldRenderInlineReply: boolean;
-  showChannelPointsRewardChrome: boolean;
-  showTimestamp: boolean;
   timestamp?: string;
   userstate: UserStateTags;
 }

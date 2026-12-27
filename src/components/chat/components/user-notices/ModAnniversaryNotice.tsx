@@ -2,7 +2,6 @@ import { memo } from 'react';
 import { View } from 'react-native';
 
 import { CHAT_NOTICE_ACCENTS } from '@app/components/chat/util/chatNoticeAccents';
-import type { ChatDensity, ChatFontScale } from '@app/store/preference-store';
 import type { MessageToken } from '@app/types/chat/messageToken';
 import { reportUnrenderableNotice } from '@app/utils/chat/chat-health/reportUnrenderableNotice';
 
@@ -12,14 +11,7 @@ import { ChatNoticeMetaRow } from '../chat-message/renderers/ChatNoticeMetaRow';
 import { MilestoneSystemMessage } from './MilestoneSystemMessage';
 import { NoticeUserMessage } from './NoticeUserMessage';
 import { splitNoticeSubject } from './util/noticeSentence';
-
-interface ModAnniversaryNoticeProps {
-  density?: ChatDensity;
-  disableEmoteAnimations?: boolean;
-  fontScale?: ChatFontScale;
-  messageTokens: MessageToken[];
-  token: MessageToken<'modiversary'>;
-}
+import type { UserNoticeProps } from './util/userNoticeProps';
 
 function ModAnniversaryNoticeComponent({
   density,
@@ -27,7 +19,7 @@ function ModAnniversaryNoticeComponent({
   fontScale,
   messageTokens,
   token,
-}: ModAnniversaryNoticeProps) {
+}: UserNoticeProps<MessageToken<'modiversary'>>) {
   const textStyles = getChatTextStyles(fontScale, density);
   const displayName = token.displayName?.trim() || '';
   const systemMsg = token.systemMsg?.trim() || '';

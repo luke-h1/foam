@@ -1,11 +1,9 @@
-import type { EmoteImageScale, EmoteImageVariants } from '@app/types/emote';
+import type { EmoteImageScale } from '@app/types/emote';
+import type { ChatDisplayEmote } from '@app/utils/emote/getChatEmoteDisplayUrl';
 
 import { pickEmoteVariantUrl } from './emote-image-variants/pickEmoteVariantUrl';
 
-interface GetDisplayEmoteUrlOptions {
-  image_variants?: EmoteImageVariants | null;
-  url?: string | null;
-  static_url?: string | null;
+interface GetDisplayEmoteUrlOptions extends ChatDisplayEmote {
   disableAnimations?: boolean;
   preferredScale?: EmoteImageScale;
 }

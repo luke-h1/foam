@@ -4,7 +4,7 @@ import {
   type UIColor,
 } from '@app/styles/ui';
 
-export type InputVariant = 'outline' | 'soft' | 'subtle' | 'underline';
+import type { InputVariant } from '../Input.types';
 
 const buildVariants = (
   mainColor: string,

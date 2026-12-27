@@ -30,6 +30,11 @@ export interface VodPlayback {
   duration: number;
 }
 
+export interface PlayerHttpError {
+  statusCode: number;
+  url: string;
+}
+
 export interface StreamInfo {
   gameName?: string;
   profileImageUrl?: string;

@@ -1,4 +1,4 @@
-import { memo, type Ref, useCallback, useMemo, useRef } from 'react';
+import { memo, useCallback, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 
 import { Input, type InputRef } from '@app/components/ui/input/Input';
@@ -6,30 +6,15 @@ import { Text } from '@app/components/ui/text/Text';
 import { theme } from '@app/styles/themes';
 
 import { chatComposerStyles } from './ChatComposer.styles';
+import type { ChatComposerProps } from './ChatComposer.types';
 import { CommandSuggestionRail } from './CommandSuggestionRail';
 import { ComposerIconButton } from './components/ComposerIconButton.ios';
 import { ComposerOverflowButton } from './components/ComposerOverflowButton';
 import { EmoteSuggestionRail } from './EmoteSuggestionRail';
-import {
-  type ChatComposerHandle,
-  useChatComposerController,
-} from './hooks/use-chat-composer-controller';
+import { useChatComposerController } from './hooks/use-chat-composer-controller';
 import { UserSuggestionRail } from './UserSuggestionRail';
 import { buildComposerOverflowActions } from './util/buildComposerOverflowActions';
 import { COMPOSER_GLYPH_SIZE } from './util/composerSizing';
-
-export interface ChatComposerProps {
-  onChangeText?: (text: string) => void;
-  onSubmit?: () => void;
-  onPressAdd?: () => void;
-  onAttachImage?: () => void;
-  onOpenSettings?: () => void;
-  isUploadingImage?: boolean;
-  placeholder?: string;
-  canSend: boolean;
-  reservedCharacters?: number;
-  ref?: Ref<ChatComposerHandle>;
-}
 
 function ChatComposerComponent({
   onChangeText,

@@ -56,7 +56,10 @@ import {
   type LayerRect,
   layerRectInBox,
 } from './skia-paint-geometry/layerRectInBox';
-import { paintShadowExtents } from './skia-paint-geometry/paintShadowExtents';
+import {
+  paintShadowExtents,
+  type ShadowExtents,
+} from './skia-paint-geometry/paintShadowExtents';
 import { type StrikeRect, strikeRect } from './skia-paint-geometry/strikeRect';
 
 export interface RasterizePaintedUsernameOptions {
@@ -204,7 +207,7 @@ interface PaintUsernameLayout {
   originY: number;
   surfaceWidthPx: number;
   surfaceHeightPx: number;
-  insetsPx: { left: number; top: number; right: number; bottom: number };
+  insetsPx: ShadowExtents;
 }
 
 /**
@@ -538,15 +541,18 @@ export type PaintLayerSlot =
  * Render inputs for a painted username; `layerSlots` keeps CSS stacking for
  * URL layers. Sizes are logical points; bitmaps bake at device pixels.
  */
-export interface PaintBitmaps {
+interface PaintSurfaces {
   staticImage: SkImage;
-  maskImage: SkImage | null;
   layerSlots: PaintLayerSlot[];
-  strokeImage: SkImage | null;
   imageLayers: PaintImageLayer[];
+  strokeImage: SkImage | null;
+}
+
+export interface PaintBitmaps extends PaintSurfaces {
+  maskImage: SkImage | null;
   width: number;
   height: number;
-  insets: { left: number; top: number; right: number; bottom: number };
+  insets: ShadowExtents;
 }
 
 function toPaintImageLayer(
@@ -702,13 +708,6 @@ function paintBitmapCacheKey(opts: RasterizePaintedUsernameOptions): string {
   const strikePart = opts.strikethrough ? '|s' : '';
   return `${opts.paint.id}|${paintRevision(opts.paint)}|${opts.displayUsername}|${opts.fontSize}|${opts.pixelRatio}${fallbackPart}${strikePart}`;
 }
-
-type PaintSurfaces = {
-  staticImage: SkImage;
-  layerSlots: PaintLayerSlot[];
-  imageLayers: PaintImageLayer[];
-  strokeImage: SkImage | null;
-};
 
 function renderFlatSurface(
   opts: RasterizePaintedUsernameOptions,

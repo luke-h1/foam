@@ -18,7 +18,7 @@ import { takeSevenTvEmoteDelta } from '@app/store/chat/actions/seven-tv-emote-de
 
 const MAX_PROCESSED_MESSAGE_IDS = 5000;
 
-interface UseEmoteReprocessingOptions {
+export interface UseEmoteReprocessingOptions {
   channelId: string;
   channelEmoteData: ChannelEmoteDataSnapshot | null;
   messages$: ChatMessagesSource;

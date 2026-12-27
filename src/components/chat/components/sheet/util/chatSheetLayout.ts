@@ -1,4 +1,4 @@
-import type { SnapPoint } from '@app/components/bottom-sheet/BottomSheet';
+import type { SnapPoint } from '@app/components/bottom-sheet/BottomSheet.types';
 
 export const SHEET_CHROME = {
   maxScreenFraction: 0.82,

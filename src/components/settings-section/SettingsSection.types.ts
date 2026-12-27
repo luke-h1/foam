@@ -65,13 +65,11 @@ export interface SettingsToggleRowProps {
   onValueChange: (value: boolean) => void;
 }
 
-export interface SettingsLinkRowProps {
-  title: string;
-  subtitle?: string;
-  icon?: RowIcon;
+export interface SettingsLinkRowProps extends Pick<
+  SettingsRowProps,
+  'danger' | 'icon' | 'onPress' | 'subtitle' | 'title'
+> {
   value?: string;
-  onPress?: () => void;
-  danger?: boolean;
 }
 
 export interface SettingsSegmentedRowProps<Value> {

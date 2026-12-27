@@ -1,22 +1,19 @@
+import type { PaintRendererFlag } from '@app/store/preference-store';
 import { logger } from '@app/utils/logger';
+
+export type MinimumVersionTrack =
+  | 'development'
+  | 'internal'
+  | 'testflight'
+  | 'production';
 
 export interface RemoteConfigSchema {
   splash: { '7tvUnavailable': boolean; app: boolean };
 
-  minimumVersion: {
-    android: {
-      development: string;
-      internal: string;
-      testflight: string;
-      production: string;
-    };
-    ios: {
-      development: string;
-      internal: string;
-      testflight: string;
-      production: string;
-    };
-  };
+  minimumVersion: Record<
+    'android' | 'ios',
+    Record<MinimumVersionTrack, string>
+  >;
 
   statusPageUrl: string;
   websiteUrl: string;
@@ -46,13 +43,10 @@ export interface RemoteConfigSchema {
    * Username paint renderer. Skia keeps the paint up while chat scrolls.
    * Native swaps to a solid colour during a fling. Off uses the chat colour.
    */
-  sevenTvPaintRenderer: 'off' | 'native' | 'skia';
+  sevenTvPaintRenderer: PaintRendererFlag;
 }
 
 export type RemoteConfigKey = keyof RemoteConfigSchema;
-
-export type MinimumVersionTrack =
-  keyof RemoteConfigSchema['minimumVersion']['ios'];
 
 export type BundleUpdateButtonEnabled =
   keyof RemoteConfigSchema['bundleButtonEnabled']['ios'];

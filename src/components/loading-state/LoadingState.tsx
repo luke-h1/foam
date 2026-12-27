@@ -1,10 +1,5 @@
 import { useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import type {
-  ActivityIndicatorProps,
-  StyleProp,
-  ViewStyle,
-} from 'react-native';
 import {
   cancelAnimation,
   Easing,
@@ -19,10 +14,7 @@ import { Canvas, Path, Skia } from '@shopify/react-native-skia';
 import { useScreenFocused } from '@app/hooks/use-screen-focused';
 import { theme } from '@app/styles/themes';
 
-interface LoadingStateProps {
-  indicatorSize?: ActivityIndicatorProps['size'];
-  style?: StyleProp<ViewStyle>;
-}
+import type { LoadingStateProps } from './LoadingState.types';
 
 const SPINNER_SIZES = {
   small: 20,

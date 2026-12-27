@@ -1,16 +1,8 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import type {
-  ActivityIndicatorProps,
-  StyleProp,
-  ViewStyle,
-} from 'react-native';
 
 import { theme } from '@app/styles/themes';
 
-interface LoadingStateProps {
-  indicatorSize?: ActivityIndicatorProps['size'];
-  style?: StyleProp<ViewStyle>;
-}
+import type { LoadingStateProps } from './LoadingState.types';
 
 export function LoadingState({
   indicatorSize = 'large',

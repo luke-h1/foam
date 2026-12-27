@@ -19,6 +19,7 @@ import type { UserBlockList } from '@app/types/twitch/user';
 import { BlockedUserItemSkeleton } from './components/BlockedUserRow';
 import { BlockedUsersActionButton } from './components/BlockedUsersActionButton';
 import { BlockedUsersDataList } from './components/BlockedUsersDataList';
+import type { BlockedUsersDataListProps } from './components/BlockedUsersDataList.types';
 import { BlockedUsersSectionHeader } from './components/BlockedUsersSectionHeader';
 
 const SKELETON_COUNT = 5;
@@ -86,13 +87,15 @@ function ListStatePanel({
   );
 }
 
-interface BlockedUsersListProps {
-  data?: UserBlockList[];
+interface BlockedUsersListProps
+  extends
+    Partial<Pick<BlockedUsersDataListProps, 'data'>>,
+    Pick<
+      BlockedUsersDataListProps,
+      'onRefresh' | 'onUnblock' | 'onUnblockDirect'
+    > {
   isLoading: boolean;
   isError: boolean;
-  onRefresh: () => Promise<void>;
-  onUnblock: (userId: string, userName: string) => void;
-  onUnblockDirect: (userId: string) => void;
 }
 
 function BlockedUsersList({

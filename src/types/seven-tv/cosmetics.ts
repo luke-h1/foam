@@ -1,5 +1,9 @@
 import type { SevenTvEmote, SevenTvHost } from '@app/types/seven-tv/emotes';
-import type { StvUser } from '@app/types/seven-tv/users';
+import type {
+  StvConnection,
+  StvUser,
+  StvUserStyle,
+} from '@app/types/seven-tv/users';
 import type { IndexedCollection } from '@app/utils/collection/indexedCollection';
 
 interface EventObject {
@@ -152,20 +156,8 @@ interface EmoteSetCreate extends EventObject {
   owner: StvUser;
 }
 
-export interface EntitlementUserStyle {
-  color?: number;
-  paint_id?: string;
-  badge_id?: string;
-}
-
-interface EntitlementUserConnection {
-  id: string;
+interface EntitlementUserConnection extends StvConnection {
   platform: 'TWITCH';
-  username: string;
-  display_name: string;
-  linked_at: number;
-  emote_capacity: number;
-  emote_set_id: string;
 }
 
 export interface EntitlementUser {
@@ -173,14 +165,18 @@ export interface EntitlementUser {
   username: string;
   display_name: string;
   avatar_url: string;
-  style: EntitlementUserStyle;
+  style: StvUserStyle;
   role_ids: IndexedCollection<string>;
   connections: IndexedCollection<EntitlementUserConnection>;
 }
 
+export type CosmeticKind = CosmeticCreate['object']['kind'];
+
+export type EntitlementKind = CosmeticKind | 'EMOTE_SET';
+
 interface EntitlementObject {
   id: string;
-  kind: 'BADGE' | 'PAINT' | 'EMOTE_SET';
+  kind: EntitlementKind;
   ref_id: string;
   user: EntitlementUser;
 }
@@ -193,12 +189,12 @@ export interface EntitlementCreate {
 
 export interface CosmeticCreateCallbackData {
   cosmetic: CosmeticCreate;
-  kind: 'PAINT' | 'BADGE';
+  kind: CosmeticKind;
 }
 
 export interface EntitlementCreateCallbackData {
   entitlement: EntitlementCreate;
-  kind: 'BADGE' | 'PAINT' | 'EMOTE_SET';
+  kind: EntitlementKind;
   ttvUserId: string | null;
   paintId: string | null;
   badgeId: string | null;
@@ -206,7 +202,7 @@ export interface EntitlementCreateCallbackData {
 
 export interface CosmeticUpdateCallbackData {
   changes: ChangeMap<CosmeticCreate>;
-  kind: 'PAINT' | 'BADGE' | null;
+  kind: CosmeticKind | null;
 }
 
 export interface CosmeticDeleteCallbackData {

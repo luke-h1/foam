@@ -1,17 +1,6 @@
-import type {
-  BadgeProvider,
-  SanitisedBadgeSet,
-  SanitisedBadgeType,
-} from '@app/types/twitch/badge';
+import type { SanitisedBadgeSet } from '@app/types/twitch/badge';
 
-export interface BadgeSource {
-  id: string;
-  url: string;
-  title: string;
-  set: string;
-  type: SanitisedBadgeType;
-  provider: BadgeProvider;
-  color?: string;
+export interface BadgeSource extends Omit<SanitisedBadgeSet, 'owner_username'> {
   ownerUsername?: string;
 }
 

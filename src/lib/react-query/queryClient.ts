@@ -1,6 +1,11 @@
 import { Platform } from 'react-native';
 
-import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
+import {
+  MutationCache,
+  type MutationMeta,
+  QueryCache,
+  QueryClient,
+} from '@tanstack/react-query';
 import { toast } from 'sonner-native';
 
 import { isApiClientError } from '@app/services/api/client';
@@ -40,12 +45,7 @@ export function handleQueryError(
 
 export function handleMutationError(
   error: Error,
-  meta:
-    | {
-        suppressErrorToast?: boolean;
-        errorMessage?: string;
-      }
-    | undefined,
+  meta: MutationMeta | undefined,
 ): void {
   logger.api.error(error.message, {
     name: 'api_error',

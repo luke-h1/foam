@@ -3,10 +3,8 @@ import { StyleSheet } from 'react-native';
 import { Button } from '@app/components/button/Button';
 import { SymbolView } from '@app/components/ui/icon/Icon';
 import { selection } from '@app/lib/haptics';
-import { type Preferences } from '@app/store/preference-store';
+import { type StreamListLayout } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
-
-type StreamListLayout = Preferences['streamListLayout'];
 
 export function StreamListLayoutToggle({
   value,

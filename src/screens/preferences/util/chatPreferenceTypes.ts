@@ -1,6 +1,8 @@
 import type { SFSymbol } from 'sf-symbols-typescript';
 
 import type { AndroidSymbol } from '@app/components/ui/icon/Icon';
+import type { SanitisedEmote } from '@app/types/emote';
+import type { SanitisedBadgeSet } from '@app/types/twitch/badge';
 
 type ProviderPreviewKey =
   | 'show7TvEmotes'
@@ -14,7 +16,12 @@ type ProviderPreviewKey =
 
 export type PreviewProvider = '7tv' | 'bttv' | 'ffz' | 'twitch';
 
-export type ProviderPreviewVariant = 'badges' | 'emotes';
+export interface ProviderPreviewFixtures {
+  badges: SanitisedBadgeSet[];
+  emotes: SanitisedEmote[];
+}
+
+export type ProviderPreviewVariant = keyof ProviderPreviewFixtures;
 
 export interface PreferenceRowCopy {
   title: string;

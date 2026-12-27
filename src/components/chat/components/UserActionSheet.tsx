@@ -35,6 +35,7 @@ import {
 } from '@app/store/chat/actions/chat-debug-log';
 import { getMessageSenderLogin } from '@app/store/chat/actions/messages';
 import { chatStore$ } from '@app/store/chat/observables/chat-store';
+import type { UsernamePressData } from '@app/store/chat/types/chat-press-data';
 import { theme } from '@app/styles/themes';
 import type { MessageToken } from '@app/types/chat/messageToken';
 import { normaliseChatUsername } from '@app/utils/chat/chat-usernames/normaliseChatUsername';
@@ -43,10 +44,7 @@ import { replaceEmotesWithText } from '@app/utils/chat/replaceEmotesWithText';
 
 import { UserCardHeader } from './UserCardHeader';
 
-interface UserActionSheetProps {
-  color?: string;
-  login?: string;
-  userId?: string;
+interface UserActionSheetProps extends UsernamePressData {
   moderation: ChatModerationAccessFlags;
   visibility: Pick<UserActionVisibilityFlags, 'isHidden' | 'isHighlighted'>;
   onDismiss: () => void;
@@ -59,7 +57,6 @@ interface UserActionSheetProps {
   onTimeoutUser?: () => void;
   onWarnUser?: () => void;
   onBanUser?: () => void;
-  username: string;
 }
 
 const MAX_RECENT_USER_MESSAGES = 5;
@@ -124,11 +121,11 @@ function buildSafetyActions({
   ];
 }
 
-interface BuildModerationActionsOptions {
+interface BuildModerationActionsOptions extends Pick<
+  UserActionSheetProps,
+  'onBanUser' | 'onTimeoutUser' | 'onWarnUser'
+> {
   canModerate: boolean;
-  onBanUser?: () => void;
-  onTimeoutUser?: () => void;
-  onWarnUser?: () => void;
 }
 
 function buildModerationActions({
