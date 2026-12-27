@@ -251,6 +251,7 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
     backgroundAudioOptions: {
       artworkUrl:
         getBackgroundAudioArtworkUrl(stream?.thumbnail_url) ?? profileImageUrl,
+      isLive: true,
       subtitle: stream?.title,
       title: broadcasterName || 'Foam',
     },

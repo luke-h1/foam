@@ -2,6 +2,7 @@ import type { EventSubscription } from 'expo-modules-core';
 
 export interface BackgroundAudioOptions {
   artworkUrl?: string;
+  isLive: boolean;
   subtitle?: string;
   title: string;
 }

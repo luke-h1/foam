@@ -8,6 +8,7 @@ struct BackgroundAudioOptions: Record {
   @Field var title: String = "Stream"
   @Field var subtitle: String?
   @Field var artworkUrl: String?
+  @Field var isLive: Bool = true
 }
 
 public class BackgroundAudioModule: Module {
@@ -82,7 +83,7 @@ public class BackgroundAudioModule: Module {
 
     var info: [String: Any] = [
       MPMediaItemPropertyTitle: options.title,
-      MPNowPlayingInfoPropertyIsLiveStream: true,
+      MPNowPlayingInfoPropertyIsLiveStream: options.isLive,
       MPNowPlayingInfoPropertyPlaybackRate: 1.0,
       MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.video.rawValue
     ]

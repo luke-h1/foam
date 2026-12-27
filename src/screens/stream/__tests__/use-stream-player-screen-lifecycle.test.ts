@@ -43,6 +43,7 @@ jest.mock('@modules/background-audio/src/BackgroundAudioModule', () => ({
 
 const sodapoppinAudio: BackgroundAudioOptions = {
   artworkUrl: 'https://example.com/sodapoppin.png',
+  isLive: true,
   subtitle: 'chatting',
   title: 'sodapoppin',
 };
@@ -91,7 +92,7 @@ describe('useStreamPlayerScreenLifecycle', () => {
 
     const { unmount } = renderHook(() =>
       useStreamPlayerScreenLifecycle({
-        backgroundAudioOptions: { title: 'Foam' },
+        backgroundAudioOptions: { isLive: false, title: 'Foam' },
         keepAwakeTag: 'vod-player',
         onBlur,
         streamPlayerRef: { current: player },

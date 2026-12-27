@@ -35,12 +35,16 @@ describe('BackgroundAudioModule', () => {
 
     const backgroundAudio = loadWithNativeModule(nativeModule);
 
-    backgroundAudio.start({ subtitle: 'chatting', title: 'sodapoppin' });
+    backgroundAudio.start({
+      isLive: true,
+      subtitle: 'chatting',
+      title: 'sodapoppin',
+    });
 
     expect(backgroundAudio.hasMediaSession).toBe(true);
 
     expect(jest.mocked(nativeModule.start).mock.calls).toEqual([
-      [{ subtitle: 'chatting', title: 'sodapoppin' }],
+      [{ isLive: true, subtitle: 'chatting', title: 'sodapoppin' }],
     ]);
   });
 
@@ -53,7 +57,11 @@ describe('BackgroundAudioModule', () => {
 
     const backgroundAudio = loadWithNativeModule(legacyModule);
 
-    backgroundAudio.start({ subtitle: 'chatting', title: 'sodapoppin' });
+    backgroundAudio.start({
+      isLive: true,
+      subtitle: 'chatting',
+      title: 'sodapoppin',
+    });
 
     expect(backgroundAudio.hasMediaSession).toBe(false);
 
