@@ -6,7 +6,7 @@ import {
   View,
 } from 'react-native';
 
-import { usePrefetchQuery, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { router, Stack } from 'expo-router';
 
 import { Button } from '@app/components/button/Button';
@@ -380,7 +380,11 @@ export function StreamerProfileScreen({ id }: StreamerProfileScreenProps) {
     refetch: refetchUser,
   } = useQuery({ ...userQueryOptions(id), enabled: Boolean(id) });
 
-  usePrefetchQuery(streamQueryOptions(id));
+  useQuery({
+    ...streamQueryOptions(id),
+    enabled: Boolean(id),
+    notifyOnChangeProps: [],
+  });
 
   const broadcasterId = user?.id ?? '';
 
