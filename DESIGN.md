@@ -43,7 +43,7 @@ Every rounded rectangle also sets `borderCurve: 'continuous'`. Pills and the 2 t
 - Ramp is the `Text` component's `type` prop: `largeTitle` 34/41, `title1` 28/34, `title2` 22/28, `title3` 20/25, `headline` and `body` 17/22, `callout` 16/21, `subhead` 15/20, `footnote` 13/18, `caption` 12/16, `caption2` 11/13. One display size per screen.
 - Navigation titles belong to the navigator. Tab roots use `nativeStackTabRootScreenOptions` (large title that collapses). Pushed screens use `nativeStackScreenOptions`.
 - A tab root returns its list or `ScrollView` with no wrapper `View` around it, and before any sibling. UIKit collapses the large title and hides the tab bar only for a scroll view it finds there.
-- Streams use full-width cards where people browse (Top, Category). They use compact rows where people look for someone they know (Following, Search).
+- Streams use full-width cards by default where people browse (Top, Category). They use compact rows by default where people look for someone they know (Following, Search).
 - Counts, times and prices use `tabular` on `Text`.
 
 ## Icons

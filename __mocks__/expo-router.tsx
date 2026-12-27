@@ -102,16 +102,23 @@ interface PressProps {
 
 type MockHref = string | { pathname: string; params?: Record<string, string> };
 
+const LinkTrigger = ({
+  children,
+}: {
+  children: React.ReactElement<PressProps>;
+}) => children;
+
 export const Link = Object.assign(
   ({ children, href }: { children?: React.ReactNode; href: MockHref }) => {
     const [trigger, ...rest] = React.Children.toArray(children);
 
     if (
-      !React.isValidElement<{ children: React.ReactElement<PressProps> }>(
+      !React.isValidElement<React.ComponentProps<typeof LinkTrigger>>(
         trigger,
-      )
+      ) ||
+      trigger.type !== LinkTrigger
     ) {
-      return null;
+      return <Text onPress={() => router.navigate(href)}>{children}</Text>;
     }
 
     const target = trigger.props.children;
@@ -129,7 +136,7 @@ export const Link = Object.assign(
     );
   },
   {
-    Trigger: ({ children }: { children?: React.ReactNode }) => children,
+    Trigger: LinkTrigger,
     Menu: ({ children }: { children?: React.ReactNode }) => children,
     MenuAction: ({
       children,

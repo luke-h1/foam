@@ -1,7 +1,10 @@
+import { Platform } from 'react-native';
+
 import { fireEvent, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import { createTwitchStream } from '@app/services/__fixtures__/twitch/stream.fixture';
+import * as showActionMenuModule from '@app/store/overlays/show-action-menu';
 import render from '@app/test/render';
 
 import { LiveStreamCard } from '../live-stream-card/LiveStreamCard';
@@ -38,7 +41,7 @@ describe('LiveStreamCard', () => {
     });
   });
 
-  test('opens the profile from the long press menu', () => {
+  test('opens the profile from the iOS link menu', () => {
     render(<LiveStreamCard stream={mockStream} />);
 
     fireEvent.press(screen.getByText('View profile'));
@@ -46,6 +49,34 @@ describe('LiveStreamCard', () => {
     expect(router.push).toHaveBeenCalledWith({
       pathname: '/streams/streamer-profile/[id]',
       params: { id: mockStream.user_login },
+    });
+  });
+
+  test('a long press on Android opens an action menu that leads to the profile', () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+
+    const showActionMenu = jest
+      .spyOn(showActionMenuModule, 'showActionMenu')
+      .mockReturnValue(undefined);
+
+    render(
+      <LiveStreamCard stream={{ ...mockStream, user_login: 'other_user' }} />,
+    );
+
+    fireEvent(screen.getByLabelText(/^Test user, live/), 'longPress');
+
+    const menu = showActionMenu.mock.calls[0]?.[0];
+
+    expect(menu?.actions.map(action => action.label)).toEqual([
+      'View profile',
+      'Share channel',
+    ]);
+
+    menu?.actions[0]?.onPress();
+
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/streams/streamer-profile/[id]',
+      params: { id: 'other_user' },
     });
   });
 
