@@ -11,9 +11,18 @@ import { wasSignedIn } from '@app/utils/navigation/homeTab';
 export default function TabsLayout() {
   const { authState, ready } = useAuthContext();
 
-  // NativeTabs remounts every tab when the visible set changes, so a launch that opened on Following keeps it.
-  const [openedOnFollowing] = useState(() => !ready && wasSignedIn());
-  const showFollowing = authState?.isLoggedIn || openedOnFollowing;
+  const isLoggedIn = authState?.isLoggedIn ?? false;
+
+  // NativeTabs remounts every tab when the visible set changes, so a launch that may be signed in keeps Following until auth confirms it.
+  const [keepFollowing, setKeepFollowing] = useState(
+    () => !ready && (wasSignedIn() ?? true),
+  );
+
+  if (isLoggedIn && keepFollowing) {
+    setKeepFollowing(false);
+  }
+
+  const showFollowing = isLoggedIn || keepFollowing;
   const nudgeTabBar = useDuoLandscapeTabBarNudge();
 
   // Below iOS 26 the default scroll-edge appearance is transparent, so pin an opaque material.

@@ -7,7 +7,11 @@ import {
   AuthContextTestProvider,
 } from '@app/context/AuthContext';
 import { hideLaunchSplash, holdLaunchSplash } from '@app/lib/launchSplash';
-import { rememberSignedIn, wasSignedIn } from '@app/utils/navigation/homeTab';
+import {
+  rememberSignedIn,
+  setGuessedHomeTab,
+  wasSignedIn,
+} from '@app/utils/navigation/homeTab';
 
 import { LaunchEffects } from '../LaunchEffects';
 
@@ -54,6 +58,7 @@ describe('LaunchEffects', () => {
     jest.clearAllMocks();
     holdLaunchSplash();
     rememberSignedIn(false);
+    setGuessedHomeTab('/tabs/top');
   });
 
   afterEach(() => {
@@ -75,6 +80,7 @@ describe('LaunchEffects', () => {
 
   test('moves to Top when a remembered session turns out to be signed out', () => {
     rememberSignedIn(true);
+    setGuessedHomeTab('/tabs/following');
 
     const view = render(
       launchTree({ pathname: '/tabs/following', ready: false }),
@@ -101,9 +107,8 @@ describe('LaunchEffects', () => {
   test('leaves a user who already moved to another screen', () => {
     const view = render(launchTree({ pathname: '/tabs/top', ready: false }));
 
-    view.rerender(
-      launchTree({ pathname: '/tabs/search', ready: true, isLoggedIn: true }),
-    );
+    view.rerender(launchTree({ pathname: '/tabs/search', ready: false }));
+    view.rerender(launchTree({ pathname: '/tabs/top', ready: false }));
     view.rerender(
       launchTree({ pathname: '/tabs/top', ready: true, isLoggedIn: true }),
     );
@@ -111,5 +116,16 @@ describe('LaunchEffects', () => {
     expect(mockedRouter.replace).not.toHaveBeenCalled();
 
     expect(wasSignedIn()).toBe(true);
+  });
+
+  test('leaves a tab that the user opened with a link', () => {
+    setGuessedHomeTab(undefined);
+
+    const view = render(launchTree({ pathname: '/tabs/top', ready: false }));
+    view.rerender(
+      launchTree({ pathname: '/tabs/top', ready: true, isLoggedIn: true }),
+    );
+
+    expect(mockedRouter.replace).not.toHaveBeenCalled();
   });
 });

@@ -4,6 +4,7 @@ import { DeferUntilFocused } from '@app/components/defer-until-focused/DeferUnti
 import { StreamListLayoutMenu } from '@app/components/stream-list-layout-toggle/StreamListLayoutMenu';
 import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
 import { useAuthContext } from '@app/context/AuthContext';
+import { FollowingSkeleton } from '@app/screens/following/components/FollowingSkeleton';
 import FollowingScreen from '@app/screens/following/FollowingScreen';
 
 function FollowingRouteContent() {
@@ -22,7 +23,7 @@ function FollowingRouteContent() {
   }
 
   return (
-    <DeferUntilFocused>
+    <DeferUntilFocused fallback={<FollowingSkeleton />}>
       <FollowingScreen />
     </DeferUntilFocused>
   );

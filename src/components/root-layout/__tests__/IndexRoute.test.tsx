@@ -1,5 +1,6 @@
 import { act, render } from '@testing-library/react-native';
 import { Redirect } from 'expo-router';
+import { preventAutoHideAsync } from 'expo-splash-screen';
 
 import IndexRoute from '@app/app/index';
 import {
@@ -44,6 +45,29 @@ describe('IndexRoute while auth is pending', () => {
     expect(mockedRedirect).not.toHaveBeenCalled();
 
     act(() => jest.advanceTimersByTime(1));
+
+    expect(mockedRedirect.mock.calls[0]?.[0]).toEqual({
+      href: '/tabs/following',
+    });
+  });
+
+  test('opens Top when the last session was signed out', () => {
+    rememberSignedIn(false);
+    renderPendingIndex();
+
+    act(() => jest.advanceTimersByTime(2000));
+
+    expect(mockedRedirect.mock.calls[0]?.[0]).toEqual({ href: '/tabs/top' });
+  });
+
+  test('does not wait when the splash cannot be held', async () => {
+    jest.mocked(preventAutoHideAsync).mockRejectedValueOnce(new Error('no'));
+    holdLaunchSplash();
+    renderPendingIndex();
+
+    await act(async () => {
+      await Promise.resolve();
+    });
 
     expect(mockedRedirect.mock.calls[0]?.[0]).toEqual({
       href: '/tabs/following',
