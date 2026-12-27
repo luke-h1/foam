@@ -214,4 +214,14 @@ describe('StreamerProfileScreen', () => {
       await screen.findByText('Streamer not found', {}, FIND_TIMEOUT),
     ).toBeOnTheScreen();
   });
+
+  test('does not look up a stream without a channel', async () => {
+    render(<StreamerProfileScreen id='' />);
+
+    expect(
+      await screen.findByText('Streamer not found', {}, FIND_TIMEOUT),
+    ).toBeOnTheScreen();
+
+    expect(getStreamSpy).not.toHaveBeenCalled();
+  });
 });
