@@ -31,7 +31,7 @@ export function SectionHeader({
       </Text>
 
       {actionLabel && onActionPress ? (
-        <PressableArea onPress={onActionPress} hitSlop={12}>
+        <PressableArea onPress={onActionPress} hitSlop={theme.space12}>
           <Text type='subhead' color='accent'>
             {actionLabel}
           </Text>

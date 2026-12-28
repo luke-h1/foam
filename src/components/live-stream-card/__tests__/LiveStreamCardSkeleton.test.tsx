@@ -1,14 +1,16 @@
-import { render, screen } from '@testing-library/react-native';
+import { screen } from '@testing-library/react-native';
 
-import { LiveStreamCardSkeletons } from '../LiveStreamCardSkeleton';
+import render from '@app/test/render';
 
-describe('LiveStreamCardSkeletons', () => {
+import { LiveStreamListSkeleton } from '../LiveStreamCardSkeleton';
+
+describe('LiveStreamListSkeleton', () => {
   test('renders fewer media rows than compact rows', () => {
-    render(<LiveStreamCardSkeletons layout='compact' />);
+    render(<LiveStreamListSkeleton layout='compact' />);
     const compactCount = screen.getAllByTestId('stream-skeleton').length;
 
     screen.unmount();
-    render(<LiveStreamCardSkeletons layout='media' />);
+    render(<LiveStreamListSkeleton layout='media' />);
 
     expect(screen.getAllByTestId('stream-skeleton').length).toBeLessThan(
       compactCount,

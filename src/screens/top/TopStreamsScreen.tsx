@@ -1,5 +1,5 @@
-import { type ReactElement, useCallback, useRef, useState } from 'react';
-import { type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
+import { type ReactElement, useCallback, useRef } from 'react';
+import { StyleSheet } from 'react-native';
 
 import type { ListRenderItem } from '@shopify/flash-list';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -9,10 +9,12 @@ import {
   type FlashListRef,
 } from '@app/components/flash-list/FlashList';
 import { LiveStreamCard } from '@app/components/live-stream-card/LiveStreamCard';
+import { LiveStreamListSkeleton } from '@app/components/live-stream-card/LiveStreamCardSkeleton';
 import { useStreamProfilePictures } from '@app/hooks/queries/use-stream-profile-pictures';
 import { useDebouncedCallback } from '@app/hooks/use-debounced-callback';
 import { useFlattenedInfiniteQuery } from '@app/hooks/use-flattened-infinite-query';
 import { useInfiniteQueryLoadMore } from '@app/hooks/use-infinite-query-load-more';
+import { usePullToRefresh } from '@app/hooks/use-pull-to-refresh';
 import { useRefetchOnForeground } from '@app/hooks/use-refetch-on-foreground';
 import { useScrollToTop } from '@app/hooks/use-scroll-to-top';
 import { useSideInsetContentStyle } from '@app/hooks/use-side-inset-content-style';
@@ -23,10 +25,8 @@ import { theme } from '@app/styles/themes';
 import type { TwitchStream } from '@app/types/twitch/stream';
 
 import { TopSceneMessage } from './components/TopSceneMessage';
-import { TopStreamsSkeleton } from './components/TopStreamsSkeleton';
 
 export function TopStreamsScreen({ header }: { header: ReactElement }) {
-  const [refreshing, setRefreshing] = useState<boolean>(false);
   const streamListLayout = usePreference('browseListLayout');
   const listRef = useRef<FlashListRef<TwitchStream>>(null);
 
@@ -59,10 +59,7 @@ export function TopStreamsScreen({ header }: { header: ReactElement }) {
 
   const [debouncedHandleLoadMore] = useDebouncedCallback(handleLoadMore, 150);
 
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    await refetch().finally(() => setRefreshing(false));
-  }, [refetch]);
+  const { onRefresh, refreshing } = usePullToRefresh(refetch);
 
   const renderItem: ListRenderItem<TwitchStream> = useCallback(
     ({ item }) => <LiveStreamCard stream={item} layout={streamListLayout} />,
@@ -76,10 +73,8 @@ export function TopStreamsScreen({ header }: { header: ReactElement }) {
     streamListLayout === 'media',
   );
 
-  const showSkeleton = isLoading || (isFetching && allStreams.length === 0);
-
-  if (showSkeleton) {
-    return <TopStreamsSkeleton header={header} />;
+  if (isLoading || (isFetching && allStreams.length === 0)) {
+    return <LiveStreamListSkeleton header={header} layout={streamListLayout} />;
   }
 
   if (isError && allStreams.length === 0) {
@@ -107,41 +102,6 @@ export function TopStreamsScreen({ header }: { header: ReactElement }) {
   }
 
   return (
-    <TopStreamsList
-      header={header}
-      debouncedHandleLoadMore={debouncedHandleLoadMore}
-      listRef={listRef}
-      contentContainerStyle={contentContainerStyle}
-      onRefresh={onRefresh}
-      refreshing={refreshing}
-      remainingStreams={allStreams}
-      renderItem={renderItem}
-    />
-  );
-}
-
-interface TopStreamsListProps {
-  header: ReactElement;
-  debouncedHandleLoadMore: () => void;
-  listRef: React.RefObject<FlashListRef<TwitchStream> | null>;
-  onRefresh: () => void;
-  refreshing: boolean;
-  remainingStreams: TwitchStream[];
-  renderItem: ListRenderItem<TwitchStream>;
-  contentContainerStyle: StyleProp<ViewStyle>;
-}
-
-function TopStreamsList({
-  header,
-  debouncedHandleLoadMore,
-  listRef,
-  onRefresh,
-  refreshing,
-  remainingStreams,
-  renderItem,
-  contentContainerStyle,
-}: TopStreamsListProps) {
-  return (
     <FlashList
       style={styles.container}
       testID='top-streams-list'
@@ -149,7 +109,7 @@ function TopStreamsList({
       ListHeaderComponent={header}
       onLoad={markFirstScreenInteractive}
       contentInsetAdjustmentBehavior='automatic'
-      data={remainingStreams}
+      data={allStreams}
       renderItem={renderItem}
       keyExtractor={item => item.id}
       getItemType={() => 'stream-item'}

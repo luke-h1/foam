@@ -44,8 +44,6 @@ export const StreamerCard = memo(function StreamerCard({ stream }: Props) {
   );
 });
 
-StreamerCard.displayName = 'StreamerCard';
-
 const styles = StyleSheet.create({
   avatar: {
     borderCurve: 'continuous',
@@ -62,7 +60,6 @@ const styles = StyleSheet.create({
   },
   info: {
     flex: 1,
-    gap: 2,
   },
   nameRow: {
     alignItems: 'center',

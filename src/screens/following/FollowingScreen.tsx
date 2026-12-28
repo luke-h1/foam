@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,6 +10,7 @@ import {
   type ListRenderItem,
 } from '@app/components/flash-list/FlashList';
 import { LiveStreamCard } from '@app/components/live-stream-card/LiveStreamCard';
+import { LiveStreamListSkeleton } from '@app/components/live-stream-card/LiveStreamCardSkeleton';
 import { OfflineChannelRow } from '@app/components/offline-channel-row/OfflineChannelRow';
 import { SectionHeader } from '@app/components/section-header/SectionHeader';
 import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
@@ -18,6 +19,7 @@ import { useAuthContext } from '@app/context/AuthContext';
 import { useFollowedChannelsQuery } from '@app/hooks/queries/use-followed-channels-query';
 import { useStreamProfilePictures } from '@app/hooks/queries/use-stream-profile-pictures';
 import { useBottomTabOverflow } from '@app/hooks/use-bottom-tab-overflow';
+import { usePullToRefresh } from '@app/hooks/use-pull-to-refresh';
 import { useRefetchOnForeground } from '@app/hooks/use-refetch-on-foreground';
 import { useScrollToTop } from '@app/hooks/use-scroll-to-top';
 import { followedStreamsQueryOptions } from '@app/lib/react-query/queries/twitch';
@@ -27,8 +29,6 @@ import { usePreference } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 import type { FollowedChannelWithProfile } from '@app/types/twitch/channel';
 import type { TwitchStream } from '@app/types/twitch/stream';
-
-import { FollowingSkeleton } from './components/FollowingSkeleton';
 
 type FollowingListItem =
   | { type: 'header'; title: string; count: number }
@@ -69,12 +69,7 @@ export default function FollowingScreen() {
     [user?.id, queryClient],
   );
 
-  const [isRefreshing, setIsRefreshing] = useState(false);
-
-  const handleRefreshFollowing = useCallback(async () => {
-    setIsRefreshing(true);
-    await refetchFollowingStreams().finally(() => setIsRefreshing(false));
-  }, [refetchFollowingStreams]);
+  const { onRefresh, refreshing } = usePullToRefresh(refetchFollowingStreams);
 
   // SAFETY: the query only runs under `enabled: !!user?.id`, so the id is set whenever it is read.
   const {
@@ -207,17 +202,17 @@ export default function FollowingScreen() {
   );
 
   if (!ready) {
-    return <FollowingSkeleton />;
+    return <LiveStreamListSkeleton layout={streamListLayout} />;
   }
 
-  if (!authState?.isLoggedIn) {
+  if (!authState?.isLoggedIn || !user?.id) {
     return (
       <EmptyState
         button='Sign in'
         buttonOnPress={() => router.push('/auth-sheet')}
         heading='Sign in to see followed channels'
         iconName='person.2'
-        style={[styles.stateContainer, { paddingBottom: tabBarOverflow }]}
+        style={{ paddingBottom: tabBarOverflow }}
       />
     );
   }
@@ -226,19 +221,7 @@ export default function FollowingScreen() {
     isLoading || (isFetching && streamsWithProfilePictures.length === 0);
 
   if (showLoadingSkeleton) {
-    return <FollowingSkeleton />;
-  }
-
-  if (!user?.id) {
-    return (
-      <EmptyState
-        button='Sign in'
-        buttonOnPress={() => router.push('/auth-sheet')}
-        heading='Sign in to see followed channels'
-        iconName='person.2'
-        style={[styles.stateContainer, { paddingBottom: tabBarOverflow }]}
-      />
-    );
+    return <LiveStreamListSkeleton layout={streamListLayout} />;
   }
 
   const hasNoChannels =
@@ -252,18 +235,18 @@ export default function FollowingScreen() {
       <EmptyState
         button='Try again'
         buttonOnPress={() => {
-          void handleRefreshFollowing();
+          void onRefresh();
           void refetchFollowedChannels();
         }}
         heading="Couldn't load followed channels"
         iconName='exclamationmark.triangle'
-        style={[styles.stateContainer, { paddingBottom: tabBarOverflow }]}
+        style={{ paddingBottom: tabBarOverflow }}
       />
     );
   }
 
   if (!streams || (hasNoChannels && isLoadingFollowedChannels)) {
-    return <FollowingSkeleton />;
+    return <LiveStreamListSkeleton layout={streamListLayout} />;
   }
 
   if (hasNoChannels) {
@@ -273,7 +256,7 @@ export default function FollowingScreen() {
         buttonOnPress={() => router.navigate('/tabs/top')}
         heading='No followed channels'
         iconName='person.2'
-        style={[styles.stateContainer, { paddingBottom: tabBarOverflow }]}
+        style={{ paddingBottom: tabBarOverflow }}
       />
     );
   }
@@ -290,8 +273,8 @@ export default function FollowingScreen() {
       getItemType={getFollowingItemType}
       contentContainerStyle={listContentStyle}
       renderItem={renderItem}
-      refreshing={isRefreshing}
-      onRefresh={handleRefreshFollowing}
+      refreshing={refreshing}
+      onRefresh={onRefresh}
     />
   );
 }
@@ -305,8 +288,5 @@ const styles = StyleSheet.create({
   noneLive: {
     paddingBottom: theme.space8,
     paddingHorizontal: theme.space16,
-  },
-  stateContainer: {
-    backgroundColor: theme.color.background,
   },
 });

@@ -170,7 +170,7 @@ function LiveStreamCardComponent({
     <PressableArea
       accessibilityLabel={`${stream.game_name} category`}
       onPress={handleCategoryPress}
-      hitSlop={6}
+      hitSlop={theme.space8}
       style={styles.inlineButton}
     >
       {meta}
@@ -206,7 +206,7 @@ function LiveStreamCardComponent({
             accessibilityLabel={`${stream.user_name}'s profile`}
             onPress={handleStreamerPress}
             onPressIn={handleStreamerPressIn}
-            hitSlop={8}
+            hitSlop={theme.space8}
           >
             <Avatar uri={profilePicture} name={stream.user_name} size={36} />
           </PressableArea>
@@ -240,7 +240,7 @@ function LiveStreamCardComponent({
               accessibilityLabel={`${stream.user_name}'s profile`}
               onPress={handleStreamerPress}
               onPressIn={handleStreamerPressIn}
-              hitSlop={8}
+              hitSlop={theme.space8}
               style={styles.inlineButton}
             >
               <Text type='body' weight='semibold' numberOfLines={1}>
@@ -308,7 +308,6 @@ const styles = StyleSheet.create({
   },
   details: {
     flex: 1,
-    gap: 2,
     minWidth: 0,
   },
   inlineButton: {

@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useState } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useQuery } from '@tanstack/react-query';
@@ -10,6 +10,7 @@ import { PressableArea } from '@app/components/pressable-area/PressableArea';
 import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
 import { Skeleton } from '@app/components/ui/skeleton/Skeleton';
 import { Text } from '@app/components/ui/text/Text';
+import { usePullToRefresh } from '@app/hooks/use-pull-to-refresh';
 import { twitchKeys } from '@app/lib/react-query/queryKeys';
 import { twitchService } from '@app/services/twitch-service';
 import { removeCreatedClip } from '@app/store/created-clips/actions/created-clips';
@@ -114,12 +115,7 @@ export function MyClipsScreen() {
     staleTime: 60_000,
   });
 
-  const [isRefreshing, setIsRefreshing] = useState(false);
-
-  const handleRefresh = useCallback(async () => {
-    setIsRefreshing(true);
-    await refetch().finally(() => setIsRefreshing(false));
-  }, [refetch]);
+  const { onRefresh, refreshing } = usePullToRefresh(refetch);
 
   const rows = useMemo<MyClipListItem[]>(() => {
     const clipsById = new Map(
@@ -133,13 +129,7 @@ export function MyClipsScreen() {
   }, [records, clips, isLoading]);
 
   if (records.length === 0) {
-    return (
-      <EmptyState
-        heading='No clips'
-        iconName='scissors'
-        style={styles.emptyState}
-      />
-    );
+    return <EmptyState heading='No clips' iconName='scissors' />;
   }
 
   return (
@@ -150,8 +140,8 @@ export function MyClipsScreen() {
         contentInsetAdjustmentBehavior='automatic'
         renderItem={renderMyClipRow}
         contentContainerStyle={styles.listContent}
-        refreshing={isRefreshing}
-        onRefresh={handleRefresh}
+        refreshing={refreshing}
+        onRefresh={onRefresh}
       />
     </View>
   );
@@ -161,13 +151,6 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: theme.color.background,
     flex: 1,
-  },
-  emptyState: {
-    alignItems: 'center',
-    backgroundColor: theme.color.background,
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: theme.space16,
   },
   listContent: {
     paddingVertical: theme.space8,
@@ -181,11 +164,10 @@ const styles = StyleSheet.create({
   },
   rowText: {
     flex: 1,
-    gap: 2,
   },
   skeletonTitle: {
     height: 13,
-    marginVertical: 4,
+    marginVertical: theme.space4,
     width: '70%',
   },
   thumbnail: {

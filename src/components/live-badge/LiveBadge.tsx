@@ -32,7 +32,6 @@ const styles = StyleSheet.create({
     gap: theme.space4,
     flexDirection: 'row',
     paddingHorizontal: theme.space8,
-    paddingVertical: 2,
   },
   dot: {
     backgroundColor: theme.color.red,

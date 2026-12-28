@@ -15,12 +15,13 @@ import {
   type FlashListRef,
   type ListRenderItem,
 } from '@app/components/flash-list/FlashList';
+import { HeaderShareButton } from '@app/components/header-share-button/HeaderShareButton';
 import { Image } from '@app/components/image/Image';
 import { SegmentedControl } from '@app/components/segmented-control/SegmentedControl';
 import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
-import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Skeleton } from '@app/components/ui/skeleton/Skeleton';
 import { Text } from '@app/components/ui/text/Text';
+import { usePullToRefresh } from '@app/hooks/use-pull-to-refresh';
 import { useScrollToTop } from '@app/hooks/use-scroll-to-top';
 import { streamElementsChatStatsQueryOptions } from '@app/lib/react-query/queries/streamelements';
 import {
@@ -35,13 +36,17 @@ import { normaliseChatUsername } from '@app/utils/chat/chat-usernames/normaliseC
 import { formatClockDuration } from '@app/utils/date-time/formatClockDuration';
 import { shareDeepLink } from '@app/utils/sharing/shareDeepLink';
 import { formatViewCount } from '@app/utils/string/formatViewCount';
-import { getTwitchThumbnailUrl } from '@app/utils/twitch/getTwitchThumbnailUrl';
-import { isTwitchThumbnailPlaceholder } from '@app/utils/twitch/isTwitchThumbnailPlaceholder';
 
 import { ProfileChatStats } from './components/ProfileChatStats';
 import { WatchLiveButton } from './components/WatchLiveButton';
 import { useStreamerProfileTab } from './hooks/use-streamer-profile-tab';
 import type { ProfileListItem, ProfileTab } from './types';
+import {
+  formatRelativeAge,
+  formatVodDuration,
+  getClipThumbnailUrl,
+  getVodThumbnailUrl,
+} from './util/profileMedia';
 
 interface StreamerProfileScreenProps {
   id: string;
@@ -49,69 +54,6 @@ interface StreamerProfileScreenProps {
 
 const WIDE_COLUMN_COUNT = 2;
 const ITEMS_ABOVE_CHAT_STATS = WIDE_COLUMN_COUNT * 2;
-
-type ProfileListExtraData = {
-  activeTab: ProfileTab;
-};
-
-function getClipThumbnailUrl(clip: TwitchClip) {
-  return clip.thumbnail_url
-    .replace('-preview-480x272', '-preview-640x360')
-    .replace('-preview-260x147', '-preview-640x360');
-}
-
-function getVodThumbnailUrl(vod: TwitchVideo, fallback: string) {
-  if (!vod.thumbnail_url || isTwitchThumbnailPlaceholder(vod.thumbnail_url)) {
-    return fallback;
-  }
-
-  return getTwitchThumbnailUrl(vod.thumbnail_url, { width: 640, height: 360 });
-}
-
-function formatVodDuration(duration: string) {
-  const match = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/.exec(duration);
-
-  if (!match || (!match[1] && !match[2] && !match[3])) {
-    return duration;
-  }
-
-  const totalSeconds =
-    Number(match[1] ?? 0) * 3600 +
-    Number(match[2] ?? 0) * 60 +
-    Number(match[3] ?? 0);
-
-  return formatClockDuration(totalSeconds);
-}
-
-function formatDuration(duration: number) {
-  return formatClockDuration(Math.max(0, Math.round(duration)));
-}
-
-function formatRelativeAge(value: string) {
-  const timestamp = new Date(value).getTime();
-
-  if (!Number.isFinite(timestamp)) {
-    return '';
-  }
-
-  const diffSeconds = Math.max(1, Math.floor((Date.now() - timestamp) / 1000));
-
-  const units = [
-    { label: 'y', seconds: 31_536_000 },
-    { label: 'mo', seconds: 2_592_000 },
-    { label: 'd', seconds: 86_400 },
-    { label: 'h', seconds: 3600 },
-    { label: 'm', seconds: 60 },
-  ] as const;
-
-  const unit = units.find(item => diffSeconds >= item.seconds);
-
-  if (!unit) {
-    return 'now';
-  }
-
-  return `${Math.floor(diffSeconds / unit.seconds)}${unit.label} ago`;
-}
 
 interface StreamerProfileHeaderProps {
   activeTab: ProfileTab;
@@ -272,7 +214,7 @@ const ClipCard = memo(function ClipCard({
     <MediaCard
       width={width}
       thumbnail={getClipThumbnailUrl(clip)}
-      duration={formatDuration(clip.duration)}
+      duration={formatClockDuration(Math.max(0, Math.round(clip.duration)))}
       title={clip.title || 'Untitled clip'}
       meta={`${formatViewCount(clip.view_count)} views · ${formatRelativeAge(clip.created_at)}`}
       detail={`Clipped by ${clip.creator_name}`}
@@ -413,11 +355,6 @@ export function StreamerProfileScreen({ id }: StreamerProfileScreenProps) {
     ];
   }, [chatStats, items]);
 
-  const listExtraData = useMemo<ProfileListExtraData>(
-    () => ({ activeTab }),
-    [activeTab],
-  );
-
   const renderItem: ListRenderItem<ProfileListItem> = useCallback(
     ({ item }) => {
       if (item.kind === 'chatStats') {
@@ -443,12 +380,7 @@ export function StreamerProfileScreen({ id }: StreamerProfileScreenProps) {
     [cardWidth, vodFallbackImage],
   );
 
-  const [isRefreshing, setIsRefreshing] = useState(false);
-
-  const handleRefresh = useCallback(async () => {
-    setIsRefreshing(true);
-    await refetchTab().finally(() => setIsRefreshing(false));
-  }, [refetchTab]);
+  const { onRefresh, refreshing } = usePullToRefresh(refetchTab);
 
   useEffect(() => {
     listRef.current?.scrollToOffset({ offset: 0, animated: false });
@@ -492,11 +424,9 @@ export function StreamerProfileScreen({ id }: StreamerProfileScreenProps) {
 
   const listHeader = (
     <StreamerProfileHeader
-      {...{
-        activeTab,
-        onTabChange: setActiveTab,
-        user,
-      }}
+      activeTab={activeTab}
+      onTabChange={setActiveTab}
+      user={user}
     />
   );
 
@@ -506,24 +436,14 @@ export function StreamerProfileScreen({ id }: StreamerProfileScreenProps) {
         options={{
           title: '',
           headerRight: () => (
-            <Button
-              label={`Share ${user.display_name}`}
-              onPress={handleShare}
-              style={styles.shareButton}
-            >
-              <SymbolView
-                name='square.and.arrow.up'
-                size={18}
-                tintColor={theme.color.textSecondary}
-              />
-            </Button>
+            <HeaderShareButton name={user.display_name} onPress={handleShare} />
           ),
         }}
       />
       <FlashList<ProfileListItem>
         ref={listRef}
         data={listItems}
-        extraData={listExtraData}
+        extraData={activeTab}
         key={`columns-${columns}`}
         numColumns={columns}
         contentInsetAdjustmentBehavior='automatic'
@@ -554,20 +474,14 @@ export function StreamerProfileScreen({ id }: StreamerProfileScreenProps) {
         getItemType={item => item.kind}
         onEndReached={handleLoadMore}
         onEndReachedThreshold={0.4}
-        refreshing={isRefreshing}
-        onRefresh={handleRefresh}
+        refreshing={refreshing}
+        onRefresh={onRefresh}
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  shareButton: {
-    alignItems: 'center',
-    height: 44,
-    justifyContent: 'center',
-    width: 44,
-  },
   avatar: {
     borderCurve: 'continuous',
     borderRadius: theme.radius.full,
@@ -580,7 +494,6 @@ const styles = StyleSheet.create({
     marginBottom: theme.space24,
   },
   cardText: {
-    gap: 2,
     paddingTop: theme.space12,
   },
   chatStats: {
@@ -599,8 +512,7 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
     borderRadius: theme.radius.sm,
     bottom: theme.space8,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    paddingHorizontal: theme.space4,
     position: 'absolute',
     right: theme.space8,
   },

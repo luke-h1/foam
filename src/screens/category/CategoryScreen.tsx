@@ -1,36 +1,33 @@
-import { type FC, memo, useCallback, useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { type FC, memo, useCallback, useMemo, useRef } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 
-import { Button } from '@app/components/button/Button';
 import { BOX_ART_SOURCE_SIZE } from '@app/components/category-card/constants';
 import {
   FlashList,
   type FlashListRef,
   type ListRenderItem,
 } from '@app/components/flash-list/FlashList';
+import { HeaderShareButton } from '@app/components/header-share-button/HeaderShareButton';
 import { Image } from '@app/components/image/Image';
 import { LiveStreamCard } from '@app/components/live-stream-card/LiveStreamCard';
-import { LiveStreamCardSkeletons } from '@app/components/live-stream-card/LiveStreamCardSkeleton';
+import { LiveStreamListSkeleton } from '@app/components/live-stream-card/LiveStreamCardSkeleton';
 import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
-import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Skeleton } from '@app/components/ui/skeleton/Skeleton';
 import { Text } from '@app/components/ui/text/Text';
 import { useStreamProfilePictures } from '@app/hooks/queries/use-stream-profile-pictures';
 import { useFlattenedInfiniteQuery } from '@app/hooks/use-flattened-infinite-query';
 import { useInfiniteQueryLoadMore } from '@app/hooks/use-infinite-query-load-more';
+import { usePullToRefresh } from '@app/hooks/use-pull-to-refresh';
 import { useScrollToTop } from '@app/hooks/use-scroll-to-top';
+import { useSideInsetContentStyle } from '@app/hooks/use-side-inset-content-style';
 import {
   categoryQueryOptions,
   streamsByCategoryInfiniteQueryOptions,
 } from '@app/lib/react-query/queries/twitch';
-import {
-  type StreamListLayout,
-  usePreference,
-} from '@app/store/preference-store';
+import { usePreference } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 import type { Category } from '@app/types/twitch/category';
 import type { TwitchStream } from '@app/types/twitch/stream';
@@ -74,41 +71,13 @@ const CategoryStreamsHeader = memo(function CategoryStreamsHeader({
   );
 });
 
-function CategorySkeleton({ layout }: { layout: StreamListLayout }) {
-  return (
-    <ScrollView
-      contentInsetAdjustmentBehavior='automatic'
-      scrollEnabled={false}
-      style={styles.container}
-    >
-      <View style={styles.hero}>
-        <Skeleton style={styles.boxArt} />
-        <View style={styles.heroText}>
-          <Skeleton style={styles.titleSkeleton} />
-          <Skeleton style={styles.metaSkeleton} />
-        </View>
-      </View>
-      <LiveStreamCardSkeletons layout={layout} />
-    </ScrollView>
-  );
-}
-
 interface CategoryScreenProps {
   id: string;
 }
 
 export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
   const flashListRef = useRef<FlashListRef<TwitchStream>>(null);
-  const insets = useSafeAreaInsets();
-
-  const listContentStyle = useMemo(
-    () => ({
-      paddingBottom: theme.space16,
-      paddingLeft: insets.left,
-      paddingRight: insets.right,
-    }),
-    [insets.left, insets.right],
-  );
+  const listContentStyle = useSideInsetContentStyle(styles.listContent);
   const streamListLayout = usePreference('browseListLayout');
 
   useScrollToTop(flashListRef);
@@ -148,12 +117,7 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
     [allStreams],
   );
 
-  const [isRefreshing, setIsRefreshing] = useState(false);
-
-  const handleRefresh = useCallback(async () => {
-    setIsRefreshing(true);
-    await refetch().finally(() => setIsRefreshing(false));
-  }, [refetch]);
+  const { onRefresh, refreshing } = usePullToRefresh(refetch);
 
   const handleRetry = useCallback(() => {
     void refetchCategory();
@@ -174,17 +138,7 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
 
   const headerRight = useCallback(
     () => (
-      <Button
-        label={`Share ${category?.name}`}
-        onPress={handleShare}
-        style={styles.shareButton}
-      >
-        <SymbolView
-          name='square.and.arrow.up'
-          size={18}
-          tintColor={theme.color.textSecondary}
-        />
-      </Button>
+      <HeaderShareButton name={category?.name ?? ''} onPress={handleShare} />
     ),
     [category?.name, handleShare],
   );
@@ -201,7 +155,20 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
   );
 
   if (isCategoryLoading || isLoadingStreams || (!streams && !isErrorStreams)) {
-    return <CategorySkeleton layout={streamListLayout} />;
+    return (
+      <LiveStreamListSkeleton
+        layout={streamListLayout}
+        header={
+          <View style={styles.hero}>
+            <Skeleton style={styles.boxArt} />
+            <View style={styles.heroText}>
+              <Skeleton style={styles.titleSkeleton} />
+              <Skeleton style={styles.metaSkeleton} />
+            </View>
+          </View>
+        }
+      />
+    );
   }
 
   if (isCategoryError || isErrorStreams) {
@@ -227,7 +194,7 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
         iconName='moon.zzz'
         heading={`No one is live in ${category.name}`}
         button='Refresh'
-        buttonOnPress={handleRefresh}
+        buttonOnPress={onRefresh}
       />
     );
   }
@@ -257,23 +224,20 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
         }
         onEndReachedThreshold={0.3}
         onEndReached={handleLoadMore}
-        refreshing={isRefreshing}
-        onRefresh={handleRefresh}
+        refreshing={refreshing}
+        onRefresh={onRefresh}
       />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  shareButton: {
-    alignItems: 'center',
-    height: 44,
-    justifyContent: 'center',
-    width: 44,
-  },
   container: {
     backgroundColor: theme.color.background,
     flex: 1,
+  },
+  listContent: {
+    paddingBottom: theme.space16,
   },
   hero: {
     alignItems: 'flex-end',
