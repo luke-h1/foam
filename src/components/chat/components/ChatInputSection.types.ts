@@ -11,7 +11,6 @@ export interface ReplyToData extends OptimisticReplyTarget {
 }
 
 export interface ChatInputSectionProps {
-  isAuthenticated: boolean;
   messageInput: string;
   onChangeText: (text: string) => void;
   onSubmit: () => void;

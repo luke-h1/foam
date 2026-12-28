@@ -41,12 +41,7 @@ function SavedPhraseRow({
       onPress={() => onSelect(phrase.text)}
     >
       <View style={styles.row}>
-        <Text
-          type='callout'
-          family='brand'
-          style={styles.phraseText}
-          numberOfLines={2}
-        >
+        <Text type='callout' style={styles.phraseText} numberOfLines={2}>
           {phrase.text}
         </Text>
         <SymbolView

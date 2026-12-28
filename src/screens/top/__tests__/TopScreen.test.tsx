@@ -7,17 +7,23 @@ import render from '@app/test/render';
 
 import { TopScreen } from '../TopScreen';
 
-jest.mock('@expo/ui/community/pager-view');
-
 const getTopStreamsSpy = jest.spyOn(twitchService, 'getTopStreams');
 const getTopCategoriesSpy = jest.spyOn(twitchService, 'getTopCategories');
+const getUsersByIdSpy = jest.spyOn(twitchService, 'getUsersById');
 
 const mockStream = createTwitchStream();
 
 const mockCategory = createCategory({ name: 'Fortnite' });
 
+function pressVisibleSegment(label: 'Categories' | 'Streams') {
+  const [visible] = screen.getAllByTestId(`segmented-control-option-${label}`);
+
+  fireEvent.press(visible!);
+}
+
 describe('TopScreen', () => {
   beforeEach(() => {
+    getUsersByIdSpy.mockResolvedValue([]);
     getTopStreamsSpy.mockResolvedValue({ data: [mockStream] });
     getTopCategoriesSpy.mockResolvedValue({ data: [mockCategory] });
   });
@@ -37,29 +43,11 @@ describe('TopScreen', () => {
 
     await screen.findByText('Streamer1');
 
-    fireEvent.press(screen.getByTestId('segmented-control-option-Categories'));
+    pressVisibleSegment('Categories');
 
     expect(await screen.findByText('Fortnite')).toBeOnTheScreen();
 
-    fireEvent.press(screen.getByTestId('segmented-control-option-Streams'));
-
-    expect(await screen.findByText('Streamer1')).toBeOnTheScreen();
-
-    expect(getTopStreamsSpy).toHaveBeenCalledTimes(1);
-
-    expect(getTopCategoriesSpy).toHaveBeenCalledTimes(1);
-  });
-
-  test('swipes to categories and back without refetching streams', async () => {
-    render(<TopScreen />);
-
-    await screen.findByText('Streamer1');
-
-    fireEvent.press(screen.getByTestId('pager-swipe-next'));
-
-    expect(await screen.findByText('Fortnite')).toBeOnTheScreen();
-
-    fireEvent.press(screen.getByTestId('pager-swipe-prev'));
+    pressVisibleSegment('Streams');
 
     expect(await screen.findByText('Streamer1')).toBeOnTheScreen();
 
@@ -75,11 +63,11 @@ describe('TopScreen', () => {
 
     expect(screen.getByLabelText('Layout')).toBeOnTheScreen();
 
-    fireEvent.press(screen.getByTestId('segmented-control-option-Categories'));
+    pressVisibleSegment('Categories');
 
     expect(screen.queryByLabelText('Layout')).not.toBeOnTheScreen();
 
-    fireEvent.press(screen.getByTestId('segmented-control-option-Streams'));
+    pressVisibleSegment('Streams');
 
     expect(screen.getByLabelText('Layout')).toBeOnTheScreen();
   });

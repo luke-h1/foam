@@ -8,9 +8,9 @@ import {
   Toggle,
 } from '@expo/ui/swift-ui';
 
+import { FormNavigationRow } from '@app/components/form-navigation-row/FormNavigationRow';
 import { updatePreferences } from '@app/store/preference-store';
 
-import { FormNavigationRow } from './components/FormNavigationRow';
 import { useDevtoolsToggleValues } from './hooks/use-devtools-toggle-values';
 import {
   DEVTOOLS_DIAGNOSTICS_ROUTES,

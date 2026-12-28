@@ -10,11 +10,12 @@ import {
 
 import { updatePreferences, usePreference } from '@app/store/preference-store';
 
-import { SHAKE_TO_REPORT_ICON } from './constants';
+import { ANALYTICS_FOOTER, SHAKE_TO_REPORT_ICON } from './constants';
 
-export function SettingsAppearanceScreen() {
+export function SettingsHapticsAndPrivacyScreen() {
   const hapticFeedback = usePreference('hapticFeedback');
   const shakeToReport = usePreference('shakeToReport');
+  const analyticsEnabled = usePreference('analyticsEnabled');
 
   return (
     <Host style={styles.host}>
@@ -43,6 +44,16 @@ export function SettingsAppearanceScreen() {
             systemImage={SHAKE_TO_REPORT_ICON}
             isOn={shakeToReport}
             onIsOnChange={value => updatePreferences({ shakeToReport: value })}
+          />
+        </Section>
+        <Section footer={<NativeText>{ANALYTICS_FOOTER}</NativeText>}>
+          <Toggle
+            label='Share analytics'
+            systemImage='chart.bar'
+            isOn={analyticsEnabled}
+            onIsOnChange={value =>
+              updatePreferences({ analyticsEnabled: value })
+            }
           />
         </Section>
       </NativeForm>

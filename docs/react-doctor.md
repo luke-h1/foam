@@ -9,7 +9,6 @@ Each override below was checked against the code before it was added. None turns
 `deslop/unused-dependency` and `deslop/unused-dev-dependency` are off for `package.json`. They only follow static JS imports, so they report every package that the app loads in another way. Before you remove a dependency that react-doctor or `bun why` reports as unused, check these channels:
 
 - Config plugins: `@rnrepo/expo-config-plugin` is a string in the `app.config.ts` `plugins` array.
-- Font assets: the `expo-font` config plugin names `@expo-google-fonts/source-code-pro` by file path. No module imports it.
 - Devtools that Rozenite finds by itself: `@rozenite/expo-atlas-plugin` and `@rozenite/react-navigation-plugin`. Rozenite loads installed plugin packages without a JS import.
 
 Because the rule is off, nothing reports a dependency that is really unused. Check by hand when you add or remove one.

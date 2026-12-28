@@ -14,7 +14,7 @@ export interface SettingsMenuRow {
   icon: SFSymbol;
   onPress: () => void;
 
-  pushes: boolean;
+  opensPage: boolean;
 
   subtitle?: string;
 }
@@ -29,7 +29,7 @@ function pushRow(
     label,
     icon,
     onPress: () => router.push(href),
-    pushes: true,
+    opensPage: true,
   };
 
   if (subtitle !== undefined) {
@@ -45,11 +45,11 @@ const CHAT_MENU_ROWS: SettingsMenuRow[] = [
     'bubble.left.and.bubble.right',
     '/tabs/settings/chat-preferences',
   ),
-  pushRow('Blocked terms', 'text.badge.xmark', '/tabs/settings/blocked-terms'),
+  pushRow('Blocked terms', 'nosign', '/tabs/settings/blocked-terms'),
   pushRow('Saved phrases', 'text.bubble', '/tabs/settings/saved-phrases'),
   pushRow(
     'Emotes and badges',
-    'face.smiling',
+    'square.grid.2x2',
     '/tabs/settings/emotes-and-badges',
   ),
 ];
@@ -58,9 +58,12 @@ const APP_MENU_ROWS: SettingsMenuRow[] = [
   ...(BackgroundAudio.isAvailable
     ? [pushRow('Audio', 'speaker.wave.2', '/tabs/settings/audio')]
     : []),
-  pushRow('Haptics', 'hand.tap', '/tabs/settings/appearance'),
+  pushRow(
+    'Haptics and privacy',
+    'hand.raised',
+    '/tabs/settings/haptics-and-privacy',
+  ),
   pushRow('Storage', 'externaldrive', '/tabs/settings/cache'),
-  pushRow('Privacy', 'hand.raised', '/tabs/settings/other'),
 ];
 
 const HELP_MENU_ROWS: SettingsMenuRow[] = [
@@ -69,13 +72,13 @@ const HELP_MENU_ROWS: SettingsMenuRow[] = [
     label: 'FAQ',
     icon: 'questionmark.circle',
     onPress: () => openLinkInBrowser('https://foam-app.com/faq'),
-    pushes: false,
+    opensPage: true,
   },
   {
     label: 'Send feedback',
     icon: 'paperplane',
     onPress: () => router.push('/feedback'),
-    pushes: false,
+    opensPage: true,
   },
 ];
 
@@ -94,7 +97,7 @@ export const SIGN_IN_ROW: SettingsMenuRow = {
   label: 'Sign in with Twitch',
   icon: 'person.crop.circle',
   onPress: () => router.push('/auth-sheet'),
-  pushes: false,
+  opensPage: false,
 };
 
 export const SIGN_IN_FOOTER =
@@ -126,7 +129,7 @@ export function getUpdateMenuRows({
             label: 'Update app',
             icon: 'arrow.down.app',
             onPress: openStore,
-            pushes: false,
+            opensPage: false,
           } satisfies SettingsMenuRow,
         ]
       : []),
@@ -136,7 +139,7 @@ export function getUpdateMenuRows({
             label: 'Update bundle',
             icon: 'arrow.triangle.2.circlepath',
             onPress: updateBundle,
-            pushes: false,
+            opensPage: false,
           } satisfies SettingsMenuRow,
         ]
       : []),

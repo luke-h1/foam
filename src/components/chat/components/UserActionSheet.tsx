@@ -339,10 +339,7 @@ function UserActionSheetComponent({
                     style={styles.recentMessage}
                   >
                     {message.timestamp ? (
-                      <Text
-                        family='brand'
-                        style={styles.recentMessageTimestamp}
-                      >
+                      <Text style={styles.recentMessageTimestamp}>
                         {`${message.timestamp}  `}
                       </Text>
                     ) : null}

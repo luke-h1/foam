@@ -55,7 +55,7 @@ function renderMessagePart(
   }
 
   return (
-    <Text key={key} family='brand' style={textStyle}>
+    <Text key={key} style={textStyle}>
       {token.content}
     </Text>
   );

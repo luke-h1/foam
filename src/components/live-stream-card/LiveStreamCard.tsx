@@ -1,8 +1,8 @@
 import { memo, useCallback } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { type Href, router } from 'expo-router';
+import { Link, router } from 'expo-router';
 
 import { LiveBadge } from '@app/components/live-badge/LiveBadge';
 import { Text } from '@app/components/ui/text/Text';
@@ -44,35 +44,37 @@ const LANGUAGE_NAMES = new Map([
   ['fr', 'French'],
   ['de', 'German'],
   ['pt', 'Portuguese'],
+  ['ru', 'Russian'],
+  ['it', 'Italian'],
+  ['pl', 'Polish'],
+  ['tr', 'Turkish'],
+  ['zh', 'Chinese'],
+  ['zh-hk', 'Cantonese'],
+  ['uk', 'Ukrainian'],
+  ['ar', 'Arabic'],
+  ['cs', 'Czech'],
+  ['nl', 'Dutch'],
+  ['th', 'Thai'],
+  ['vi', 'Vietnamese'],
+  ['id', 'Indonesian'],
+  ['tl', 'Tagalog'],
+  ['hi', 'Hindi'],
+  ['hu', 'Hungarian'],
+  ['sv', 'Swedish'],
+  ['fi', 'Finnish'],
+  ['da', 'Danish'],
+  ['no', 'Norwegian'],
+  ['el', 'Greek'],
+  ['ro', 'Romanian'],
+  ['bg', 'Bulgarian'],
+  ['sk', 'Slovak'],
+  ['ca', 'Catalan'],
+  ['ms', 'Malay'],
 ]);
 
-const LANGUAGE_VALUE_SET = new Set(
+const LANGUAGE_TAGS = new Set(
   Array.from(LANGUAGE_NAMES.values(), language => language.toLowerCase()),
 );
-
-const NAV_DEDUPE_MS = 1000;
-
-let lastNavKey = '';
-let lastNavAt = 0;
-
-type HrefObject = Exclude<Href, string>;
-
-function hrefDedupeKey(href: HrefObject): string {
-  return `${href.pathname}?${JSON.stringify(href.params ?? {})}`;
-}
-
-function pushRouteOnce(href: HrefObject) {
-  const now = Date.now();
-  const key = hrefDedupeKey(href);
-
-  if (key === lastNavKey && now - lastNavAt < NAV_DEDUPE_MS) {
-    return;
-  }
-
-  lastNavKey = key;
-  lastNavAt = now;
-  router.push(href);
-}
 
 function LiveStreamCardComponent({
   stream,
@@ -100,10 +102,6 @@ function LiveStreamCardComponent({
 
   const handleStreamPress = useCallback(() => {
     queryClient.setQueryData(twitchKeys.stream(stream.user_login), stream);
-    pushRouteOnce({
-      pathname: '/streams/live-stream/[id]',
-      params: { id: stream.user_login },
-    });
   }, [queryClient, stream]);
 
   const handleStreamerPressIn = useCallback(() => {
@@ -114,18 +112,26 @@ function LiveStreamCardComponent({
   }, [stream.user_login]);
 
   const handleStreamerPress = useCallback(() => {
-    pushRouteOnce({
+    router.navigate({
       pathname: '/streams/streamer-profile/[id]',
       params: { id: stream.user_login },
     });
   }, [stream.user_login]);
 
   const handleCategoryPress = useCallback(() => {
-    pushRouteOnce({
+    router.navigate({
       pathname: '/category/[id]',
       params: { id: stream.game_id },
     });
   }, [stream.game_id]);
+
+  const handleShare = useCallback(() => {
+    void shareDeepLink({
+      kind: 'liveStream',
+      login: stream.user_login,
+      displayName: stream.user_name,
+    });
+  }, [stream.user_login, stream.user_name]);
 
   const handleLongPress = useCallback(() => {
     impact('medium');
@@ -133,27 +139,11 @@ function LiveStreamCardComponent({
     showActionMenu({
       title: stream.user_name,
       actions: [
-        {
-          label: 'View profile',
-          onPress: () =>
-            pushRouteOnce({
-              pathname: '/streams/streamer-profile/[id]',
-              params: { id: stream.user_login },
-            }),
-        },
-        {
-          label: 'Share channel',
-          onPress: () => {
-            void shareDeepLink({
-              kind: 'liveStream',
-              login: stream.user_login,
-              displayName: stream.user_name,
-            });
-          },
-        },
+        { label: 'View profile', onPress: handleStreamerPress },
+        { label: 'Share channel', onPress: handleShare },
       ],
     });
-  }, [stream.user_login, stream.user_name]);
+  }, [handleShare, handleStreamerPress, stream.user_name]);
 
   const cardAccessibilityLabel = `${stream.user_name}, live, ${
     stream.game_name
@@ -161,28 +151,55 @@ function LiveStreamCardComponent({
 
   const viewerLabel = formatViewCountCompact(stream.viewer_count);
 
-  if (layout === 'media') {
-    const languageLabel =
-      stream.tags?.find(tag => LANGUAGE_VALUE_SET.has(tag.toLowerCase())) ??
-      LANGUAGE_NAMES.get(stream.language);
+  const uptime = elapsedStreamTime(stream.started_at);
 
-    return (
-      <Button
-        onPress={handleStreamPress}
-        onPressIn={handleStreamPressIn}
-        onLongPress={handleLongPress}
-        label={cardAccessibilityLabel}
-        style={styles.mediaCard}
-      >
-        <View>
-          <Image
-            source={thumbnailUrl}
-            style={styles.mediaImage}
-            containerStyle={styles.mediaImage}
-            transition={150}
-          />
-          <LiveBadge label={viewerLabel} style={styles.thumbnailBadge} />
-        </View>
+  const languageLabel =
+    LANGUAGE_NAMES.get(stream.language) ??
+    stream.tags?.find(tag => LANGUAGE_TAGS.has(tag.toLowerCase()));
+
+  const context = showCategory ? stream.game_name : languageLabel;
+  const metaLabel = context ? `${context} · ${uptime}` : uptime;
+
+  const meta = (
+    <Text type='footnote' color='gray.textLow' tabular numberOfLines={1}>
+      {metaLabel}
+    </Text>
+  );
+
+  const metaLine = showCategory ? (
+    <PressableArea
+      accessibilityLabel={`${stream.game_name} category`}
+      onPress={handleCategoryPress}
+      hitSlop={6}
+      style={styles.inlineButton}
+    >
+      {meta}
+    </PressableArea>
+  ) : (
+    meta
+  );
+
+  const pressProps = {
+    onPress: handleStreamPress,
+    onPressIn: handleStreamPressIn,
+    onLongPress: Platform.OS === 'ios' ? undefined : handleLongPress,
+    accessibilityLabel: cardAccessibilityLabel,
+  };
+
+  const card =
+    layout === 'media' ? (
+      <Button {...pressProps} style={styles.mediaCard}>
+        <Link.AppleZoom>
+          <View collapsable={false}>
+            <Image
+              source={thumbnailUrl}
+              style={styles.mediaImage}
+              containerStyle={styles.mediaImage}
+              transition={150}
+            />
+            <LiveBadge label={viewerLabel} style={styles.mediaBadge} />
+          </View>
+        </Link.AppleZoom>
 
         <View style={styles.mediaDetailsRow}>
           <PressableArea
@@ -198,89 +215,72 @@ function LiveStreamCardComponent({
             <Text type='callout' weight='semibold' numberOfLines={1}>
               {stream.user_name}
             </Text>
-            <Text type='subhead' color='gray.textLow' numberOfLines={2}>
+            <Text type='subhead' color='gray.textLow' numberOfLines={1}>
               {stream.title}
             </Text>
-            {showCategory ? (
-              <PressableArea
-                accessibilityLabel={`${stream.game_name} category`}
-                onPress={handleCategoryPress}
-                hitSlop={6}
-                style={styles.categoryButton}
-              >
-                <Text type='footnote' color='gray.textLow' numberOfLines={1}>
-                  {languageLabel
-                    ? `${stream.game_name} · ${languageLabel}`
-                    : stream.game_name}
-                </Text>
-              </PressableArea>
-            ) : null}
+            {metaLine}
           </View>
         </View>
       </Button>
-    );
-  }
+    ) : (
+      <PressableArea {...pressProps} feedback='highlight'>
+        <View style={styles.row}>
+          <View>
+            <Image
+              source={thumbnailUrl}
+              style={styles.thumbnail}
+              containerStyle={styles.thumbnail}
+              transition={150}
+            />
+            <LiveBadge label={viewerLabel} style={styles.thumbnailBadge} />
+          </View>
 
-  return (
-    <PressableArea
-      feedback='highlight'
-      onPress={handleStreamPress}
-      onPressIn={handleStreamPressIn}
-      onLongPress={handleLongPress}
-      accessibilityLabel={cardAccessibilityLabel}
-    >
-      <View style={styles.row}>
-        <View>
-          <Image
-            source={thumbnailUrl}
-            style={styles.thumbnail}
-            containerStyle={styles.thumbnail}
-            transition={150}
-          />
-          <LiveBadge label={viewerLabel} style={styles.thumbnailBadge} />
-        </View>
-
-        <View style={styles.details}>
-          <PressableArea
-            accessibilityLabel={`${stream.user_name}'s profile`}
-            onPress={handleStreamerPress}
-            onPressIn={handleStreamerPressIn}
-            hitSlop={8}
-            style={styles.inlineButton}
-          >
-            <Text type='callout' weight='semibold' numberOfLines={1}>
-              {stream.user_name}
-            </Text>
-          </PressableArea>
-
-          <Text type='subhead' color='gray.textLow' numberOfLines={2}>
-            {stream.title}
-          </Text>
-
-          {showCategory ? (
+          <View style={styles.details}>
             <PressableArea
-              accessibilityLabel={`${stream.game_name} category`}
-              onPress={handleCategoryPress}
-              hitSlop={6}
+              accessibilityLabel={`${stream.user_name}'s profile`}
+              onPress={handleStreamerPress}
+              onPressIn={handleStreamerPressIn}
+              hitSlop={8}
               style={styles.inlineButton}
             >
-              <Text
-                type='footnote'
-                color='gray.textLow'
-                tabular
-                numberOfLines={1}
-              >
-                {`${stream.game_name} · ${elapsedStreamTime(stream.started_at)}`}
+              <Text type='callout' weight='semibold' numberOfLines={1}>
+                {stream.user_name}
               </Text>
             </PressableArea>
-          ) : (
-            <Text type='footnote' color='gray.textLow' tabular>
-              {`Live for ${elapsedStreamTime(stream.started_at)}`}
+
+            <Text type='subhead' color='gray.textLow' numberOfLines={2}>
+              {stream.title}
             </Text>
-          )}
+
+            {metaLine}
+          </View>
         </View>
-      </View>
-    </PressableArea>
+      </PressableArea>
+    );
+
+  return (
+    <Link
+      asChild
+      href={{
+        pathname: '/streams/live-stream/[id]',
+        params: { id: stream.user_login },
+      }}
+    >
+      <Link.Trigger>{card}</Link.Trigger>
+      <Link.Menu>
+        <Link.MenuAction
+          icon='person.crop.circle'
+          onPress={handleStreamerPress}
+        >
+          {/* oxlint-disable-next-line react-doctor/rn-no-raw-text -- MenuAction reads its title from string children and renders a native UIAction, not a View. */}
+          View profile
+        </Link.MenuAction>
+        <Link.MenuAction icon='square.and.arrow.up' onPress={handleShare}>
+          {/* oxlint-disable-next-line react-doctor/rn-no-raw-text -- MenuAction reads its title from string children and renders a native UIAction, not a View. */}
+          Share channel
+        </Link.MenuAction>
+      </Link.Menu>
+    </Link>
   );
 }
 
@@ -315,6 +315,11 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     maxWidth: '100%',
   },
+  mediaBadge: {
+    left: theme.space8,
+    position: 'absolute',
+    top: theme.space8,
+  },
   mediaCard: {
     paddingHorizontal: theme.space16,
     paddingVertical: theme.space12,
@@ -330,10 +335,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: theme.space12,
     marginTop: theme.space12,
-  },
-  categoryButton: {
-    alignSelf: 'flex-start',
-    marginTop: 2,
-    maxWidth: '100%',
   },
 });

@@ -17,6 +17,7 @@ import {
   makePaint,
 } from '../util/paint-css/__fixtures__/paintCss.fixture';
 import * as sharedPaintAnimationFrames from '../util/sharedPaintAnimationFrames';
+import * as skiaRasterizer from '../util/skiaPaintedUsernameRasterizer';
 
 /**
  * Pin the texture state: the jest Skia mock resolves Data.fromURI a microtask
@@ -574,8 +575,9 @@ describe('PaintedUsername before the texture decodes', () => {
     expect(screen.getByText('luke')).toHaveStyle({ color: TWITCH_COLOR });
   });
 
-  test('draws a moderated name with Skia, struck through and faded', () => {
+  test('falls back to a struck through, faded name when Skia has no bitmaps', () => {
     paintRendererFlag$.set('skia');
+    jest.spyOn(skiaRasterizer, 'getPaintBitmaps').mockReturnValueOnce(null);
 
     render(
       <PaintedUsername

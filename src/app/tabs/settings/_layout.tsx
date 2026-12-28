@@ -18,7 +18,10 @@ export default function SettingsLayout() {
         options={{ title: 'Settings', ...nativeStackTabRootScreenOptions }}
       />
       <Stack.Screen name='about' options={{ title: 'About' }} />
-      <Stack.Screen name='appearance' options={{ title: 'Haptics' }} />
+      <Stack.Screen
+        name='haptics-and-privacy'
+        options={{ title: 'Haptics and privacy' }}
+      />
       <Stack.Screen name='audio' options={{ title: 'Audio' }} />
       <Stack.Screen name='cache' options={{ title: 'Storage' }} />
       <Stack.Screen name='cached-images' options={{ title: 'Cached images' }} />
@@ -40,7 +43,6 @@ export default function SettingsLayout() {
         }}
       />
       <Stack.Screen name='licenses' options={{ title: 'Licenses' }} />
-      <Stack.Screen name='other' options={{ title: 'Privacy' }} />
       <Stack.Screen name='profile' options={{ title: 'Profile' }} />
       <Stack.Screen name='remote-config' options={{ title: 'Remote Config' }} />
       <Stack.Screen name='saved-phrases' options={{ title: 'Saved phrases' }} />

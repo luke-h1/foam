@@ -1,6 +1,8 @@
 import { fireEvent, screen } from '@testing-library/react-native';
+import { router, useNavigation } from 'expo-router';
 
 import { StreamerProfileScreen } from '@app/screens/stream/StreamerProfileScreen';
+import { createTwitchStream } from '@app/services/__fixtures__/twitch/stream.fixture';
 import { streamElementsService } from '@app/services/streamelements-service';
 import { twitchService } from '@app/services/twitch-service';
 import render from '@app/test/render';
@@ -12,6 +14,7 @@ import type { TwitchVideo } from '@app/types/twitch/video';
 const getUserSpy = jest.spyOn(twitchService, 'getUser');
 const getClipsSpy = jest.spyOn(twitchService, 'getClips');
 const getVideosSpy = jest.spyOn(twitchService, 'getVideos');
+const getStreamSpy = jest.spyOn(twitchService, 'getStream');
 const getChatStatsSpy = jest.spyOn(streamElementsService, 'getChatStats');
 
 const mockUser: UserInfoResponse = {
@@ -85,6 +88,10 @@ describe('StreamerProfileScreen', () => {
     getUserSpy.mockResolvedValue(mockUser);
     getClipsSpy.mockResolvedValue({ data: [mockClip] });
     getVideosSpy.mockResolvedValue({ data: [mockVideo] });
+    getStreamSpy.mockResolvedValue(null);
+    jest.mocked(useNavigation).mockReturnValue({
+      getState: () => ({ routes: [] }),
+    });
 
     getChatStatsSpy.mockRejectedValue(new Error('404'));
   });
@@ -98,9 +105,56 @@ describe('StreamerProfileScreen', () => {
 
     expect(screen.getByText('shroud')).toBeOnTheScreen();
 
-    expect(screen.getByText('@shroud')).toBeOnTheScreen();
+    expect(screen.queryByText('@shroud')).not.toBeOnTheScreen();
+
+    expect(screen.queryByText('Watch live')).not.toBeOnTheScreen();
 
     expect(screen.getByText('1:02:03')).toBeOnTheScreen();
+  });
+
+  test('shows the handle when it differs from the name', async () => {
+    getUserSpy.mockResolvedValue({ ...mockUser, display_name: '슈라우드' });
+
+    render(<StreamerProfileScreen id='shroud' />);
+
+    expect(
+      await screen.findByText('@shroud', {}, FIND_TIMEOUT),
+    ).toBeOnTheScreen();
+  });
+
+  test('opens the stream from the profile of a live channel', async () => {
+    getStreamSpy.mockResolvedValue(createTwitchStream());
+
+    render(<StreamerProfileScreen id='shroud' />);
+
+    fireEvent.press(await screen.findByText('Watch live', {}, FIND_TIMEOUT));
+
+    expect(router.navigate).toHaveBeenCalledWith({
+      pathname: '/streams/live-stream/[id]',
+      params: { id: 'shroud' },
+    });
+  });
+
+  test('goes back when the profile was opened from that stream', async () => {
+    getStreamSpy.mockResolvedValue(createTwitchStream());
+    jest.mocked(useNavigation).mockReturnValue({
+      getState: () => ({
+        routes: [
+          { name: 'streams/live-stream/[id]', params: { id: 'shroud' } },
+          { name: 'streams/streamer-profile/[id]', params: { id: 'shroud' } },
+        ],
+      }),
+    });
+
+    render(<StreamerProfileScreen id='shroud' />);
+
+    fireEvent.press(await screen.findByText('Watch live', {}, FIND_TIMEOUT));
+
+    expect(router.back).toHaveBeenCalledTimes(1);
+
+    expect(router.navigate).not.toHaveBeenCalled();
+
+    expect(router.push).not.toHaveBeenCalled();
   });
 
   test('switches to clips when the Clips tab is selected', async () => {
@@ -161,5 +215,15 @@ describe('StreamerProfileScreen', () => {
     expect(
       await screen.findByText('Streamer not found', {}, FIND_TIMEOUT),
     ).toBeOnTheScreen();
+  });
+
+  test('does not look up a stream without a channel', async () => {
+    render(<StreamerProfileScreen id='' />);
+
+    expect(
+      await screen.findByText('Streamer not found', {}, FIND_TIMEOUT),
+    ).toBeOnTheScreen();
+
+    expect(getStreamSpy).not.toHaveBeenCalled();
   });
 });

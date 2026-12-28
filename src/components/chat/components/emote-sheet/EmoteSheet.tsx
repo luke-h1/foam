@@ -172,18 +172,10 @@ export function EmoteSheet({ onDismiss, onEmoteSelect }: EmoteSheetProps) {
             <View style={styles.body}>
               {sheet.showEmpty ? (
                 <View style={styles.emptyState}>
-                  <Text
-                    type='callout'
-                    family='brand'
-                    style={styles.emptyStateTitle}
-                  >
+                  <Text type='callout' style={styles.emptyStateTitle}>
                     No emotes found
                   </Text>
-                  <Text
-                    type='callout'
-                    family='brand'
-                    style={styles.emptyStateBody}
-                  >
+                  <Text type='callout' style={styles.emptyStateBody}>
                     Try a shorter filter or switch providers.
                   </Text>
                 </View>

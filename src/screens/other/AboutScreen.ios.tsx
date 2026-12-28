@@ -1,7 +1,6 @@
 import { StyleSheet } from 'react-native';
 
 import {
-  Button,
   Form,
   Host,
   LabeledContent,
@@ -10,6 +9,7 @@ import {
   Text as NativeText,
 } from '@expo/ui/swift-ui';
 
+import { FormNavigationRow } from '@app/components/form-navigation-row/FormNavigationRow';
 import { openLicenseList } from '@app/lib/legal';
 import { SWIFTUI_ROW_CONTENT_INSET } from '@app/styles/native-form';
 import { openLinkInBrowser } from '@app/utils/browser/openLinkInBrowser';
@@ -31,17 +31,17 @@ export function AboutScreen() {
         </Section>
 
         <Section title='Resources'>
-          <Button
+          <FormNavigationRow
             label='Website'
             systemImage='globe'
             onPress={() => openLinkInBrowser(websiteUrl)}
           />
-          <Button
+          <FormNavigationRow
             label='Status'
             systemImage='checkmark.shield'
             onPress={() => openLinkInBrowser(statusPageUrl)}
           />
-          <Button
+          <FormNavigationRow
             label='Licenses'
             systemImage='doc.text'
             onPress={() => openLicenseList('Licenses')}

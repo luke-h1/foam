@@ -1,5 +1,11 @@
 import React from 'react';
-import { Text, TextInput, type TextInputInstance, View } from 'react-native';
+import {
+  type GestureResponderEvent,
+  Text,
+  TextInput,
+  type TextInputInstance,
+  View,
+} from 'react-native';
 
 import { mockExpoRouterSegments } from '../test/expoRouterSegments';
 
@@ -90,6 +96,60 @@ export const Stack = {
   ),
 };
 
+interface PressProps {
+  onPress?: (event?: GestureResponderEvent) => void;
+}
+
+type MockHref = string | { pathname: string; params?: Record<string, string> };
+
+const LinkTrigger = ({
+  children,
+}: {
+  children: React.ReactElement<PressProps>;
+}) => children;
+
+export const Link = Object.assign(
+  ({ children, href }: { children?: React.ReactNode; href: MockHref }) => {
+    const [trigger, ...rest] = React.Children.toArray(children);
+
+    if (
+      !React.isValidElement<React.ComponentProps<typeof LinkTrigger>>(
+        trigger,
+      ) ||
+      trigger.type !== LinkTrigger
+    ) {
+      return <Text onPress={() => router.navigate(href)}>{children}</Text>;
+    }
+
+    const target = trigger.props.children;
+
+    return (
+      <>
+        {React.cloneElement(target, {
+          onPress: (event?: GestureResponderEvent) => {
+            target.props.onPress?.(event);
+            router.navigate(href);
+          },
+        })}
+        {rest}
+      </>
+    );
+  },
+  {
+    AppleZoom: ({ children }: { children?: React.ReactNode }) => children,
+    AppleZoomTarget: ({ children }: { children?: React.ReactNode }) => children,
+    Trigger: LinkTrigger,
+    Menu: ({ children }: { children?: React.ReactNode }) => children,
+    MenuAction: ({
+      children,
+      onPress,
+    }: {
+      children?: React.ReactNode;
+      onPress?: () => void;
+    }) => <Text onPress={onPress}>{children}</Text>,
+  },
+);
+
 export const useFocusEffect = jest.fn((effect: () => void | (() => void)) => {
   React.useEffect(effect, [effect]);
 });
@@ -103,6 +163,7 @@ export const useNavigation = jest.fn(() => ({
 }));
 
 export const useScrollToTop = jest.fn();
+export const Redirect = jest.fn(() => null);
 export const usePathname = jest.fn(() => '/');
 
 export const useSegments = jest.fn(

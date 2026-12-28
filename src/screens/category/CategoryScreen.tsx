@@ -15,10 +15,10 @@ import { IconButton } from '@app/components/icon-button/IconButton';
 import { Image } from '@app/components/image/Image';
 import { LiveStreamCard } from '@app/components/live-stream-card/LiveStreamCard';
 import { LiveStreamCardSkeletons } from '@app/components/live-stream-card/LiveStreamCardSkeleton';
-import { SectionHeader } from '@app/components/section-header/SectionHeader';
 import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
 import { Skeleton } from '@app/components/ui/skeleton/Skeleton';
 import { Text } from '@app/components/ui/text/Text';
+import { useStreamProfilePictures } from '@app/hooks/queries/use-stream-profile-pictures';
 import { useFlattenedInfiniteQuery } from '@app/hooks/use-flattened-infinite-query';
 import { useInfiniteQueryLoadMore } from '@app/hooks/use-infinite-query-load-more';
 import { useScrollToTop } from '@app/hooks/use-scroll-to-top';
@@ -34,7 +34,7 @@ import { theme } from '@app/styles/themes';
 import type { Category } from '@app/types/twitch/category';
 import type { TwitchStream } from '@app/types/twitch/stream';
 import { shareDeepLink } from '@app/utils/sharing/shareDeepLink';
-import { formatViewCount } from '@app/utils/string/formatViewCount';
+import { formatViewCountCompact } from '@app/utils/string/formatViewCount';
 import { getTwitchThumbnailUrl } from '@app/utils/twitch/getTwitchThumbnailUrl';
 
 interface CategoryStreamsHeaderProps {
@@ -47,31 +47,28 @@ const CategoryStreamsHeader = memo(function CategoryStreamsHeader({
   totalViewers,
 }: CategoryStreamsHeaderProps) {
   return (
-    <View>
-      <View style={styles.hero}>
-        <Image
-          source={getTwitchThumbnailUrl(
-            category.box_art_url,
-            BOX_ART_SOURCE_SIZE,
-          )}
-          style={styles.boxArt}
-          containerStyle={styles.boxArt}
-        />
-        <View style={styles.heroText}>
-          <Text type='title1' numberOfLines={3}>
-            {category.name}
-          </Text>
-          <Text
-            type='subhead'
-            color='gray.textLow'
-            tabular
-            testID='category-viewer-count'
-          >
-            {`${formatViewCount(totalViewers)} watching`}
-          </Text>
-        </View>
+    <View style={styles.hero}>
+      <Image
+        source={getTwitchThumbnailUrl(
+          category.box_art_url,
+          BOX_ART_SOURCE_SIZE,
+        )}
+        style={styles.boxArt}
+        containerStyle={styles.boxArt}
+      />
+      <View style={styles.heroText}>
+        <Text type='title1' numberOfLines={3}>
+          {category.name}
+        </Text>
+        <Text
+          type='subhead'
+          color='gray.textLow'
+          tabular
+          testID='category-viewer-count'
+        >
+          {`${formatViewCountCompact(totalViewers)} watching`}
+        </Text>
       </View>
-      <SectionHeader title='Live channels' />
     </View>
   );
 });
@@ -90,7 +87,6 @@ function CategorySkeleton({ layout }: { layout: StreamListLayout }) {
           <Skeleton style={styles.metaSkeleton} />
         </View>
       </View>
-      <View style={styles.skeletonGap} />
       <LiveStreamCardSkeletons layout={layout} />
     </ScrollView>
   );
@@ -112,7 +108,7 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
     }),
     [insets.left, insets.right],
   );
-  const streamListLayout = usePreference('streamListLayout');
+  const streamListLayout = usePreference('browseListLayout');
 
   useScrollToTop(flashListRef);
 
@@ -139,7 +135,12 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
     isFetchingNextPage,
   });
 
-  const allStreams = useFlattenedInfiniteQuery(streams?.pages);
+  const flattenedStreams = useFlattenedInfiniteQuery(streams?.pages);
+
+  const allStreams = useStreamProfilePictures(
+    flattenedStreams,
+    streamListLayout === 'media',
+  );
 
   const totalViewers = useMemo(
     () => allStreams.reduce((acc, stream) => acc + stream.viewer_count, 0),
@@ -272,6 +273,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     flexDirection: 'row',
     gap: theme.space16,
+    paddingBottom: theme.space20,
     paddingHorizontal: theme.space16,
     paddingTop: theme.space8,
   },
@@ -280,7 +282,7 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     overflow: 'hidden',
-    width: 84,
+    width: 108,
   },
   heroText: {
     flex: 1,
@@ -294,8 +296,5 @@ const styles = StyleSheet.create({
   metaSkeleton: {
     height: 12,
     width: 96,
-  },
-  skeletonGap: {
-    height: theme.space24,
   },
 });

@@ -19,9 +19,11 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { Button } from '@app/components/button/Button';
+import { GlassButtonSurface } from '@app/components/glass-button-surface/GlassButtonSurface';
 import { LiveBadge } from '@app/components/live-badge/LiveBadge';
 import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
+import { useVideoLatencySeconds } from '@app/store/stream/react/selectors';
 import { theme } from '@app/styles/themes';
 import { formatViewCount } from '@app/utils/string/formatViewCount';
 
@@ -31,7 +33,6 @@ import {
   type VodPlaybackRate,
   type VodSkipDirection,
 } from './constants';
-import { GlassButtonSurface } from './GlassButtonSurface';
 import { useOverlayLayout } from './hooks/use-overlay-layout';
 import { OverlayBackButton } from './OverlayBackButton';
 import type { StreamInfo } from './types';
@@ -49,7 +50,7 @@ export interface VodControls extends VodScrubberProps {
 
 interface ControlsOverlayProps extends Omit<
   OverlaySecondaryActionsOptions,
-  'onPlaybackRateChange' | 'playbackRate'
+  'delaySeconds' | 'onPlaybackRateChange' | 'playbackRate'
 > {
   isLandscape: boolean;
   isVisible: boolean;
@@ -136,7 +137,7 @@ function PlayerActionButtons({
               style={styles.controlButton}
             >
               <SymbolView
-                name='ellipsis.circle'
+                name='ellipsis'
                 size={18}
                 tintColor={theme.colorWhite}
               />
@@ -225,6 +226,7 @@ interface OverlayHeaderProps {
   isPortrait: boolean;
   onBackPress?: () => void;
   paddingTop: number;
+  showStreamer: boolean;
   streamInfo?: StreamInfo;
 }
 
@@ -233,6 +235,7 @@ function OverlayHeader({
   isPortrait,
   onBackPress,
   paddingTop,
+  showStreamer,
   streamInfo,
 }: OverlayHeaderProps) {
   return (
@@ -247,23 +250,25 @@ function OverlayHeader({
     >
       {onBackPress && <OverlayBackButton onPress={onBackPress} />}
 
-      <View
-        pointerEvents='none'
-        style={[
-          styles.headerMetadata,
-          isPortrait && styles.headerMetadataPortrait,
-          !onBackPress && styles.headerMetadataBesideFallbackBack,
-        ]}
-      >
-        <Text numberOfLines={1} style={styles.streamerNameTop}>
-          {streamInfo?.userName || streamInfo?.userLogin || ''}
-        </Text>
-        {streamInfo?.title && !isPortrait && (
-          <Text numberOfLines={1} style={styles.streamTitleTop}>
-            {streamInfo.title}
+      {showStreamer ? (
+        <View
+          pointerEvents='none'
+          style={[
+            styles.headerMetadata,
+            isPortrait && styles.headerMetadataPortrait,
+            !onBackPress && styles.headerMetadataBesideFallbackBack,
+          ]}
+        >
+          <Text numberOfLines={1} style={styles.streamerNameTop}>
+            {streamInfo?.userName || streamInfo?.userLogin || ''}
           </Text>
-        )}
-      </View>
+          {streamInfo?.title && !isPortrait && (
+            <Text numberOfLines={1} style={styles.streamTitleTop}>
+              {streamInfo.title}
+            </Text>
+          )}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -281,26 +286,27 @@ function CenterControls({
   onSkip,
   paused,
 }: CenterControlsProps) {
+  const size = isPortrait ? 60 : 72;
+
   return (
     <View pointerEvents='box-none' style={styles.centerControls}>
       {onSkip ? (
         <SkipButton direction='back' onPress={() => onSkip('back')} />
       ) : null}
 
-      <Button
-        label={paused ? 'Play' : 'Pause'}
-        style={[
-          styles.playPauseButton,
-          isPortrait && styles.playPauseButtonPortrait,
-        ]}
-        onPress={onPlayPausePress}
-      >
-        <SymbolView
-          name={paused ? 'play.fill' : 'pause.fill'}
-          size={44}
-          tintColor={theme.colorWhite}
-        />
-      </Button>
+      <GlassButtonSurface size={size}>
+        <Button
+          label={paused ? 'Play' : 'Pause'}
+          style={[styles.playPauseButton, { height: size, width: size }]}
+          onPress={onPlayPausePress}
+        >
+          <SymbolView
+            name={paused ? 'play.fill' : 'pause.fill'}
+            size={size / 2}
+            tintColor={theme.colorWhite}
+          />
+        </Button>
+      </GlassButtonSurface>
 
       {onSkip ? (
         <SkipButton direction='forward' onPress={() => onSkip('forward')} />
@@ -337,7 +343,10 @@ export function ControlsOverlay({
     pointerEvents: opacity.get() > 0.01 ? 'box-none' : 'none',
   }));
 
+  const latencySeconds = useVideoLatencySeconds();
+
   const secondaryMenu = buildOverlaySecondaryActions({
+    delaySeconds: isVod ? null : latencySeconds,
     onCreateClipPress,
     onPipPress,
     onPlaybackRateChange: vodControls?.onPlaybackRateChange,
@@ -366,6 +375,7 @@ export function ControlsOverlay({
         isPortrait={isPortrait}
         onBackPress={onBackPress}
         paddingTop={headerTopOffset}
+        showStreamer={isVod || !isPortrait}
         streamInfo={streamInfo}
       />
 
@@ -518,16 +528,7 @@ const styles = StyleSheet.create({
   },
   playPauseButton: {
     alignItems: 'center',
-    backgroundColor: theme.color.scrim.dark,
-    borderRadius: theme.radius.full,
-    boxShadow: theme.elevation.floating,
-    height: 96,
     justifyContent: 'center',
-    width: 96,
-  },
-  playPauseButtonPortrait: {
-    height: 68,
-    width: 68,
   },
   spacer: {
     flex: 1,

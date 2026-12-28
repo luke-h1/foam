@@ -20,6 +20,4 @@ export const nativeStackScreenOptions = {
 export const nativeStackTabRootScreenOptions = {
   headerLargeTitle: isIOS,
   headerTransparent: isIOS,
-  headerLargeTitleStyle: { fontFamily: theme.fontFamilyBold },
-  headerTitleStyle: { fontFamily: theme.fontFamilyBold },
 } as const;

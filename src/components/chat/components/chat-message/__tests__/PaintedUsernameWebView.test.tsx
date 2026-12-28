@@ -3,8 +3,6 @@ import * as RNWebView from 'react-native-webview';
 
 import { act, render, screen } from '@testing-library/react-native';
 
-import { theme } from '@app/styles/themes';
-
 import { PaintedUsernameWebView } from '../cosmetic-username/PaintedUsernameWebView';
 import { makePaint } from '../cosmetic-username/util/paint-css/__fixtures__/paintCss.fixture';
 import { chatLineMetrics } from '../util/chatScale';
@@ -57,8 +55,8 @@ describe('PaintedUsernameWebView', () => {
     }).toEqual({
       color: '#FF0000',
       fontSize: chatLineMetrics.comfortable.fontSize,
-      fontFamily: theme.fontFamilyBold,
-      fontWeight: undefined,
+      fontFamily: undefined,
+      fontWeight: 'bold',
       lineHeight: chatLineMetrics.comfortable.lineHeight,
     });
 

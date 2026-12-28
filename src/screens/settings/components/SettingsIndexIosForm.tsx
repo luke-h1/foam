@@ -23,9 +23,9 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 
 import { Avatar } from '@app/components/avatar/Avatar';
+import { FormNavigationRow } from '@app/components/form-navigation-row/FormNavigationRow';
 import { theme } from '@app/styles/themes';
 import type { UserInfoResponse } from '@app/types/twitch/user';
-import { getBuildInfoLabel } from '@app/utils/version/buildInfoLabel';
 
 import {
   PROFILE_ROW,
@@ -35,11 +35,10 @@ import {
   SIGN_IN_ROW,
   SIGNED_IN_MENU_ROWS,
 } from '../util/settingsMenu';
-import { FormNavigationRow } from './FormNavigationRow';
 
 function MenuRows({ rows }: { rows: SettingsMenuRow[] }) {
   return rows.map(row =>
-    row.pushes ? (
+    row.opensPage ? (
       <FormNavigationRow
         key={row.label}
         label={row.label}
@@ -122,22 +121,14 @@ export function SettingsIndexIOSForm({
           </Section>
         )}
 
-        {sections.map((section, index) => (
-          <Section
-            key={section.title}
-            title={section.title}
-            footer={index === sections.length - 1 ? <BuildFooter /> : null}
-          >
+        {sections.map(section => (
+          <Section key={section.title} title={section.title}>
             <MenuRows rows={section.rows} />
           </Section>
         ))}
       </Form>
     </Host>
   );
-}
-
-function BuildFooter() {
-  return <NativeText>{getBuildInfoLabel()}</NativeText>;
 }
 
 const styles = StyleSheet.create({

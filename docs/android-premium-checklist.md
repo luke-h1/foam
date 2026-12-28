@@ -38,7 +38,7 @@ Already solid (verified, do NOT redo): edge-to-edge (gradle + SystemBars + adjus
 predictiveBackGestureEnabled: true, monochrome adaptive icon, cross-platform haptics
 (src/lib/haptics.ts), android_ripple on PressableArea/Button (zero TouchableOpacity),
 Compose ModalBottomSheet action menu, keyboard-controller, native bottom tabs with
-Material icons, Montserrat registered natively, no push notifications (channel config moot),
+Material icons, system font, no push notifications (channel config moot),
 native default stack animations.
 
 - [x] **1 [HIGH/low]** blockedPermissions DONE: android.blockedPermissions strips

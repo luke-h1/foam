@@ -1,11 +1,17 @@
 import { Stack } from 'expo-router';
 
-import { nativeStackScreenOptions } from '@app/utils/navigation/nativeStackOptions';
+import {
+  nativeStackScreenOptions,
+  nativeStackTabRootScreenOptions,
+} from '@app/utils/navigation/nativeStackOptions';
 
 export default function TopLayout() {
   return (
     <Stack screenOptions={nativeStackScreenOptions}>
-      <Stack.Screen name='index' options={{ title: 'Top' }} />
+      <Stack.Screen
+        name='index'
+        options={{ title: 'Top', ...nativeStackTabRootScreenOptions }}
+      />
     </Stack>
   );
 }

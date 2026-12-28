@@ -2,6 +2,7 @@ import { StyleSheet, type ViewStyle } from 'react-native';
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 
 import { Button } from '@app/components/button/Button';
+import { GlassButtonSurface } from '@app/components/glass-button-surface/GlassButtonSurface';
 import { SymbolView } from '@app/components/ui/icon/Icon';
 import { theme } from '@app/styles/themes';
 
@@ -31,31 +32,33 @@ export function LandscapeChatControls({
       pointerEvents='box-none'
       style={[styles.controls, { top: topOffset }, animatedStyle]}
     >
-      <Button
-        label={isChatVisible ? 'Hide chat' : 'Show chat'}
-        onPress={onToggleChat}
-        style={styles.button}
-      >
-        <SymbolView
-          tintColor={theme.colorWhite}
-          name={isChatVisible ? 'eye.slash' : 'message'}
-          size={14}
-          style={styles.icon}
-        />
-      </Button>
+      <GlassButtonSurface>
+        <Button
+          label={isChatVisible ? 'Hide chat' : 'Show chat'}
+          onPress={onToggleChat}
+          style={styles.button}
+        >
+          <SymbolView
+            tintColor={theme.colorWhite}
+            name={isChatVisible ? 'eye.slash' : 'message'}
+            size={18}
+          />
+        </Button>
+      </GlassButtonSurface>
 
-      <Button
-        label={isOverlay ? 'Use sidebar chat' : 'Use overlay chat'}
-        onPress={onToggleMode}
-        style={styles.button}
-      >
-        <SymbolView
-          tintColor={theme.colorWhite}
-          name={isOverlay ? 'sidebar.left' : 'rectangle.split.2x1'}
-          size={14}
-          style={styles.icon}
-        />
-      </Button>
+      <GlassButtonSurface>
+        <Button
+          label={isOverlay ? 'Use sidebar chat' : 'Use overlay chat'}
+          onPress={onToggleMode}
+          style={styles.button}
+        >
+          <SymbolView
+            tintColor={theme.colorWhite}
+            name={isOverlay ? 'sidebar.left' : 'rectangle.split.2x1'}
+            size={18}
+          />
+        </Button>
+      </GlassButtonSurface>
     </Animated.View>
   );
 }
@@ -63,22 +66,14 @@ export function LandscapeChatControls({
 const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.32)',
-    borderColor: theme.color.border.dark,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.full,
-    borderWidth: StyleSheet.hairlineWidth,
-    height: 30,
+    height: 44,
     justifyContent: 'center',
-    width: 30,
+    width: 44,
   },
   controls: {
     flexDirection: 'row',
     gap: theme.space8,
     position: 'absolute',
     zIndex: 12,
-  },
-  icon: {
-    opacity: 0.75,
   },
 });

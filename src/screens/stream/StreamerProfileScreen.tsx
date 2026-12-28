@@ -23,27 +23,32 @@ import { Skeleton } from '@app/components/ui/skeleton/Skeleton';
 import { Text } from '@app/components/ui/text/Text';
 import { useScrollToTop } from '@app/hooks/use-scroll-to-top';
 import { streamElementsChatStatsQueryOptions } from '@app/lib/react-query/queries/streamelements';
-import { userQueryOptions } from '@app/lib/react-query/queries/twitch';
+import {
+  streamQueryOptions,
+  userQueryOptions,
+} from '@app/lib/react-query/queries/twitch';
 import { theme } from '@app/styles/themes';
-import type { StreamElementsChatStats } from '@app/types/streamelements/stats';
 import type { TwitchClip } from '@app/types/twitch/clip';
 import type { UserInfoResponse } from '@app/types/twitch/user';
 import type { TwitchVideo } from '@app/types/twitch/video';
+import { normaliseChatUsername } from '@app/utils/chat/chat-usernames/normaliseChatUsername';
 import { formatClockDuration } from '@app/utils/date-time/formatClockDuration';
 import { shareDeepLink } from '@app/utils/sharing/shareDeepLink';
-import {
-  formatViewCount,
-  formatViewCountCompact,
-} from '@app/utils/string/formatViewCount';
+import { formatViewCount } from '@app/utils/string/formatViewCount';
 import { getTwitchThumbnailUrl } from '@app/utils/twitch/getTwitchThumbnailUrl';
 import { isTwitchThumbnailPlaceholder } from '@app/utils/twitch/isTwitchThumbnailPlaceholder';
 
+import { ProfileChatStats } from './components/ProfileChatStats';
+import { WatchLiveButton } from './components/WatchLiveButton';
 import { useStreamerProfileTab } from './hooks/use-streamer-profile-tab';
 import type { ProfileListItem, ProfileTab } from './types';
 
 interface StreamerProfileScreenProps {
   id: string;
 }
+
+const WIDE_COLUMN_COUNT = 2;
+const ITEMS_ABOVE_CHAT_STATS = WIDE_COLUMN_COUNT * 2;
 
 type ProfileListExtraData = {
   activeTab: ProfileTab;
@@ -78,18 +83,6 @@ function formatVodDuration(duration: string) {
   return formatClockDuration(totalSeconds);
 }
 
-function getTopChatEmote(stats: StreamElementsChatStats) {
-  return [
-    ...stats.sevenTVEmotes,
-    ...stats.bttvEmotes,
-    ...stats.ffzEmotes,
-    ...stats.twitchEmotes,
-  ].reduce<(typeof stats.twitchEmotes)[number] | undefined>(
-    (top, emote) => (!top || emote.amount > top.amount ? emote : top),
-    undefined,
-  );
-}
-
 function formatDuration(duration: number) {
   return formatClockDuration(Math.max(0, Math.round(duration)));
 }
@@ -120,55 +113,21 @@ function formatRelativeAge(value: string) {
   return `${Math.floor(diffSeconds / unit.seconds)}${unit.label} ago`;
 }
 
-function StreamElementsStats({ stats }: { stats: StreamElementsChatStats }) {
-  const topEmote = getTopChatEmote(stats);
-
-  return (
-    <View style={styles.stats}>
-      <View style={styles.statsRow}>
-        <Stat
-          value={formatViewCountCompact(stats.totalMessages)}
-          label='Messages'
-        />
-        <Stat
-          value={formatViewCountCompact(stats.uniqueChatters)}
-          label='Chatters'
-        />
-        {topEmote ? <Stat value={topEmote.emote} label='Top emote' /> : null}
-      </View>
-      <Text type='caption2' color='gray.textLow' align='center'>
-        Chat stats from StreamElements
-      </Text>
-    </View>
-  );
-}
-
-function Stat({ value, label }: { value: string; label: string }) {
-  return (
-    <View style={styles.stat}>
-      <Text type='headline' tabular numberOfLines={1}>
-        {value}
-      </Text>
-      <Text type='caption' color='gray.textLow'>
-        {label}
-      </Text>
-    </View>
-  );
-}
-
 interface StreamerProfileHeaderProps {
   activeTab: ProfileTab;
   onTabChange: (tab: ProfileTab) => void;
-  streamElementsStats?: StreamElementsChatStats;
   user: UserInfoResponse;
 }
 
 function StreamerProfileHeader({
   activeTab,
   onTabChange,
-  streamElementsStats,
   user,
 }: StreamerProfileHeaderProps) {
+  const hasOwnHandle =
+    normaliseChatUsername(user.display_name) !==
+    normaliseChatUsername(user.login);
+
   return (
     <View style={styles.header}>
       <View style={styles.identity}>
@@ -182,9 +141,11 @@ function StreamerProfileHeader({
         <Text type='title1' align='center' numberOfLines={1}>
           {user.display_name}
         </Text>
-        <Text type='subhead' color='gray.textLow' numberOfLines={1}>
-          @{user.login}
-        </Text>
+        {hasOwnHandle ? (
+          <Text type='subhead' color='gray.textLow' numberOfLines={1}>
+            @{user.login}
+          </Text>
+        ) : null}
         {user.description ? (
           <Text
             type='subhead'
@@ -198,9 +159,7 @@ function StreamerProfileHeader({
         ) : null}
       </View>
 
-      {streamElementsStats ? (
-        <StreamElementsStats stats={streamElementsStats} />
-      ) : null}
+      <WatchLiveButton login={user.login} />
 
       <SegmentedControl
         items={[{ label: 'Videos' }, { label: 'Clips' }]}
@@ -209,6 +168,14 @@ function StreamerProfileHeader({
       />
     </View>
   );
+}
+
+function getItemKey(item: ProfileListItem) {
+  if (item.kind === 'chatStats') {
+    return item.kind;
+  }
+
+  return item.kind === 'clip' ? item.clip.id : item.vod.id;
 }
 
 interface MediaCardProps {
@@ -413,11 +380,18 @@ export function StreamerProfileScreen({ id }: StreamerProfileScreenProps) {
     refetch: refetchUser,
   } = useQuery({ ...userQueryOptions(id), enabled: Boolean(id) });
 
+  useQuery({
+    ...streamQueryOptions(id),
+    enabled: Boolean(id),
+    notifyOnChangeProps: [],
+  });
+
   const broadcasterId = user?.id ?? '';
 
   const { handleLoadMore, isTabError, isTabLoading, items, refetchTab } =
     useStreamerProfileTab({ activeTab, broadcasterId });
-  const streamElementsQuery = useQuery({
+
+  const { data: chatStats } = useQuery({
     ...streamElementsChatStatsQueryOptions(user?.login ?? ''),
     enabled: Boolean(user?.login),
   });
@@ -428,10 +402,22 @@ export function StreamerProfileScreen({ id }: StreamerProfileScreenProps) {
     ? Math.min(420, (windowWidth - theme.space20 * 3) / 2)
     : windowWidth - theme.space16 * 2;
 
-  const columns = isWideWindow ? 2 : 1;
+  const columns = isWideWindow ? WIDE_COLUMN_COUNT : 1;
 
   const vodFallbackImage =
     user?.offline_image_url ?? user?.profile_image_url ?? '';
+
+  const listItems = useMemo((): ProfileListItem[] => {
+    if (!chatStats || items.length === 0) {
+      return items;
+    }
+
+    return [
+      ...items.slice(0, ITEMS_ABOVE_CHAT_STATS),
+      { kind: 'chatStats', stats: chatStats },
+      ...items.slice(ITEMS_ABOVE_CHAT_STATS),
+    ];
+  }, [chatStats, items]);
 
   const listExtraData = useMemo<ProfileListExtraData>(
     () => ({ activeTab }),
@@ -440,6 +426,14 @@ export function StreamerProfileScreen({ id }: StreamerProfileScreenProps) {
 
   const renderItem: ListRenderItem<ProfileListItem> = useCallback(
     ({ item }) => {
+      if (item.kind === 'chatStats') {
+        return (
+          <View style={styles.chatStats}>
+            <ProfileChatStats stats={item.stats} />
+          </View>
+        );
+      }
+
       if (item.kind === 'clip') {
         return <ClipCard clip={item.clip} width={cardWidth} />;
       }
@@ -499,7 +493,6 @@ export function StreamerProfileScreen({ id }: StreamerProfileScreenProps) {
       {...{
         activeTab,
         onTabChange: setActiveTab,
-        streamElementsStats: streamElementsQuery.data ?? undefined,
         user,
       }}
     />
@@ -522,7 +515,7 @@ export function StreamerProfileScreen({ id }: StreamerProfileScreenProps) {
       />
       <FlashList<ProfileListItem>
         ref={listRef}
-        data={items}
+        data={listItems}
         extraData={listExtraData}
         key={`columns-${columns}`}
         numColumns={columns}
@@ -531,18 +524,26 @@ export function StreamerProfileScreen({ id }: StreamerProfileScreenProps) {
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={listHeader}
         ListEmptyComponent={
-          <ProfileTabEmptyState
-            activeTab={activeTab}
-            cardWidth={cardWidth}
-            isError={isTabError}
-            isLoading={isTabLoading}
-            onRetry={() => refetchTab()}
-          />
+          <>
+            <ProfileTabEmptyState
+              activeTab={activeTab}
+              cardWidth={cardWidth}
+              isError={isTabError}
+              isLoading={isTabLoading}
+              onRetry={() => refetchTab()}
+            />
+            {chatStats && !isTabLoading ? (
+              <View style={styles.chatStats}>
+                <ProfileChatStats stats={chatStats} />
+              </View>
+            ) : null}
+          </>
         }
         renderItem={renderItem}
-        keyExtractor={item =>
-          item.kind === 'clip' ? item.clip.id : item.vod.id
-        }
+        keyExtractor={getItemKey}
+        overrideItemLayout={(layout, item) => {
+          layout.span = item.kind === 'chatStats' ? columns : 1;
+        }}
         getItemType={item => item.kind}
         onEndReached={handleLoadMore}
         onEndReachedThreshold={0.4}
@@ -568,6 +569,9 @@ const styles = StyleSheet.create({
   cardText: {
     gap: 2,
     paddingTop: theme.space12,
+  },
+  chatStats: {
+    paddingHorizontal: theme.space16,
   },
   container: {
     backgroundColor: theme.color.background.dark,
@@ -612,18 +616,6 @@ const styles = StyleSheet.create({
   skeletonTitle: {
     height: 13,
     width: '80%',
-  },
-  stat: {
-    alignItems: 'center',
-    flex: 1,
-    gap: 2,
-    minWidth: 0,
-  },
-  stats: {
-    gap: theme.space8,
-  },
-  statsRow: {
-    flexDirection: 'row',
   },
   tabState: {
     paddingTop: theme.space24,

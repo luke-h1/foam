@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -10,7 +10,6 @@ import {
   type ListRenderItem,
 } from '@app/components/flash-list/FlashList';
 import { LiveStreamCard } from '@app/components/live-stream-card/LiveStreamCard';
-import { LiveStreamCardSkeletons } from '@app/components/live-stream-card/LiveStreamCardSkeleton';
 import { OfflineChannelRow } from '@app/components/offline-channel-row/OfflineChannelRow';
 import { SectionHeader } from '@app/components/section-header/SectionHeader';
 import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
@@ -24,35 +23,18 @@ import { useScrollToTop } from '@app/hooks/use-scroll-to-top';
 import { followedStreamsQueryOptions } from '@app/lib/react-query/queries/twitch';
 import { twitchKeys } from '@app/lib/react-query/queryKeys';
 import { markFirstScreenInteractive } from '@app/lib/startupMarks';
-import {
-  type StreamListLayout,
-  usePreference,
-} from '@app/store/preference-store';
+import { usePreference } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 import type { FollowedChannelWithProfile } from '@app/types/twitch/channel';
 import type { TwitchStream } from '@app/types/twitch/stream';
+
+import { FollowingSkeleton } from './components/FollowingSkeleton';
 
 type FollowingListItem =
   | { type: 'header'; title: string; count: number }
   | { type: 'stream'; stream: TwitchStream }
   | { type: 'noneLive' }
   | { type: 'offlineChannel'; channel: FollowedChannelWithProfile };
-
-function FollowingSkeleton({
-  streamListLayout,
-}: {
-  streamListLayout: StreamListLayout;
-}) {
-  return (
-    <ScrollView
-      contentInsetAdjustmentBehavior='automatic'
-      scrollEnabled={false}
-      style={styles.container}
-    >
-      <LiveStreamCardSkeletons layout={streamListLayout} />
-    </ScrollView>
-  );
-}
 
 const getFollowingItemKey = (item: FollowingListItem) => {
   if (item.type === 'stream') {
@@ -73,7 +55,7 @@ const getFollowingItemKey = (item: FollowingListItem) => {
 const getFollowingItemType = (item: FollowingListItem) => item.type;
 
 export default function FollowingScreen() {
-  const { authState, user } = useAuthContext();
+  const { authState, ready, user } = useAuthContext();
   const queryClient = useQueryClient();
   const tabBarOverflow = useBottomTabOverflow();
   const streamListLayout = usePreference('streamListLayout');
@@ -221,6 +203,10 @@ export default function FollowingScreen() {
     [insets.left, insets.right, tabBarOverflow],
   );
 
+  if (!ready) {
+    return <FollowingSkeleton />;
+  }
+
   if (!authState?.isLoggedIn) {
     return (
       <EmptyState
@@ -238,7 +224,7 @@ export default function FollowingScreen() {
     isLoading || (isFetching && streamsWithProfilePictures.length === 0);
 
   if (showLoadingSkeleton) {
-    return <FollowingSkeleton streamListLayout={streamListLayout} />;
+    return <FollowingSkeleton />;
   }
 
   if (!user?.id) {
@@ -271,7 +257,7 @@ export default function FollowingScreen() {
       offlineChannels.length === 0 &&
       isLoadingFollowedChannels)
   ) {
-    return <FollowingSkeleton streamListLayout={streamListLayout} />;
+    return <FollowingSkeleton />;
   }
 
   if (streamsWithProfilePictures.length === 0 && offlineChannels.length === 0) {
@@ -288,21 +274,20 @@ export default function FollowingScreen() {
   }
 
   return (
-    <View collapsable={false} style={styles.container}>
-      <FlashList<FollowingListItem>
-        ref={listRef}
-        onLoad={markFirstScreenInteractive}
-        data={listItems}
-        keyExtractor={getFollowingItemKey}
-        contentInsetAdjustmentBehavior='automatic'
-        drawDistance={500}
-        getItemType={getFollowingItemType}
-        contentContainerStyle={listContentStyle}
-        renderItem={renderItem}
-        refreshing={isRefreshing}
-        onRefresh={handleRefreshFollowing}
-      />
-    </View>
+    <FlashList<FollowingListItem>
+      style={styles.container}
+      ref={listRef}
+      onLoad={markFirstScreenInteractive}
+      data={listItems}
+      keyExtractor={getFollowingItemKey}
+      contentInsetAdjustmentBehavior='automatic'
+      drawDistance={500}
+      getItemType={getFollowingItemType}
+      contentContainerStyle={listContentStyle}
+      renderItem={renderItem}
+      refreshing={isRefreshing}
+      onRefresh={handleRefreshFollowing}
+    />
   );
 }
 

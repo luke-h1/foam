@@ -30,15 +30,12 @@ export type TextWeight =
 
 export type TextVariant = 'default' | 'mono';
 
-export type TextFamily = 'brand' | 'system';
-
 export interface TextProps extends RNTextProps, MarginProps {
   ref?: Ref<TextInstance>;
   children?: ReactNode;
   type?: TextType;
   weight?: TextWeight;
   variant?: TextVariant;
-  family?: TextFamily;
   color?: ThemeColor | ThemeColorToken;
   contrast?: boolean;
   highContrast?: boolean;

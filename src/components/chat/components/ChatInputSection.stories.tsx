@@ -72,7 +72,6 @@ const meta = {
     ),
   ],
   args: {
-    isAuthenticated: true,
     messageInput: '',
     onAttachImage: () => {},
     onChangeText: () => {},
@@ -119,12 +118,6 @@ export const Replying: Story = {
       username: 'somelongchattername',
     },
     seedText: 'he does that every single game',
-  },
-};
-
-export const SignedOut: Story = {
-  args: {
-    isAuthenticated: false,
   },
 };
 

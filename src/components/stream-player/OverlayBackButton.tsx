@@ -1,10 +1,9 @@
 import { StyleSheet } from 'react-native';
 
 import { Button } from '@app/components/button/Button';
+import { GlassButtonSurface } from '@app/components/glass-button-surface/GlassButtonSurface';
 import { SymbolView } from '@app/components/ui/icon/Icon';
 import { theme } from '@app/styles/themes';
-
-import { GlassButtonSurface } from './GlassButtonSurface';
 
 export function OverlayBackButton({ onPress }: { onPress: () => void }) {
   return (

@@ -114,8 +114,6 @@
   "dependencies": {
     "@babel/runtime": "7.29.14",
     "@bacons/apple-colors": "^0.0.8",
-    "@expo-google-fonts/montserrat": "^0.4.2",
-    "@expo-google-fonts/source-code-pro": "0.4.2",
     "@expo/metro-runtime": "~58.0.17",
     "@expo/ui": "~58.0.30",
     "@legendapp/list": "3.3.3",

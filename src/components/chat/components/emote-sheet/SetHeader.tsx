@@ -17,12 +17,7 @@ function SetHeaderComponent({ set }: { set: EmoteMenuSet }) {
           fallbackLabel={set.shortLabel}
         />
       </View>
-      <Text
-        type='callout'
-        family='brand'
-        numberOfLines={1}
-        style={styles.setHeaderTitle}
-      >
+      <Text type='callout' numberOfLines={1} style={styles.setHeaderTitle}>
         {set.title}
       </Text>
     </View>

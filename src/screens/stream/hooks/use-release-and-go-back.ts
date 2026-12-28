@@ -1,8 +1,7 @@
 import { type RefObject, useCallback, useEffect, useRef } from 'react';
 
-import { router } from 'expo-router';
-
 import type { StreamPlayerRef } from '@app/components/stream-player/types';
+import { goBackOrHome } from '@app/utils/navigation/goBackOrHome';
 
 const RELEASE_BEFORE_BACK_MS = 120;
 
@@ -19,10 +18,7 @@ export function useReleaseAndGoBack(
 
     timerRef.current = setTimeout(() => {
       timerRef.current = undefined;
-
-      if (router.canGoBack()) {
-        router.back();
-      }
+      goBackOrHome();
     }, RELEASE_BEFORE_BACK_MS);
   }, [streamPlayerRef]);
 }

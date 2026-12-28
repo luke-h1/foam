@@ -13,7 +13,7 @@ export function SuggestionRailChrome({
   return (
     <View style={styles.wrapper}>
       <View style={styles.container}>
-        <Text type='callout' family='brand' style={styles.headerLabel}>
+        <Text type='callout' style={styles.headerLabel}>
           {title}
         </Text>
         {children}

@@ -169,7 +169,6 @@ const ChattersSheetComponent = ({
           <View style={styles.chatterRow}>
             <Text
               type='callout'
-              family='brand'
               numberOfLines={1}
               style={[styles.chatterName, { color: item.chatter.color }]}
               weight='semibold'

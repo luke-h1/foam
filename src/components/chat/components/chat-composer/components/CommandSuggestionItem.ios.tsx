@@ -15,7 +15,7 @@ export function CommandSuggestionItem({
 }: SuggestionItemProps<SlashCommandDefinition>) {
   return (
     <Button onPress={() => onSelect(item)} style={styles.suggestionItem}>
-      <Text type='callout' family='brand' style={styles.commandName}>
+      <Text type='callout' style={styles.commandName}>
         /{item.name}
       </Text>
     </Button>

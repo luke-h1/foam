@@ -43,12 +43,7 @@ export function ChatDebugSection({ build, style }: ChatDebugSectionProps) {
   return (
     <View style={[styles.card, style]} testID='chat-debug-section'>
       <View style={styles.headerRow}>
-        <Text
-          type='callout'
-          family='brand'
-          style={styles.title}
-          weight='semibold'
-        >
+        <Text type='callout' style={styles.title} weight='semibold'>
           Debug
         </Text>
         <Button
@@ -64,35 +59,23 @@ export function ChatDebugSection({ build, style }: ChatDebugSectionProps) {
         </Button>
       </View>
 
-      <Text
-        type='callout'
-        family='brand'
-        selectable
-        style={styles.mono}
-        variant='mono'
-      >
+      <Text type='callout' selectable style={styles.mono} variant='mono'>
         {payloadJson}
       </Text>
 
       {data.ircLines ? (
         <>
-          <Text
-            type='callout'
-            family='brand'
-            style={styles.subheading}
-            weight='semibold'
-          >
+          <Text type='callout' style={styles.subheading} weight='semibold'>
             Raw IRC lines
           </Text>
           {data.ircLines.length === 0 ? (
-            <Text type='callout' family='brand' style={styles.empty}>
+            <Text type='callout' style={styles.empty}>
               No captured IRC lines for this user
             </Text>
           ) : (
             data.ircLines.map(entry => (
               <Text
                 type='callout'
-                family='brand'
                 key={`${entry.receivedAt}_${entry.line}`}
                 selectable
                 style={styles.mono}

@@ -9,6 +9,7 @@ import render from '@app/test/render';
 const twitchService = {
   getCategory: jest.spyOn(realTwitchService, 'getCategory'),
   getStreamsByCategory: jest.spyOn(realTwitchService, 'getStreamsByCategory'),
+  getUsersById: jest.spyOn(realTwitchService, 'getUsersById'),
 };
 
 const mockCategory = createCategory();
@@ -16,6 +17,10 @@ const mockCategory = createCategory();
 const mockStream = createTwitchStream({ game_id: 'cat1', thumbnail_url: '' });
 
 describe('CategoryScreen', () => {
+  beforeEach(() => {
+    twitchService.getUsersById.mockResolvedValue([]);
+  });
+
   test('shows loading state while category or streams are loading', () => {
     twitchService.getCategory.mockReturnValue(new Promise(() => {}));
     twitchService.getStreamsByCategory.mockReturnValue(new Promise(() => {}));
@@ -70,7 +75,7 @@ describe('CategoryScreen', () => {
 
     expect(await screen.findByText('Streamer1')).toBeOnTheScreen();
 
-    expect(screen.getByText('10,000 watching')).toBeOnTheScreen();
+    expect(screen.getByText('10K watching')).toBeOnTheScreen();
 
     expect(screen.getByText('Just Chatting')).toBeOnTheScreen();
   });
