@@ -3,7 +3,6 @@ import { router, useNavigation } from 'expo-router';
 
 import { ActionButton } from '@app/components/action-button/ActionButton';
 import { streamQueryOptions } from '@app/lib/react-query/queries/twitch';
-import { pushRouteOnce } from '@app/utils/navigation/pushRouteOnce';
 
 const LIVE_STREAM_ROUTE = 'streams/live-stream/[id]';
 
@@ -29,7 +28,10 @@ export function WatchLiveButton({ login }: { login: string }) {
       return;
     }
 
-    pushRouteOnce({ pathname: `/${LIVE_STREAM_ROUTE}`, params: { id: login } });
+    router.navigate({
+      pathname: `/${LIVE_STREAM_ROUTE}`,
+      params: { id: login },
+    });
   };
 
   return (

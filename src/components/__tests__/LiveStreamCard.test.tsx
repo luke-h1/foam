@@ -22,7 +22,6 @@ const mockStream = createTwitchStream({
 describe('LiveStreamCard', () => {
   afterEach(() => {
     jest.restoreAllMocks();
-    jest.mocked(router.push).mockClear();
     jest.mocked(router.navigate).mockClear();
   });
 
@@ -46,7 +45,7 @@ describe('LiveStreamCard', () => {
 
     fireEvent.press(screen.getByText('View profile'));
 
-    expect(router.push).toHaveBeenCalledWith({
+    expect(router.navigate).toHaveBeenCalledWith({
       pathname: '/streams/streamer-profile/[id]',
       params: { id: mockStream.user_login },
     });
@@ -59,9 +58,7 @@ describe('LiveStreamCard', () => {
       .spyOn(showActionMenuModule, 'showActionMenu')
       .mockReturnValue(undefined);
 
-    render(
-      <LiveStreamCard stream={{ ...mockStream, user_login: 'other_user' }} />,
-    );
+    render(<LiveStreamCard stream={mockStream} />);
 
     fireEvent(screen.getByLabelText(/^Test user, live/), 'longPress');
 
@@ -74,9 +71,9 @@ describe('LiveStreamCard', () => {
 
     menu?.actions[0]?.onPress();
 
-    expect(router.push).toHaveBeenCalledWith({
+    expect(router.navigate).toHaveBeenCalledWith({
       pathname: '/streams/streamer-profile/[id]',
-      params: { id: 'other_user' },
+      params: { id: mockStream.user_login },
     });
   });
 

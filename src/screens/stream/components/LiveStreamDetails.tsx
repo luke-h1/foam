@@ -1,11 +1,12 @@
 import { StyleSheet, View } from 'react-native';
 
+import { router } from 'expo-router';
+
 import { Avatar } from '@app/components/avatar/Avatar';
 import { PressableArea } from '@app/components/pressable-area/PressableArea';
 import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
 import { theme } from '@app/styles/themes';
-import { pushRouteOnce } from '@app/utils/navigation/pushRouteOnce';
 
 interface LiveStreamDetailsProps {
   category: string | undefined;
@@ -23,7 +24,7 @@ export function LiveStreamDetails({
   title,
 }: LiveStreamDetailsProps) {
   const handlePress = () => {
-    pushRouteOnce({
+    router.navigate({
       pathname: '/streams/streamer-profile/[id]',
       params: { id: login },
     });

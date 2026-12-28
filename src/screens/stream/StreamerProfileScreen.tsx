@@ -28,10 +28,10 @@ import {
   userQueryOptions,
 } from '@app/lib/react-query/queries/twitch';
 import { theme } from '@app/styles/themes';
-import { normaliseChatUsername } from '@app/utils/chat/chat-usernames/normaliseChatUsername';
 import type { TwitchClip } from '@app/types/twitch/clip';
 import type { UserInfoResponse } from '@app/types/twitch/user';
 import type { TwitchVideo } from '@app/types/twitch/video';
+import { normaliseChatUsername } from '@app/utils/chat/chat-usernames/normaliseChatUsername';
 import { formatClockDuration } from '@app/utils/date-time/formatClockDuration';
 import { shareDeepLink } from '@app/utils/sharing/shareDeepLink';
 import { formatViewCount } from '@app/utils/string/formatViewCount';

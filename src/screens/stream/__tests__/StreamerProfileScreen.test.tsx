@@ -129,7 +129,7 @@ describe('StreamerProfileScreen', () => {
 
     fireEvent.press(await screen.findByText('Watch live', {}, FIND_TIMEOUT));
 
-    expect(router.push).toHaveBeenCalledWith({
+    expect(router.navigate).toHaveBeenCalledWith({
       pathname: '/streams/live-stream/[id]',
       params: { id: 'shroud' },
     });
@@ -151,6 +151,8 @@ describe('StreamerProfileScreen', () => {
     fireEvent.press(await screen.findByText('Watch live', {}, FIND_TIMEOUT));
 
     expect(router.back).toHaveBeenCalledTimes(1);
+
+    expect(router.navigate).not.toHaveBeenCalled();
 
     expect(router.push).not.toHaveBeenCalled();
   });

@@ -13,7 +13,6 @@ import type { StreamListLayout } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 import type { TwitchStream } from '@app/types/twitch/stream';
 import { elapsedStreamTime } from '@app/utils/date-time/elapsedStreamTime';
-import { pushRouteOnce } from '@app/utils/navigation/pushRouteOnce';
 import { shareDeepLink } from '@app/utils/sharing/shareDeepLink';
 import {
   formatViewCount,
@@ -113,14 +112,14 @@ function LiveStreamCardComponent({
   }, [stream.user_login]);
 
   const handleStreamerPress = useCallback(() => {
-    pushRouteOnce({
+    router.navigate({
       pathname: '/streams/streamer-profile/[id]',
       params: { id: stream.user_login },
     });
   }, [stream.user_login]);
 
   const handleCategoryPress = useCallback(() => {
-    pushRouteOnce({
+    router.navigate({
       pathname: '/category/[id]',
       params: { id: stream.game_id },
     });
