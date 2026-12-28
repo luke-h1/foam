@@ -60,6 +60,7 @@ export const StreamPlayer = memo(function StreamPlayer({
   onCreateClipPress,
   onEnded,
   onPlaybackLatencyChange,
+  onMutedChange,
   onPlay,
   onReady,
   onSharePress,
@@ -78,11 +79,10 @@ export const StreamPlayer = memo(function StreamPlayer({
   // value renders "this embed is misconfigured" and breaks every stream.
   const embedParent = 'www.twitch.tv';
 
-  const [userMuted, setUserMuted] = useState(muted);
   const [session, setSession] = useState({ channel, initialMuted: muted });
 
   if (session.channel !== channel) {
-    setSession({ channel, initialMuted: userMuted });
+    setSession({ channel, initialMuted: muted });
   }
 
   const { initialMuted } = session;
@@ -376,9 +376,9 @@ export const StreamPlayer = memo(function StreamPlayer({
     : undefined;
 
   const handleMutePress = useCallback(() => {
-    setUserMuted(!playerState.muted);
+    onMutedChange?.(!playerState.muted);
     setMuted(!playerState.muted);
-  }, [playerState.muted, setMuted]);
+  }, [onMutedChange, playerState.muted, setMuted]);
 
   const {
     allowsTwitchInteraction,

@@ -1,5 +1,5 @@
+import { type ReactNode, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import type { ReactNode } from 'react';
 import type { ViewStyle } from 'react-native';
 import { SystemBars } from 'react-native-edge-to-edge';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -85,6 +85,8 @@ export function LiveStreamVideoPane({
   swipeExclusion,
   videoWidth,
 }: LiveStreamVideoPaneProps) {
+  const [isMuted, setIsMuted] = useState(false);
+
   const { playerStyle, position, swipeGesture } = useChannelSwipe({
     bottomExclusion: swipeExclusion,
     channelCount: channels.length,
@@ -123,7 +125,8 @@ export function LiveStreamVideoPane({
             <Animated.View style={[styles.player, playerStyle]}>
               {shouldRenderStreamPlayer ? (
                 <StreamPlayer
-                  muted={false}
+                  muted={isMuted}
+                  onMutedChange={setIsMuted}
                   {...{
                     ref: playerRef,
                     channel: resolvedChannelLogin,

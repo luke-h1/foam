@@ -388,16 +388,22 @@ describe('StreamPlayer component messaging', () => {
     expect(mockWebViewMountCount).toBe(4);
   });
 
-  test('keeps the mute choice when the channel changes', () => {
+  test('a mute applies from the next channel and does not reload this one', () => {
     jest.useFakeTimers();
+    const onMutedChange = jest.fn();
+
+    const renderPlayer = (channel: string, muted: boolean) => (
+      <StreamPlayer
+        channel={channel}
+        footer={<Text>Footer</Text>}
+        muted={muted}
+        onMutedChange={onMutedChange}
+        showOverlayControls
+      />
+    );
 
     const { getByLabelText, getByText, rerender } = render(
-      <StreamPlayer
-        channel='cohhcarnage'
-        footer={<Text>Footer</Text>}
-        muted={false}
-        showOverlayControls
-      />,
+      renderPlayer('cohhcarnage', false),
     );
 
     fireEvent(getByText('Footer'), 'touchStart');
@@ -405,13 +411,15 @@ describe('StreamPlayer component messaging', () => {
     sendPlayerMessage({ type: 'playing' });
     fireEvent.press(getByLabelText('Mute'));
 
-    rerender(
-      <StreamPlayer
-        channel='summit1g'
-        muted={false}
-        showOverlayControls
-      />,
-    );
+    expect(onMutedChange.mock.calls).toEqual([[true]]);
+
+    rerender(renderPlayer('cohhcarnage', true));
+
+    expect(latestWebViewProps().source).toEqual({
+      uri: 'https://player.twitch.tv/?channel=cohhcarnage&muted=false&parent=www.twitch.tv',
+    });
+
+    rerender(renderPlayer('summit1g', true));
 
     expect(latestWebViewProps().source).toEqual({
       uri: 'https://player.twitch.tv/?channel=summit1g&muted=true&parent=www.twitch.tv',

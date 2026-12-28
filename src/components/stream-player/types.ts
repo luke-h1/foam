@@ -69,13 +69,14 @@ export interface StreamPlayerProps {
    */
   isLandscape?: boolean;
   /**
-   * The mute state of the first channel. A later channel keeps what the viewer
-   * chose.
+   * The mute state a channel starts with. A later change applies from the next
+   * channel, so it never reloads the video.
    * @default false
    */
   muted?: boolean;
   onBackPress?: () => void;
   onEnded?: () => void;
+  onMutedChange?: (muted: boolean) => void;
   onPlaybackLatencyChange?: (latencySeconds: number) => void;
   onPlay?: () => void;
   onReady?: () => void;

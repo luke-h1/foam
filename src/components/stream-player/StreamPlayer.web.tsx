@@ -63,6 +63,8 @@ export function StreamPlayer({
   autoplay = true,
   channel,
   clip,
+  coveredRight = 0,
+  footer,
   muted = false,
   onReady,
   onWebViewLoaded,
@@ -109,24 +111,27 @@ export function StreamPlayer({
         style={styles.iframe}
       />
       {!clip && (
-        <View style={styles.footer}>
-          <Text color='text' type='subhead' numberOfLines={1}>
-            {channel ?? 'Twitch'} on Twitch
-          </Text>
-          <Button
-            onPress={() => {
-              void Linking.openURL(
-                video
-                  ? `https://www.twitch.tv/videos/${video}`
-                  : `https://www.twitch.tv/${channel ?? ''}`,
-              );
-            }}
-            style={styles.openButton}
-          >
-            <Text color='text' type='subhead' weight='semibold'>
-              Open
+        <View style={[styles.footer, { right: coveredRight }]}>
+          {footer}
+          <View style={styles.source}>
+            <Text color='text' type='subhead' numberOfLines={1}>
+              {channel ?? 'Twitch'} on Twitch
             </Text>
-          </Button>
+            <Button
+              onPress={() => {
+                void Linking.openURL(
+                  video
+                    ? `https://www.twitch.tv/videos/${video}`
+                    : `https://www.twitch.tv/${channel ?? ''}`,
+                );
+              }}
+              style={styles.openButton}
+            >
+              <Text color='text' type='subhead' weight='semibold'>
+                Open
+              </Text>
+            </Button>
+          </View>
         </View>
       )}
     </View>
@@ -142,17 +147,9 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   footer: {
-    alignItems: 'center',
-    backgroundColor: theme.color.scrim,
     bottom: 0,
-    flexDirection: 'row',
-    gap: theme.space8,
-    justifyContent: 'space-between',
     left: 0,
-    paddingHorizontal: theme.space12,
-    paddingVertical: theme.space8,
     position: 'absolute',
-    right: 0,
   },
   iframe: {
     borderWidth: 0,
@@ -164,6 +161,15 @@ const styles = StyleSheet.create({
     backgroundColor: theme.color.surfaceElevated,
     borderRadius: theme.radius.md,
     justifyContent: 'center',
+    paddingHorizontal: theme.space12,
+    paddingVertical: theme.space8,
+  },
+  source: {
+    alignItems: 'center',
+    backgroundColor: theme.color.scrim,
+    flexDirection: 'row',
+    gap: theme.space8,
+    justifyContent: 'space-between',
     paddingHorizontal: theme.space12,
     paddingVertical: theme.space8,
   },
