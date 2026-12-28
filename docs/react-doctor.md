@@ -33,7 +33,7 @@ Because both rules are off, nothing reports dead exports or files. In a cleanup 
 
 ## useNativeState immutability
 
-`react-hooks-js/immutability` is off for `PreferenceListEditor.ios.tsx`, the one list editor the blocked terms, highlights and saved phrases screens render. It binds `@expo/ui/swift-ui` `useNativeState` values to SwiftUI text fields. `state.value = ...` is the write path that API documents. The rule reads those writes as a mutation of an immutable hook value. Scope any new exemption to the specific files in the same way. Do not turn the rule off for the whole project.
+`react-hooks-js/immutability` is off for `ComposerInput.ios.tsx`, the chat message field, and for `PreferenceListEditor.ios.tsx`, the one list editor the blocked terms, highlights and saved phrases screens render. They bind `@expo/ui/swift-ui` `useNativeState` values to SwiftUI text fields. `state.value = ...` is the write path that API documents. The rule reads those writes as a mutation of an immutable hook value. Scope any new exemption to the specific files in the same way. Do not turn the rule off for the whole project.
 
 ## File-scoped overrides
 

@@ -18,6 +18,7 @@
       },
       {
         "files": [
+          "src/components/chat/components/chat-composer/components/ComposerInput.ios.tsx",
           "src/screens/preferences/components/PreferenceListEditor.ios.tsx"
         ],
         "rules": ["react-hooks-js/immutability"]
