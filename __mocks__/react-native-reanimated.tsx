@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, type ViewInstance } from 'react-native';
 
 const animatedComponent = ({
@@ -75,7 +75,13 @@ export const useFrameCallback = jest.fn(() => ({ setActive: jest.fn() }));
 export const useReducedMotion = () => false;
 export const useAnimatedStyle = <T,>(updater: () => T) => updater();
 export const useDerivedValue = <T,>(updater: () => T) => mutable(updater());
-export const useSharedValue = <T,>(value: T) => mutable(value);
+
+export const useSharedValue = <T,>(value: T) => {
+  const [sharedValue] = useState(() => mutable(value));
+
+  return sharedValue;
+};
+
 export const withDelay = <T,>(_delay: number, value: T) => value;
 export const withRepeat = <T,>(value: T) => value;
 export const withSequence = (...values: unknown[]) => values.at(-1);
