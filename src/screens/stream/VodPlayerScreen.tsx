@@ -94,10 +94,6 @@ export function VodPlayerScreen({ id }: VodPlayerScreenProps) {
           ref={streamPlayerRef}
           video={id}
           onEnded={onPlaybackEnded}
-          autoplay
-          muted={false}
-          height='100%'
-          width='100%'
           isLandscape={isLandscape}
           showOverlayControls
           onBackPress={isAndroid ? undefined : goBackOrHome}

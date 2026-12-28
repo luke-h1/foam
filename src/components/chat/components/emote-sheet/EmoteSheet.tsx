@@ -101,8 +101,8 @@ export function EmoteSheet({ onDismiss, onEmoteSelect }: EmoteSheetProps) {
       styles.listContent,
       {
         paddingBottom: theme.space32 + (hasSetRail ? 0 : bottomInset),
-        paddingLeft: 16 + leftInset,
-        paddingRight: 16 + rightInset,
+        paddingLeft: theme.space16 + leftInset,
+        paddingRight: theme.space16 + rightInset,
       },
     ],
     [hasSetRail, bottomInset, leftInset, rightInset],

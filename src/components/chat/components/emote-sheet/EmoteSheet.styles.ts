@@ -1,7 +1,8 @@
 import { StyleSheet } from 'react-native';
 
-import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import { theme } from '@app/styles/themes';
+
+import { EMOTE_CELL_GAP } from './util/emoteSheetLayout';
 
 export const emoteSheetStyles = StyleSheet.create({
   body: {
@@ -42,13 +43,12 @@ export const emoteSheetStyles = StyleSheet.create({
     borderCurve: 'continuous',
     borderRadius: theme.radius.sm,
     justifyContent: 'center',
-    padding: 3,
   },
   emoteRow: {
     flexDirection: 'row',
-    gap: 4,
+    gap: EMOTE_CELL_GAP,
     justifyContent: 'flex-start',
-    paddingVertical: 2,
+    paddingVertical: EMOTE_CELL_GAP / 2,
   },
   header: {
     backgroundColor: theme.color.surface,
@@ -66,7 +66,7 @@ export const emoteSheetStyles = StyleSheet.create({
   },
   listContent: {
     paddingBottom: theme.space32,
-    paddingHorizontal: 16,
+    paddingHorizontal: theme.space16,
     paddingTop: theme.space4,
   },
   placeholderContent: {
@@ -134,24 +134,12 @@ export const emoteSheetStyles = StyleSheet.create({
   },
   setHeaderIcon: {
     alignItems: 'center',
-    borderRadius: 4,
     height: 24,
     justifyContent: 'center',
     width: 24,
   },
   setHeaderTitle: {
     flex: 1,
-  },
-  setRailAvatar: {
-    borderRadius: 12,
-    height: 24,
-    width: 24,
-  },
-  setRailAvatarContainer: {
-    borderRadius: 12,
-    height: 24,
-    overflow: 'hidden',
-    width: 24,
   },
   setRailButton: {
     alignItems: 'center',
@@ -165,14 +153,5 @@ export const emoteSheetStyles = StyleSheet.create({
   },
   setRailButtonActive: {
     backgroundColor: theme.color.surfaceElevated,
-  },
-  setRailLabel: {
-    color: theme.color.textSecondary,
-    ...sizeStyles.caption,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-  setRailLabelActive: {
-    color: theme.color.text,
   },
 });

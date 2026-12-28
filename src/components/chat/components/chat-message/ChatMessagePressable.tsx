@@ -1,6 +1,5 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import {
-  type AccessibilityActionEvent,
   type AccessibilityActionInfo,
   type GestureResponderEvent,
   View,
@@ -20,26 +19,19 @@ import type { ChatMessagePressableProps } from './ChatMessagePressable.types';
 const PRESS_MOVE_TOLERANCE_DP = 24;
 
 /**
- * Pressable's default long-press delay.
- */
-const LONG_PRESS_DELAY_MS = 500;
-
-/**
  * Pressable's default `minPressDuration`: a quick tap still shows the pressed
  * highlight for this long, so the press reads as feedback.
  */
 const MIN_PRESSED_MS = 130;
 
 interface ActiveTouch {
-  longPressFired: boolean;
-  longPressTimer: ReturnType<typeof setTimeout> | null;
   grantedAt: number;
   originX: number;
   originY: number;
 }
 
 const alwaysRespond = () => true;
-const neverRespond = () => false;
+const ACTIVATE_ACTION: AccessibilityActionInfo[] = [{ name: 'activate' }];
 
 /**
  * A press target for chat rows that uses the responder system directly.
@@ -47,20 +39,16 @@ const neverRespond = () => false;
  * target, and a busy chat screen has hundreds of targets.
  *
  * This keeps only what chat uses: the pressed highlight, hit slop, the button
- * role and label, press and long press. Web uses
+ * role and label, and press. Web uses
  * `ChatMessagePressable.web.tsx`, which keeps `Pressable` for the keyboard.
  */
 function ChatMessagePressableComponent({
   accessibilityLabel,
   children,
-  disabled,
-  hitSlop = CHAT_PRESS_HIT_SLOP,
-  onLongPress,
   onPress,
   style,
   testID,
 }: ChatMessagePressableProps) {
-  const interactive = Boolean(onPress || onLongPress);
   const [pressed, setPressed] = useState(false);
 
   const touchRef = useRef<ActiveTouch | null>(null);
@@ -73,25 +61,9 @@ function ChatMessagePressableComponent({
     }
   };
 
-  const clearTouch = () => {
-    const touch = touchRef.current;
+  useEffect(() => clearUnpressTimer, []);
 
-    if (touch?.longPressTimer) {
-      clearTimeout(touch.longPressTimer);
-    }
-
-    touchRef.current = null;
-  };
-
-  useEffect(
-    () => () => {
-      clearTouch();
-      clearUnpressTimer();
-    },
-    [],
-  );
-
-  if (!interactive) {
+  if (!onPress) {
     return (
       <View style={style} testID={testID}>
         {children}
@@ -100,26 +72,14 @@ function ChatMessagePressableComponent({
   }
 
   const handleGrant = (event: GestureResponderEvent) => {
-    clearTouch();
     clearUnpressTimer();
 
-    const touch: ActiveTouch = {
+    touchRef.current = {
       grantedAt: Date.now(),
-      longPressFired: false,
-      longPressTimer: null,
       originX: event.nativeEvent.pageX,
       originY: event.nativeEvent.pageY,
     };
 
-    if (onLongPress) {
-      touch.longPressTimer = setTimeout(() => {
-        touch.longPressTimer = null;
-        touch.longPressFired = true;
-        onLongPress();
-      }, LONG_PRESS_DELAY_MS);
-    }
-
-    touchRef.current = touch;
     setPressed(true);
   };
 
@@ -136,14 +96,14 @@ function ChatMessagePressableComponent({
       Math.abs(pageX - touch.originX) > PRESS_MOVE_TOLERANCE_DP ||
       Math.abs(pageY - touch.originY) > PRESS_MOVE_TOLERANCE_DP
     ) {
-      clearTouch();
+      touchRef.current = null;
       setPressed(false);
     }
   };
 
   const handleRelease = () => {
     const touch = touchRef.current;
-    clearTouch();
+    touchRef.current = null;
 
     const remainingPressedMs = touch
       ? MIN_PRESSED_MS - (Date.now() - touch.grantedAt)
@@ -158,23 +118,14 @@ function ChatMessagePressableComponent({
       setPressed(false);
     }
 
-    if (touch && !touch.longPressFired) {
-      onPress?.();
+    if (touch) {
+      onPress();
     }
   };
 
   const handleTerminate = () => {
-    clearTouch();
+    touchRef.current = null;
     setPressed(false);
-  };
-
-  const handleAccessibilityAction = (event: AccessibilityActionEvent) => {
-    if (event.nativeEvent.actionName === 'longpress') {
-      onLongPress?.();
-      return;
-    }
-
-    onPress?.();
   };
 
   return (
@@ -182,34 +133,21 @@ function ChatMessagePressableComponent({
       accessible
       accessibilityLabel={accessibilityLabel}
       accessibilityRole='button'
-      accessibilityState={disabled != null ? { disabled } : undefined}
-      accessibilityActions={
-        disabled ? undefined : accessibilityActions(onPress, onLongPress)
-      }
-      onAccessibilityAction={handleAccessibilityAction}
-      hitSlop={hitSlop}
+      accessibilityActions={ACTIVATE_ACTION}
+      onAccessibilityAction={() => onPress()}
+      hitSlop={CHAT_PRESS_HIT_SLOP}
       onResponderGrant={handleGrant}
       onResponderMove={handleMove}
       onResponderRelease={handleRelease}
       onResponderTerminate={handleTerminate}
       onResponderTerminationRequest={alwaysRespond}
-      onStartShouldSetResponder={disabled ? neverRespond : alwaysRespond}
+      onStartShouldSetResponder={alwaysRespond}
       style={pressed ? [style, chatPressedStyle] : style}
       testID={testID}
     >
       {children}
     </View>
   );
-}
-
-function accessibilityActions(
-  onPress: (() => void) | undefined,
-  onLongPress: (() => void) | undefined,
-): AccessibilityActionInfo[] {
-  return [
-    ...(onPress ? [{ name: 'activate' as const }] : []),
-    ...(onLongPress ? [{ name: 'longpress' as const }] : []),
-  ];
 }
 
 export const ChatMessagePressable = memo(ChatMessagePressableComponent);

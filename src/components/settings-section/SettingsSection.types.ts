@@ -34,7 +34,6 @@ export interface SettingsRowProps {
 
 export interface SettingsToggleRowProps {
   title: string;
-  icon?: SFSymbol;
   value: boolean;
   onValueChange: (value: boolean) => void;
 }

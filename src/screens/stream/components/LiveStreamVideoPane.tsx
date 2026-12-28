@@ -79,10 +79,6 @@ export function LiveStreamVideoPane({
       >
         {shouldRenderStreamPlayer ? (
           <StreamPlayer
-            height='100%'
-            width='100%'
-            autoplay
-            muted={false}
             {...{
               ref: playerRef,
               channel: resolvedChannelLogin,

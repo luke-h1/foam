@@ -1,5 +1,4 @@
 import type { Ref } from 'react';
-import type { DimensionValue } from 'react-native';
 
 export interface StreamPlayerRef {
   /**
@@ -59,8 +58,6 @@ export interface StreamPlayerProps {
    */
   clip?: string;
 
-  height?: DimensionValue;
-
   deferOverlayUntilUserUnmute?: boolean;
   /**
    * The orientation the screen laid out for. The overlay uses it instead of
@@ -77,7 +74,6 @@ export interface StreamPlayerProps {
   onPlaybackLatencyChange?: (latencySeconds: number) => void;
   onPlay?: () => void;
   onReady?: () => void;
-  onRefresh?: () => void;
   onSharePress?: () => void;
   onCreateClipPress?: () => void;
   onSleepTimerPress?: () => void;
@@ -85,11 +81,6 @@ export interface StreamPlayerProps {
   onVideoAreaPress?: () => void;
   onVideoAreaSwipeDown?: () => void;
   onWebViewLoaded?: () => void;
-  /**
-   * Parent domain for the Twitch embed. Used by the web player only; native
-   * hardcodes `www.twitch.tv`, the domain Twitch's embed always accepts.
-   */
-  parent?: string;
   posterUrl?: string;
   /**
    * @default false
@@ -97,7 +88,6 @@ export interface StreamPlayerProps {
   showOverlayControls?: boolean;
   streamInfo?: StreamInfo;
   video?: string;
-  width?: DimensionValue;
   ref?: Ref<StreamPlayerRef>;
 }
 

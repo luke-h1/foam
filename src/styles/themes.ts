@@ -13,8 +13,6 @@ const spaceScale = (value: number) =>
 const fontScale = (value: number) =>
   isIpad ? Math.round(value * FONT_SCALE) : value;
 
-export type Theme = 'foam-dark';
-
 export const theme = {
   /**
    * Colours are `#RRGGBB` or `#RRGGBBAA`, because the Compose palette in

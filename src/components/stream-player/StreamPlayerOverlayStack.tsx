@@ -23,7 +23,6 @@ interface StreamPlayerOverlayStackProps {
   onDismissHttpError: () => void;
   onMutePress: () => void;
   onPlayPausePress: () => void;
-  onRefresh: (() => void) | undefined;
   onSharePress: ComponentProps<typeof ControlsOverlay>['onSharePress'];
   onSleepTimerPress: ComponentProps<
     typeof ControlsOverlay
@@ -53,7 +52,6 @@ export function StreamPlayerOverlayStack({
   onDismissHttpError,
   onMutePress,
   onPlayPausePress,
-  onRefresh,
   onSharePress,
   onSleepTimerPress,
   onVideoAreaLayout,
@@ -106,7 +104,6 @@ export function StreamPlayerOverlayStack({
               PIP_ENABLED && Platform.OS === 'ios' && !clip
                 ? togglePictureInPicture
                 : undefined,
-            onRefresh,
             onSharePress,
             onSleepTimerPress,
             paused,

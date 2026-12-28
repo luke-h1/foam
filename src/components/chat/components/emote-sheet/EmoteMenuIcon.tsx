@@ -33,22 +33,15 @@ function EmoteMenuIconComponent({
   }
 
   if (icon.startsWith('emoji:')) {
-    return (
-      <Text type='body' style={styles.emojiIconText}>
-        {icon.slice(6)}
-      </Text>
-    );
+    return <Text>{icon.slice(6)}</Text>;
   }
 
   if (icon === 'ffz') {
     return (
       <Text
-        type='body'
-        style={[
-          styles.fallbackIconLabel,
-          styles.ffzTextIcon,
-          isActive && styles.ffzTextIconActive,
-        ]}
+        type='caption'
+        weight='bold'
+        color={isActive ? 'text' : 'textSecondary'}
       >
         FFZ
       </Text>
@@ -76,7 +69,7 @@ function EmoteMenuIconComponent({
   }
 
   return fallbackLabel ? (
-    <Text type='body' style={styles.fallbackIconLabel}>
+    <Text type='caption' weight='bold'>
       {fallbackLabel}
     </Text>
   ) : null;
@@ -86,30 +79,14 @@ export const EmoteMenuIcon = memo(EmoteMenuIconComponent);
 
 const styles = StyleSheet.create({
   avatarIcon: {
-    borderRadius: 12,
-    borderCurve: 'continuous',
+    borderRadius: theme.radius.full,
     height: 24,
     width: 24,
   },
   avatarIconContainer: {
-    borderRadius: 12,
-    borderCurve: 'continuous',
+    borderRadius: theme.radius.full,
     height: 24,
     overflow: 'hidden',
     width: 24,
-  },
-  emojiIconText: {
-    fontSize: 16,
-  },
-  fallbackIconLabel: {
-    color: theme.color.text,
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  ffzTextIcon: {
-    color: theme.color.textSecondary,
-  },
-  ffzTextIconActive: {
-    color: theme.color.text,
   },
 });

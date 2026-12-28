@@ -55,7 +55,6 @@ function resolveSheetHeight(
 }
 
 export function BottomSheet({
-  backgroundColor = theme.color.surface,
   children,
   enableFixedSnapPoints,
   isPresented,
@@ -119,15 +118,10 @@ export function BottomSheet({
         height: resolveSheetHeight(firstSnapPoint, windowHeight),
       };
 
-  const backgroundStyle = useMemo(
-    () => ({ backgroundColor }),
-    [backgroundColor],
-  );
-
   return (
     <ExpoBottomSheet
       ref={sheetRef}
-      backgroundStyle={backgroundStyle}
+      backgroundStyle={styles.background}
       enablePanDownToClose
       handleComponent={null}
       index={isPresented ? 0 : -1}
@@ -168,6 +162,9 @@ export function BottomSheet({
 }
 
 const styles = StyleSheet.create({
+  background: {
+    backgroundColor: theme.color.surface,
+  },
   content: {
     alignItems: 'stretch',
     alignSelf: 'stretch',

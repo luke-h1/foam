@@ -121,7 +121,9 @@ describe('Image', () => {
   });
 
   test('leaves cachePolicy to expo-image when the file cache is off', () => {
-    render(<Image source={REMOTE_URL} cacheToFile={false} />);
+    imageFileStore.enabled = false;
+
+    render(<Image source={REMOTE_URL} />);
 
     expect(expoImageProp('cachePolicy')).toBeUndefined();
   });

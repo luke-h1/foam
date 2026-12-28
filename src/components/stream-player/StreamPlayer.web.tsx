@@ -7,12 +7,12 @@ import { theme } from '@app/styles/themes';
 
 import type { StreamPlayerProps } from './types';
 
-function getEmbedParent(parent?: string): string {
+function getEmbedParent(): string {
   if ('window' in globalThis && window.location.hostname) {
     return window.location.hostname;
   }
 
-  return parent ?? 'foam-app.com';
+  return 'foam-app.com';
 }
 
 interface BuildTwitchPlayerUrlOptions {
@@ -63,23 +63,18 @@ export function StreamPlayer({
   autoplay = true,
   channel,
   clip,
-  height,
   muted = false,
   onReady,
   onWebViewLoaded,
-  parent,
   video,
-  width,
   ref,
 }: StreamPlayerProps) {
-  const embedParent = getEmbedParent(parent);
-
   const playerUrl = buildTwitchPlayerUrl({
     autoplay,
     channel,
     clip,
     muted,
-    parent: embedParent,
+    parent: getEmbedParent(),
     video,
   });
 
@@ -99,13 +94,8 @@ export function StreamPlayer({
     [muted],
   );
 
-  const playerWidth = width ?? '100%';
-  const playerHeight = height ?? '100%';
-
   return (
-    <View
-      style={[styles.container, { width: playerWidth, height: playerHeight }]}
-    >
+    <View style={styles.container}>
       <iframe
         title='Twitch video player'
         sandbox='allow-scripts allow-popups allow-popups-to-escape-sandbox allow-presentation'
@@ -146,8 +136,10 @@ export function StreamPlayer({
 const styles = StyleSheet.create({
   container: {
     backgroundColor: theme.color.background,
+    height: '100%',
     overflow: 'hidden',
     position: 'relative',
+    width: '100%',
   },
   footer: {
     alignItems: 'center',

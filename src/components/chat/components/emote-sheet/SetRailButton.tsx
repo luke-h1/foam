@@ -2,9 +2,9 @@ import { memo } from 'react';
 
 import { Button } from '@app/components/button/Button';
 import type { EmoteMenuSet } from '@app/components/chat/components/emote-sheet/util/emoteMenuData';
-import { Image } from '@app/components/image/Image';
 import { Text } from '@app/components/ui/text/Text';
 
+import { EmoteMenuIcon } from './EmoteMenuIcon';
 import { emoteSheetStyles as styles } from './EmoteSheet.styles';
 
 function SetRailIcon({
@@ -14,26 +14,15 @@ function SetRailIcon({
   isActive: boolean;
   set: EmoteMenuSet;
 }) {
-  if (set.icon.startsWith('emoji:')) {
-    return <Text type='body'>{set.icon.slice(6)}</Text>;
-  }
-
-  if (set.icon.startsWith('avatar:')) {
-    return (
-      <Image
-        source={set.icon.slice(7)}
-        cacheVariant='avatar'
-        style={styles.setRailAvatar}
-        containerStyle={styles.setRailAvatarContainer}
-        transition={100}
-      />
-    );
+  if (set.icon.startsWith('emoji:') || set.icon.startsWith('avatar:')) {
+    return <EmoteMenuIcon icon={set.icon} isActive={isActive} />;
   }
 
   return (
     <Text
-      type='body'
-      style={[styles.setRailLabel, isActive && styles.setRailLabelActive]}
+      type='caption'
+      weight='semibold'
+      color={isActive ? 'text' : 'textSecondary'}
     >
       {set.shortLabel}
     </Text>

@@ -145,13 +145,13 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.full,
     borderWidth: 2,
     marginBottom: theme.space4,
-    padding: 2,
+    padding: theme.space4,
   },
   avatarSkeleton: {
     borderRadius: theme.radius.full,
-    height: AVATAR_SIZE + 8,
+    height: AVATAR_SIZE + theme.space12,
     marginBottom: theme.space4,
-    width: AVATAR_SIZE + 8,
+    width: AVATAR_SIZE + theme.space12,
   },
   categoryRail: {
     paddingHorizontal: theme.space8,

@@ -10,7 +10,6 @@ type SourceDescriptor =
   | { kind: 'uriObject'; url: string | undefined; source: { uri?: string } };
 
 interface UseFileCachedSourceOptions {
-  cacheToFile: boolean;
   cacheVariant: NonNullable<ImageProps['cacheVariant']>;
   descriptor: SourceDescriptor;
   source: ImageProps['source'];
@@ -25,7 +24,6 @@ interface UseFileCachedSourceOptions {
  * the disk copy serves the NEXT mount instead.
  */
 export function useFileCachedSource({
-  cacheToFile,
   cacheVariant,
   descriptor,
   source,
@@ -36,7 +34,7 @@ export function useFileCachedSource({
       : null;
 
   const loadedRemoteUrlRef = useRef<string | null>(null);
-  const shouldUseFileCache = cacheToFile && imageFileStore.enabled;
+  const shouldUseFileCache = imageFileStore.enabled;
 
   const diskCachedUrl =
     url && shouldUseFileCache

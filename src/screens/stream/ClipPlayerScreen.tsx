@@ -36,13 +36,7 @@ export function ClipPlayerScreen({ id }: ClipPlayerScreenProps) {
       ]}
     >
       <View style={styles.player}>
-        <StreamPlayer
-          clip={id}
-          autoplay
-          muted={false}
-          height='100%'
-          width='100%'
-        />
+        <StreamPlayer clip={id} />
       </View>
 
       <View style={styles.actions}>

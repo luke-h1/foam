@@ -4,7 +4,6 @@ import { View } from 'react-native';
 import type { TextFieldRef } from '@expo/ui/swift-ui';
 
 import { Text } from '@app/components/ui/text/Text';
-import { theme } from '@app/styles/themes';
 
 import { chatComposerStyles } from './ChatComposer.styles';
 import type { ChatComposerProps } from './ChatComposer.types';
@@ -172,7 +171,6 @@ function ChatComposerComponent({
             label='Send message'
             onPress={handleSubmit}
             prominent
-            prominentColor={theme.color.accent}
           />
         ) : null}
       </View>

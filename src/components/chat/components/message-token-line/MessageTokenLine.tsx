@@ -65,7 +65,7 @@ function renderMessagePart(
 interface MessageTokenLineProps {
   tokens: MessageToken[];
   children?: ReactNode;
-  emoteSize?: number;
+  emoteSize: number;
   textStyle?: StyleProp<TextStyle>;
   style?: StyleProp<ViewStyle>;
 }
@@ -73,7 +73,7 @@ interface MessageTokenLineProps {
 export function MessageTokenLine({
   tokens,
   children,
-  emoteSize = 24,
+  emoteSize,
   textStyle,
   style,
 }: MessageTokenLineProps) {
@@ -81,7 +81,7 @@ export function MessageTokenLine({
   const partKeyCounts = new Map<string, number>();
   const emoteStyle = {
     height: emoteSize,
-    marginHorizontal: 2,
+    marginHorizontal: theme.space4 / 2,
     width: emoteSize,
   };
   const resolvedTextStyle = [styles.text, textStyle];

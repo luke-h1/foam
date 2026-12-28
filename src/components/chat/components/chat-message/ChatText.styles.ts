@@ -120,7 +120,7 @@ function buildChatTextStyles(
     },
     surface: {
       borderLeftWidth: CHAT_SURFACE_COLORS.accentBarWidth,
-      marginVertical: 2,
+      marginVertical: Math.round(scale.gap / 2),
       paddingHorizontal: scale.surfacePaddingHorizontal,
       paddingVertical: scale.surfacePaddingVertical,
     },

@@ -18,7 +18,6 @@ interface ComposerButtonAppearanceOptions {
   disabled?: boolean;
   label?: string;
   prominent?: boolean;
-  prominentColor: string;
   quiet?: boolean;
   size: number;
 }
@@ -27,7 +26,6 @@ export function composerButtonAppearance({
   disabled,
   label,
   prominent,
-  prominentColor,
   quiet,
   size,
 }: ComposerButtonAppearanceOptions) {
@@ -51,7 +49,9 @@ export function composerButtonAppearance({
   if (quiet) {
     resolvedBackground = 'transparent';
   } else if (prominent && !disabled) {
-    resolvedBackground = liquidGlassAvailable ? 'transparent' : prominentColor;
+    resolvedBackground = liquidGlassAvailable
+      ? 'transparent'
+      : theme.color.accent;
   } else if (liquidGlassAvailable) {
     resolvedBackground = 'transparent';
   } else {
@@ -59,7 +59,7 @@ export function composerButtonAppearance({
   }
 
   const buttonModifiers: ViewModifier[] = [
-    tint(prominent && !disabled ? prominentColor : iconColor),
+    tint(prominent && !disabled ? theme.color.accent : iconColor),
     buttonStyle(resolvedButtonStyle),
 
     frame({ width: size, height: size }),
@@ -75,11 +75,11 @@ export function composerButtonAppearance({
   const iconInset = liquidGlassAvailable || quiet;
 
   const iconModifiers: ViewModifier[] = [
-    padding({ vertical: 6, horizontal: 0 }),
+    padding({ vertical: theme.space4, horizontal: 0 }),
     clipShape('circle'),
     padding({
-      horizontal: iconInset ? 0 : 12,
-      vertical: iconInset ? 0 : 8,
+      horizontal: iconInset ? 0 : theme.space12,
+      vertical: iconInset ? 0 : theme.space8,
     }),
   ];
 

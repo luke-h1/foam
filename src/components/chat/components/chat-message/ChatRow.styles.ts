@@ -217,9 +217,6 @@ export const styles = StyleSheet.create({
   subscriptionNoticeColumn: {
     width: '100%',
   },
-  subscriptionNoticeMetaText: {
-    color: CHAT_NOTICE_ACCENTS.subscription,
-  },
   systemMessageContainer: {
     justifyContent: 'flex-start',
   },

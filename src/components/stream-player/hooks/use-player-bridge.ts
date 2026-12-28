@@ -220,13 +220,6 @@ export function usePlayerBridge({
     };
   }, [telemetry]);
 
-  const resetPlayerStatus = useCallback(() => {
-    setPlaybackUi(prev => ({
-      ...prev,
-      status: { isReady: false, isBuffering: true },
-    }));
-  }, []);
-
   const injectJS = useCallback(
     (script: string) => {
       runJavaScript(`try { ${script} } catch(e) {}; true;`);
@@ -494,7 +487,6 @@ export function usePlayerBridge({
     playbackRate: vod.playbackRate,
     playerState,
     playerStatus: playbackUi.status,
-    resetPlayerStatus,
     seekTo: vod.seekTo,
     setMuted: applyMuted,
     setPlaybackRate: vod.setPlaybackRate,

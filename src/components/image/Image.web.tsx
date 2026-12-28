@@ -27,7 +27,6 @@ export const Image = function Image({
   transition = 0,
   source,
   cachePolicy,
-  cacheToFile = true,
   cacheVariant = 'image',
   recyclingKey,
   trackLoadContext,
@@ -35,7 +34,7 @@ export const Image = function Image({
   ...props
 }: ImageProps) {
   const sourceUri = getSourceUri(source);
-  const shouldUseFileCache = cacheToFile && imageFileStore.enabled;
+  const shouldUseFileCache = imageFileStore.enabled;
 
   const diskCachedSource =
     sourceUri &&

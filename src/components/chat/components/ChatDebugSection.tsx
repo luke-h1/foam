@@ -1,4 +1,4 @@
-import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import * as Clipboard from 'expo-clipboard';
 import { toast } from 'sonner-native';
@@ -18,10 +18,9 @@ interface ChatDebugSectionData {
 
 interface ChatDebugSectionProps {
   build: () => ChatDebugSectionData;
-  style?: StyleProp<ViewStyle>;
 }
 
-export function ChatDebugSection({ build, style }: ChatDebugSectionProps) {
+export function ChatDebugSection({ build }: ChatDebugSectionProps) {
   const chatDebugTools = usePreference('chatDebugTools');
   const data = isDevToolsEnabled && chatDebugTools ? build() : null;
 
@@ -41,7 +40,7 @@ export function ChatDebugSection({ build, style }: ChatDebugSectionProps) {
   };
 
   return (
-    <View style={[styles.card, style]} testID='chat-debug-section'>
+    <View style={styles.card} testID='chat-debug-section'>
       <View style={styles.headerRow}>
         <Text type='caption' color='textSecondary' weight='semibold'>
           Debug
