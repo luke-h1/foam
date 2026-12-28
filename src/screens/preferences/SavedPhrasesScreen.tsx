@@ -9,16 +9,11 @@ import { createPreferenceItemId } from './util/preferenceList';
 import type { PreferenceListCopy } from './util/preferenceListTypes';
 
 const SAVED_PHRASES_COPY: PreferenceListCopy = {
-  placeholder: 'Add a phrase to save…',
+  placeholder: 'Add a phrase',
   emptyIcon: 'text.bubble',
   emptyTitle: 'No saved phrases',
-  emptySubtitle:
-    'Save phrases you send often. Tap one to add it to the composer.',
-  duplicateMessage: 'That phrase is already saved',
-  removeTitle: 'Remove phrase',
-  removeMessage: text => `Remove "${text}" from your saved phrases?`,
-  itemNoun: { one: 'phrase', other: 'phrases' },
-  footerNote: 'Tap a phrase in chat to insert it.',
+  duplicateMessage: 'Already saved',
+  footer: 'Tap a phrase in chat to insert it.',
 };
 
 const trimPhrase = (text: string) => text.trim();

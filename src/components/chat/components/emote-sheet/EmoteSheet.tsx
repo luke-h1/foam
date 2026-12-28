@@ -14,8 +14,8 @@ import { LegendList } from '@legendapp/list/react-native';
 
 import { getSheetSideInsets } from '@app/components/bottom-sheet/util/getSheetSideInsets';
 import { useEmoteSheet } from '@app/components/chat/components/emote-sheet/hooks/use-emote-sheet';
+import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
 import { SearchField } from '@app/components/ui/search-field/SearchField';
-import { Text } from '@app/components/ui/text/Text';
 import { theme } from '@app/styles/themes';
 
 import { ChatSheet } from '../sheet/ChatSheet';
@@ -169,18 +169,10 @@ export function EmoteSheet({ onDismiss, onEmoteSelect }: EmoteSheetProps) {
           <>
             <View style={styles.body}>
               {sheet.showEmpty ? (
-                <View style={styles.emptyState}>
-                  <Text type='headline' weight='bold'>
-                    No emotes found
-                  </Text>
-                  <Text
-                    type='subhead'
-                    color='textSecondary'
-                    style={styles.emptyStateBody}
-                  >
-                    Try a shorter filter or switch providers.
-                  </Text>
-                </View>
+                <EmptyState
+                  iconName='magnifyingglass'
+                  heading='No emotes found'
+                />
               ) : (
                 <LegendList
                   ref={emoteListRef}

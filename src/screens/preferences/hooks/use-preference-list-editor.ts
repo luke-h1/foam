@@ -67,7 +67,7 @@ export function usePreferenceListEditor<Item>({
 
     const removedIds = new Set(targets.map(getId));
 
-    Alert.alert(copy.removeTitle, copy.removeMessage(getText(first)), [
+    Alert.alert(`Remove "${getText(first)}"?`, undefined, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Remove',

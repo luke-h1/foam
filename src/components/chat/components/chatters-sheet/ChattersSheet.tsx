@@ -15,7 +15,7 @@ import {
 } from '@app/components/chat/components/sheet/util/chatSheetLayout';
 import { FlashList } from '@app/components/flash-list/FlashList';
 import { PressableArea } from '@app/components/pressable-area/PressableArea';
-import { SymbolView } from '@app/components/ui/icon/Icon';
+import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
 import { SearchField } from '@app/components/ui/search-field/SearchField';
 import { Text } from '@app/components/ui/text/Text';
 import type { UsernamePressData } from '@app/store/chat/types/chat-press-data';
@@ -204,18 +204,10 @@ const ChattersSheetComponent = ({
         </View>
 
         {items.length === 0 ? (
-          <View style={styles.emptyState}>
-            <SymbolView
-              name='person.2'
-              size={28}
-              tintColor={theme.color.textSecondary}
-            />
-            <Text type='subhead' color='textSecondary' align='center'>
-              {query.trim()
-                ? 'No chatters match your filter.'
-                : 'No chatters yet. People appear here once they send a message.'}
-            </Text>
-          </View>
+          <EmptyState
+            iconName='person.2'
+            heading={query.trim() ? 'No matches' : 'No one has chatted yet'}
+          />
         ) : (
           <FlashList
             nestedScrollEnabled
@@ -242,16 +234,9 @@ const styles = StyleSheet.create({
   chatterRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    minHeight: 44,
+    minHeight: theme.touchTarget,
     paddingHorizontal: theme.space16,
     paddingVertical: theme.space8,
-  },
-  emptyState: {
-    alignItems: 'center',
-    flex: 1,
-    gap: theme.space12,
-    justifyContent: 'center',
-    paddingHorizontal: theme.space24,
   },
   header: {
     paddingHorizontal: theme.space16,

@@ -50,16 +50,6 @@ export const emoteSheetStyles = StyleSheet.create({
     justifyContent: 'flex-start',
     paddingVertical: 2,
   },
-  emptyState: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: theme.space24,
-    paddingTop: theme.space48,
-  },
-  emptyStateBody: {
-    marginTop: theme.space12,
-    textAlign: 'center',
-  },
   header: {
     backgroundColor: theme.color.surface,
     overflow: 'hidden',

@@ -17,7 +17,6 @@ import {
 import { FlashList } from '@app/components/flash-list/FlashList';
 import { PressableArea } from '@app/components/pressable-area/PressableArea';
 import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
-import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
 import { type SavedPhrase, usePreference } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
@@ -40,16 +39,9 @@ function SavedPhraseRow({
       accessibilityLabel={`Insert ${phrase.text}`}
       onPress={() => onSelect(phrase.text)}
     >
-      <View style={styles.row}>
-        <Text type='body' style={styles.phraseText} numberOfLines={2}>
-          {phrase.text}
-        </Text>
-        <SymbolView
-          name='arrow.up.left'
-          size={15}
-          tintColor={theme.color.textSecondary}
-        />
-      </View>
+      <Text style={styles.row} numberOfLines={2}>
+        {phrase.text}
+      </Text>
     </PressableArea>
   );
 }
@@ -166,15 +158,7 @@ const styles = StyleSheet.create({
   listContent: {
     paddingTop: theme.space4,
   },
-  phraseText: {
-    flex: 1,
-    minWidth: 0,
-  },
   row: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: theme.space12,
-    minHeight: 50,
     paddingHorizontal: theme.space16,
     paddingVertical: theme.space12,
   },

@@ -1,110 +1,53 @@
 import { useRef, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
-import { PressableScale } from 'pressto';
-
+import { ActionButton } from '@app/components/action-button/ActionButton';
+import { Button } from '@app/components/button/Button';
 import type {
   FlashListRef,
   ListRenderItem,
 } from '@app/components/flash-list/FlashList';
 import { FlashList } from '@app/components/flash-list/FlashList';
+import { PressableArea } from '@app/components/pressable-area/PressableArea';
+import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
 import { SymbolView } from '@app/components/ui/icon/Icon';
+import { Input } from '@app/components/ui/input/Input';
 import { Text } from '@app/components/ui/text/Text';
-import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import { useScrollToTop } from '@app/hooks/use-scroll-to-top';
 import { theme } from '@app/styles/themes';
 
 import { usePreferenceListEditor } from '../hooks/use-preference-list-editor';
-import { formatPreferenceListFooter } from '../util/preferenceList';
 import type {
   PreferenceListColorPicker,
-  PreferenceListCopy,
   PreferenceListEditorProps,
 } from '../util/preferenceListTypes';
 
-function PreferenceListEmptyState({ copy }: { copy: PreferenceListCopy }) {
+function ColorSwatches({
+  colors,
+  selected,
+  onSelect,
+}: PreferenceListColorPicker) {
   return (
-    <View style={styles.emptyState}>
-      <SymbolView
-        name={copy.emptyIcon}
-        size={48}
-        tintColor={theme.color.textSecondary}
-      />
-      <Text type='title' weight='medium' style={styles.emptyTitle}>
-        {copy.emptyTitle}
-      </Text>
-      <Text type='body' style={styles.emptySubtitle}>
-        {copy.emptySubtitle}
-      </Text>
-    </View>
-  );
-}
-
-interface PreferenceListInputProps {
-  value: string;
-  placeholder: string;
-  inputKind: PreferenceListEditorProps<unknown>['inputKind'];
-  isEditing: boolean;
-  onChangeText: (text: string) => void;
-  onSubmit: () => void;
-  colorPicker: PreferenceListColorPicker | undefined;
-}
-
-function PreferenceListInput({
-  value,
-  placeholder,
-  inputKind,
-  isEditing,
-  onChangeText,
-  onSubmit,
-  colorPicker,
-}: PreferenceListInputProps) {
-  const canSubmit = value.trim().length > 0;
-
-  return (
-    <View style={styles.inputSection}>
-      <View style={styles.inputRow}>
-        <TextInput
-          autoCapitalize={inputKind === 'term' ? 'none' : 'sentences'}
-          autoCorrect={inputKind === 'sentence'}
-          placeholder={placeholder}
-          placeholderTextColor={theme.color.textSecondary}
-          value={value}
-          onChangeText={onChangeText}
-          onSubmitEditing={onSubmit}
-          returnKeyType='done'
-          style={styles.input}
-        />
-        <PressableScale
-          {...(canSubmit ? { onPress: onSubmit } : {})}
-          style={[styles.addButton, canSubmit ? styles.addButtonEnabled : null]}
+    <View style={styles.swatches}>
+      {colors.map(({ name, value }) => (
+        <Button
+          key={value}
+          label={name}
+          accessibilityState={{ selected: value === selected }}
+          hitSlop={0}
+          onPress={() => onSelect(value)}
+          style={styles.touchTarget}
         >
-          <SymbolView
-            name={isEditing ? 'checkmark' : 'plus'}
-            size={16}
-            tintColor={
-              canSubmit ? theme.color.background : theme.color.textSecondary
-            }
+          <View
+            style={[
+              styles.swatch,
+              { backgroundColor: value },
+              value === selected ? styles.swatchSelected : null,
+            ]}
           />
-        </PressableScale>
-      </View>
-      {colorPicker ? (
-        <View style={styles.swatchRow}>
-          {colorPicker.colors.map(color => (
-            <PressableScale
-              key={color}
-              onPress={() => colorPicker.onSelect(color)}
-              hitSlop={6}
-              style={[
-                styles.swatch,
-                { backgroundColor: color },
-                color === colorPicker.selected && styles.swatchSelected,
-              ]}
-            />
-          ))}
-        </View>
-      ) : null}
+        </Button>
+      ))}
     </View>
   );
 }
@@ -113,7 +56,6 @@ interface PreferenceListRowProps {
   text: string;
   color: string | undefined;
   isEditing: boolean;
-  removeLabel: string;
   onPress: (() => void) | undefined;
   onRemove: () => void;
 }
@@ -122,35 +64,33 @@ function PreferenceListRow({
   text,
   color,
   isEditing,
-  removeLabel,
   onPress,
   onRemove,
 }: PreferenceListRowProps) {
-  return (
-    <PressableScale
-      {...(onPress ? { onPress } : {})}
-      style={[styles.row, isEditing && styles.rowEditing]}
-    >
+  const row = (
+    <View style={[styles.row, isEditing ? styles.rowEditing : null]}>
       {color ? (
         <View style={[styles.colorDot, { backgroundColor: color }]} />
       ) : null}
-      <Text type='headline' style={styles.itemText} numberOfLines={2}>
+      <Text style={styles.rowText} numberOfLines={2}>
         {text}
       </Text>
-      <PressableScale
-        accessibilityLabel={removeLabel}
-        accessibilityRole='button'
+      <Button
+        label={`Remove ${text}`}
+        hitSlop={0}
         onPress={onRemove}
-        hitSlop={11}
+        style={styles.touchTarget}
       >
         <SymbolView
           name='minus.circle.fill'
           size={22}
           tintColor={theme.color.textSecondary}
         />
-      </PressableScale>
-    </PressableScale>
+      </Button>
+    </View>
   );
+
+  return onPress ? <PressableArea onPress={onPress}>{row}</PressableArea> : row;
 }
 
 export function PreferenceListEditor<Item>(
@@ -180,7 +120,6 @@ export function PreferenceListEditor<Item>(
       text={getText(item)}
       color={getColor?.(item)}
       isEditing={getId(item) === editingId}
-      removeLabel={copy.removeTitle}
       onPress={
         startEditing
           ? () => {
@@ -193,8 +132,6 @@ export function PreferenceListEditor<Item>(
     />
   );
 
-  const hasItems = items.length > 0;
-
   return (
     <KeyboardAvoidingView behavior='padding' style={styles.screen}>
       <FlashList
@@ -206,28 +143,35 @@ export function PreferenceListEditor<Item>(
         contentInsetAdjustmentBehavior='automatic'
         keyboardDismissMode='on-drag'
         keyboardShouldPersistTaps='handled'
-        contentContainerStyle={[
-          styles.listContent,
-          !hasItems && styles.listContentEmpty,
-        ]}
+        contentContainerStyle={styles.content}
         ListHeaderComponent={
-          <PreferenceListInput
-            value={inputValue}
-            placeholder={copy.placeholder}
-            inputKind={inputKind}
-            isEditing={editingId !== null}
-            onChangeText={setInputValue}
-            onSubmit={handleSubmit}
-            colorPicker={colorPicker}
-          />
-        }
-        ListEmptyComponent={<PreferenceListEmptyState copy={copy} />}
-        ListFooterComponent={
-          hasItems ? (
-            <Text type='subhead' style={styles.footer}>
-              {formatPreferenceListFooter(items.length, copy)}
+          <View style={styles.header}>
+            <View style={styles.inputRow}>
+              <Input
+                autoCapitalize={inputKind === 'term' ? 'none' : 'sentences'}
+                autoCorrect={inputKind === 'sentence'}
+                placeholder={copy.placeholder}
+                value={inputValue}
+                onChangeText={setInputValue}
+                onSubmitEditing={handleSubmit}
+                returnKeyType='done'
+                style={styles.input}
+              />
+              <ActionButton
+                title={editingId === null ? 'Add' : 'Save'}
+                size='small'
+                disabled={!inputValue.trim()}
+                onPress={handleSubmit}
+              />
+            </View>
+            {colorPicker ? <ColorSwatches {...colorPicker} /> : null}
+            <Text type='footnote' color='textSecondary'>
+              {copy.footer}
             </Text>
-          ) : null
+          </View>
+        }
+        ListEmptyComponent={
+          <EmptyState iconName={copy.emptyIcon} heading={copy.emptyTitle} />
         }
       />
     </KeyboardAvoidingView>
@@ -235,94 +179,43 @@ export function PreferenceListEditor<Item>(
 }
 
 const styles = StyleSheet.create({
-  addButton: {
-    alignItems: 'center',
-    backgroundColor: theme.color.surfaceElevated,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.full,
-    height: 36,
-    justifyContent: 'center',
-    width: 36,
-  },
-  addButtonEnabled: {
-    backgroundColor: theme.color.text,
-  },
   colorDot: {
-    borderRadius: theme.radius.sm,
+    borderRadius: theme.radius.full,
     height: 12,
     width: 12,
   },
-  emptyState: {
-    alignItems: 'center',
+  content: {
+    flexGrow: 1,
+    paddingBottom: theme.space24,
+  },
+  header: {
     gap: theme.space12,
-    justifyContent: 'center',
-    minHeight: 280,
-    paddingHorizontal: 40,
-  },
-  emptySubtitle: {
-    color: theme.color.textSecondary,
-    lineHeight: 20,
-    textAlign: 'center',
-  },
-  emptyTitle: {
-    color: theme.color.text,
-    marginTop: theme.space4,
-  },
-  footer: {
-    color: theme.color.textSecondary,
-    lineHeight: 18,
-    paddingHorizontal: theme.space4,
-    paddingTop: theme.space16,
+    padding: theme.space16,
   },
   input: {
-    backgroundColor: theme.color.surface,
-    borderColor: theme.color.border,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.md,
-    borderWidth: 1,
-    color: theme.color.text,
     flex: 1,
-    ...sizeStyles.body,
-    height: 44,
-    paddingHorizontal: theme.space16,
   },
   inputRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: theme.space8,
-  },
-  inputSection: {
     gap: theme.space12,
-    paddingBottom: theme.space16,
-    paddingTop: theme.space12,
-  },
-  itemText: {
-    color: theme.color.text,
-    flex: 1,
-    ...sizeStyles.footnote,
-    minWidth: 0,
-  },
-  listContent: {
-    paddingBottom: theme.space24,
-    paddingHorizontal: theme.space16,
-  },
-  listContentEmpty: {
-    flexGrow: 1,
   },
   row: {
     alignItems: 'center',
-    borderBottomColor: theme.color.border,
-    borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     gap: theme.space12,
-    paddingHorizontal: theme.space4,
-    paddingVertical: 14,
+    paddingLeft: theme.space16,
+    paddingRight: theme.space4,
+    paddingVertical: theme.space4,
   },
   rowEditing: {
-    backgroundColor: theme.color.surface,
+    backgroundColor: theme.color.fill,
+  },
+  rowText: {
+    flex: 1,
+    minWidth: 0,
   },
   screen: {
-    backgroundColor: theme.color.background,
     flex: 1,
   },
   swatch: {
@@ -335,8 +228,13 @@ const styles = StyleSheet.create({
   swatchSelected: {
     borderColor: theme.color.text,
   },
-  swatchRow: {
+  swatches: {
     flexDirection: 'row',
-    gap: theme.space8,
+  },
+  touchTarget: {
+    alignItems: 'center',
+    height: theme.touchTarget,
+    justifyContent: 'center',
+    width: theme.touchTarget,
   },
 });

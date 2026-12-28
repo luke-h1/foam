@@ -30,7 +30,10 @@ export default function SettingsLayout() {
         name='channel-surfing'
         options={{ title: 'Channel surfing' }}
       />
-      <Stack.Screen name='chat-highlights' options={{ title: 'Highlights' }} />
+      <Stack.Screen
+        name='chat-highlights'
+        options={{ title: 'Highlighted phrases' }}
+      />
       <Stack.Screen name='chat-preferences' options={{ title: 'Chat' }} />
       <Stack.Screen name='my-clips' options={{ title: 'My clips' }} />
       <Stack.Screen name='debug' options={{ title: 'Debug' }} />
