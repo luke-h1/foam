@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { MessageTokenLine } from '@app/components/chat/components/message-token-line/MessageTokenLine';
+import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import { theme } from '@app/styles/themes';
 import type { MessageToken } from '@app/types/chat/messageToken';
 
@@ -62,7 +63,6 @@ const styles = StyleSheet.create({
     lineHeight: PREVIEW_LINE_HEIGHT,
   },
   previewUsername: {
-    fontSize: theme.fontSize16,
-    lineHeight: PREVIEW_LINE_HEIGHT,
+    ...sizeStyles.body,
   },
 });

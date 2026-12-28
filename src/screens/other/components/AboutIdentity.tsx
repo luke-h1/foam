@@ -15,7 +15,7 @@ export function AboutIdentity({ style }: AboutIdentityProps) {
     <View style={[styles.row, style]}>
       <Image source={appIconProduction} style={styles.appIcon} />
       <View style={styles.text}>
-        <Text type='title3' weight='bold' numberOfLines={1}>
+        <Text type='title' weight='bold' numberOfLines={1}>
           Foam
         </Text>
         <Text type='subhead' color='textSecondary' numberOfLines={2}>

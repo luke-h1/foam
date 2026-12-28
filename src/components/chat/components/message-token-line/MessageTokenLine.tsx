@@ -10,6 +10,7 @@ import type { ReactNode } from 'react';
 
 import { Image } from '@app/components/image/Image';
 import { Text } from '@app/components/ui/text/Text';
+import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import { usePreference } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 import type { MessageToken } from '@app/types/chat/messageToken';
@@ -111,7 +112,6 @@ const styles = StyleSheet.create({
   },
   text: {
     color: theme.color.text,
-    fontSize: theme.fontSize16,
-    lineHeight: 22,
+    ...sizeStyles.body,
   },
 });

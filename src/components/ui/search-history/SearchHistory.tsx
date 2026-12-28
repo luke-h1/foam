@@ -273,6 +273,6 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   wrapper: {
-    paddingTop: theme.space20,
+    paddingTop: theme.space16,
   },
 });

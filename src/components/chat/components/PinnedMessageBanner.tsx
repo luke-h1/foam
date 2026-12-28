@@ -47,18 +47,14 @@ export const PinnedMessageBanner = memo(
         </View>
         <View style={styles.pinnedMessageContent}>
           <Text
-            type='callout'
+            type='caption'
             numberOfLines={1}
-            style={styles.pinnedMessageTitle}
+
             weight='semibold'
           >
             {title}
           </Text>
-          <Text
-            type='callout'
-            numberOfLines={2}
-            style={styles.pinnedMessageText}
-          >
+          <Text type='caption' numberOfLines={2}>
             {pinnedMessage.text}
           </Text>
         </View>

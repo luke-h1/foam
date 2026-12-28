@@ -171,6 +171,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   listContent: {
-    paddingBottom: theme.space20,
+    paddingBottom: theme.space16,
   },
 });

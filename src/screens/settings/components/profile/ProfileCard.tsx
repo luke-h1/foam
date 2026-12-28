@@ -50,7 +50,7 @@ export function ProfileCard() {
                 tintColor={theme.color.textSecondary}
               />
             </View>
-            <Text type='title3' weight='bold' align='center'>
+            <Text type='title' weight='bold' align='center'>
               Not signed in
             </Text>
             <Text
@@ -120,7 +120,7 @@ export function ProfileCard() {
               </View>
             )}
             <View style={styles.identityText}>
-              <Text type='title3' weight='bold' numberOfLines={1}>
+              <Text type='title' weight='bold' numberOfLines={1}>
                 {user.display_name}
               </Text>
               <Text type='subhead' color='textSecondary' numberOfLines={1}>
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     paddingVertical: theme.space12,
   },
   scrollContent: {
-    paddingBottom: theme.space56,
+    paddingBottom: theme.space48,
     paddingHorizontal: theme.space16,
     paddingTop: theme.space16,
   },
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
   signInPrompt: {
     alignItems: 'center',
     gap: theme.space12,
-    paddingHorizontal: theme.space20,
-    paddingVertical: theme.space36,
+    paddingHorizontal: theme.space16,
+    paddingVertical: theme.space32,
   },
 });

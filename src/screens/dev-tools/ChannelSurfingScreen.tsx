@@ -156,15 +156,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    paddingBottom: theme.space56,
-    paddingHorizontal: theme.space20,
+    paddingBottom: theme.space48,
+    paddingHorizontal: theme.space16,
     paddingTop: theme.space16,
   },
   footnote: {
-    marginTop: theme.space20,
+    marginTop: theme.space16,
   },
   hint: {
-    marginTop: theme.space20,
+    marginTop: theme.space16,
   },
   info: {
     backgroundColor: theme.color.surface,
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     justifyContent: 'center',
-    paddingHorizontal: theme.space20,
+    paddingHorizontal: theme.space16,
     paddingVertical: theme.space12,
   },
   primaryBtnText: {

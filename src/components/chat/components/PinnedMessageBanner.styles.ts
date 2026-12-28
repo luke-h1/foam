@@ -42,14 +42,4 @@ export const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
   },
-  pinnedMessageText: {
-    color: 'rgba(255,255,255,0.82)',
-    fontSize: theme.fontSize12,
-    lineHeight: 18,
-  },
-  pinnedMessageTitle: {
-    color: theme.color.text,
-    fontSize: theme.fontSize12,
-    lineHeight: 16,
-  },
 });

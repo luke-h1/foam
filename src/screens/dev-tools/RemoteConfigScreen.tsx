@@ -221,8 +221,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   contentContainer: {
-    gap: theme.space28,
-    padding: theme.space20,
+    gap: theme.space24,
+    padding: theme.space16,
     paddingBottom: 100,
   },
   defaultValueBox: {

@@ -161,8 +161,7 @@ export function FeedbackScreen() {
                   ? 'What went wrong, and what were you doing?'
                   : 'What would make Foam better?'
               }
-              placeholderTextColor={theme.color.textSecondary}
-              style={[styles.input, styles.messageInput]}
+              style={styles.messageInput}
               value={message}
             />
           </View>
@@ -184,8 +183,6 @@ export function FeedbackScreen() {
               keyboardType='email-address'
               onChangeText={setEmail}
               placeholder='you@example.com, so we can follow up'
-              placeholderTextColor={theme.color.textSecondary}
-              style={styles.input}
               value={email}
             />
           </View>
@@ -201,7 +198,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    gap: theme.space20,
+    gap: theme.space16,
     paddingBottom: theme.space24,
     paddingHorizontal: theme.space16,
     paddingTop: theme.space16,
@@ -223,16 +220,6 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     flex: 1,
-  },
-  input: {
-    backgroundColor: theme.color.surfaceElevated,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.md,
-    borderWidth: 0,
-    color: theme.color.text,
-    fontSize: theme.fontSize16,
-    paddingHorizontal: theme.space16,
-    paddingVertical: theme.space12,
   },
   messageInput: {
     minHeight: 132,

@@ -15,7 +15,7 @@ export function CommandSuggestionItem({
 }: SuggestionItemProps<SlashCommandDefinition>) {
   return (
     <Button onPress={() => onSelect(item)} style={styles.suggestionItem}>
-      <Text type='callout' style={styles.commandName}>
+      <Text type='subhead' weight='medium' style={styles.commandName}>
         /{item.name}
       </Text>
     </Button>
@@ -24,9 +24,6 @@ export function CommandSuggestionItem({
 
 const styles = StyleSheet.create({
   commandName: {
-    color: suggestionRailColors.text,
-    fontSize: theme.fontSize14,
-    fontWeight: '500',
     maxWidth: 150,
   },
   suggestionItem: {

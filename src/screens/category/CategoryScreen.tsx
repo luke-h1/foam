@@ -5,17 +5,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 
+import { Button } from '@app/components/button/Button';
 import { BOX_ART_SOURCE_SIZE } from '@app/components/category-card/constants';
 import {
   FlashList,
   type FlashListRef,
   type ListRenderItem,
 } from '@app/components/flash-list/FlashList';
-import { IconButton } from '@app/components/icon-button/IconButton';
 import { Image } from '@app/components/image/Image';
 import { LiveStreamCard } from '@app/components/live-stream-card/LiveStreamCard';
 import { LiveStreamCardSkeletons } from '@app/components/live-stream-card/LiveStreamCardSkeleton';
 import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
+import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Skeleton } from '@app/components/ui/skeleton/Skeleton';
 import { Text } from '@app/components/ui/text/Text';
 import { useStreamProfilePictures } from '@app/hooks/queries/use-stream-profile-pictures';
@@ -57,7 +58,7 @@ const CategoryStreamsHeader = memo(function CategoryStreamsHeader({
         containerStyle={styles.boxArt}
       />
       <View style={styles.heroText}>
-        <Text type='title1' numberOfLines={3}>
+        <Text type='title' numberOfLines={3}>
           {category.name}
         </Text>
         <Text
@@ -102,7 +103,7 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
 
   const listContentStyle = useMemo(
     () => ({
-      paddingBottom: theme.space20,
+      paddingBottom: theme.space16,
       paddingLeft: insets.left,
       paddingRight: insets.right,
     }),
@@ -173,12 +174,17 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
 
   const headerRight = useCallback(
     () => (
-      <IconButton
-        icon={{ type: 'symbol', name: 'square.and.arrow.up', size: 18 }}
+      <Button
         label={`Share ${category?.name}`}
         onPress={handleShare}
-        size='2xl'
-      />
+        style={styles.shareButton}
+      >
+        <SymbolView
+          name='square.and.arrow.up'
+          size={18}
+          tintColor={theme.color.textSecondary}
+        />
+      </Button>
     ),
     [category?.name, handleShare],
   );
@@ -265,6 +271,12 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
 };
 
 const styles = StyleSheet.create({
+  shareButton: {
+    alignItems: 'center',
+    height: 44,
+    justifyContent: 'center',
+    width: 44,
+  },
   container: {
     backgroundColor: theme.color.background,
     flex: 1,
@@ -273,7 +285,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     flexDirection: 'row',
     gap: theme.space16,
-    paddingBottom: theme.space20,
+    paddingBottom: theme.space16,
     paddingHorizontal: theme.space16,
     paddingTop: theme.space8,
   },

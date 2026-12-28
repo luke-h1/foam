@@ -3,9 +3,9 @@ import type { ChatDensity, ChatFontScale } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 
 const BASE_FONT_SIZE = {
-  small: theme.fontSize12,
-  default: theme.fontSize14,
-  large: theme.fontSize16,
+  small: theme.fontScale(12),
+  default: theme.fontScale(14),
+  large: theme.fontScale(16),
 } satisfies Record<ChatFontScale, number>;
 
 /**

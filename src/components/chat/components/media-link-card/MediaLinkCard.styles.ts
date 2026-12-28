@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 
+import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import { theme } from '@app/styles/themes';
 
 export const styles = StyleSheet.create({
@@ -70,7 +71,7 @@ export const styles = StyleSheet.create({
   },
   mediaTitle: {
     color: theme.color.text,
-    fontSize: theme.fontSize12,
+    ...sizeStyles.caption,
     fontWeight: '600',
     lineHeight: 15,
   },
@@ -116,8 +117,7 @@ export const styles = StyleSheet.create({
   inlineTitle: {
     color: theme.color.text,
     flexShrink: 1,
-    fontSize: theme.fontSize12,
-    lineHeight: 15,
+    ...sizeStyles.caption,
     maxWidth: 140,
   },
   inlineTitleSkeleton: {

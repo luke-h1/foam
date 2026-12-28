@@ -21,10 +21,10 @@ export function SectionHeader({
 }: SectionHeaderProps) {
   return (
     <View style={[styles.header, style]} accessibilityRole='header'>
-      <Text type='title3' numberOfLines={1} style={styles.title}>
+      <Text type='title' numberOfLines={1} style={styles.title}>
         {title}
         {detail ? (
-          <Text type='title3' weight='normal' color='textSecondary' tabular>
+          <Text type='title' weight='normal' color='textSecondary' tabular>
             {`  ${detail}`}
           </Text>
         ) : null}

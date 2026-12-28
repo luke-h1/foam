@@ -196,7 +196,7 @@ export default function FollowingScreen() {
 
   const listContentStyle = useMemo(
     () => ({
-      paddingBottom: tabBarOverflow + theme.space20,
+      paddingBottom: tabBarOverflow + theme.space16,
       paddingLeft: insets.left,
       paddingRight: insets.right,
     }),

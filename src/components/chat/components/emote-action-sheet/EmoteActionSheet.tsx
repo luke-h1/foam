@@ -163,7 +163,12 @@ function EmoteActionSheetComponent({
                 />
               </View>
             ) : null}
-            <Text type='callout' style={styles.previewName} numberOfLines={1}>
+            <Text
+              type='title'
+              weight='semibold'
+              style={styles.previewName}
+              numberOfLines={1}
+            >
               {emoteName || 'Emote'}
             </Text>
           </View>
@@ -195,10 +200,6 @@ const styles = StyleSheet.create({
     width: PREVIEW_IMAGE_MAX_SIZE,
   },
   previewName: {
-    color: theme.color.text,
     flexShrink: 1,
-    fontSize: theme.fontSize20,
-    fontWeight: '600',
-    lineHeight: 25,
   },
 });

@@ -79,7 +79,7 @@ export function EmptyState({
           tintColor={theme.color.textSecondary}
         />
 
-        <Text type='title3' align='center' style={styles.heading}>
+        <Text type='title' align='center' style={styles.heading}>
           {heading}
         </Text>
 
@@ -104,8 +104,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     justifyContent: 'center',
-    paddingBottom: theme.space44,
-    paddingHorizontal: theme.space28,
+    paddingBottom: theme.space48,
+    paddingHorizontal: theme.space24,
   },
   body: {
     alignItems: 'center',
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     marginTop: theme.space8,
   },
   action: {
-    marginTop: theme.space20,
+    marginTop: theme.space16,
   },
   iosHost: {
     alignSelf: 'stretch',

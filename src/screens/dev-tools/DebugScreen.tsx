@@ -85,8 +85,6 @@ export function DebugScreen() {
                 onChangeText={setUsername}
                 autoCapitalize='none'
                 autoCorrect={false}
-                variant='outline'
-                radius='sm'
               />
               <Button
                 onPress={() => void handleConvertUsername()}
@@ -134,8 +132,6 @@ export function DebugScreen() {
                 onChangeText={setChannelName}
                 autoCapitalize='none'
                 autoCorrect={false}
-                variant='outline'
-                radius='sm'
               />
               <Button onPress={handleJoinChannel} style={styles.joinBtn}>
                 <Text type='body' weight='semibold' style={styles.joinBtnText}>
@@ -152,8 +148,8 @@ export function DebugScreen() {
 
 const styles = StyleSheet.create({
   content: {
-    paddingBottom: theme.space56,
-    paddingHorizontal: theme.space20,
+    paddingBottom: theme.space48,
+    paddingHorizontal: theme.space16,
     paddingTop: theme.space16,
   },
   flex: {
@@ -183,7 +179,7 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     justifyContent: 'center',
-    paddingHorizontal: theme.space20,
+    paddingHorizontal: theme.space16,
   },
   joinBtnText: {
     color: '#fff',

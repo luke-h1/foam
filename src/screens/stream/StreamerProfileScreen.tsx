@@ -15,10 +15,10 @@ import {
   type FlashListRef,
   type ListRenderItem,
 } from '@app/components/flash-list/FlashList';
-import { IconButton } from '@app/components/icon-button/IconButton';
 import { Image } from '@app/components/image/Image';
 import { SegmentedControl } from '@app/components/segmented-control/SegmentedControl';
 import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
+import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Skeleton } from '@app/components/ui/skeleton/Skeleton';
 import { Text } from '@app/components/ui/text/Text';
 import { useScrollToTop } from '@app/hooks/use-scroll-to-top';
@@ -138,7 +138,7 @@ function StreamerProfileHeader({
           containerStyle={styles.avatar}
           contentFit='cover'
         />
-        <Text type='title1' align='center' numberOfLines={1}>
+        <Text type='title' align='center' numberOfLines={1}>
           {user.display_name}
         </Text>
         {hasOwnHandle ? (
@@ -216,7 +216,7 @@ function MediaCard({
       </View>
 
       <View style={styles.cardText}>
-        <Text type='callout' weight='semibold' numberOfLines={2}>
+        <Text type='body' weight='semibold' numberOfLines={2}>
           {title}
         </Text>
         <Text type='subhead' color='textSecondary' tabular numberOfLines={1}>
@@ -399,7 +399,7 @@ export function StreamerProfileScreen({ id }: StreamerProfileScreenProps) {
   const isWideWindow = windowWidth >= 820;
 
   const cardWidth = isWideWindow
-    ? Math.min(420, (windowWidth - theme.space20 * 3) / 2)
+    ? Math.min(420, (windowWidth - theme.space16 * 3) / 2)
     : windowWidth - theme.space16 * 2;
 
   const columns = isWideWindow ? WIDE_COLUMN_COUNT : 1;
@@ -504,12 +504,17 @@ export function StreamerProfileScreen({ id }: StreamerProfileScreenProps) {
         options={{
           title: '',
           headerRight: () => (
-            <IconButton
-              icon={{ type: 'symbol', name: 'square.and.arrow.up', size: 18 }}
+            <Button
               label={`Share ${user.display_name}`}
               onPress={handleShare}
-              size='2xl'
-            />
+              style={styles.shareButton}
+            >
+              <SymbolView
+                name='square.and.arrow.up'
+                size={18}
+                tintColor={theme.color.textSecondary}
+              />
+            </Button>
           ),
         }}
       />
@@ -555,6 +560,12 @@ export function StreamerProfileScreen({ id }: StreamerProfileScreenProps) {
 }
 
 const styles = StyleSheet.create({
+  shareButton: {
+    alignItems: 'center',
+    height: 44,
+    justifyContent: 'center',
+    width: 44,
+  },
   avatar: {
     borderCurve: 'continuous',
     borderRadius: theme.radius.full,
@@ -593,7 +604,7 @@ const styles = StyleSheet.create({
   },
   header: {
     gap: theme.space24,
-    paddingBottom: theme.space20,
+    paddingBottom: theme.space16,
     paddingHorizontal: theme.space16,
     paddingTop: theme.space8,
   },
@@ -602,7 +613,7 @@ const styles = StyleSheet.create({
     gap: theme.space4,
   },
   listContent: {
-    paddingBottom: theme.space36,
+    paddingBottom: theme.space32,
   },
   skeletonMeta: {
     height: 11,

@@ -72,7 +72,7 @@ const MyClipRow = memo(function MyClipRow({
           {loading && !clip ? (
             <Skeleton style={styles.skeletonTitle} />
           ) : (
-            <Text numberOfLines={2} type='callout' weight='semibold'>
+            <Text numberOfLines={2} type='body' weight='semibold'>
               {clip ? clip.title || 'Untitled clip' : 'Processing…'}
             </Text>
           )}
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.color.background,
     flex: 1,
     justifyContent: 'center',
-    paddingHorizontal: theme.space20,
+    paddingHorizontal: theme.space16,
   },
   listContent: {
     paddingVertical: theme.space8,

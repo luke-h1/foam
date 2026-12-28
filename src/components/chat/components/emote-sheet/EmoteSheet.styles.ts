@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 
+import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import { theme } from '@app/styles/themes';
 
 export const emoteSheetStyles = StyleSheet.create({
@@ -52,18 +53,12 @@ export const emoteSheetStyles = StyleSheet.create({
   emptyState: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: theme.space28,
-    paddingTop: theme.space56,
+    paddingHorizontal: theme.space24,
+    paddingTop: theme.space48,
   },
   emptyStateBody: {
-    color: theme.color.textSecondary,
-    fontSize: theme.fontSize14,
     marginTop: theme.space12,
     textAlign: 'center',
-  },
-  emptyStateTitle: {
-    fontSize: theme.fontSize18,
-    fontWeight: '700',
   },
   header: {
     backgroundColor: theme.color.surface,
@@ -80,7 +75,7 @@ export const emoteSheetStyles = StyleSheet.create({
     flex: 1,
   },
   listContent: {
-    paddingBottom: theme.space36,
+    paddingBottom: theme.space32,
     paddingHorizontal: 16,
     paddingTop: theme.space4,
   },
@@ -126,11 +121,6 @@ export const emoteSheetStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  providerChipTitle: {
-    color: theme.color.text,
-    fontSize: theme.fontSize12,
-    fontWeight: '600',
-  },
   searchContainer: {
     justifyContent: 'center',
     marginTop: theme.space8,
@@ -141,52 +131,6 @@ export const emoteSheetStyles = StyleSheet.create({
     marginTop: 0,
     minWidth: 160,
     paddingLeft: 0,
-  },
-  searchRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-  },
-  searchInputWrap: {
-    alignItems: 'center',
-    /**
-     * UISearchTextField dark-mode fill.
-     */
-    backgroundColor: 'rgba(118, 118, 128, 0.24)',
-    borderCurve: 'continuous',
-    borderRadius: 10,
-    flex: 1,
-    flexDirection: 'row',
-    gap: theme.space8,
-    minHeight: 36,
-    paddingHorizontal: theme.space8,
-  },
-  searchInput: {
-    backgroundColor: 'transparent',
-    borderColor: 'transparent',
-    borderWidth: 0,
-    color: theme.color.text,
-    flex: 1,
-    fontSize: theme.fontSize16,
-    fontWeight: '400',
-    height: 36,
-    minHeight: 36,
-    paddingHorizontal: 0,
-  },
-  searchIcon: {
-    color: theme.color.textSecondary,
-    opacity: 0.7,
-  },
-  searchClearButton: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(120, 120, 128, 0.24)',
-    borderRadius: 999,
-    height: 22,
-    justifyContent: 'center',
-    width: 22,
-  },
-  searchClearButtonHidden: {
-    opacity: 0,
-    pointerEvents: 'none',
   },
   setHeader: {
     alignItems: 'center',
@@ -206,10 +150,7 @@ export const emoteSheetStyles = StyleSheet.create({
     width: 24,
   },
   setHeaderTitle: {
-    color: theme.color.textSecondary,
     flex: 1,
-    fontSize: theme.fontSize14,
-    fontWeight: '600',
   },
   setRailAvatar: {
     borderRadius: 12,
@@ -235,12 +176,9 @@ export const emoteSheetStyles = StyleSheet.create({
   setRailButtonActive: {
     backgroundColor: theme.color.surfaceElevated,
   },
-  setRailEmoji: {
-    fontSize: theme.fontSize16,
-  },
   setRailLabel: {
     color: theme.color.textSecondary,
-    fontSize: theme.fontSize12,
+    ...sizeStyles.caption,
     fontWeight: '600',
     textAlign: 'center',
   },

@@ -27,6 +27,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    paddingBottom: theme.space20,
+    paddingBottom: theme.space16,
   },
 });

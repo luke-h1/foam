@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 import * as Device from 'expo-device';
 
 const SPACE_SCALE = 1.4;
@@ -41,28 +43,20 @@ export const theme = {
     twitch: '#9147FF',
   },
 
-  space2: spaceScale(2),
   space4: spaceScale(4),
   space8: spaceScale(8),
   space12: spaceScale(12),
   space16: spaceScale(16),
-  space20: spaceScale(20),
   space24: spaceScale(24),
-  space28: spaceScale(28),
-  space36: spaceScale(36),
-  space44: spaceScale(44),
-  space56: spaceScale(56),
-  space72: spaceScale(72),
+  space32: spaceScale(32),
+  space48: spaceScale(48),
+
+  /**
+   * Smallest side of anything the user can press.
+   */
+  touchTarget: Platform.OS === 'android' ? 48 : 44,
 
   fontScale,
-
-  fontSize11: fontScale(11),
-  fontSize12: fontScale(12),
-  fontSize14: fontScale(14),
-  fontSize16: fontScale(16),
-  fontSize17: fontScale(17),
-  fontSize18: fontScale(18),
-  fontSize20: fontScale(20),
 
   /**
    * Corner radii: `sm` for badges and small chips, `md` for thumbnails and

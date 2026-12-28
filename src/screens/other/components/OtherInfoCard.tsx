@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
     borderRadius: theme.radius.lg,
     marginHorizontal: theme.space16,
-    padding: theme.space20,
+    padding: theme.space16,
   },
   copy: {
     marginTop: theme.space12,

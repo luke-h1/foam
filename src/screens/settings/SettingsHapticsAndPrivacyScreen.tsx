@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    paddingBottom: theme.space56,
+    paddingBottom: theme.space48,
     paddingHorizontal: theme.space16,
     paddingTop: theme.space16,
   },

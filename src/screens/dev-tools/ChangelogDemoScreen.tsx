@@ -185,8 +185,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    padding: theme.space20,
-    paddingBottom: theme.space56,
+    padding: theme.space16,
+    paddingBottom: theme.space48,
   },
   primaryButton: {
     alignItems: 'center',
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
   },
   section: {
     gap: theme.space12,
-    marginTop: theme.space20,
+    marginTop: theme.space16,
   },
   stateCard: {
     backgroundColor: theme.color.surface,

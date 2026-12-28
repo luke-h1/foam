@@ -8,6 +8,7 @@ import type { ReplyToData } from '@app/components/chat/components/ChatInputSecti
 import { chatEntranceSpring } from '@app/components/chat/util/chatEntranceSpring';
 import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
+import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import { theme } from '@app/styles/themes';
 import { lightenColor } from '@app/utils/color/lightenColor';
 import { createHitslop } from '@app/utils/string/createHitSlop';
@@ -39,7 +40,7 @@ function ReplyPreviewMessage({ replyTo }: { replyTo: ReplyToData }) {
   }
 
   return (
-    <Text type='callout' numberOfLines={1} style={styles.messagePreview}>
+    <Text type='body' numberOfLines={1} style={styles.messagePreview}>
       {truncate(replyTo.message.trim() || replyTo.message, 72)}
     </Text>
   );
@@ -63,7 +64,7 @@ export const ReplyPreview = memo(function ReplyPreview({
         <View style={styles.indicator} />
         <View style={styles.content}>
           <View style={styles.labelRow}>
-            <Text type='callout' style={styles.label}>
+            <Text type='caption' color='textSecondary'>
               Replying to
             </Text>
             <PaintedUsername
@@ -122,10 +123,6 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     width: 3,
   },
-  label: {
-    color: 'rgba(255,255,255,0.66)',
-    fontSize: theme.fontSize12,
-  },
   labelRow: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -134,11 +131,10 @@ const styles = StyleSheet.create({
   },
   messagePreview: {
     color: 'rgba(255,255,255,0.8)',
-    fontSize: theme.fontSize14,
-    lineHeight: MESSAGE_LINE_HEIGHT,
+    ...sizeStyles.footnote,
   },
   paintedUsername: {
-    fontSize: theme.fontSize12,
+    ...sizeStyles.caption,
     fontWeight: '700',
   },
 });

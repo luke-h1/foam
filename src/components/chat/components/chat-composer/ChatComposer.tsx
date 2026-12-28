@@ -21,12 +21,6 @@ import { useChatComposerController } from './hooks/use-chat-composer-controller'
 import { UserSuggestionRail } from './UserSuggestionRail';
 import { buildComposerOverflowActions } from './util/buildComposerOverflowActions';
 
-/**
- * 40% alpha: the highlight stays translucent under the glyphs while the caret
- * and handles take the solid accent, matching iOS's derived pair.
- */
-const SELECTION_HIGHLIGHT_ALPHA = '66';
-
 function ChatComposerComponent({
   onChangeText,
   onSubmit,
@@ -168,7 +162,7 @@ function ChatComposerComponent({
               accessibilityHint={placeholderText}
               returnKeyType='send'
               cursorColor={theme.color.accent}
-              selectionColor={`${theme.color.accent}${SELECTION_HIGHLIGHT_ALPHA}`}
+              selectionColor={theme.color.textSelection}
               selectionHandleColor={theme.color.accent}
               style={styles.input}
               submitBehavior='blurAndSubmit'
@@ -232,7 +226,7 @@ function ChatComposerComponent({
               name='arrow.up'
               size={20}
               tintColor={
-                submitEnabled ? theme.color.text : theme.color.textSecondary
+                submitEnabled ? theme.color.onAccent : theme.color.textSecondary
               }
             />
           </PressableScale>

@@ -22,7 +22,7 @@ export function UserSuggestionItem({
           },
         ]}
       />
-      <Text type='callout' style={styles.userSuggestionText}>
+      <Text type='subhead' weight='semibold'>
         {item.name}
       </Text>
     </Button>
@@ -47,10 +47,5 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.lg,
     paddingHorizontal: theme.space12,
     paddingVertical: theme.space8,
-  },
-  userSuggestionText: {
-    color: suggestionRailColors.text,
-    fontSize: theme.fontSize14,
-    fontWeight: '600',
   },
 });

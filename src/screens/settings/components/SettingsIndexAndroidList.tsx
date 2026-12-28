@@ -38,7 +38,7 @@ export function SettingsIndexAndroidList({
         contentInsetAdjustmentBehavior='automatic'
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: insets.bottom + theme.space56 },
+          { paddingBottom: insets.bottom + theme.space48 },
         ]}
       >
         {user ? (

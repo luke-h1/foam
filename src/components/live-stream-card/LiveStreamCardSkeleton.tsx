@@ -7,7 +7,7 @@ import { theme } from '@app/styles/themes';
 
 import { COMPACT_THUMBNAIL_WIDTH } from './util/thumbnailSizes';
 
-const CALLOUT_LINE_HEIGHT = sizeStyles.callout.lineHeight;
+const BODY_LINE_HEIGHT = sizeStyles.body.lineHeight;
 const SUBHEAD_LINE_HEIGHT = sizeStyles.subhead.lineHeight;
 const FOOTNOTE_LINE_HEIGHT = sizeStyles.footnote.lineHeight;
 const LINE_GAP = 2;
@@ -16,7 +16,7 @@ function getSkeletonRowHeight(layout: StreamListLayout, width: number) {
   const titleLines = layout === 'media' ? 1 : 2;
 
   const textHeight =
-    CALLOUT_LINE_HEIGHT +
+    BODY_LINE_HEIGHT +
     SUBHEAD_LINE_HEIGHT * titleLines +
     FOOTNOTE_LINE_HEIGHT +
     LINE_GAP * (titleLines + 1);
@@ -73,7 +73,7 @@ function LiveStreamCardSkeleton({ layout }: { layout: StreamListLayout }) {
 function TextLines({ titleLines }: { titleLines: 1 | 2 }) {
   return (
     <View style={styles.details}>
-      <View style={styles.calloutLine}>
+      <View style={styles.nameLine}>
         <Skeleton style={styles.name} />
       </View>
       <View style={styles.subheadLine}>
@@ -110,8 +110,8 @@ const styles = StyleSheet.create({
     gap: LINE_GAP,
     minWidth: 0,
   },
-  calloutLine: {
-    height: CALLOUT_LINE_HEIGHT,
+  nameLine: {
+    height: BODY_LINE_HEIGHT,
     justifyContent: 'center',
   },
   subheadLine: {

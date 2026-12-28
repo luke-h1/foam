@@ -15,11 +15,7 @@ function SetRailIcon({
   set: EmoteMenuSet;
 }) {
   if (set.icon.startsWith('emoji:')) {
-    return (
-      <Text type='callout' style={styles.setRailEmoji}>
-        {set.icon.slice(6)}
-      </Text>
-    );
+    return <Text type='body'>{set.icon.slice(6)}</Text>;
   }
 
   if (set.icon.startsWith('avatar:')) {
@@ -36,7 +32,7 @@ function SetRailIcon({
 
   return (
     <Text
-      type='callout'
+      type='body'
       style={[styles.setRailLabel, isActive && styles.setRailLabelActive]}
     >
       {set.shortLabel}

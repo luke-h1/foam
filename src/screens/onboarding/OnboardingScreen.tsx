@@ -51,8 +51,8 @@ export function OnboardingScreen() {
   const insets = useSafeAreaInsets();
 
   const horizontalInsets = {
-    paddingLeft: insets.left + theme.space28,
-    paddingRight: insets.right + theme.space28,
+    paddingLeft: insets.left + theme.space24,
+    paddingRight: insets.right + theme.space24,
   };
 
   return (
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   },
   content: {
     alignItems: 'center',
-    gap: theme.space28,
+    gap: theme.space24,
     paddingBottom: theme.space24,
   },
   contentWidth: {
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
     width: 36,
   },
   features: {
-    gap: theme.space20,
+    gap: theme.space16,
     maxWidth: 520,
     width: '100%',
   },

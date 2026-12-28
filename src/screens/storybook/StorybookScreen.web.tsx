@@ -6,7 +6,7 @@ import { theme } from '@app/styles/themes';
 export function StorybookScreen() {
   return (
     <View style={styles.container}>
-      <Text type='title3' weight='semibold' align='center'>
+      <Text type='title' weight='semibold' align='center'>
         Storybook is available in the native development app.
       </Text>
       <Text type='body' color='text' align='center' style={styles.description}>

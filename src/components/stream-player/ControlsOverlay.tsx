@@ -23,6 +23,7 @@ import { GlassButtonSurface } from '@app/components/glass-button-surface/GlassBu
 import { LiveBadge } from '@app/components/live-badge/LiveBadge';
 import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
+import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import { useVideoLatencySeconds } from '@app/store/stream/react/selectors';
 import { theme } from '@app/styles/themes';
 import { formatViewCount } from '@app/utils/string/formatViewCount';
@@ -442,7 +443,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     gap: theme.space8,
     left: 0,
-    paddingTop: theme.space44,
+    paddingTop: theme.space48,
     position: 'absolute',
     right: 0,
     zIndex: 1,
@@ -470,7 +471,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     bottom: 0,
     flexDirection: 'row',
-    gap: theme.space20,
+    gap: theme.space16,
     justifyContent: 'center',
     left: 0,
     position: 'absolute',
@@ -492,13 +493,13 @@ const styles = StyleSheet.create({
   },
   durationText: {
     color: theme.color.text,
-    fontSize: theme.fontSize12,
+    ...sizeStyles.caption,
     fontVariant: ['tabular-nums'],
     fontWeight: '600',
     opacity: 0.88,
   },
   durationTextPortrait: {
-    fontSize: theme.fontSize11,
+    ...sizeStyles.caption,
   },
   header: {
     alignItems: 'flex-start',
@@ -542,7 +543,7 @@ const styles = StyleSheet.create({
   streamerNameTop: {
     color: theme.color.text,
     flex: 1,
-    fontSize: theme.fontSize16,
+    ...sizeStyles.body,
     fontWeight: '800',
     opacity: 0.95,
   },
@@ -554,7 +555,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   headerMetadataBesideFallbackBack: {
-    marginLeft: theme.space44,
+    marginLeft: theme.space48,
   },
   headerMetadataPortrait: {
     flex: 0,
@@ -562,13 +563,13 @@ const styles = StyleSheet.create({
   },
   streamTitleTop: {
     color: theme.color.text,
-    fontSize: theme.fontSize12,
+    ...sizeStyles.caption,
     fontWeight: '500',
     opacity: 0.74,
   },
   categoryText: {
     color: theme.color.text,
-    fontSize: theme.fontSize12,
+    ...sizeStyles.caption,
     fontWeight: '600',
     maxWidth: '85%',
     opacity: 0.72,
@@ -593,7 +594,7 @@ const styles = StyleSheet.create({
   },
   viewerCountText: {
     color: theme.color.text,
-    fontSize: theme.fontSize12,
+    ...sizeStyles.caption,
     fontWeight: '600',
     opacity: 0.88,
   },

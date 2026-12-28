@@ -63,7 +63,7 @@ function ListStatePanel({
               tintColor={theme.color.textSecondary}
             />
           </View>
-          <Text type='title3' weight='bold' align='center'>
+          <Text type='title' weight='bold' align='center'>
             {title}
           </Text>
           <Text
@@ -297,8 +297,8 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     gap: theme.space12,
     marginHorizontal: theme.space16,
-    paddingHorizontal: theme.space20,
-    paddingVertical: theme.space36,
+    paddingHorizontal: theme.space16,
+    paddingVertical: theme.space32,
   },
   stateScroll: {
     flex: 1,

@@ -210,7 +210,7 @@ function EmotesTab({ channelResources, onSelectEmote }: EmotesTabProps) {
         indicatorStyle={Platform.OS === 'ios' ? 'white' : undefined}
         contentContainerStyle={[
           styles.emoteListContent,
-          { paddingBottom: bottomInset + theme.space36 },
+          { paddingBottom: bottomInset + theme.space32 },
         ]}
         style={styles.flex}
       />
@@ -362,7 +362,7 @@ function BadgesTab({ channelBadges, onSelectBadge }: BadgesTabProps) {
       indicatorStyle={Platform.OS === 'ios' ? 'white' : undefined}
       contentContainerStyle={[
         styles.badgeListContent,
-        { paddingBottom: bottomInset + theme.space36 },
+        { paddingBottom: bottomInset + theme.space32 },
       ]}
       style={styles.flex}
     />
@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     justifyContent: 'center',
-    paddingHorizontal: theme.space28,
+    paddingHorizontal: theme.space24,
   },
   container: {
     backgroundColor: theme.color.background,

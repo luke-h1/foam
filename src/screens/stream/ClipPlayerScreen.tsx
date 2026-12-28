@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   },
   container: {
     backgroundColor: theme.color.surface,
-    paddingTop: theme.space28,
+    paddingTop: theme.space24,
   },
   notFound: {
     height: 320,

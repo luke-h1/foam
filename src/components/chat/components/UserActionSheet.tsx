@@ -29,6 +29,7 @@ import {
 import { SettingsSection } from '@app/components/settings-section/SettingsSection';
 import { SymbolView, type SymbolViewProps } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
+import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import {
   getChatDebugIrcLinesForLogin,
   getChatDebugUserSnapshot,
@@ -402,11 +403,10 @@ const styles = StyleSheet.create({
   },
   recentMessageText: {
     color: theme.color.text,
-    fontSize: theme.fontSize14,
-    lineHeight: RECENT_MESSAGE_LINE_HEIGHT,
+    ...sizeStyles.footnote,
   },
   recentMessageTimestamp: {
     color: theme.color.textSecondary,
-    fontSize: theme.fontSize12,
+    ...sizeStyles.caption,
   },
 });

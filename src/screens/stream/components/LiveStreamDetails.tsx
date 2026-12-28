@@ -43,7 +43,7 @@ export function LiveStreamDetails({
         <View style={styles.text}>
           <View style={styles.nameLine}>
             <Text
-              type='callout'
+              type='body'
               weight='semibold'
               numberOfLines={1}
               style={styles.name}

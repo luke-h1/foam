@@ -1,13 +1,7 @@
 import { useRef } from 'react';
-import {
-  StyleSheet,
-  TextInput,
-  type TextInputInstance,
-  View,
-} from 'react-native';
+import { StyleSheet, type TextInputInstance, View } from 'react-native';
 
-import { Button } from '@app/components/button/Button';
-import { SymbolView } from '@app/components/ui/icon/Icon';
+import { SearchField } from '@app/components/ui/search-field/SearchField';
 import { Text } from '@app/components/ui/text/Text';
 import { theme } from '@app/styles/themes';
 import { normaliseChatUsername } from '@app/utils/chat/chat-usernames/normaliseChatUsername';
@@ -38,38 +32,19 @@ export function ChannelField({
 
   return (
     <View style={styles.wrap}>
-      <View style={styles.field}>
-        <SymbolView
-          name='person.crop.circle'
-          size={17}
-          tintColor={theme.color.textSecondary}
-        />
-        <TextInput
-          ref={inputRef}
-          accessibilityLabel='Channel'
-          autoCapitalize='none'
-          autoCorrect={false}
-          spellCheck={false}
-          placeholder='Add a channel'
-          placeholderTextColor={theme.color.textSecondary}
-          returnKeyType='search'
-          selectionColor={theme.color.textSelection}
-          style={styles.input}
-          onSubmitEditing={event => {
-            const login = normaliseChatUsername(event.nativeEvent.text);
-            onChangeChannel(login || null);
-          }}
-        />
-        {channelLogin ? (
-          <Button label='Clear channel' onPress={handleClear} hitSlop={10}>
-            <SymbolView
-              name='xmark.circle.fill'
-              size={17}
-              tintColor={theme.color.textSecondary}
-            />
-          </Button>
-        ) : null}
-      </View>
+      <SearchField
+        ref={inputRef}
+        accessibilityLabel='Channel'
+        clearLabel='Clear channel'
+        placeholder='Add a channel'
+        showClear={Boolean(channelLogin)}
+        spellCheck={false}
+        onClear={handleClear}
+        onSubmitEditing={event => {
+          const login = normaliseChatUsername(event.nativeEvent.text);
+          onChangeChannel(login || null);
+        }}
+      />
 
       {channelLogin ? (
         <Text type='footnote' color='textSecondary' style={styles.status}>
@@ -117,22 +92,6 @@ function getChannelStatus({
 }
 
 const styles = StyleSheet.create({
-  field: {
-    alignItems: 'center',
-    backgroundColor: theme.color.fill,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.md,
-    flexDirection: 'row',
-    gap: theme.space8,
-    minHeight: 38,
-    paddingHorizontal: theme.space12,
-  },
-  input: {
-    color: theme.color.text,
-    flex: 1,
-    fontSize: theme.fontSize17,
-    paddingVertical: theme.space8,
-  },
   status: {
     paddingHorizontal: theme.space4,
   },

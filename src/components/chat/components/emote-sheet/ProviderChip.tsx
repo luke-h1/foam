@@ -39,7 +39,7 @@ function ProviderChipComponent({
         />
       </View>
       {isActive ? (
-        <Text type='callout' style={styles.providerChipTitle}>
+        <Text type='caption' weight='semibold'>
           {provider.title}
         </Text>
       ) : null}

@@ -38,7 +38,7 @@ function ForceUpdateModalContent() {
             tintColor={theme.color.accent}
           />
 
-          <Text type='title3' align='center' style={styles.title}>
+          <Text type='title' align='center' style={styles.title}>
             {UPDATE_REQUIRED_TITLE}
           </Text>
 
@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
     borderRadius: theme.radius.xl,
     maxWidth: 340,
-    padding: theme.space28,
+    padding: theme.space24,
     width: '100%',
   },
   overlay: {
@@ -96,13 +96,13 @@ const styles = StyleSheet.create({
     backgroundColor: theme.color.scrim,
     flex: 1,
     justifyContent: 'center',
-    paddingHorizontal: theme.space20,
+    paddingHorizontal: theme.space16,
   },
   title: {
     marginTop: theme.space16,
   },
   subtitle: {
-    marginBottom: theme.space20,
+    marginBottom: theme.space16,
     marginTop: theme.space8,
   },
   updateButton: {

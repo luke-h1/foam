@@ -5,6 +5,7 @@ import { Image } from 'expo-image';
 
 import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
+import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import { userQueryOptions } from '@app/lib/react-query/queries/twitch';
 import {
   useUserPaint,
@@ -81,7 +82,7 @@ export function UserCardHeader({
             }}
           />
           {showLogin ? (
-            <Text type='callout' style={styles.login} numberOfLines={1}>
+            <Text type='subhead' color='textSecondary' numberOfLines={1}>
               @{login}
             </Text>
           ) : null}
@@ -97,7 +98,7 @@ export function UserCardHeader({
                 useAppleWebpCodec={false}
                 style={styles.badgeImage}
               />
-              <Text type='callout' style={styles.chipText} numberOfLines={1}>
+              <Text type='body' style={styles.chipText} numberOfLines={1}>
                 {sevenTvBadge.title}
               </Text>
             </View>
@@ -110,7 +111,7 @@ export function UserCardHeader({
                 tintColor={theme.color.accent}
               />
               <Text
-                type='callout'
+                type='body'
                 style={[styles.chipText, styles.paintChipText]}
                 numberOfLines={1}
               >
@@ -125,7 +126,7 @@ export function UserCardHeader({
                 size={11}
                 tintColor={theme.color.textSecondary}
               />
-              <Text type='callout' style={styles.chipText} numberOfLines={1}>
+              <Text type='body' style={styles.chipText} numberOfLines={1}>
                 Joined {joinedDate}
               </Text>
             </View>
@@ -169,7 +170,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     color: theme.color.textSecondary,
-    fontSize: theme.fontSize11,
+    ...sizeStyles.caption,
     fontWeight: '600',
   },
   chipsRow: {
@@ -181,8 +182,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   displayName: {
-    fontSize: theme.fontSize20,
-    lineHeight: 25,
+    ...sizeStyles.title,
   },
   identityRow: {
     alignItems: 'center',
@@ -193,11 +193,6 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
     minWidth: 0,
-  },
-  login: {
-    color: theme.color.textSecondary,
-    fontSize: theme.fontSize14,
-    lineHeight: 18,
   },
   paintChip: {
     backgroundColor: theme.color.accentSurface,

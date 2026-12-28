@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     padding: theme.space8,
   },
   previewPanelCompact: {
-    gap: theme.space2,
+    gap: theme.space4,
     paddingVertical: theme.space4,
   },
   previewText: {

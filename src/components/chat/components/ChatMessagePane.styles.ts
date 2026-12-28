@@ -7,10 +7,6 @@ export const styles = StyleSheet.create({
     paddingHorizontal: theme.space12,
     paddingVertical: theme.space8,
   },
-  connectingText: {
-    color: theme.color.textSecondary,
-    fontSize: theme.fontSize14,
-  },
   emptyState: {
     alignItems: 'center',
     backgroundColor: theme.color.surface,
@@ -20,18 +16,14 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     marginHorizontal: theme.space12,
     marginTop: theme.space12,
-    paddingHorizontal: theme.space20,
-    paddingVertical: theme.space20,
+    paddingHorizontal: theme.space16,
+    paddingVertical: theme.space16,
   },
   emptyStateBody: {
-    color: theme.color.textSecondary,
-    fontSize: theme.fontSize12,
     marginTop: theme.space8,
     textAlign: 'center',
   },
   emptyStateTitle: {
-    fontSize: theme.fontSize14,
-    fontWeight: '600',
     textAlign: 'center',
   },
   listContent: {

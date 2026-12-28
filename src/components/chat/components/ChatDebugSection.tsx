@@ -6,6 +6,7 @@ import { toast } from 'sonner-native';
 import { Button } from '@app/components/button/Button';
 import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
+import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import type { ChatDebugIrcLine } from '@app/store/chat/actions/chat-debug-log';
 import { usePreference } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
@@ -43,7 +44,12 @@ export function ChatDebugSection({ build, style }: ChatDebugSectionProps) {
   return (
     <View style={[styles.card, style]} testID='chat-debug-section'>
       <View style={styles.headerRow}>
-        <Text type='callout' style={styles.title} weight='semibold'>
+        <Text
+          type='caption'
+          color='textSecondary'
+          style={styles.title}
+          weight='semibold'
+        >
           Debug
         </Text>
         <Button
@@ -59,23 +65,28 @@ export function ChatDebugSection({ build, style }: ChatDebugSectionProps) {
         </Button>
       </View>
 
-      <Text type='callout' selectable style={styles.mono} variant='mono'>
+      <Text type='body' selectable style={styles.mono} variant='mono'>
         {payloadJson}
       </Text>
 
       {data.ircLines ? (
         <>
-          <Text type='callout' style={styles.subheading} weight='semibold'>
+          <Text
+            type='caption'
+            color='textSecondary'
+            style={styles.subheading}
+            weight='semibold'
+          >
             Raw IRC lines
           </Text>
           {data.ircLines.length === 0 ? (
-            <Text type='callout' style={styles.empty}>
+            <Text type='caption' color='textSecondary'>
               No captured IRC lines for this user
             </Text>
           ) : (
             data.ircLines.map(entry => (
               <Text
-                type='callout'
+                type='body'
                 key={`${entry.receivedAt}_${entry.line}`}
                 selectable
                 style={styles.mono}
@@ -109,10 +120,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: 26,
   },
-  empty: {
-    color: theme.color.textSecondary,
-    fontSize: theme.fontSize12,
-  },
   headerRow: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -120,19 +127,14 @@ const styles = StyleSheet.create({
   },
   mono: {
     color: theme.color.textSecondary,
-    fontSize: theme.fontSize11,
-    lineHeight: theme.fontSize11 * 1.45,
+    ...sizeStyles.caption,
   },
   subheading: {
-    color: theme.color.textSecondary,
-    fontSize: theme.fontSize11,
     letterSpacing: 0.2,
     marginTop: theme.space4,
     textTransform: 'uppercase',
   },
   title: {
-    color: theme.color.textSecondary,
-    fontSize: theme.fontSize11,
     letterSpacing: 0.6,
     textTransform: 'uppercase',
   },

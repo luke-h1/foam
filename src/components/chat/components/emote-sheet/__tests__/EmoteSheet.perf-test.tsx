@@ -5,15 +5,13 @@ import {
   type ReactNode,
   useImperativeHandle,
 } from 'react';
-import { TextInput, View } from 'react-native';
+import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import * as LegendListReactNative from '@legendapp/list/react-native';
 import { fireEvent } from '@testing-library/react-native';
 import { measureFunction, measureRenders } from 'reassure';
 
-import type { ThemedInputProps } from '@app/components/ui/input/Input';
-import * as InputModule from '@app/components/ui/input/Input';
 import { AuthContextTestProvider } from '@app/context/AuthContext';
 import { EmoteSetKind } from '@app/graphql/generated/gql';
 import * as selectorsModule from '@app/store/chat/react/selectors';
@@ -103,21 +101,6 @@ jest.spyOn(mockableLegendList, 'LegendList').mockImplementation(props => {
     ),
   );
 });
-
-// The iOS Input binds a SwiftUI TextField through native objects that jest
-// does not have, so use a plain TextInput.
-jest
-  .spyOn(InputModule, 'Input')
-  .mockImplementation(
-    ({
-      onContentSizeChange: _onContentSizeChange,
-      onSelectionChange: _onSelectionChange,
-      onSubmitEditing: _onSubmitEditing,
-      ...props
-    }: ThemedInputProps) =>
-      // SAFETY: jest stand-in; only the search box mount matters here.
-      createElement(TextInput, props as never),
-  );
 
 const MEASURE_OPTIONS = {
   runs: 5,

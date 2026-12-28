@@ -11,6 +11,7 @@ import type {
 import { FlashList } from '@app/components/flash-list/FlashList';
 import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
+import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import { useScrollToTop } from '@app/hooks/use-scroll-to-top';
 import { theme } from '@app/styles/themes';
 
@@ -30,7 +31,7 @@ function PreferenceListEmptyState({ copy }: { copy: PreferenceListCopy }) {
         size={48}
         tintColor={theme.color.textSecondary}
       />
-      <Text type='title3' weight='medium' style={styles.emptyTitle}>
+      <Text type='title' weight='medium' style={styles.emptyTitle}>
         {copy.emptyTitle}
       </Text>
       <Text type='body' style={styles.emptySubtitle}>
@@ -281,7 +282,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     color: theme.color.text,
     flex: 1,
-    fontSize: theme.fontSize16,
+    ...sizeStyles.body,
     height: 44,
     paddingHorizontal: theme.space16,
   },
@@ -298,8 +299,7 @@ const styles = StyleSheet.create({
   itemText: {
     color: theme.color.text,
     flex: 1,
-    fontSize: theme.fontSize14,
-    lineHeight: 20,
+    ...sizeStyles.footnote,
     minWidth: 0,
   },
   listContent: {

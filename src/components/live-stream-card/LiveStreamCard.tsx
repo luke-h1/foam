@@ -212,7 +212,7 @@ function LiveStreamCardComponent({
           </PressableArea>
 
           <View style={styles.details}>
-            <Text type='callout' weight='semibold' numberOfLines={1}>
+            <Text type='body' weight='semibold' numberOfLines={1}>
               {stream.user_name}
             </Text>
             <Text type='subhead' color='textSecondary' numberOfLines={1}>
@@ -243,7 +243,7 @@ function LiveStreamCardComponent({
               hitSlop={8}
               style={styles.inlineButton}
             >
-              <Text type='callout' weight='semibold' numberOfLines={1}>
+              <Text type='body' weight='semibold' numberOfLines={1}>
                 {stream.user_name}
               </Text>
             </PressableArea>

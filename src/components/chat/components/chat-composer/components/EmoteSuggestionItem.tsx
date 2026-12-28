@@ -28,7 +28,8 @@ export const EmoteSuggestionItem = memo(function EmoteSuggestionItem({
       />
       <View style={styles.emoteTextContainer}>
         <Text
-          type='callout'
+          type='subhead'
+          weight='semibold'
           style={styles.emoteName}
           numberOfLines={1}
           ellipsizeMode='tail'
@@ -36,7 +37,8 @@ export const EmoteSuggestionItem = memo(function EmoteSuggestionItem({
           {item.name}
         </Text>
         <Text
-          type='callout'
+          type='caption'
+          color='textSecondary'
           style={styles.emoteSite}
           numberOfLines={1}
           ellipsizeMode='tail'
@@ -54,15 +56,10 @@ const styles = StyleSheet.create({
     width: 28,
   },
   emoteName: {
-    color: suggestionRailColors.text,
     flexShrink: 1,
-    fontSize: theme.fontSize14,
-    fontWeight: '600',
   },
   emoteSite: {
-    color: suggestionRailColors.secondaryText,
     flexShrink: 1,
-    fontSize: theme.fontSize12,
   },
   emoteTextContainer: {
     gap: 1,

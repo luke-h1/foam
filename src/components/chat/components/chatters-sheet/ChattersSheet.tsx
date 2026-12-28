@@ -16,7 +16,7 @@ import {
 import { FlashList } from '@app/components/flash-list/FlashList';
 import { PressableArea } from '@app/components/pressable-area/PressableArea';
 import { SymbolView } from '@app/components/ui/icon/Icon';
-import { Input } from '@app/components/ui/input/Input';
+import { SearchField } from '@app/components/ui/search-field/SearchField';
 import { Text } from '@app/components/ui/text/Text';
 import type { UsernamePressData } from '@app/store/chat/types/chat-press-data';
 import { theme } from '@app/styles/themes';
@@ -137,7 +137,7 @@ const ChattersSheetComponent = ({
 
   const listContentStyle = useMemo(
     () => ({
-      paddingBottom: bottomInset + theme.space20,
+      paddingBottom: bottomInset + theme.space16,
       paddingLeft: leftInset,
       paddingRight: rightInset,
     }),
@@ -168,7 +168,7 @@ const ChattersSheetComponent = ({
         >
           <View style={styles.chatterRow}>
             <Text
-              type='callout'
+              type='body'
               numberOfLines={1}
               style={[styles.chatterName, { color: item.chatter.color }]}
               weight='semibold'
@@ -195,25 +195,11 @@ const ChattersSheetComponent = ({
         </View>
 
         <View style={styles.searchWrap}>
-          <SymbolView
-            name='magnifyingglass'
-            size={16}
-            tintColor={theme.color.textSecondary}
-          />
-          <Input
-            autoCapitalize='none'
-            autoComplete='off'
-            autoCorrect={false}
-            color='white'
-            onChangeText={setQuery}
+          <SearchField
             placeholder='Filter chatters'
-            placeholderTextColor={theme.color.textSecondary}
-            radius='none'
-            returnKeyType='search'
-            size='sm'
-            style={styles.searchInput}
             value={query}
-            variant='soft'
+            onChangeText={setQuery}
+            onClear={() => setQuery('')}
           />
         </View>
 
@@ -252,7 +238,6 @@ export const ChattersSheet = memo(ChattersSheetComponent);
 const styles = StyleSheet.create({
   chatterName: {
     flex: 1,
-    fontSize: theme.fontSize17,
   },
   chatterRow: {
     alignItems: 'center',
@@ -272,24 +257,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.space16,
     paddingTop: theme.space12,
   },
-  searchInput: {
-    backgroundColor: 'transparent',
-    flex: 1,
-    paddingHorizontal: 0,
-  },
   searchWrap: {
-    alignItems: 'center',
-    /**
-     * UISearchTextField dark-mode fill, the same as the emote picker.
-     */
-    backgroundColor: 'rgba(118, 118, 128, 0.24)',
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.md,
-    flexDirection: 'row',
-    gap: theme.space8,
     marginHorizontal: theme.space16,
     marginVertical: theme.space12,
-    paddingHorizontal: theme.space12,
   },
   sectionHeader: {
     paddingBottom: theme.space4,

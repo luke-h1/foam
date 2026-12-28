@@ -6,6 +6,7 @@ import { ChatRow } from '@app/components/chat/components/chat-message/ChatRow';
 import { EmoteToken } from '@app/components/chat/components/chat-message/renderers/EmoteToken';
 import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
+import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import {
   initialPreferences,
   type Preferences,
@@ -600,14 +601,14 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.xl,
     boxShadow: theme.elevation.floating,
     flexDirection: 'row',
-    paddingHorizontal: theme.space20,
+    paddingHorizontal: theme.space16,
     paddingVertical: theme.space12,
   },
   jumpPillCount: {
-    fontSize: theme.fontSize12,
+    ...sizeStyles.caption,
   },
   jumpPillText: {
-    fontSize: theme.fontSize12,
+    ...sizeStyles.caption,
   },
   jumpPillWrap: {
     bottom: theme.space12,
@@ -621,7 +622,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     paddingHorizontal: theme.space12,
-    paddingVertical: theme.space2,
+    paddingVertical: theme.space4,
   },
   previewCard: {
     width: '100%',
@@ -632,7 +633,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     paddingHorizontal: theme.space12,
-    rowGap: theme.space2,
+    rowGap: theme.space4,
   },
   providerPreviewSurface: {
     backgroundColor: theme.color.surface,

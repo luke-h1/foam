@@ -63,7 +63,7 @@ export function ErrorDetails({ error, errorInfo, onReset }: ErrorDetailsProps) {
           tintColor={theme.color.textSecondary}
         />
 
-        <Text type='title2' align='center'>
+        <Text type='title' align='center'>
           {getErrorTitle(errorCategory)}
         </Text>
 
@@ -135,11 +135,11 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     flexGrow: 1,
-    gap: theme.space36,
+    gap: theme.space32,
     justifyContent: 'center',
-    paddingBottom: theme.space44,
+    paddingBottom: theme.space48,
     paddingHorizontal: theme.space24,
-    paddingTop: theme.space56,
+    paddingTop: theme.space48,
   },
   details: {
     backgroundColor: theme.color.surface,

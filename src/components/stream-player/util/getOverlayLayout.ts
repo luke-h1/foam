@@ -4,7 +4,7 @@ import { theme } from '@app/styles/themes';
 
 export function getOverlayLayout(insets: EdgeInsets, isLandscape: boolean) {
   const isPortrait = !isLandscape;
-  const edgePadding = isPortrait ? theme.space12 : theme.space20;
+  const edgePadding = isPortrait ? theme.space12 : theme.space16;
 
   return {
     bottomOffset: isPortrait ? theme.space8 : insets.bottom + 12,

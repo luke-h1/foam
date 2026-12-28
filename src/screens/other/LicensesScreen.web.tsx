@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
   header: {
     gap: theme.space4,
     paddingBottom: theme.space16,
-    paddingHorizontal: theme.space20,
+    paddingHorizontal: theme.space16,
     paddingTop: theme.space16,
   },
 });

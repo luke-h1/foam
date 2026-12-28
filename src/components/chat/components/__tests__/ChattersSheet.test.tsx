@@ -1,8 +1,5 @@
-import { createElement } from 'react';
-
 import { fireEvent } from '@testing-library/react-native';
 
-import * as InputModule from '@app/components/ui/input/Input';
 import { resetMentionLogins } from '@app/store/chat/actions/mention-login-lookup';
 import render from '@app/test/render';
 import { registerMentionChatter } from '@app/utils/chat/resolve-mention-login/registerMentionChatter';
@@ -11,14 +8,6 @@ import {
   ChattersSheet,
   type ChattersSheetProps,
 } from '../chatters-sheet/ChattersSheet';
-
-/**
- * The real Input needs a native worklet runtime; render the host 'TextInput'
- * directly - getByPlaceholderText only recognises that literal host type name.
- */
-jest
-  .spyOn(InputModule, 'Input')
-  .mockImplementation(props => createElement('TextInput', props));
 
 function renderChattersSheet(props: ChattersSheetProps) {
   return render(<ChattersSheet {...props} />);

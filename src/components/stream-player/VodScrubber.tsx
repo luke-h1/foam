@@ -10,6 +10,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Text } from '@app/components/ui/text/Text';
+import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import { impact } from '@app/lib/haptics';
 import { theme } from '@app/styles/themes';
 import { formatClockDuration } from '@app/utils/date-time/formatClockDuration';
@@ -260,7 +261,7 @@ const styles = StyleSheet.create({
   },
   time: {
     color: theme.color.text,
-    fontSize: theme.fontSize12,
+    ...sizeStyles.caption,
     fontWeight: '600',
     opacity: 0.88,
   },

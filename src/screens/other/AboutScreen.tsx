@@ -74,8 +74,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: theme.space56,
-    paddingHorizontal: theme.space20,
+    paddingBottom: theme.space48,
+    paddingHorizontal: theme.space16,
     paddingTop: theme.space16,
   },
 });

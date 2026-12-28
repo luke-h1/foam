@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
     marginHorizontal: -GRID_PADDING,
   },
   listContent: {
-    paddingBottom: theme.space20,
+    paddingBottom: theme.space16,
     paddingHorizontal: GRID_PADDING,
   },
   wrapper: {

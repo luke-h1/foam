@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 
+import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import { theme } from '@app/styles/themes';
 
 import {
@@ -70,18 +71,18 @@ export const chatComposerStyles = StyleSheet.create({
     backgroundColor: 'transparent',
     borderWidth: 0,
     color: theme.color.text,
-    fontSize: 16,
+    fontSize: sizeStyles.body.fontSize,
     maxHeight: 120,
     minHeight: COMPOSER_INPUT_MIN_HEIGHT - 2,
     paddingHorizontal: theme.space16,
-    paddingVertical: 12,
+    paddingVertical: theme.space12,
   },
   placeholder: {
     color: theme.color.textSecondary,
-    fontSize: 16,
+    fontSize: sizeStyles.body.fontSize,
     left: theme.space16,
     position: 'absolute',
     right: theme.space16,
-    top: 12,
+    top: theme.space12,
   },
 });

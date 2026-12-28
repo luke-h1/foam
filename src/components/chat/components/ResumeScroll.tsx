@@ -32,11 +32,11 @@ function ResumeScrollComponent({ onScrollToBottom }: ResumeScrollProps) {
         haptic='light'
       >
         <SymbolView name='arrow.down' size={16} tintColor={theme.color.text} />
-        <Text type='callout' style={styles.resumeText}>
+        <Text type='caption' weight='semibold'>
           Jump to latest
         </Text>
         {unreadCount > 0 && (
-          <Text type='callout' style={styles.resumeCount}>
+          <Text type='caption' weight='bold'>
             {' '}
             {unreadCount}
           </Text>
@@ -59,21 +59,13 @@ const styles = StyleSheet.create({
     boxShadow: theme.elevation.floating,
     flexDirection: 'row',
     gap: theme.space8,
-    paddingHorizontal: theme.space20,
+    paddingHorizontal: theme.space16,
     paddingVertical: theme.space12,
   },
   resumeButtonContainer: {
     alignSelf: 'center',
-    bottom: theme.space20,
+    bottom: theme.space16,
     position: 'absolute',
     zIndex: 10,
-  },
-  resumeCount: {
-    fontSize: theme.fontSize12,
-    fontWeight: '700',
-  },
-  resumeText: {
-    fontSize: theme.fontSize12,
-    fontWeight: '600',
   },
 });

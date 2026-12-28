@@ -41,7 +41,7 @@ function SavedPhraseRow({
       onPress={() => onSelect(phrase.text)}
     >
       <View style={styles.row}>
-        <Text type='callout' style={styles.phraseText} numberOfLines={2}>
+        <Text type='body' style={styles.phraseText} numberOfLines={2}>
           {phrase.text}
         </Text>
         <SymbolView
@@ -168,10 +168,7 @@ const styles = StyleSheet.create({
     paddingTop: theme.space4,
   },
   phraseText: {
-    color: theme.color.text,
     flex: 1,
-    fontSize: theme.fontSize16,
-    lineHeight: 21,
     minWidth: 0,
   },
   row: {

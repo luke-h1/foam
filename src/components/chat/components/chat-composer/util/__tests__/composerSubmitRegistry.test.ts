@@ -2,9 +2,9 @@ import {
   getIosInputSubmitInvoker,
   registerIosInputSubmitHandler,
   unregisterIosInputSubmitHandler,
-} from '../util/inputSubmitRegistry.ios';
+} from '../composerSubmitRegistry.ios';
 
-describe('inputSubmitRegistry', () => {
+describe('composerSubmitRegistry', () => {
   test('invokes the registered handler for an instance', () => {
     const handler = jest.fn();
     registerIosInputSubmitHandler('input-1', handler);

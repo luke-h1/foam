@@ -1,11 +1,7 @@
 import { memo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
-import { Button } from '@app/components/button/Button';
-import { SymbolView } from '@app/components/ui/icon/Icon';
-import { Input } from '@app/components/ui/input/Input';
+import { SearchField } from '@app/components/ui/search-field/SearchField';
 import { useDebouncedCallback } from '@app/hooks/use-debounced-callback';
-import { theme } from '@app/styles/themes';
 
 interface ChatSearchFieldProps {
   onClose: () => void;
@@ -20,71 +16,18 @@ export const ChatSearchField = memo(
       onQueryChange(value);
     }, 150);
 
-    const handleQueryChange = (value: string) => {
-      setDraftQuery(value);
-      void pushQuery(value);
-    };
-
     return (
-      <View style={styles.searchField}>
-        <SymbolView
-          name='magnifyingglass'
-          size={14}
-          tintColor={theme.color.textSecondary}
-        />
-        <Input
-          accessibilityLabel='Search messages'
-          autoCapitalize='none'
-          autoComplete='off'
-          autoCorrect={false}
-          color='white'
-          cursorColor={theme.color.text}
-          onChangeText={handleQueryChange}
-          placeholder='Search messages'
-          placeholderTextColor={theme.color.textSecondary}
-          radius='none'
-          returnKeyType='search'
-          selectionColor={theme.color.textSelection}
-          selectionHandleColor={theme.color.accent}
-          size='sm'
-          style={styles.searchInput}
-          underlineColorAndroid='transparent'
-          value={draftQuery}
-          variant='soft'
-        />
-        <Button
-          accessibilityLabel='Close search'
-          accessibilityRole='button'
-          onPress={onClose}
-        >
-          <SymbolView
-            name='xmark'
-            size={14}
-            tintColor={theme.color.textSecondary}
-          />
-        </Button>
-      </View>
+      <SearchField
+        clearLabel='Close search'
+        placeholder='Search messages'
+        showClear
+        value={draftQuery}
+        onChangeText={value => {
+          setDraftQuery(value);
+          void pushQuery(value);
+        }}
+        onClear={onClose}
+      />
     );
   },
 );
-
-const styles = StyleSheet.create({
-  searchField: {
-    alignItems: 'center',
-    backgroundColor: theme.color.surface,
-    borderColor: theme.color.border,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.md,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: theme.space8,
-    paddingHorizontal: theme.space12,
-  },
-  searchInput: {
-    backgroundColor: 'transparent',
-    color: theme.color.text,
-    flex: 1,
-    fontSize: theme.fontSize14,
-    paddingVertical: 0,
-  },
-});

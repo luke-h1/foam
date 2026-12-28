@@ -44,7 +44,7 @@ export function SentryTestScreen() {
         contentContainerStyle={styles.content}
       >
         {Platform.OS === 'ios' ? null : (
-          <Text type='title2' weight='bold' style={styles.title}>
+          <Text type='title' weight='bold' style={styles.title}>
             Sentry Test
           </Text>
         )}
@@ -151,7 +151,7 @@ function StatusRow({
 const styles = StyleSheet.create({
   content: {
     gap: theme.space16,
-    padding: theme.space20,
+    padding: theme.space16,
     paddingBottom: 100,
   },
   errorButton: {
@@ -159,8 +159,8 @@ const styles = StyleSheet.create({
     backgroundColor: theme.color.red,
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
-    marginTop: theme.space20,
-    paddingHorizontal: theme.space20,
+    marginTop: theme.space16,
+    paddingHorizontal: theme.space16,
     paddingVertical: theme.space12,
   },
   errorButtonText: {
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   title: {
-    marginBottom: theme.space28,
+    marginBottom: theme.space24,
   },
   verifyButton: {
     alignItems: 'center',
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     marginTop: theme.space12,
-    paddingHorizontal: theme.space20,
+    paddingHorizontal: theme.space16,
     paddingVertical: theme.space12,
   },
   verifyButtonText: {

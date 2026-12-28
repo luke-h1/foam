@@ -16,7 +16,8 @@ export function CommandSuggestionItem({
     <Button style={styles.suggestionItem} onPress={() => onSelect(item)}>
       <View style={styles.commandTextContainer}>
         <Text
-          type='callout'
+          type='subhead'
+          weight='semibold'
           style={styles.commandName}
           numberOfLines={1}
           ellipsizeMode='tail'
@@ -24,7 +25,8 @@ export function CommandSuggestionItem({
           /{item.name}
         </Text>
         <Text
-          type='callout'
+          type='caption'
+          color='textSecondary'
           style={styles.commandDescription}
           numberOfLines={1}
           ellipsizeMode='tail'
@@ -38,15 +40,10 @@ export function CommandSuggestionItem({
 
 const styles = StyleSheet.create({
   commandDescription: {
-    color: suggestionRailColors.secondaryText,
     flexShrink: 1,
-    fontSize: theme.fontSize12,
   },
   commandName: {
-    color: suggestionRailColors.text,
     flexShrink: 1,
-    fontSize: theme.fontSize14,
-    fontWeight: '600',
   },
   commandTextContainer: {
     gap: 1,

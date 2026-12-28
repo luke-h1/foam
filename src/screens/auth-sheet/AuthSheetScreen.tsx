@@ -54,7 +54,7 @@ export function AuthSheetScreen() {
             style={styles.appIcon}
             contentFit='cover'
           />
-          <Text type='title2' align='center'>
+          <Text type='title' align='center'>
             Sign in with Twitch
           </Text>
           <Text type='subhead' color='textSecondary' align='center'>
@@ -70,7 +70,7 @@ export function AuthSheetScreen() {
                 size={18}
                 tintColor={theme.color.textSecondary}
               />
-              <Text type='callout'>{benefit.label}</Text>
+              <Text type='body'>{benefit.label}</Text>
             </View>
           ))}
         </View>
@@ -110,10 +110,10 @@ const styles = StyleSheet.create({
   },
   content: {
     alignSelf: 'center',
-    gap: theme.space28,
+    gap: theme.space24,
     maxWidth: 520,
-    paddingBottom: theme.space36,
-    paddingHorizontal: theme.space20,
+    paddingBottom: theme.space32,
+    paddingHorizontal: theme.space16,
     paddingTop: theme.space8,
     width: '100%',
   },

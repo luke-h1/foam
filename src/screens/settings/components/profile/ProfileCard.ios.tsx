@@ -78,7 +78,7 @@ export function ProfileCard() {
                 </View>
               )}
               <View style={styles.identityText}>
-                <Text type='title3' weight='bold' numberOfLines={1}>
+                <Text type='title' weight='bold' numberOfLines={1}>
                   {user.display_name}
                 </Text>
                 <Text type='subhead' color='textSecondary' numberOfLines={1}>

@@ -78,7 +78,7 @@ function AuthStateMissing() {
 
   return (
     <View style={styles.container}>
-      <Text type='title3' align='center' style={styles.message}>
+      <Text type='title' align='center' style={styles.message}>
         Authentication state is not ready.
       </Text>
       <Button
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.color.background,
     flex: 1,
     justifyContent: 'center',
-    paddingHorizontal: theme.space28,
+    paddingHorizontal: theme.space24,
   },
   message: {
     marginTop: theme.space16,

@@ -4,12 +4,8 @@ import type { TextInstance, TextProps as RNTextProps } from 'react-native';
 export type TextType =
   | 'largeTitle'
   | 'title'
-  | 'title1'
-  | 'title2'
-  | 'title3'
   | 'headline'
   | 'body'
-  | 'callout'
   | 'subhead'
   | 'footnote'
   | 'caption';

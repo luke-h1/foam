@@ -1,7 +1,8 @@
 import { memo, useCallback, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 
-import { Input, type InputRef } from '@app/components/ui/input/Input';
+import type { TextFieldRef } from '@expo/ui/swift-ui';
+
 import { Text } from '@app/components/ui/text/Text';
 import { theme } from '@app/styles/themes';
 
@@ -9,6 +10,7 @@ import { chatComposerStyles } from './ChatComposer.styles';
 import type { ChatComposerProps } from './ChatComposer.types';
 import { CommandSuggestionRail } from './CommandSuggestionRail';
 import { ComposerIconButton } from './components/ComposerIconButton.ios';
+import { ComposerInput } from './components/ComposerInput.ios';
 import { ComposerOverflowButton } from './components/ComposerOverflowButton';
 import { EmoteSuggestionRail } from './EmoteSuggestionRail';
 import { useChatComposerController } from './hooks/use-chat-composer-controller';
@@ -28,7 +30,7 @@ function ChatComposerComponent({
   reservedCharacters,
   ref,
 }: ChatComposerProps) {
-  const inputRef = useRef<InputRef>(null);
+  const inputRef = useRef<TextFieldRef>(null);
 
   const focusInput = useCallback(() => {
     void inputRef.current?.focus();
@@ -136,35 +138,15 @@ function ChatComposerComponent({
           ]}
         >
           <View style={chatComposerStyles.inputWrapper}>
-            <Input
+            <ComposerInput
               ref={inputRef}
-              autoCapitalize='none'
-              autoComplete='off'
-              autoCorrect={false}
-              blurOnSubmit
+              placeholder={placeholder ?? 'Send a message...'}
               value={text}
-              multiline
-              numberOfLines={4}
               onBlur={() => setIsFocused(false)}
               onChangeText={handleChangeText}
               onFocus={() => setIsFocused(true)}
-              onSelectionChange={selection =>
-                handleSelectionChange(selection.start)
-              }
-              onSubmitEditing={handleSubmit}
-              accessibilityLabel='Send a message'
-              placeholder={placeholder ?? 'Send a message...'}
-              placeholderTextColor={theme.color.textSecondary}
-              radius='lg'
-              returnKeyType='send'
-              /**
-               * Drives the SwiftUI `.tint` so caret and selection follow the
-               * accent; without it the caret falls back near-white.
-               */
-              selectionColor={theme.color.accent}
-              style={chatComposerStyles.input}
-              submitBehavior='blurAndSubmit'
-              variant='soft'
+              onSelectionChange={handleSelectionChange}
+              onSubmit={handleSubmit}
             />
           </View>
 

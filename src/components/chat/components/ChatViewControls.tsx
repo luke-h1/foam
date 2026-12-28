@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Button } from '@app/components/button/Button';
 import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
+import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import { theme } from '@app/styles/themes';
 
 import { ChatSearchField } from './ChatSearchField';
@@ -58,7 +59,7 @@ export const ChatViewControls = memo(
                 size={14}
                 tintColor={theme.color.textSecondary}
               />
-              <Text type='callout' style={styles.filterChipText}>
+              <Text type='body' style={styles.filterChipText}>
                 Mentions
               </Text>
             </Button>
@@ -74,7 +75,7 @@ export const ChatViewControls = memo(
                 size={14}
                 tintColor={theme.color.textSecondary}
               />
-              <Text type='callout' style={styles.filterChipText}>
+              <Text type='body' style={styles.filterChipText}>
                 Clear
               </Text>
             </Button>
@@ -103,7 +104,7 @@ const styles = StyleSheet.create({
     borderColor: theme.color.accent,
   },
   filterChipText: {
-    fontSize: theme.fontSize11,
+    ...sizeStyles.caption,
     fontWeight: '600',
   },
   filterRow: {

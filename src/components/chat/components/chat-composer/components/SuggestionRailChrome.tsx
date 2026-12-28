@@ -13,7 +13,12 @@ export function SuggestionRailChrome({
   return (
     <View style={styles.wrapper}>
       <View style={styles.container}>
-        <Text type='callout' style={styles.headerLabel}>
+        <Text
+          type='caption'
+          weight='bold'
+          color='textSecondary'
+          style={styles.headerLabel}
+        >
           {title}
         </Text>
         {children}
@@ -35,9 +40,6 @@ const styles = StyleSheet.create({
     paddingTop: theme.space12,
   },
   headerLabel: {
-    color: suggestionRailColors.secondaryText,
-    fontSize: theme.fontSize12,
-    fontWeight: '700',
     letterSpacing: 0.3,
     paddingBottom: theme.space8,
     textTransform: 'uppercase',
