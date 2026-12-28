@@ -7,19 +7,13 @@ import { formatReplyPrefix } from '../util/formatReplyPrefix';
 import { useComposerDismissGesture } from './use-composer-dismiss-gesture';
 
 interface UseChatInputSectionStateOptions {
+  channelName: string;
   messageInput: string;
   replyTo: ReplyToData | null;
 }
 
-function getInputPlaceholder(replyTo: ReplyToData | null): string {
-  if (replyTo !== null) {
-    return `Reply to ${replyTo.username}...`;
-  }
-
-  return 'Send a message...';
-}
-
 export function useChatInputSectionState({
+  channelName,
   messageInput,
   replyTo,
 }: UseChatInputSectionStateOptions) {
@@ -32,7 +26,9 @@ export function useChatInputSectionState({
     canSend: messageInput.trim().length > 0,
     composerAnimatedStyle,
     composerGesture,
-    inputPlaceholder: getInputPlaceholder(replyTo),
+    inputPlaceholder: replyTo
+      ? `Reply to ${replyTo.username}`
+      : `Message ${channelName}`,
     insets,
     reservedCharacters: replyTo
       ? messageLength(formatReplyPrefix(replyTo.username))

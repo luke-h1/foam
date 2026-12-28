@@ -32,6 +32,11 @@ import {
 
 interface Props {
   stream: TwitchStream;
+  /**
+   * The list this card is in: `top` or a category id. The live screen uses it to
+   * fill its channel tabs.
+   */
+  from?: string;
   layout?: StreamListLayout;
   showCategory?: boolean;
 }
@@ -78,10 +83,16 @@ const LANGUAGE_TAGS = new Set(
 
 function LiveStreamCardComponent({
   stream,
+  from,
   layout = 'compact',
   showCategory = true,
 }: Props) {
   const queryClient = useQueryClient();
+
+  const liveStreamHref = {
+    pathname: '/streams/live-stream/[id]',
+    params: from ? { id: stream.user_login, from } : { id: stream.user_login },
+  } as const;
 
   const thumbnailSize =
     layout === 'media' ? MEDIA_THUMBNAIL_SIZE : COMPACT_THUMBNAIL_SIZE;
@@ -93,12 +104,7 @@ function LiveStreamCardComponent({
 
   const profilePicture = stream.profilePicture;
 
-  const handleStreamPressIn = useCallback(() => {
-    router.prefetch({
-      pathname: '/streams/live-stream/[id]',
-      params: { id: stream.user_login },
-    });
-  }, [stream.user_login]);
+  const handleStreamPressIn = () => router.prefetch(liveStreamHref);
 
   const handleStreamPress = useCallback(() => {
     queryClient.setQueryData(twitchKeys.stream(stream.user_login), stream);
@@ -259,13 +265,7 @@ function LiveStreamCardComponent({
     );
 
   return (
-    <Link
-      asChild
-      href={{
-        pathname: '/streams/live-stream/[id]',
-        params: { id: stream.user_login },
-      }}
-    >
+    <Link asChild href={liveStreamHref}>
       <Link.Trigger>{card}</Link.Trigger>
       <Link.Menu>
         <Link.MenuAction

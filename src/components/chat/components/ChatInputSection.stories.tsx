@@ -72,6 +72,7 @@ const meta = {
     ),
   ],
   args: {
+    channelName: 'testchannel',
     messageInput: '',
     onAttachImage: () => {},
     onChangeText: () => {},

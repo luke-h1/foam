@@ -1,4 +1,11 @@
-import { memo, useCallback, useEffect, useRef } from 'react';
+import {
+  memo,
+  type Ref,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+} from 'react';
 import { View, type ViewInstance } from 'react-native';
 import {
   KeyboardStickyView,
@@ -34,10 +41,20 @@ import { useChatTransientState } from './hooks/use-chat-transient-state';
 
 const ESTIMATED_COMPOSER_HEIGHT = 56;
 
+export interface ChatHandle {
+  startWriting: () => void;
+}
+
 export interface ChatProps {
   applyTopInset?: boolean;
   channelId: string;
   channelName: string;
+  /**
+   * See `ChatInputShell`.
+   */
+  idleComposerHeight?: number;
+  onWritingChange?: (isWriting: boolean) => void;
+  ref?: Ref<ChatHandle>;
   transparent?: boolean;
   includeHorizontalSafeArea?: boolean;
   // DEV/perf only: drops the live Twitch transports so the synthetic flood is
@@ -50,6 +67,9 @@ export const Chat = memo(
     applyTopInset = true,
     channelName,
     channelId,
+    idleComposerHeight,
+    onWritingChange,
+    ref,
     transparent = false,
     syntheticTransport = false,
     includeHorizontalSafeArea = true,
@@ -83,13 +103,17 @@ export const Chat = memo(
     const inputShellRef = useRef<ChatInputShellHandle>(null);
     const composerRef = useRef<ViewInstance>(null);
 
+    useImperativeHandle(ref, () => ({
+      startWriting: () => inputShellRef.current?.focus(),
+    }));
+
     const { contentInsetEndAdjustment, onComposerLayout } =
       useKeyboardChatComposerInset(
         listRef,
         // SAFETY: legend-list types the host as Pick<View, 'measure'>; under
         // the Strict API measure lives on ViewInstance.
         composerRef as { current: Pick<ViewInstance, 'measure'> | null },
-        insets.bottom + ESTIMATED_COMPOSER_HEIGHT,
+        idleComposerHeight ?? insets.bottom + ESTIMATED_COMPOSER_HEIGHT,
       );
 
     const keyboard = useReanimatedKeyboardAnimation();
@@ -287,10 +311,12 @@ export const Chat = memo(
                     ref: inputShellRef,
                     channelId,
                     channelName,
+                    idleHeight: idleComposerHeight,
                     isChatConnected,
                     onOpenEmoteSheet: handleOpenEmoteSheet,
                     onOpenSettingsSheet: handleOpenSettingsSheet,
                     onRefreshCommand: handleRefreshEmotesAndBadges,
+                    onWritingChange,
                     processMessageEmotes,
                     sendMessage,
                     user,

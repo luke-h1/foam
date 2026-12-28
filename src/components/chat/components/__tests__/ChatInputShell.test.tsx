@@ -3,8 +3,7 @@ import { TextInput as MockTextInput } from 'react-native';
 import * as keyboardControllerModule from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { router } from 'expo-router';
+import { act, render, screen } from '@testing-library/react-native';
 
 import * as useChatImageUploadModule from '@app/components/chat/hooks/use-chat-image-upload';
 import * as chatUserStateModule from '@app/components/chat/util/chat-user-state';
@@ -76,6 +75,8 @@ function latestComposerProps(): RenderedComposerProps {
 }
 
 interface RenderShellOptions {
+  idleHeight?: number;
+  onWritingChange?: jest.Mock;
   onRefreshCommand?: jest.Mock;
   processMessageEmotes?: jest.Mock;
   sendMessage?: jest.Mock;
@@ -89,7 +90,9 @@ function renderShell(props: RenderShellOptions) {
       <ChatInputShell
         channelId='123'
         channelName='testchannel'
+        idleHeight={props.idleHeight}
         isChatConnected={() => true}
+        onWritingChange={props.onWritingChange}
         ref={props.shellRef}
         {...{
           onOpenEmoteSheet: jest.fn(),
@@ -133,16 +136,60 @@ describe('ChatInputShell', () => {
     expect(mockSetText.mock.calls.at(-1)?.[0]).toEqual('hello KEKW ');
   });
 
-  test('signed out, the composer is replaced by a sign-in button and chat settings', () => {
+  test('signed out, the composer does not render', () => {
     renderShell({ user: undefined });
 
-    fireEvent.press(screen.getByLabelText('Sign in to chat'));
-
-    expect(jest.mocked(router.push).mock.calls).toEqual([['/auth-sheet']]);
-
-    expect(screen.getByLabelText('Chat settings')).toBeTruthy();
-
     expect(mockChatComposer).not.toHaveBeenCalled();
+  });
+
+  test('the composer stays hidden until the viewer writes, and a draft keeps it open', () => {
+    const onWritingChange = jest.fn();
+
+    renderShell({ idleHeight: 60, onWritingChange, user: createTestUser() });
+
+    expect(screen.queryByTestId('chat-composer')).toBeNull();
+
+    act(() => latestComposerProps().onFocusChange?.(true));
+
+    expect(screen.getByTestId('chat-composer')).toBeTruthy();
+
+    act(() => {
+      latestComposerProps().onChangeText('hello');
+      latestComposerProps().onFocusChange?.(false);
+    });
+
+    expect(screen.getByTestId('chat-composer')).toBeTruthy();
+
+    act(() => latestComposerProps().onChangeText(''));
+
+    expect(screen.queryByTestId('chat-composer')).toBeNull();
+
+    expect(onWritingChange.mock.calls).toEqual([
+      [false],
+      [false],
+      [true],
+      [false],
+      [false],
+    ]);
+  });
+
+  test('a draft comes back when the viewer returns to the channel', () => {
+    const user = createTestUser();
+
+    renderShell({ user });
+    act(() => latestComposerProps().onChangeText('half a thought'));
+    screen.unmount();
+
+    renderShell({ user });
+
+    expect(latestComposerProps().initialText).toBe('half a thought');
+
+    act(() => latestComposerProps().onChangeText(''));
+    screen.unmount();
+
+    renderShell({ user });
+
+    expect(latestComposerProps().initialText).toBe('');
   });
 
   test('/refresh with trailing text still refreshes instead of toasting usage', () => {

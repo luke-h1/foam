@@ -34,6 +34,8 @@ interface UseChatComposerControllerOptions {
   reservedCharacters?: number;
   onChangeText?: (text: string) => void;
   onSubmit?: () => void;
+  onFocusChange?: (isFocused: boolean) => void;
+  initialText?: string;
   canSend: boolean;
   ref?: Ref<ChatComposerHandle>;
   focusInput: () => void;
@@ -45,15 +47,17 @@ export function useChatComposerController({
   reservedCharacters = 0,
   onChangeText,
   onSubmit,
+  onFocusChange,
+  initialText = '',
   canSend,
   ref,
   focusInput,
   blurInput,
   applyCursor,
 }: UseChatComposerControllerOptions) {
-  const [text, setText] = useState('');
-  const textRef = useRef('');
-  const [cursorPosition, setCursorPosition] = useState(0);
+  const [text, setText] = useState(initialText);
+  const textRef = useRef(initialText);
+  const [cursorPosition, setCursorPosition] = useState(initialText.length);
 
   const [selection, setSelection] = useState<
     { start: number; end: number } | undefined
@@ -119,6 +123,14 @@ export function useChatComposerController({
       onChangeText?.(next);
     },
     [onChangeText],
+  );
+
+  const handleFocusChange = useCallback(
+    (nextIsFocused: boolean) => {
+      setIsFocused(nextIsFocused);
+      onFocusChange?.(nextIsFocused);
+    },
+    [onFocusChange],
   );
 
   const handleSelectionChange = useCallback((start: number) => {
@@ -189,7 +201,7 @@ export function useChatComposerController({
     text,
     selection,
     setSelection,
-    setIsFocused,
+    handleFocusChange,
     showUserRail,
     showEmoteRail,
     showCommandRail,

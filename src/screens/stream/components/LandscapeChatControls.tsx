@@ -47,7 +47,7 @@ export function LandscapeChatControls({
 const styles = StyleSheet.create({
   controls: {
     flexDirection: 'row',
-    gap: theme.space8,
+    gap: theme.space12,
     position: 'absolute',
     zIndex: 12,
   },

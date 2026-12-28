@@ -6,6 +6,7 @@ import {
   useImperativeHandle,
 } from 'react';
 import { AppState, StyleSheet } from 'react-native';
+import { Text } from 'react-native';
 import type { PropsWithChildren, Ref } from 'react';
 import type { ReactTestRendererJSON } from 'react-test-renderer';
 import type { AppStateStatus, ViewStyle } from 'react-native';
@@ -385,6 +386,36 @@ describe('StreamPlayer component messaging', () => {
     expect(onWebViewLoaded).toHaveBeenCalledTimes(1);
 
     expect(mockWebViewMountCount).toBe(4);
+  });
+
+  test('keeps the mute choice when the channel changes', () => {
+    jest.useFakeTimers();
+
+    const { getByLabelText, getByText, rerender } = render(
+      <StreamPlayer
+        channel='cohhcarnage'
+        footer={<Text>Footer</Text>}
+        muted={false}
+        showOverlayControls
+      />,
+    );
+
+    fireEvent(getByText('Footer'), 'touchStart');
+    sendPlayerMessage({ type: 'ready' });
+    sendPlayerMessage({ type: 'playing' });
+    fireEvent.press(getByLabelText('Mute'));
+
+    rerender(
+      <StreamPlayer
+        channel='summit1g'
+        muted={false}
+        showOverlayControls
+      />,
+    );
+
+    expect(latestWebViewProps().source).toEqual({
+      uri: 'https://player.twitch.tv/?channel=summit1g&muted=true&parent=www.twitch.tv',
+    });
   });
 
   test('loads the stock raw Twitch player URL without the control bootstrap', () => {

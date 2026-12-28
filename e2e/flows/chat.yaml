@@ -12,4 +12,5 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible:
       id: 'chat-sign-in-bar'
+      enabled: true
     timeout: 20000

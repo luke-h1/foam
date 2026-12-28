@@ -62,7 +62,9 @@ export function TopStreamsScreen({ header }: { header: ReactElement }) {
   const { onRefresh, refreshing } = usePullToRefresh(refetch);
 
   const renderItem: ListRenderItem<TwitchStream> = useCallback(
-    ({ item }) => <LiveStreamCard stream={item} layout={streamListLayout} />,
+    ({ item }) => (
+      <LiveStreamCard stream={item} from='top' layout={streamListLayout} />
+    ),
     [streamListLayout],
   );
 

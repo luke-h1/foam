@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 export interface StreamPlayerRef {
   /**
@@ -35,16 +35,9 @@ export interface PlayerHttpError {
 }
 
 export interface StreamInfo {
-  gameName?: string;
-  profileImageUrl?: string;
-  /**
-   * ISO 8601 timestamp.
-   */
-  startedAt?: string;
   title?: string;
   userName?: string;
   userLogin?: string;
-  viewerCount?: number;
 }
 
 export interface StreamPlayerProps {
@@ -58,7 +51,17 @@ export interface StreamPlayerProps {
    */
   clip?: string;
 
+  /**
+   * The width of the chat that covers the right side of the video. The controls
+   * and the footer stay clear of it.
+   */
+  coveredRight?: number;
   deferOverlayUntilUserUnmute?: boolean;
+  /**
+   * Sits on the bottom edge of the video. It shows while the stream loads and
+   * with the controls.
+   */
+  footer?: ReactNode;
   /**
    * The orientation the screen laid out for. The overlay uses it instead of
    * the window size, which can lag a rotation.
@@ -66,6 +69,8 @@ export interface StreamPlayerProps {
    */
   isLandscape?: boolean;
   /**
+   * The mute state of the first channel. A later channel keeps what the viewer
+   * chose.
    * @default false
    */
   muted?: boolean;

@@ -1,10 +1,4 @@
-import {
-  type Dispatch,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-} from 'react';
+import { type Dispatch, useCallback, useEffect, useState } from 'react';
 
 import { setMeasuredVideoLatencySeconds } from '@app/store/stream/video-latency';
 
@@ -22,21 +16,20 @@ export function useChatConnectionReadiness({
   normalizedLogin: string;
 }) {
   const streamSessionKey = `${isStreamEnabled}:${normalizedLogin}`;
-  const lastStreamSessionKeyRef = useRef(streamSessionKey);
+  const [readySessionKey, setReadySessionKey] = useState(streamSessionKey);
 
-  useLayoutEffect(() => {
-    if (lastStreamSessionKeyRef.current === streamSessionKey) {
-      return;
-    }
-
-    lastStreamSessionKeyRef.current = streamSessionKey;
-    setMeasuredVideoLatencySeconds(null);
+  if (readySessionKey !== streamSessionKey) {
+    setReadySessionKey(streamSessionKey);
 
     dispatchUi({
       type: 'setChatConnectionReady',
       isChatConnectionReady: !isStreamEnabled,
     });
-  }, [dispatchUi, isStreamEnabled, streamSessionKey]);
+  }
+
+  useEffect(() => {
+    setMeasuredVideoLatencySeconds(null);
+  }, [streamSessionKey]);
 
   useEffect(() => {
     if (!normalizedLogin || !isStreamEnabled) {

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+import type { ReactNode } from 'react';
 import Animated, {
   type SharedValue,
   useAnimatedStyle,
@@ -13,13 +13,10 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { GlassButton } from '@app/components/glass-button/GlassButton';
-import { LiveBadge } from '@app/components/live-badge/LiveBadge';
 import { BACK_SYMBOL_NAME } from '@app/components/ui/icon/constants';
-import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
 import { useVideoLatencySeconds } from '@app/store/stream/react/selectors';
 import { theme } from '@app/styles/themes';
-import { formatViewCount } from '@app/utils/string/formatViewCount';
 
 import {
   VOD_SKIP_SECONDS,
@@ -29,7 +26,6 @@ import {
 } from './constants';
 import { useOverlayLayout } from './hooks/use-overlay-layout';
 import type { StreamInfo } from './types';
-import { formatDuration } from './util/formatStreamDuration';
 import {
   buildOverlaySecondaryActions,
   type OverlaySecondaryActionsOptions,
@@ -45,8 +41,8 @@ interface ControlsOverlayProps extends Omit<
   OverlaySecondaryActionsOptions,
   'delaySeconds' | 'onPlaybackRateChange' | 'playbackRate'
 > {
+  coveredRight: number;
   isLandscape: boolean;
-  isVisible: boolean;
   isVod: boolean;
   muted?: boolean;
   opacity: SharedValue<number>;
@@ -56,37 +52,6 @@ interface ControlsOverlayProps extends Omit<
   paused: boolean;
   streamInfo?: StreamInfo;
   vodControls?: VodControls;
-}
-
-function StreamDurationLabel({
-  isVisible,
-  startedAt,
-}: {
-  isVisible: boolean;
-  startedAt?: string;
-}) {
-  const [duration, setDuration] = useState('0:00');
-
-  useEffect(() => {
-    if (!isVisible || !startedAt) {
-      return;
-    }
-
-    const updateDuration = () => {
-      setDuration(formatDuration(startedAt));
-    };
-
-    updateDuration();
-
-    const interval = setInterval(updateDuration, 1000);
-    return () => clearInterval(interval);
-  }, [isVisible, startedAt]);
-
-  return (
-    <Text type='caption' weight='semibold' tabular>
-      {startedAt ? duration : '0:00'}
-    </Text>
-  );
 }
 
 interface PlayerActionButtonsProps {
@@ -124,40 +89,6 @@ function PlayerActionButtons({
   );
 }
 
-function StreamMetadataColumn({
-  isPortrait,
-  isVisible,
-  streamInfo,
-}: {
-  isPortrait: boolean;
-  isVisible: boolean;
-  streamInfo: ControlsOverlayProps['streamInfo'];
-}) {
-  return (
-    <View pointerEvents='box-none' style={styles.streamMetadataColumn}>
-      <View style={[styles.liveRail, isPortrait && styles.liveRailPortrait]}>
-        <LiveBadge />
-        <StreamDurationLabel
-          {...{ isVisible, startedAt: streamInfo?.startedAt }}
-        />
-        {isPortrait ? null : (
-          <View style={styles.viewerCountRow}>
-            <SymbolView name='person' size={13} tintColor={theme.color.text} />
-            <Text type='caption' weight='semibold' tabular>
-              {formatViewCount(streamInfo?.viewerCount)}
-            </Text>
-          </View>
-        )}
-      </View>
-      {streamInfo?.gameName && !isPortrait && (
-        <Text type='caption' numberOfLines={1}>
-          {streamInfo.gameName}
-        </Text>
-      )}
-    </View>
-  );
-}
-
 function SkipButton({
   direction,
   onPress,
@@ -178,19 +109,17 @@ function SkipButton({
 interface OverlayHeaderProps {
   edgePaddingStyle: StyleProp<ViewStyle>;
   isPortrait: boolean;
+  children: ReactNode;
   onBackPress?: () => void;
   paddingTop: number;
-  showStreamer: boolean;
-  streamInfo?: StreamInfo;
 }
 
 function OverlayHeader({
   edgePaddingStyle,
   isPortrait,
+  children,
   onBackPress,
   paddingTop,
-  showStreamer,
-  streamInfo,
 }: OverlayHeaderProps) {
   return (
     <View
@@ -210,24 +139,34 @@ function OverlayHeader({
         />
       )}
 
-      {showStreamer ? (
-        <View
-          pointerEvents='none'
-          style={[
-            styles.headerMetadata,
-            !onBackPress && styles.headerMetadataBesideFallbackBack,
-          ]}
-        >
-          <Text type='headline' numberOfLines={1}>
-            {streamInfo?.userName || streamInfo?.userLogin || ''}
-          </Text>
-          {streamInfo?.title && !isPortrait && (
-            <Text type='caption' numberOfLines={1}>
-              {streamInfo.title}
-            </Text>
-          )}
-        </View>
-      ) : null}
+      {children}
+    </View>
+  );
+}
+
+interface VodHeadingProps {
+  isPortrait: boolean;
+  onBackPress?: () => void;
+  streamInfo?: StreamInfo;
+}
+
+function VodHeading({ isPortrait, onBackPress, streamInfo }: VodHeadingProps) {
+  return (
+    <View
+      pointerEvents='none'
+      style={[
+        styles.headerMetadata,
+        !onBackPress && styles.headerMetadataBesideFallbackBack,
+      ]}
+    >
+      <Text type='headline' numberOfLines={1}>
+        {streamInfo?.userName || streamInfo?.userLogin || ''}
+      </Text>
+      {streamInfo?.title && !isPortrait && (
+        <Text type='caption' numberOfLines={1}>
+          {streamInfo.title}
+        </Text>
+      )}
     </View>
   );
 }
@@ -269,8 +208,8 @@ function CenterControls({
 }
 
 export function ControlsOverlay({
+  coveredRight,
   isLandscape,
-  isVisible,
   isVod,
   muted,
   opacity,
@@ -313,6 +252,15 @@ export function ControlsOverlay({
     secondaryMenu.select(nativeEvent.event);
   };
 
+  const actionButtons = (
+    <PlayerActionButtons
+      handleSecondaryAction={handleSecondaryAction}
+      muted={muted}
+      onMutePress={onMutePress}
+      secondaryActions={secondaryMenu.actions}
+    />
+  );
+
   return (
     <Animated.View style={[styles.controlsOverlay, animatedStyle]}>
       <LinearGradient
@@ -322,21 +270,37 @@ export function ControlsOverlay({
         pointerEvents='none'
       />
 
-      <OverlayHeader
-        edgePaddingStyle={edgePaddingStyle}
-        isPortrait={isPortrait}
-        onBackPress={onBackPress}
-        paddingTop={headerTopOffset}
-        showStreamer={isVod || !isPortrait}
-        streamInfo={streamInfo}
-      />
+      <View
+        pointerEvents='box-none'
+        style={[StyleSheet.absoluteFill, { right: coveredRight }]}
+      >
+        <OverlayHeader
+          edgePaddingStyle={edgePaddingStyle}
+          isPortrait={isPortrait}
+          onBackPress={onBackPress}
+          paddingTop={headerTopOffset}
+        >
+          {isVod ? (
+            <VodHeading
+              isPortrait={isPortrait}
+              onBackPress={onBackPress}
+              streamInfo={streamInfo}
+            />
+          ) : (
+            <>
+              <View style={styles.spacer} />
+              {actionButtons}
+            </>
+          )}
+        </OverlayHeader>
 
-      <CenterControls
-        isPortrait={isPortrait}
-        onPlayPausePress={onPlayPausePress}
-        onSkip={vodControls?.onSkip}
-        paused={paused}
-      />
+        <CenterControls
+          isPortrait={isPortrait}
+          onPlayPausePress={onPlayPausePress}
+          onSkip={vodControls?.onSkip}
+          paused={paused}
+        />
+      </View>
 
       <LinearGradient
         // oxlint-disable-next-line local/no-hardcoded-color -- keeps the controls readable over any video frame
@@ -345,47 +309,36 @@ export function ControlsOverlay({
         pointerEvents='none'
       />
 
-      <View
-        pointerEvents='box-none'
-        style={[
-          styles.bottomArea,
-          isPortrait && styles.bottomAreaPortrait,
-          edgePaddingStyle,
-          { paddingBottom: bottomOffset },
-        ]}
-      >
-        {vodControls && !isPortrait ? <VodScrubber {...vodControls} /> : null}
-
+      {isVod ? (
         <View
           pointerEvents='box-none'
           style={[
-            styles.bottomControls,
-            isPortrait && styles.bottomControlsPortrait,
+            styles.bottomArea,
+            isPortrait && styles.bottomAreaPortrait,
+            edgePaddingStyle,
+            { paddingBottom: bottomOffset },
           ]}
         >
-          {isVod ? null : (
-            <StreamMetadataColumn
-              isPortrait={isPortrait}
-              isVisible={isVisible}
-              streamInfo={streamInfo}
-            />
-          )}
+          {vodControls && !isPortrait ? <VodScrubber {...vodControls} /> : null}
 
-          {vodControls && isPortrait ? (
-            <View style={styles.spacer}>
-              <VodScrubber {...vodControls} />
-            </View>
-          ) : (
-            <View style={styles.spacer} />
-          )}
-          <PlayerActionButtons
-            handleSecondaryAction={handleSecondaryAction}
-            muted={muted}
-            onMutePress={onMutePress}
-            secondaryActions={secondaryMenu.actions}
-          />
+          <View
+            pointerEvents='box-none'
+            style={[
+              styles.bottomControls,
+              isPortrait && styles.bottomControlsPortrait,
+            ]}
+          >
+            {vodControls && isPortrait ? (
+              <View style={styles.spacer}>
+                <VodScrubber {...vodControls} />
+              </View>
+            ) : (
+              <View style={styles.spacer} />
+            )}
+            {actionButtons}
+          </View>
         </View>
-      </View>
+      ) : null}
     </Animated.View>
   );
 }
@@ -450,27 +403,8 @@ const styles = StyleSheet.create({
   headerPortrait: {
     alignItems: 'center',
   },
-  liveRail: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: theme.space8,
-    minWidth: 0,
-  },
-  liveRailPortrait: {
-    backgroundColor: theme.color.scrim,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.full,
-    paddingHorizontal: theme.space8,
-    paddingVertical: theme.space4,
-  },
   spacer: {
     flex: 1,
-  },
-  streamMetadataColumn: {
-    alignItems: 'flex-start',
-    flex: 1,
-    gap: theme.space8,
-    minWidth: 0,
   },
   headerMetadata: {
     flex: 1,
@@ -487,10 +421,5 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
     top: 0,
-  },
-  viewerCountRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: theme.space8,
   },
 });

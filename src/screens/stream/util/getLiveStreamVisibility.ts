@@ -26,15 +26,17 @@ export function getLiveStreamVisibility({
   const hasResolvedChannelLogin = Boolean(resolvedChannelLogin);
   const hasResolvedChannelId = Boolean(resolvedChannelId);
 
+  const isChannelOffline =
+    isStreamEnabled && isStreamRequestSuccess && stream == null;
+
+  const canConnectChat = isChatConnectionReady || isChannelOffline;
+
   const shouldShowChatConnectionNotice =
     isFocused &&
     isStreamEnabled &&
     shouldRenderChat &&
     hasResolvedChannelLogin &&
-    (!hasResolvedChannelId || !isChatConnectionReady);
-
-  const isChannelOffline =
-    isStreamEnabled && isStreamRequestSuccess && stream == null;
+    (!hasResolvedChannelId || !canConnectChat);
 
   const isStreamUnavailable =
     isChannelOffline || (isStreamEnabled && isStreamRequestError);
@@ -53,7 +55,7 @@ export function getLiveStreamVisibility({
       shouldRenderChat &&
       hasResolvedChannelLogin &&
       hasResolvedChannelId &&
-      isChatConnectionReady,
+      canConnectChat,
     shouldRenderChatPanel:
       isChatEnabled && (shouldRenderChat || shouldShowChatConnectionNotice),
     shouldRenderStreamPlayer:

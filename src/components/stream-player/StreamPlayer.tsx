@@ -34,6 +34,7 @@ import {
 } from './hooks/use-stream-player-controls';
 import { useStreamPlayerLifecycle } from './hooks/use-stream-player-lifecycle';
 import { useStreamPlayerSource } from './hooks/use-stream-player-source';
+import { PlayerFooter } from './PlayerFooter';
 import { StreamPlayerOverlayStack } from './StreamPlayerOverlayStack';
 import { StreamPlayerPoster } from './StreamPlayerPoster';
 import { StreamPlayerWebView } from './StreamPlayerWebView';
@@ -50,9 +51,11 @@ export const StreamPlayer = memo(function StreamPlayer({
   autoplay = true,
   channel,
   clip,
+  coveredRight = 0,
   deferOverlayUntilUserUnmute = false,
   isLandscape = false,
-  muted: initialMuted = false,
+  footer,
+  muted = false,
   onBackPress,
   onCreateClipPress,
   onEnded,
@@ -74,6 +77,15 @@ export const StreamPlayer = memo(function StreamPlayer({
   // Twitch always accepts its own domain as embed `parent`; a blank or invalid
   // value renders "this embed is misconfigured" and breaks every stream.
   const embedParent = 'www.twitch.tv';
+
+  const [userMuted, setUserMuted] = useState(muted);
+  const [session, setSession] = useState({ channel, initialMuted: muted });
+
+  if (session.channel !== channel) {
+    setSession({ channel, initialMuted: userMuted });
+  }
+
+  const { initialMuted } = session;
 
   const webViewRef = useRef<WebView>(null);
   const webViewContainerRef = useRef<ViewInstance>(null);
@@ -364,6 +376,7 @@ export const StreamPlayer = memo(function StreamPlayer({
     : undefined;
 
   const handleMutePress = useCallback(() => {
+    setUserMuted(!playerState.muted);
     setMuted(!playerState.muted);
   }, [playerState.muted, setMuted]);
 
@@ -455,7 +468,7 @@ export const StreamPlayer = memo(function StreamPlayer({
       <StreamPlayerOverlayStack
         clip={clip}
         controlsOpacity={controlsOpacity}
-        controlsVisible={controlsVisible}
+        coveredRight={coveredRight}
         isLandscape={isLandscape}
         isVod={contentKind === 'vod'}
         lastHttpError={lastHttpError}
@@ -480,6 +493,18 @@ export const StreamPlayer = memo(function StreamPlayer({
         videoTapGesture={videoTapGesture}
         vodControls={vodControls}
       />
+
+      {footer && !hasContentGate ? (
+        <PlayerFooter
+          controlsOpacity={controlsOpacity}
+          coveredRight={coveredRight}
+          isLoading={!showNativeControls}
+          onTouchEnd={revealControls}
+          onTouchStart={holdControls}
+        >
+          {footer}
+        </PlayerFooter>
+      ) : null}
     </View>
   );
 });
