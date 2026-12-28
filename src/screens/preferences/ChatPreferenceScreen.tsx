@@ -55,6 +55,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.lg,
     marginBottom: theme.space24,
     overflow: 'hidden',
+    paddingVertical: theme.space12,
   },
   scroll: {
     flex: 1,

@@ -1,6 +1,7 @@
-import { Button, Section, Toggle } from '@expo/ui/swift-ui';
+import { Section, Toggle } from '@expo/ui/swift-ui';
 import { router } from 'expo-router';
 
+import { FormNavigationRow } from '@app/components/form-navigation-row/FormNavigationRow';
 import { updatePreferences, usePreference } from '@app/store/preference-store';
 
 import {
@@ -13,7 +14,7 @@ export function ChatPreferenceFormHighlightsSection() {
 
   return (
     <Section title={CHAT_PREFERENCE_SECTION_TITLES.highlights}>
-      <Button
+      <FormNavigationRow
         label={LABELS.highlightedPhrases}
         onPress={() => router.push('/tabs/settings/chat-highlights')}
       />

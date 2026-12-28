@@ -8,15 +8,18 @@ import { logger } from '@app/utils/logger';
 
 const TWITCH_ACCOUNT_SETTINGS_URL = 'https://www.twitch.tv/settings/security';
 
+export const DELETE_ACCOUNT_FOOTER =
+  "Twitch handles account deletion. Delete account opens Twitch's Security and Privacy settings.";
+
 export function formatMemberSince(createdAt?: string) {
   if (!createdAt) {
-    return 'Unknown';
+    return undefined;
   }
 
   const date = new Date(createdAt);
 
   if (Number.isNaN(date.getTime())) {
-    return 'Unknown';
+    return undefined;
   }
 
   return date.toLocaleDateString(undefined, {
@@ -27,8 +30,8 @@ export function formatMemberSince(createdAt?: string) {
 
 export function confirmDeleteAccount() {
   Alert.alert(
-    'Delete Account',
-    "Foam has no accounts of its own. You sign in with Twitch. To delete your account for good, continue to Twitch's account settings. To only remove your login from this device, use Log out above.",
+    'Delete account?',
+    "Foam has no accounts of its own. You sign in with Twitch. To delete your account for good, continue to Twitch's account settings. To only remove your login from this device, use Sign out above.",
     [
       { text: 'Cancel', style: 'cancel' },
       {
@@ -46,15 +49,15 @@ export async function signOut(logout: () => Promise<void>): Promise<void> {
     router.replace('/tabs/top');
   } catch (error) {
     logger.main.warn('Sign out failed', error);
-    toast.error('Could not sign out. Try again.');
+    toast.error("Couldn't sign out. Try again.");
   }
 }
 
 export function confirmLogout(logout: () => Promise<void>) {
-  Alert.alert('Sign Out', 'Sign out of your account?', [
+  Alert.alert('Sign out?', undefined, [
     { text: 'Cancel', style: 'cancel' },
     {
-      text: 'Sign Out',
+      text: 'Sign out',
       style: 'destructive',
       onPress: () => {
         void signOut(logout);

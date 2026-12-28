@@ -45,7 +45,6 @@ export function SettingsIndexAndroidList({
           <SettingsSection>
             <SettingsLinkRow
               title={user.display_name}
-              subtitle={PROFILE_ROW.subtitle}
               icon={PROFILE_ROW}
               onPress={PROFILE_ROW.onPress}
             />

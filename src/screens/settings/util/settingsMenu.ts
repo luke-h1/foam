@@ -86,7 +86,6 @@ export const PROFILE_ROW: SettingsMenuRow = pushRow(
   'Profile',
   'person.crop.circle',
   '/tabs/settings/profile',
-  'Profile and Twitch account',
 );
 
 export const SIGNED_IN_MENU_ROWS: SettingsMenuRow[] = [

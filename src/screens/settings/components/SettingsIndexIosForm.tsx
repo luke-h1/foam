@@ -12,7 +12,6 @@ import {
   Section,
   Spacer,
   Text as NativeText,
-  VStack,
 } from '@expo/ui/swift-ui';
 import {
   buttonStyle,
@@ -59,34 +58,27 @@ function MenuRows({ rows }: { rows: SettingsMenuRow[] }) {
 function AccountRow({ user }: { user: UserInfoResponse }) {
   return (
     <Button onPress={PROFILE_ROW.onPress} modifiers={[buttonStyle('plain')]}>
-      <HStack spacing={14} modifiers={[contentShape(shapes.rectangle())]}>
+      <HStack
+        spacing={theme.space12}
+        modifiers={[contentShape(shapes.rectangle())]}
+      >
         <RNHostView matchContents>
           <View pointerEvents='none' style={styles.avatarHost}>
             <Avatar
               uri={user.profile_image_url || undefined}
               name={user.display_name}
-              size={52}
+              size={40}
             />
           </View>
         </RNHostView>
-        <VStack alignment='leading' spacing={2}>
-          <NativeText
-            modifiers={[
-              font({ size: 20, weight: 'semibold' }),
-              foregroundStyle(theme.color.text),
-            ]}
-          >
-            {user.display_name}
-          </NativeText>
-          <NativeText
-            modifiers={[
-              font({ size: 15 }),
-              foregroundStyle(theme.color.textSecondary),
-            ]}
-          >
-            {PROFILE_ROW.subtitle}
-          </NativeText>
-        </VStack>
+        <NativeText
+          modifiers={[
+            font({ textStyle: 'headline' }),
+            foregroundStyle(theme.color.text),
+          ]}
+        >
+          {user.display_name}
+        </NativeText>
         <Spacer />
         <NativeImage
           systemName='chevron.right'
@@ -138,8 +130,8 @@ const styles = StyleSheet.create({
    * card.
    */
   avatarHost: {
-    height: 52,
-    width: 52,
+    height: 40,
+    width: 40,
   },
   iosHost: {
     flex: 1,

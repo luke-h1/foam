@@ -21,7 +21,7 @@ export function ChatPreview() {
   const timestampFormat = usePreference('chatTimestampFormat');
 
   return (
-    <View pointerEvents='none' style={styles.preview} testID='chat-preview'>
+    <View pointerEvents='none' testID='chat-preview'>
       {createChatPreviewMessages(preferences, timestampFormat).map(
         (message, index) => (
           <ChatRow
@@ -42,6 +42,7 @@ export function ChatPreview() {
               showInlineReplyContext: preferences.showInlineReplyContext,
               showTimestamp: preferences.chatTimestamps,
             }}
+            style={styles.row}
           />
         ),
       )}
@@ -70,11 +71,11 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.full,
     flexDirection: 'row',
     gap: theme.space8,
-    marginTop: theme.space8,
+    marginTop: theme.space12,
     paddingHorizontal: theme.space16,
     paddingVertical: theme.space8,
   },
-  preview: {
-    paddingVertical: theme.space12,
+  row: {
+    paddingHorizontal: theme.space16,
   },
 });

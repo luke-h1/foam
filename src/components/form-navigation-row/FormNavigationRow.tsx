@@ -20,7 +20,7 @@ import { theme } from '@app/styles/themes';
 
 interface FormNavigationRowProps {
   label: string;
-  systemImage: SFSymbol;
+  systemImage?: SFSymbol;
   onPress: () => void;
 }
 
@@ -29,14 +29,16 @@ export function FormNavigationRow({
   systemImage,
   onPress,
 }: FormNavigationRowProps) {
+  const text = (
+    <NativeText modifiers={[foregroundStyle(theme.color.text)]}>
+      {label}
+    </NativeText>
+  );
+
   return (
     <Button onPress={onPress} modifiers={[buttonStyle('plain')]}>
       <HStack modifiers={[contentShape(shapes.rectangle())]}>
-        <Label systemImage={systemImage}>
-          <NativeText modifiers={[foregroundStyle(theme.color.text)]}>
-            {label}
-          </NativeText>
-        </Label>
+        {systemImage ? <Label systemImage={systemImage}>{text}</Label> : text}
         <Spacer />
         <Image
           systemName='chevron.right'

@@ -3,7 +3,7 @@ import { toast } from 'sonner-native';
 
 import { logger } from '@app/utils/logger';
 
-import { signOut } from '../util/profileActions';
+import { signOut } from '../profileActions';
 
 describe('signOut', () => {
   beforeEach(() => {
@@ -33,7 +33,7 @@ describe('signOut', () => {
     expect(router.replace).not.toHaveBeenCalled();
 
     expect(jest.mocked(toast.error).mock.calls).toEqual([
-      ['Could not sign out. Try again.'],
+      ["Couldn't sign out. Try again."],
     ]);
 
     warnSpy.mockRestore();
