@@ -1,5 +1,5 @@
+import { SettingsPickerRow } from '@app/components/settings-section/SettingsPickerRow';
 import { SettingsSection } from '@app/components/settings-section/SettingsSection';
-import { SettingsSegmentedRow } from '@app/components/settings-section/SettingsSegmentedRow';
 import { SettingsToggleRow } from '@app/components/settings-section/SettingsToggleRow';
 import { MESSAGE_TOGGLES } from '@app/constants/chat-preferences';
 import { updatePreferences, usePreferences } from '@app/store/preference-store';
@@ -45,7 +45,7 @@ export function ChatPreferenceMessagesSection() {
           onValueChange={value => updatePreferences({ [row.key]: value })}
         />
       ))}
-      <SettingsSegmentedRow
+      <SettingsPickerRow
         title={LABELS.timestampFormat}
         options={TIMESTAMP_FORMAT_OPTIONS}
         value={preferences.chatTimestampFormat}
@@ -53,13 +53,13 @@ export function ChatPreferenceMessagesSection() {
           updatePreferences({ chatTimestampFormat: value })
         }
       />
-      <SettingsSegmentedRow
+      <SettingsPickerRow
         title={LABELS.chatDelay}
         options={CHAT_DELAY_OPTIONS}
         value={preferences.chatDelay}
         onValueChange={value => updatePreferences({ chatDelay: value })}
       />
-      <SettingsSegmentedRow
+      <SettingsPickerRow
         title={LABELS.scrollback}
         options={SCROLLBACK_OPTIONS}
         value={preferences.chatScrollback}

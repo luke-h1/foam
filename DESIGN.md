@@ -60,7 +60,7 @@ Every rounded rectangle also sets `borderCurve: 'continuous'`. Pills and avatars
 ## Copy
 
 - Sentence case, as few words as possible. No exclamation marks, no emoji in chrome.
-- A button is a verb: "Browse", "Retry", "Sign out".
+- A button is a verb: "Browse", "Try again", "Sign out".
 - No subtitle that repeats the title. A settings row is one line. Add a section footer only when the user needs it to decide (data deletion, legal text, a permission).
 - An error says what failed and what to do next.
 
@@ -89,10 +89,11 @@ Every rounded rectangle also sets `borderCurve: 'continuous'`. Pills and avatars
 
 - One component per job: `Text`, `Button`, `ActionButton`, `Input`, `EmptyState`, `SettingsSection` with its rows, `BottomSheet`. Look there before you write a new one.
 - Native first: `@expo/ui` Form, Switch, Picker, SegmentedControl, context menus, system share sheet and image picker. Chat sheets are custom `@expo/ui` bottom sheets with detents and a grabber, never `ActionSheetIOS`. Toasts stay on sonner-native.
+- A setting with a list of choices is one row that shows the current value and opens a menu. Use a segmented control only to switch between two views.
 
 ## States
 
-- Every data screen ships loading (static skeleton that matches the final shape, or the system spinner), empty (one line, plus one action when there is one), error (inline, specific, with Retry) and long content (`numberOfLines` on titles and names).
+- Every data screen ships loading (static skeleton that matches the final shape, or the system spinner), empty (one line, plus one action when there is one), error (inline, specific, with "Try again") and long content (`numberOfLines` on titles and names).
 - Destructive actions confirm with a system alert on both platforms.
 
 ## Numbers and text

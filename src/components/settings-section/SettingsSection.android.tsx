@@ -19,9 +19,9 @@ import {
 
 import { FoamComposeHost } from '@app/components/compose-host/FoamComposeHost';
 import { SettingsLinkRow } from '@app/components/settings-section/SettingsLinkRow';
+import { SettingsPickerRow } from '@app/components/settings-section/SettingsPickerRow';
 import { SettingsRow } from '@app/components/settings-section/SettingsRow';
 import type { SettingsSectionProps } from '@app/components/settings-section/SettingsSection.types';
-import { SettingsSegmentedRow } from '@app/components/settings-section/SettingsSegmentedRow';
 import { SettingsToggleRow } from '@app/components/settings-section/SettingsToggleRow';
 import { theme } from '@app/styles/themes';
 
@@ -31,7 +31,7 @@ function isComposeRow(element: ReactNode): boolean {
     (element.type === SettingsRow ||
       element.type === SettingsLinkRow ||
       element.type === SettingsToggleRow ||
-      element.type === SettingsSegmentedRow)
+      element.type === SettingsPickerRow)
   );
 }
 

@@ -1,5 +1,5 @@
+import { SettingsPickerRow } from '@app/components/settings-section/SettingsPickerRow';
 import { SettingsSection } from '@app/components/settings-section/SettingsSection';
-import { SettingsSegmentedRow } from '@app/components/settings-section/SettingsSegmentedRow';
 import { SettingsToggleRow } from '@app/components/settings-section/SettingsToggleRow';
 import { updatePreferences, usePreference } from '@app/store/preference-store';
 
@@ -15,7 +15,7 @@ export function ChatPreferenceModerationSection() {
 
   return (
     <SettingsSection title={CHAT_PREFERENCE_SECTION_TITLES.moderation}>
-      <SettingsSegmentedRow
+      <SettingsPickerRow
         title={LABELS.deletedMessages}
         options={DELETED_STYLE_OPTIONS}
         value={deletedMessageStyle}

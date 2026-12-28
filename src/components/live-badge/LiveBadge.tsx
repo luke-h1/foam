@@ -4,6 +4,12 @@ import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 import { Text } from '@app/components/ui/text/Text';
 import { theme } from '@app/styles/themes';
 
+/**
+ * Android can lay the label out a fraction narrower than it measured and wrap
+ * the last character out of view. A trailing space absorbs the difference.
+ */
+const HAIR_SPACE = '\u200A';
+
 interface LiveBadgeProps {
   label?: string;
   style?: StyleProp<ViewStyle>;
@@ -18,6 +24,7 @@ export const LiveBadge = memo(function LiveBadge({
       <View style={styles.dot} />
       <Text type='caption' weight='semibold' tabular>
         {label}
+        {HAIR_SPACE}
       </Text>
     </View>
   );

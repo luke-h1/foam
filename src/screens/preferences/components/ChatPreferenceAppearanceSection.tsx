@@ -1,5 +1,5 @@
+import { SettingsPickerRow } from '@app/components/settings-section/SettingsPickerRow';
 import { SettingsSection } from '@app/components/settings-section/SettingsSection';
-import { SettingsSegmentedRow } from '@app/components/settings-section/SettingsSegmentedRow';
 import { SettingsToggleRow } from '@app/components/settings-section/SettingsToggleRow';
 import { DENSITY_OPTIONS } from '@app/constants/chat-preferences';
 import { updatePreferences, usePreference } from '@app/store/preference-store';
@@ -20,19 +20,19 @@ export function ChatPreferenceAppearanceSection() {
 
   return (
     <SettingsSection title={CHAT_PREFERENCE_SECTION_TITLES.appearance}>
-      <SettingsSegmentedRow
+      <SettingsPickerRow
         title={LABELS.density}
         options={DENSITY_OPTIONS}
         value={chatDensity}
         onValueChange={value => updatePreferences({ chatDensity: value })}
       />
-      <SettingsSegmentedRow
+      <SettingsPickerRow
         title={LABELS.fontScale}
         options={FONT_SCALE_OPTIONS}
         value={chatFontScale}
         onValueChange={value => updatePreferences({ chatFontScale: value })}
       />
-      <SettingsSegmentedRow
+      <SettingsPickerRow
         title={LABELS.emojiSet}
         options={EMOJI_STYLE_OPTIONS}
         value={emojiStyle}

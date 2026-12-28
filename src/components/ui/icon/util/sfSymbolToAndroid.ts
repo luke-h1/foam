@@ -30,6 +30,7 @@ const MAP: AndroidSymbolBySfSymbol = {
   'checkmark.seal': 'verified',
   'chevron.left': 'chevron_left',
   'chevron.right': 'chevron_right',
+  'chevron.up.chevron.down': 'unfold_more',
   'circle.fill': 'circle',
   clock: 'schedule',
   cloud: 'cloud',

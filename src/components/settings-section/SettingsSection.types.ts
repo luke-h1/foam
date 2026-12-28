@@ -7,14 +7,11 @@ export interface SettingsOption<Value> {
   value: Value;
 }
 
-export function getOptionIndex<Value>(
+export function getOptionLabel<Value>(
   options: readonly SettingsOption<NoInfer<Value>>[],
   value: Value,
-): number {
-  return Math.max(
-    0,
-    options.findIndex(option => option.value === value),
-  );
+): string | undefined {
+  return options.find(option => option.value === value)?.label;
 }
 
 export interface SettingsSectionProps {
@@ -45,7 +42,7 @@ export interface SettingsLinkRowProps extends Pick<
   value?: string;
 }
 
-export interface SettingsSegmentedRowProps<Value> {
+export interface SettingsPickerRowProps<Value> {
   title: string;
   options: readonly SettingsOption<Value>[];
   value: Value;
