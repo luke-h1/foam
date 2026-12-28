@@ -60,7 +60,7 @@ function ListStatePanel({
             <SymbolView
               name={icon}
               size={28}
-              tintColor={theme.colorGreyHoverAlpha}
+              tintColor={theme.color.textSecondary}
             />
           </View>
           <Text type='title3' weight='bold' align='center'>
@@ -68,7 +68,7 @@ function ListStatePanel({
           </Text>
           <Text
             type='subhead'
-            color='gray.textLow'
+            color='textSecondary'
             align='center'
             style={styles.stateDescription}
           >
@@ -254,7 +254,7 @@ export function BlockedUsersScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   content: {
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
     marginTop: theme.space8,
   },
   sectionTitle: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     paddingHorizontal: theme.space16,
   },
   stateContent: {
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
   },
   stateIcon: {
     alignItems: 'center',
-    backgroundColor: theme.colorRedSurface,
+    backgroundColor: theme.color.redSurface,
     borderCurve: 'continuous',
     borderRadius: theme.radius.lg,
     height: 64,
@@ -290,8 +290,8 @@ const styles = StyleSheet.create({
   },
   statePanel: {
     alignItems: 'center',
-    backgroundColor: theme.color.backgroundSecondary.dark,
-    borderColor: theme.colorBorderSecondary,
+    backgroundColor: theme.color.surface,
+    borderColor: theme.color.border,
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     borderWidth: StyleSheet.hairlineWidth,

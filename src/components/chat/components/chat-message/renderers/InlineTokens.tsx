@@ -83,7 +83,7 @@ function renderInlineToken(
       <ChatRowText
         key={getTokenIdentity(token, index)}
         style={getChatRowTextStyle(
-          'muted',
+          'default',
           chatTextStyles.link,
           emoteLineStyle,
         )}
@@ -131,7 +131,7 @@ function InlineTokensComponent(props: InlineTokensProps) {
   const bodyStyle = textStyle ?? chatTextStyles.body;
   const bodyAccentStyle = textStyle ? textAccentStyle : emoteLineStyle;
   const baseRowTextStyle = getChatRowTextStyle(
-    'text',
+    'default',
     bodyStyle,
     bodyAccentStyle,
   );
@@ -156,7 +156,7 @@ function InlineTokensComponent(props: InlineTokensProps) {
           <ChatRowText
             key={`text-${run.index}`}
             style={getChatRowTextStyle(
-              'text',
+              'default',
               bodyStyle,
               bodyAccentStyle,
               textColorStyle,

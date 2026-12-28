@@ -40,14 +40,14 @@ export const Switch = memo(function Switch({
         disabled: disabled ?? accessibilityState?.disabled,
       }}
       disabled={disabled}
-      ios_backgroundColor={theme.color.backgroundTertiary.dark}
+      ios_backgroundColor={theme.color.surface}
       onValueChange={handleValueChange}
       style={[styles.switch, style]}
-      thumbColor={theme.colorWhite}
+      thumbColor={theme.color.text}
       trackColor={
         trackColor ?? {
-          false: theme.color.backgroundTertiary.dark,
-          true: theme.colorPrimary,
+          false: theme.color.surface,
+          true: theme.color.accent,
         }
       }
       value={displayValue}

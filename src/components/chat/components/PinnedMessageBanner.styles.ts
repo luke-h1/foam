@@ -48,7 +48,7 @@ export const styles = StyleSheet.create({
     lineHeight: 18,
   },
   pinnedMessageTitle: {
-    color: theme.colorWhite,
+    color: theme.color.text,
     fontSize: theme.fontSize12,
     lineHeight: 16,
   },

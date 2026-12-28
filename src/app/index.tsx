@@ -86,7 +86,7 @@ function AuthStateMissing() {
           router.replace('/tabs/top');
         }}
       >
-        <Text type='headline' color='accent' contrast align='center'>
+        <Text type='headline' color='onAccent' align='center'>
           Continue
         </Text>
       </Button>
@@ -97,7 +97,7 @@ function AuthStateMissing() {
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
     justifyContent: 'center',
     paddingHorizontal: theme.space28,

@@ -51,7 +51,7 @@ export function AuthCallbackScreen() {
   return (
     <View style={styles.container}>
       <LoadingState style={styles.spinner} />
-      <Text type='headline' color='gray' align='center'>
+      <Text type='headline' color='text' align='center'>
         Completing sign in…
       </Text>
     </View>
@@ -61,7 +61,7 @@ export function AuthCallbackScreen() {
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    backgroundColor: theme.colorBlack,
+    backgroundColor: theme.color.background,
     flex: 1,
     justifyContent: 'center',
   },

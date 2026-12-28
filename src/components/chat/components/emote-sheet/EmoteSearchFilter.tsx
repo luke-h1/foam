@@ -27,7 +27,7 @@ export function EmoteSearchFilter({
       <SymbolView
         name='magnifyingglass'
         style={styles.searchIcon}
-        tintColor={theme.color.textSecondary.dark}
+        tintColor={theme.color.textSecondary}
       />
       <Input
         autoCapitalize='none'
@@ -54,7 +54,7 @@ export function EmoteSearchFilter({
         ]}
         disabled={!hasValue}
       >
-        <SymbolView name='xmark' tintColor={theme.color.text.dark} />
+        <SymbolView name='xmark' tintColor={theme.color.text} />
       </Button>
     </View>
   );

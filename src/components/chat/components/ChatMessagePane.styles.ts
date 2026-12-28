@@ -8,13 +8,13 @@ export const styles = StyleSheet.create({
     paddingVertical: theme.space8,
   },
   connectingText: {
-    color: theme.colorGrey,
+    color: theme.color.textSecondary,
     fontSize: theme.fontSize14,
   },
   emptyState: {
     alignItems: 'center',
-    backgroundColor: theme.color.background.darkAltAlpha,
-    borderColor: theme.colorBorderSecondary,
+    backgroundColor: theme.color.surface,
+    borderColor: theme.color.border,
     borderCurve: 'continuous',
     borderRadius: theme.radius.lg,
     borderWidth: 1,
@@ -24,7 +24,7 @@ export const styles = StyleSheet.create({
     paddingVertical: theme.space20,
   },
   emptyStateBody: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     fontSize: theme.fontSize12,
     marginTop: theme.space8,
     textAlign: 'center',

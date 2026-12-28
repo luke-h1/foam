@@ -47,7 +47,7 @@ export function SettingsRow({
               <SymbolView
                 name='chevron.right'
                 size={18}
-                tintColor={theme.colorGreyHoverAlpha}
+                tintColor={theme.color.textSecondary}
               />
             )}
           </RNHostView>

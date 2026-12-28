@@ -133,7 +133,7 @@ describe('painted username spans', () => {
       render(
         <>
           <ChatText style={before}>before</ChatText>
-          <ChatRowText style={getChatRowTextStyleForProp('muted', after)}>
+          <ChatRowText style={getChatRowTextStyleForProp('default', after)}>
             after
           </ChatRowText>
         </>,
@@ -151,13 +151,13 @@ describe('getChatRowTextStyleForProp', () => {
 
   test('returns the same object for nested arrays of the same parts', () => {
     expect(
-      getChatRowTextStyleForProp('muted', [
+      getChatRowTextStyleForProp('default', [
         plainUsername,
         [username, false],
         paintTextStyle,
       ]),
     ).toBe(
-      getChatRowTextStyleForProp('muted', [
+      getChatRowTextStyleForProp('default', [
         [plainUsername, username],
         null,
         paintTextStyle,
@@ -175,9 +175,9 @@ describe('getChatRowTextStyleForProp', () => {
       { left: 1 },
     ];
 
-    expect(getChatRowTextStyleForProp('muted', parts)).toEqual(
+    expect(getChatRowTextStyleForProp('default', parts)).toEqual(
       StyleSheet.flatten([
-        getChatRowTextStyleForProp('muted', parts.slice(0, 5)),
+        getChatRowTextStyleForProp('default', parts.slice(0, 5)),
         { left: 1 },
       ]),
     );

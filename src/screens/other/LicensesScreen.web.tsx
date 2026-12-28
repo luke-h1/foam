@@ -11,7 +11,7 @@ export function LicensesScreen() {
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
         <Text type='largeTitle'>Licenses</Text>
-        <Text type='subhead' color='gray.textLow'>
+        <Text type='subhead' color='textSecondary'>
           Open-source software used by Foam
         </Text>
       </View>
@@ -25,7 +25,7 @@ export function LicensesScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   header: {

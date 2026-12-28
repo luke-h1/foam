@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: GRID_PADDING,
   },
   wrapper: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
 });

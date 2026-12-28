@@ -14,7 +14,7 @@ export function OtherInfoCard({ body, children, title }: OtherInfoCardProps) {
   return (
     <View style={styles.card}>
       <Text weight='semibold'>{title}</Text>
-      <Text type='body' color='gray.textLow' style={styles.copy}>
+      <Text type='body' color='textSecondary' style={styles.copy}>
         {body}
       </Text>
       {children}
@@ -24,7 +24,7 @@ export function OtherInfoCard({ body, children, title }: OtherInfoCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: theme.color.surface.dark,
+    backgroundColor: theme.color.surface,
     borderCurve: 'continuous',
     borderRadius: theme.radius.lg,
     marginHorizontal: theme.space16,

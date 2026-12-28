@@ -172,7 +172,7 @@ function useIosInputField({
 
   const variants = color
     ? generateVariantConfig(color, scheme)
-    : generateVariantConfigFromBase(theme.colorPrimary, scheme);
+    : generateVariantConfigFromBase(theme.color.accent, scheme);
 
   const variantConfig = variants[variant];
 

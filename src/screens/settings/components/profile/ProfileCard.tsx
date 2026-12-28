@@ -47,7 +47,7 @@ export function ProfileCard() {
               <SymbolView
                 name='person'
                 size={30}
-                tintColor={theme.colorGreyHoverAlpha}
+                tintColor={theme.color.textSecondary}
               />
             </View>
             <Text type='title3' weight='bold' align='center'>
@@ -55,7 +55,7 @@ export function ProfileCard() {
             </Text>
             <Text
               type='subhead'
-              color='gray.textLow'
+              color='textSecondary'
               align='center'
               style={styles.signInDescription}
             >
@@ -70,9 +70,9 @@ export function ProfileCard() {
                 <SymbolView
                   name='arrow.right.square'
                   size={18}
-                  tintColor={theme.colorBlack}
+                  tintColor={theme.color.background}
                 />
-                <Text type='subhead' weight='bold' color='accent' contrast>
+                <Text type='subhead' weight='bold' color='onAccent'>
                   Sign in
                 </Text>
               </View>
@@ -94,7 +94,7 @@ export function ProfileCard() {
       <SettingsSection
         title='Account'
         footer={
-          <Text type='caption' color='gray.textLow' style={styles.footerText}>
+          <Text type='caption' color='textSecondary' style={styles.footerText}>
             {`User ID: ${user.id}`}
           </Text>
         }
@@ -115,7 +115,7 @@ export function ProfileCard() {
                 <SymbolView
                   name='person'
                   size={26}
-                  tintColor={theme.colorGreyHoverAlpha}
+                  tintColor={theme.color.textSecondary}
                 />
               </View>
             )}
@@ -123,14 +123,14 @@ export function ProfileCard() {
               <Text type='title3' weight='bold' numberOfLines={1}>
                 {user.display_name}
               </Text>
-              <Text type='subhead' color='gray.textLow' numberOfLines={1}>
+              <Text type='subhead' color='textSecondary' numberOfLines={1}>
                 @{user.login}
               </Text>
             </View>
             <SymbolView
               name='chevron.right'
               size={18}
-              tintColor={theme.colorGreyAlpha}
+              tintColor={theme.color.textSecondary}
             />
           </View>
         </PressableArea>
@@ -158,7 +158,7 @@ export function ProfileCard() {
       <SettingsSection
         title='Session'
         footer={
-          <Text type='caption' color='gray.textLow' style={styles.footerText}>
+          <Text type='caption' color='textSecondary' style={styles.footerText}>
             Signing out removes your saved Twitch token from this device.
           </Text>
         }
@@ -174,7 +174,7 @@ export function ProfileCard() {
 
       <SettingsSection
         footer={
-          <Text type='caption' color='gray.textLow' style={styles.footerText}>
+          <Text type='caption' color='textSecondary' style={styles.footerText}>
             {
               "Twitch handles account deletion. This opens Twitch's Security and Privacy settings, where you can disable or delete your account."
             }
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
   },
   avatarPlaceholder: {
     alignItems: 'center',
-    backgroundColor: theme.color.backgroundElement.dark,
+    backgroundColor: theme.color.surfaceElevated,
     borderCurve: 'continuous',
     borderRadius: theme.radius.lg,
     height: 52,
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   primaryButton: {
     alignItems: 'center',
     alignSelf: 'center',
-    backgroundColor: theme.colorPrimary,
+    backgroundColor: theme.color.accent,
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     flexDirection: 'row',
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
   },
   signInIcon: {
     alignItems: 'center',
-    backgroundColor: theme.color.backgroundElement.dark,
+    backgroundColor: theme.color.surfaceElevated,
     borderCurve: 'continuous',
     borderRadius: theme.radius.lg,
     height: 64,

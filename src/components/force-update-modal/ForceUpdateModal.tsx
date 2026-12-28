@@ -35,7 +35,7 @@ function ForceUpdateModalContent() {
           <SymbolView
             name='arrow.down.app'
             size={44}
-            tintColor={theme.color.accent.dark}
+            tintColor={theme.color.accent}
           />
 
           <Text type='title3' align='center' style={styles.title}>
@@ -43,7 +43,7 @@ function ForceUpdateModalContent() {
           </Text>
 
           <Text
-            color='gray.textLow'
+            color='textSecondary'
             type='subhead'
             align='center'
             style={styles.subtitle}
@@ -53,7 +53,7 @@ function ForceUpdateModalContent() {
 
           <View style={styles.versionInfo}>
             <View style={styles.versionRow}>
-              <Text color='gray.textLow' type='subhead'>
+              <Text color='textSecondary' type='subhead'>
                 Current version
               </Text>
               <Text type='subhead' weight='semibold' tabular>
@@ -61,7 +61,7 @@ function ForceUpdateModalContent() {
               </Text>
             </View>
             <View style={styles.versionRow}>
-              <Text color='gray.textLow' type='subhead'>
+              <Text color='textSecondary' type='subhead'>
                 Minimum required
               </Text>
               <Text type='subhead' weight='semibold' tabular>
@@ -84,7 +84,7 @@ function ForceUpdateModalContent() {
 const styles = StyleSheet.create({
   card: {
     alignItems: 'center',
-    backgroundColor: theme.color.surface.dark,
+    backgroundColor: theme.color.surface,
     borderCurve: 'continuous',
     borderRadius: theme.radius.xl,
     maxWidth: 340,
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   },
   overlay: {
     alignItems: 'center',
-    backgroundColor: theme.color.scrimStrong.dark,
+    backgroundColor: theme.color.scrim,
     flex: 1,
     justifyContent: 'center',
     paddingHorizontal: theme.space20,

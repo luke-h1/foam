@@ -102,7 +102,7 @@ export function DebugScreen() {
           <SettingsSection
             title='Token'
             footer={
-              <Text type='subhead' color='gray.textLow'>
+              <Text type='subhead' color='textSecondary'>
                 {accessToken
                   ? `${tokenKind} · …${accessToken.slice(-16)}`
                   : 'No token available'}
@@ -120,7 +120,7 @@ export function DebugScreen() {
             title='Join channel'
             footer={
               user ? (
-                <Text type='subhead' color='gray.textLow'>
+                <Text type='subhead' color='textSecondary'>
                   {`logged in as ${user.display_name}`}
                 </Text>
               ) : undefined
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   },
   goBtn: {
     alignItems: 'center',
-    backgroundColor: theme.darkActiveContent,
+    backgroundColor: theme.color.fill,
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     height: 44,
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
   },
   joinBtn: {
     alignItems: 'center',
-    backgroundColor: theme.colorBlue,
+    backgroundColor: theme.color.accent,
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     justifyContent: 'center',
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   screenContainer: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
 });

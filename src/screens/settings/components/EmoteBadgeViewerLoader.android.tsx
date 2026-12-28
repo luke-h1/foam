@@ -6,7 +6,7 @@ import { theme } from '@app/styles/themes';
 export function EmoteBadgeViewerLoader() {
   return (
     <FoamComposeHost matchContents>
-      <CircularProgressIndicator color={theme.colorPrimary} />
+      <CircularProgressIndicator color={theme.color.accent} />
     </FoamComposeHost>
   );
 }

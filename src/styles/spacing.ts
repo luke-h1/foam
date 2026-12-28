@@ -1,4 +1,6 @@
-import type { AppTheme } from './themes';
+import type { theme as appTheme } from './themes';
+
+type AppTheme = typeof appTheme;
 
 export type Spacing =
   | 'xs'

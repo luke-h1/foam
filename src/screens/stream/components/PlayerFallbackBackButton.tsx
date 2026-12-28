@@ -14,7 +14,7 @@ export function PlayerFallbackBackButton({ onPress }: { onPress: () => void }) {
           <SymbolView
             name={BACK_SYMBOL_NAME}
             size={18}
-            tintColor={theme.colorWhite}
+            tintColor={theme.color.text}
           />
         </Button>
       </GlassButtonSurface>

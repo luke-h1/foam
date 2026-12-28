@@ -32,7 +32,7 @@ export function ComposerIconButton({
   label,
   onPress,
   prominent,
-  prominentColor = theme.colorViolet,
+  prominentColor = theme.color.accent,
   quiet,
   size = COMPOSER_CONTROL_SIZE,
 }: ComposerIconButtonProps) {

@@ -26,7 +26,7 @@ export function SettingsRowLeading({ icon, danger }: SettingsRowLeadingProps) {
           <SymbolView
             name={resolveIconName(icon.icon, icon.androidIcon)}
             size={20}
-            tintColor={danger ? theme.colorRed : theme.color.textSecondary.dark}
+            tintColor={danger ? theme.color.red : theme.color.textSecondary}
           />
         </View>
       </RNHostView>

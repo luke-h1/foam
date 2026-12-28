@@ -76,7 +76,7 @@ const MyClipRow = memo(function MyClipRow({
               {clip ? clip.title || 'Untitled clip' : 'Processing…'}
             </Text>
           )}
-          <Text numberOfLines={1} type='subhead' color='gray.textLow'>
+          <Text numberOfLines={1} type='subhead' color='textSecondary'>
             {clip
               ? `${record.broadcasterName} · ${formatViewCount(clip.view_count)} views`
               : record.broadcasterName}
@@ -160,12 +160,12 @@ export function MyClipsScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   emptyState: {
     alignItems: 'center',
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
     justifyContent: 'center',
     paddingHorizontal: theme.space20,

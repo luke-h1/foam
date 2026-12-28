@@ -31,7 +31,7 @@ export function SettingsLinkRow({
           >
             {value ? (
               <Text
-                color={theme.color.textSecondary.dark}
+                color={theme.color.textSecondary}
                 style={{ typography: 'bodyMedium', fontWeight: '600' }}
               >
                 {value}
@@ -42,7 +42,7 @@ export function SettingsLinkRow({
                 <SymbolView
                   name='chevron.right'
                   size={18}
-                  tintColor={theme.colorGreyHoverAlpha}
+                  tintColor={theme.color.textSecondary}
                 />
               </RNHostView>
             ) : null}

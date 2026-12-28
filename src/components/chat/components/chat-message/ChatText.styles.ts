@@ -88,7 +88,7 @@ function buildChatTextStyles(
     },
     link: {
       ...body,
-      color: theme.color.brand.twitch,
+      color: theme.color.twitch,
       textDecorationLine: 'underline',
     },
     mention: body,

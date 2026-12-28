@@ -47,7 +47,7 @@ export function OfflineBanner() {
         <SymbolView
           name='wifi.slash'
           size={14}
-          tintColor={theme.color.warning.dark}
+          tintColor={theme.color.textSecondary}
           weight='semibold'
         />
         <Text type='footnote' weight='semibold'>
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
   },
   pill: {
     alignItems: 'center',
-    backgroundColor: theme.color.surfaceElevated.dark,
+    backgroundColor: theme.color.surfaceElevated,
     borderCurve: 'continuous',
     borderRadius: theme.radius.full,
     boxShadow: theme.elevation.floating,

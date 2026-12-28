@@ -40,14 +40,14 @@ export function StreamUnavailablePanel({
         <SymbolView
           name={isOffline ? 'moon.zzz' : 'exclamationmark.triangle'}
           size={40}
-          tintColor={theme.color.textSecondary.dark}
+          tintColor={theme.color.textSecondary}
         />
       )}
 
       <Text type='headline' weight='semibold' align='center' numberOfLines={1}>
         {isOffline ? `${name} is offline` : "Couldn't load this stream"}
       </Text>
-      <Text type='subhead' color='gray.textLow' align='center'>
+      <Text type='subhead' color='textSecondary' align='center'>
         {isOffline
           ? 'Chat stays open. Catch up on past broadcasts and clips.'
           : 'Check your connection and try again.'}

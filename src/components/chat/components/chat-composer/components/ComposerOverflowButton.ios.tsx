@@ -26,7 +26,7 @@ export function ComposerOverflowButton({
   const { buttonModifiers, iconColor, iconModifiers } =
     composerButtonAppearance({
       label: 'More options',
-      prominentColor: theme.colorViolet,
+      prominentColor: theme.color.accent,
       size: COMPOSER_CONTROL_SIZE,
     });
 

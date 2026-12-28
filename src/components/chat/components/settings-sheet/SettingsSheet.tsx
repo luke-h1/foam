@@ -136,7 +136,7 @@ const SettingsSheetComponent = ({
           {hasActions ? (
             <SettingsSection
               title='Actions'
-              cardColor={theme.color.surfaceElevated.dark}
+              cardColor={theme.color.surfaceElevated}
             >
               {onOpenMessageSearch ? (
                 <SettingsLinkRow
@@ -171,7 +171,7 @@ const SettingsSheetComponent = ({
 
           <SettingsSection
             title='Appearance'
-            cardColor={theme.color.surfaceElevated.dark}
+            cardColor={theme.color.surfaceElevated}
           >
             <SettingsLinkRow
               title='Density'
@@ -197,7 +197,7 @@ const SettingsSheetComponent = ({
 
           <SettingsSection
             title='Connection'
-            cardColor={theme.color.surfaceElevated.dark}
+            cardColor={theme.color.surfaceElevated}
           >
             <SettingsLinkRow
               title='Sync to live'
@@ -217,7 +217,7 @@ const SettingsSheetComponent = ({
           {hasStorage ? (
             <SettingsSection
               title='Storage'
-              cardColor={theme.color.surfaceElevated.dark}
+              cardColor={theme.color.surfaceElevated}
             >
               <SettingsLinkRow
                 title='Clear cache'

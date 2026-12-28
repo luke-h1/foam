@@ -32,7 +32,7 @@ export default function TabsLayout() {
     <NativeTabs
       hidden={nudgeTabBar}
       disableHiddenAnimation
-      tintColor={theme.colorWhite}
+      tintColor={theme.color.text}
       minimizeBehavior='onScrollDown'
       sidebarAdaptable
       {...(!liquidGlass ? { blurEffect: 'systemChromeMaterial' as const } : {})}
@@ -40,15 +40,15 @@ export default function TabsLayout() {
       {...(process.env.EXPO_OS === 'android'
         ? {
             // Pin the Android tab bar to app tokens; OEM overlays can recolor the activity-theme Material defaults away from the iOS-matched palette.
-            backgroundColor: theme.color.backgroundSecondary.dark,
+            backgroundColor: theme.color.surface,
             iconColor: {
-              default: theme.color.textSecondary.dark,
-              selected: theme.color.text.dark,
+              default: theme.color.textSecondary,
+              selected: theme.color.text,
             },
           }
         : {})}
-      indicatorColor={theme.colorRipple}
-      rippleColor={theme.colorRipple}
+      indicatorColor={theme.color.ripple}
+      rippleColor={theme.color.ripple}
     >
       <NativeTabs.Trigger
         name='following'

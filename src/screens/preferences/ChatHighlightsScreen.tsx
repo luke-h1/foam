@@ -10,12 +10,12 @@ import { createPreferenceItemId } from './util/preferenceList';
 import type { PreferenceListCopy } from './util/preferenceListTypes';
 
 const HIGHLIGHT_COLORS = [
-  theme.colorPrimary,
-  theme.colorBlue,
-  theme.colorViolet,
-  theme.colorAmber,
-  theme.colorOrange,
-  theme.colorRed,
+  theme.color.accent,
+  '#38BDF8',
+  '#A78BFA',
+  '#FBBF24',
+  '#FB923C',
+  theme.color.red,
 ] as const;
 
 const HIGHLIGHTS_COPY: PreferenceListCopy = {

@@ -31,11 +31,7 @@ function ResumeScrollComponent({ onScrollToBottom }: ResumeScrollProps) {
         onPress={onScrollToBottom}
         haptic='light'
       >
-        <SymbolView
-          name='arrow.down'
-          size={16}
-          tintColor={theme.colorAmberAlpha}
-        />
+        <SymbolView name='arrow.down' size={16} tintColor={theme.color.text} />
         <Text type='callout' style={styles.resumeText}>
           Jump to latest
         </Text>
@@ -55,8 +51,8 @@ export const ResumeScroll = memo(ResumeScrollComponent);
 const styles = StyleSheet.create({
   resumeButton: {
     alignItems: 'center',
-    backgroundColor: theme.color.background.darkAltAlpha,
-    borderColor: theme.colorBorderSecondary,
+    backgroundColor: theme.color.surface,
+    borderColor: theme.color.border,
     borderCurve: 'continuous',
     borderRadius: theme.radius.xl,
     borderWidth: 1,

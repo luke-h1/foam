@@ -165,7 +165,7 @@ export function EmoteSheet({ onDismiss, onEmoteSelect }: EmoteSheetProps) {
 
         {sheet.showPlaceholder ? (
           <View style={styles.placeholderContent}>
-            <ActivityIndicator size='large' color={theme.color.text.dark} />
+            <ActivityIndicator size='large' color={theme.color.text} />
           </View>
         ) : (
           <>

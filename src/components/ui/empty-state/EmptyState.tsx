@@ -76,7 +76,7 @@ export function EmptyState({
         <SymbolView
           name={iconName}
           size={44}
-          tintColor={theme.color.textSecondary.dark}
+          tintColor={theme.color.textSecondary}
         />
 
         <Text type='title3' align='center' style={styles.heading}>
@@ -87,7 +87,7 @@ export function EmptyState({
           <Text
             type='subhead'
             align='center'
-            color='gray.textLow'
+            color='textSecondary'
             style={styles.content}
           >
             {content}

@@ -10,7 +10,7 @@ import type { BottomSheetHandle } from './util/bottomSheetHandle';
 export type { BottomSheetHandle };
 
 function BottomSheetComponent({
-  backgroundColor = theme.color.surface.dark,
+  backgroundColor = theme.color.surface,
   children,
   isPresented,
   onDismiss,

@@ -48,7 +48,7 @@ export function SettingsAudioScreen() {
         <SettingsSection
           footer={
             BackgroundAudio.hasMediaSession ? (
-              <Text type='subhead' color='gray.textLow'>
+              <Text type='subhead' color='textSecondary'>
                 Pause and resume from the notification shade or Quick Settings.
               </Text>
             ) : null
@@ -69,7 +69,7 @@ export function SettingsAudioScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   content: {

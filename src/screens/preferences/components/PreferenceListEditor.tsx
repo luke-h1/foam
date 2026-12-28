@@ -28,7 +28,7 @@ function PreferenceListEmptyState({ copy }: { copy: PreferenceListCopy }) {
       <SymbolView
         name={copy.emptyIcon}
         size={48}
-        tintColor={theme.color.textSecondary.dark}
+        tintColor={theme.color.textSecondary}
       />
       <Text type='title3' weight='medium' style={styles.emptyTitle}>
         {copy.emptyTitle}
@@ -68,7 +68,7 @@ function PreferenceListInput({
           autoCapitalize={inputKind === 'term' ? 'none' : 'sentences'}
           autoCorrect={inputKind === 'sentence'}
           placeholder={placeholder}
-          placeholderTextColor={theme.color.textFaint.dark}
+          placeholderTextColor={theme.color.textSecondary}
           value={value}
           onChangeText={onChangeText}
           onSubmitEditing={onSubmit}
@@ -83,7 +83,7 @@ function PreferenceListInput({
             name={isEditing ? 'checkmark' : 'plus'}
             size={16}
             tintColor={
-              canSubmit ? theme.colorBlack : theme.color.textFaint.dark
+              canSubmit ? theme.color.background : theme.color.textSecondary
             }
           />
         </PressableScale>
@@ -145,7 +145,7 @@ function PreferenceListRow({
         <SymbolView
           name='minus.circle.fill'
           size={22}
-          tintColor={theme.color.textSecondary.dark}
+          tintColor={theme.color.textSecondary}
         />
       </PressableScale>
     </PressableScale>
@@ -236,7 +236,7 @@ export function PreferenceListEditor<Item>(
 const styles = StyleSheet.create({
   addButton: {
     alignItems: 'center',
-    backgroundColor: theme.color.surfacePressed.dark,
+    backgroundColor: theme.color.surfaceElevated,
     borderCurve: 'continuous',
     borderRadius: theme.radius.full,
     height: 36,
@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
     width: 36,
   },
   addButtonEnabled: {
-    backgroundColor: theme.colorWhite,
+    backgroundColor: theme.color.text,
   },
   colorDot: {
     borderRadius: theme.radius.sm,
@@ -259,27 +259,27 @@ const styles = StyleSheet.create({
     paddingHorizontal: 40,
   },
   emptySubtitle: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     lineHeight: 20,
     textAlign: 'center',
   },
   emptyTitle: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
     marginTop: theme.space4,
   },
   footer: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     lineHeight: 18,
     paddingHorizontal: theme.space4,
     paddingTop: theme.space16,
   },
   input: {
-    backgroundColor: theme.color.surface.dark,
-    borderColor: theme.color.border.dark,
+    backgroundColor: theme.color.surface,
+    borderColor: theme.color.border,
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     borderWidth: 1,
-    color: theme.colorWhite,
+    color: theme.color.text,
     flex: 1,
     fontSize: theme.fontSize16,
     height: 44,
@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
     paddingTop: theme.space12,
   },
   itemText: {
-    color: theme.colorWhite,
+    color: theme.color.text,
     flex: 1,
     fontSize: theme.fontSize14,
     lineHeight: 20,
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
   },
   row: {
     alignItems: 'center',
-    borderBottomColor: theme.color.border.dark,
+    borderBottomColor: theme.color.border,
     borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     gap: theme.space12,
@@ -319,10 +319,10 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   rowEditing: {
-    backgroundColor: theme.color.surface.dark,
+    backgroundColor: theme.color.surface,
   },
   screen: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   swatch: {
@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
     width: 28,
   },
   swatchSelected: {
-    borderColor: theme.colorWhite,
+    borderColor: theme.color.text,
   },
   swatchRow: {
     flexDirection: 'row',

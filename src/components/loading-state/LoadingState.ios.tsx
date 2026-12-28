@@ -23,7 +23,7 @@ export function LoadingState({
         <ProgressView
           modifiers={[
             controlSize(isLarge ? 'large' : 'regular'),
-            tint(theme.color.text.dark),
+            tint(theme.color.text),
           ]}
         />
       </Host>
@@ -34,7 +34,7 @@ export function LoadingState({
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
     justifyContent: 'center',
   },

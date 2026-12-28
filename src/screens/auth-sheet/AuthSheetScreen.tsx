@@ -57,7 +57,7 @@ export function AuthSheetScreen() {
           <Text type='title2' align='center'>
             Sign in with Twitch
           </Text>
-          <Text type='subhead' color='gray.textLow' align='center'>
+          <Text type='subhead' color='textSecondary' align='center'>
             See the channels you follow and get involved with chat
           </Text>
         </View>
@@ -68,7 +68,7 @@ export function AuthSheetScreen() {
               <SymbolView
                 name={benefit.icon}
                 size={18}
-                tintColor={theme.color.textSecondary.dark}
+                tintColor={theme.color.textSecondary}
               />
               <Text type='callout'>{benefit.label}</Text>
             </View>
@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
     gap: theme.space12,
   },
   container: {
-    backgroundColor: theme.color.surface.dark,
+    backgroundColor: theme.color.surface,
   },
   content: {
     alignSelf: 'center',

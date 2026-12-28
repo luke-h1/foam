@@ -47,22 +47,22 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   overlay: {
-    backgroundColor: theme.color.scrim.dark,
+    backgroundColor: theme.color.scrim,
   },
   tinted: {
-    backgroundColor: theme.colorRedSurface,
+    backgroundColor: theme.color.redSurface,
   },
   dot: {
-    backgroundColor: theme.color.live.dark,
+    backgroundColor: theme.color.red,
     borderCurve: 'continuous',
     borderRadius: theme.radius.full,
     height: 6,
     width: 6,
   },
   overlayLabel: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
   },
   tintedLabel: {
-    color: theme.color.live.dark,
+    color: theme.color.red,
   },
 });

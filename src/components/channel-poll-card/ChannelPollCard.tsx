@@ -54,7 +54,7 @@ function ChannelPollCardComponent({
           >
             <View style={styles.choiceContent}>
               <Text
-                color='gray.text'
+                color='text'
                 numberOfLines={1}
                 type='subhead'
                 weight='medium'
@@ -62,7 +62,7 @@ function ChannelPollCardComponent({
                 {choice.title}
               </Text>
               <Text
-                color='gray.textLow'
+                color='textSecondary'
                 tabular
                 type='caption'
                 weight='semibold'
@@ -77,9 +77,7 @@ function ChannelPollCardComponent({
         channelLogin={channelLogin}
         totalLabel={`${poll.totalVotes} total votes`}
         twitchLink={
-          poll.isActive
-            ? { label: 'Vote on Twitch', color: 'violet.accent' }
-            : null
+          poll.isActive ? { label: 'Vote on Twitch', color: 'accent' } : null
         }
       />
     </ChannelActivityCard>

@@ -126,7 +126,7 @@ export function EnvVarsScreen() {
             {revealed ? 'Hide secrets' : 'Reveal secrets'}
           </Text>
         </Button>
-        <Text type='subhead' color='gray.textLow' style={styles.note}>
+        <Text type='subhead' color='textSecondary' style={styles.note}>
           Only variables referenced as EXPO_PUBLIC_* are inlined into the app
           bundle. Other .env entries (AWS keys, GitHub tokens) never reach the
           app. Tap a row to copy its value.
@@ -137,7 +137,7 @@ export function EnvVarsScreen() {
         <Text
           type='subhead'
           weight='semibold'
-          color='gray.textLow'
+          color='textSecondary'
           style={styles.sectionTitle}
         >
           {`${setCount} of ${envVars.length} set`.toUpperCase()}
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   card: {
-    backgroundColor: theme.darkActiveContent,
+    backgroundColor: theme.color.fill,
     borderCurve: 'continuous',
     borderRadius: theme.radius.lg,
     overflow: 'hidden',
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     padding: theme.space16,
   },
   itemBorder: {
-    borderBottomColor: theme.colorBorderSecondary,
+    borderBottomColor: theme.color.border,
     borderBottomWidth: 1,
   },
   keyRow: {
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
   },
   revealButton: {
     alignItems: 'center',
-    backgroundColor: theme.colorBlue,
+    backgroundColor: theme.color.accent,
     borderCurve: 'continuous',
     borderRadius: theme.radius.lg,
     flexDirection: 'row',
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
     marginLeft: theme.space8,
   },
   valueBox: {
-    backgroundColor: theme.color.background.darkAltAlpha,
+    backgroundColor: theme.color.surface,
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     padding: theme.space12,
@@ -261,12 +261,12 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   valueText: {
-    color: theme.colorPrimary,
+    color: theme.color.accent,
     fontSize: 12,
     lineHeight: 18,
   },
   valueTextEmpty: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     fontStyle: 'italic',
   },
 });

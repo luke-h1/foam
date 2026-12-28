@@ -62,7 +62,7 @@ const CategoryStreamsHeader = memo(function CategoryStreamsHeader({
         </Text>
         <Text
           type='subhead'
-          color='gray.textLow'
+          color='textSecondary'
           tabular
           testID='category-viewer-count'
         >
@@ -266,7 +266,7 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   hero: {

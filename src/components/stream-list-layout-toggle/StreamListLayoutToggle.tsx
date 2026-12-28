@@ -31,7 +31,7 @@ export function StreamListLayoutToggle({
       <SymbolView
         name={isCompact ? 'square.grid.2x2' : 'list.bullet'}
         size={24}
-        tintColor={theme.color.text.dark}
+        tintColor={theme.color.text}
       />
     </Button>
   );

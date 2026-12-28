@@ -27,7 +27,7 @@ export const styles = StyleSheet.create({
     top: 0,
   },
   wrapper: {
-    backgroundColor: theme.colorBlack,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   wrapperTransparent: {

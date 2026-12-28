@@ -30,7 +30,7 @@ export const ChatSearchField = memo(
         <SymbolView
           name='magnifyingglass'
           size={14}
-          tintColor={theme.colorGreyHoverAlpha}
+          tintColor={theme.color.textSecondary}
         />
         <Input
           accessibilityLabel='Search messages'
@@ -38,14 +38,14 @@ export const ChatSearchField = memo(
           autoComplete='off'
           autoCorrect={false}
           color='white'
-          cursorColor={theme.color.text.dark}
+          cursorColor={theme.color.text}
           onChangeText={handleQueryChange}
           placeholder='Search messages'
-          placeholderTextColor={theme.color.textSecondary.dark}
+          placeholderTextColor={theme.color.textSecondary}
           radius='none'
           returnKeyType='search'
-          selectionColor={theme.colorTextSelection}
-          selectionHandleColor={theme.colorPrimary}
+          selectionColor={theme.color.textSelection}
+          selectionHandleColor={theme.color.accent}
           size='sm'
           style={styles.searchInput}
           underlineColorAndroid='transparent'
@@ -60,7 +60,7 @@ export const ChatSearchField = memo(
           <SymbolView
             name='xmark'
             size={14}
-            tintColor={theme.colorGreyHoverAlpha}
+            tintColor={theme.color.textSecondary}
           />
         </Button>
       </View>
@@ -71,8 +71,8 @@ export const ChatSearchField = memo(
 const styles = StyleSheet.create({
   searchField: {
     alignItems: 'center',
-    backgroundColor: theme.color.background.darkAlt,
-    borderColor: theme.color.border.dark,
+    backgroundColor: theme.color.surface,
+    borderColor: theme.color.border,
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     borderWidth: 1,
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     backgroundColor: 'transparent',
-    color: theme.color.text.dark,
+    color: theme.color.text,
     flex: 1,
     fontSize: theme.fontSize14,
     paddingVertical: 0,

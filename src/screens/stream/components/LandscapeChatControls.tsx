@@ -39,7 +39,7 @@ export function LandscapeChatControls({
           style={styles.button}
         >
           <SymbolView
-            tintColor={theme.colorWhite}
+            tintColor={theme.color.text}
             name={isChatVisible ? 'eye.slash' : 'message'}
             size={18}
           />
@@ -53,7 +53,7 @@ export function LandscapeChatControls({
           style={styles.button}
         >
           <SymbolView
-            tintColor={theme.colorWhite}
+            tintColor={theme.color.text}
             name={isOverlay ? 'sidebar.left' : 'rectangle.split.2x1'}
             size={18}
           />

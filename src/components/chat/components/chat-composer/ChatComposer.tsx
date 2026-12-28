@@ -167,9 +167,9 @@ function ChatComposerComponent({
               accessibilityLabel='Send a message'
               accessibilityHint={placeholderText}
               returnKeyType='send'
-              cursorColor={theme.colorPrimary}
-              selectionColor={`${theme.colorPrimary}${SELECTION_HIGHLIGHT_ALPHA}`}
-              selectionHandleColor={theme.colorPrimary}
+              cursorColor={theme.color.accent}
+              selectionColor={`${theme.color.accent}${SELECTION_HIGHLIGHT_ALPHA}`}
+              selectionHandleColor={theme.color.accent}
               style={styles.input}
               submitBehavior='blurAndSubmit'
               /**
@@ -207,7 +207,7 @@ function ChatComposerComponent({
               <SymbolView
                 name='face.smiling'
                 size={22}
-                tintColor={theme.colorGreyHoverAlpha}
+                tintColor={theme.color.textSecondary}
               />
             </PressableScale>
           ) : null}
@@ -219,8 +219,8 @@ function ChatComposerComponent({
               styles.submitButton,
               {
                 backgroundColor: submitEnabled
-                  ? theme.colorPrimary
-                  : theme.darkActiveContent,
+                  ? theme.color.accent
+                  : theme.color.fill,
               },
             ]}
             accessibilityLabel='Send message'
@@ -232,7 +232,7 @@ function ChatComposerComponent({
               name='arrow.up'
               size={20}
               tintColor={
-                submitEnabled ? theme.colorWhite : theme.colorGreyHoverAlpha
+                submitEnabled ? theme.color.text : theme.color.textSecondary
               }
             />
           </PressableScale>

@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   previewCard: {
-    backgroundColor: theme.color.surfaceElevated.dark,
+    backgroundColor: theme.color.surfaceElevated,
     borderCurve: 'continuous',
     borderRadius: theme.radius.lg,
     gap: theme.space8,

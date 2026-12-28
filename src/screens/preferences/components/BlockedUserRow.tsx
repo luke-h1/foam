@@ -37,7 +37,7 @@ export function BlockedUserItem({
         <Text type='headline' weight='bold' numberOfLines={1}>
           {user.display_name}
         </Text>
-        <Text type='body' color='gray.textLow' numberOfLines={1}>
+        <Text type='body' color='textSecondary' numberOfLines={1}>
           @{user.user_login}
         </Text>
       </View>
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   },
   itemContainer: {
     alignItems: 'center',
-    borderBottomColor: theme.colorBorderSecondary,
+    borderBottomColor: theme.color.border,
     borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     gap: theme.space12,

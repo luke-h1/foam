@@ -353,11 +353,11 @@ const styles = StyleSheet.create({
     paddingVertical: theme.space8,
   },
   resultsList: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   separator: {
-    backgroundColor: theme.color.border.dark,
+    backgroundColor: theme.color.border,
     height: StyleSheet.hairlineWidth,
     marginStart: RESULT_SEPARATOR_INSET,
   },

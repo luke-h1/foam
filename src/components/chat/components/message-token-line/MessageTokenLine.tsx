@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   text: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
     fontSize: theme.fontSize16,
     lineHeight: 22,
   },

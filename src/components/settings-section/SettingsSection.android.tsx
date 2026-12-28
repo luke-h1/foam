@@ -42,7 +42,7 @@ export function SettingsSection({
   cardColor,
 }: SettingsSectionProps) {
   const rows = Children.toArray(children).filter(isValidElement);
-  const groupColor = cardColor ?? theme.color.surfaceNeutral.dark;
+  const groupColor = cardColor ?? theme.color.surface;
 
   return (
     <FoamComposeHost matchContents={{ vertical: true }} style={styles.host}>
@@ -52,7 +52,7 @@ export function SettingsSection({
       >
         {title ? (
           <Text
-            color={theme.color.textSecondary.dark}
+            color={theme.color.textSecondary}
             modifiers={[padding(16, 0, 16, 0)]}
             style={{ typography: 'labelMedium', fontWeight: '600' }}
           >
@@ -70,7 +70,7 @@ export function SettingsSection({
             <Fragment key={row.key}>
               {index > 0 ? (
                 <HorizontalDivider
-                  color={theme.colorBorderSecondary}
+                  color={theme.color.border}
                   modifiers={[padding(16, 0, 0, 0)]}
                   thickness={StyleSheet.hairlineWidth}
                 />

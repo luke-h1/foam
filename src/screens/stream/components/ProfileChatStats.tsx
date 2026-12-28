@@ -27,7 +27,7 @@ export function ProfileChatStats({
     <SettingsSection
       title='Chat'
       footer={
-        <Text type='footnote' color='gray.textLow'>
+        <Text type='footnote' color='textSecondary'>
           Chat stats from StreamElements
         </Text>
       }

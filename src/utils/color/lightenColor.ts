@@ -10,7 +10,7 @@ interface HslChannels {
   l: number;
 }
 
-const CHAT_SURFACE_RGB = hexToRgb(theme.color.background.dark) ?? {
+const CHAT_SURFACE_RGB = hexToRgb(theme.color.background) ?? {
   r: 0,
   g: 0,
   b: 0,

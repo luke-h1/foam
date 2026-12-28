@@ -42,7 +42,7 @@ export function BlockedUsersDataList({
         ListFooterComponent={
           <Text
             type='caption'
-            color='gray.textLow'
+            color='textSecondary'
             style={styles.sectionFooter}
           >
             Unblocking restores normal Twitch interactions for that account.

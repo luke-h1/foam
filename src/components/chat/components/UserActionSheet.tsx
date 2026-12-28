@@ -179,14 +179,12 @@ function QuickActions({ actions }: { actions: QuickAction[] }) {
               name={action.icon}
               size={20}
               weight='medium'
-              tintColor={
-                action.active ? theme.colorWhite : theme.color.text.dark
-              }
+              tintColor={action.active ? theme.color.text : theme.color.text}
             />
           </View>
           <Text
             type='caption'
-            color='gray.textLow'
+            color='textSecondary'
             align='center'
             numberOfLines={1}
           >
@@ -327,7 +325,7 @@ function UserActionSheetComponent({
           {recentMessages.length > 0 ? (
             <SettingsSection
               title='Recent messages'
-              cardColor={theme.color.surfaceElevated.dark}
+              cardColor={theme.color.surfaceElevated}
             >
               <View style={styles.recentMessages}>
                 {recentMessages.map(message => (
@@ -380,14 +378,14 @@ const styles = StyleSheet.create({
   },
   quickActionCircle: {
     alignItems: 'center',
-    backgroundColor: theme.color.surfaceElevated.dark,
+    backgroundColor: theme.color.surfaceElevated,
     borderRadius: theme.radius.full,
     height: 50,
     justifyContent: 'center',
     width: 50,
   },
   quickActionCircleActive: {
-    backgroundColor: theme.color.accent.dark,
+    backgroundColor: theme.color.accent,
   },
   quickActions: {
     flexDirection: 'row',
@@ -403,12 +401,12 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   recentMessageText: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
     fontSize: theme.fontSize14,
     lineHeight: RECENT_MESSAGE_LINE_HEIGHT,
   },
   recentMessageTimestamp: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     fontSize: theme.fontSize12,
   },
 });

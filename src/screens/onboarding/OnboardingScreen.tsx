@@ -87,12 +87,12 @@ export function OnboardingScreen() {
                   <SymbolView
                     name={feature.icon}
                     size={28}
-                    tintColor={theme.color.accent.dark}
+                    tintColor={theme.color.accent}
                   />
                 </View>
                 <View style={styles.featureText}>
                   <Text type='headline'>{feature.title}</Text>
-                  <Text type='subhead' color='gray.textLow'>
+                  <Text type='subhead' color='textSecondary'>
                     {feature.detail}
                   </Text>
                 </View>
@@ -122,7 +122,7 @@ export function OnboardingScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   content: {

@@ -119,7 +119,7 @@ function PlayerActionButtons({
             <SymbolView
               name={muted ? 'speaker.slash.fill' : 'speaker.wave.2.fill'}
               size={18}
-              tintColor={theme.colorWhite}
+              tintColor={theme.color.text}
             />
           </Button>
         </GlassButtonSurface>
@@ -139,7 +139,7 @@ function PlayerActionButtons({
               <SymbolView
                 name='ellipsis'
                 size={18}
-                tintColor={theme.colorWhite}
+                tintColor={theme.color.text}
               />
             </View>
           </GlassButtonSurface>
@@ -179,7 +179,7 @@ function StreamMetadataColumn({
             name='person'
             size={13}
             style={styles.userIcon}
-            tintColor={theme.colorWhite}
+            tintColor={theme.color.text}
           />
           <Text style={styles.viewerCountText}>
             {formatViewCount(streamInfo?.viewerCount)}
@@ -214,7 +214,7 @@ function SkipButton({
         <SymbolView
           name={VOD_SKIP_SYMBOLS[direction]}
           size={22}
-          tintColor={theme.colorWhite}
+          tintColor={theme.color.text}
         />
       </Button>
     </GlassButtonSurface>
@@ -303,7 +303,7 @@ function CenterControls({
           <SymbolView
             name={paused ? 'play.fill' : 'pause.fill'}
             size={size / 2}
-            tintColor={theme.colorWhite}
+            tintColor={theme.color.text}
           />
         </Button>
       </GlassButtonSurface>
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
     top: 0,
   },
   durationText: {
-    color: theme.colorWhite,
+    color: theme.color.text,
     fontSize: theme.fontSize12,
     fontVariant: ['tabular-nums'],
     fontWeight: '600',
@@ -520,7 +520,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   liveRailPortrait: {
-    backgroundColor: theme.color.scrim.dark,
+    backgroundColor: theme.color.scrim,
     borderCurve: 'continuous',
     borderRadius: theme.radius.full,
     paddingHorizontal: theme.space8,
@@ -540,7 +540,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   streamerNameTop: {
-    color: theme.colorWhite,
+    color: theme.color.text,
     flex: 1,
     fontSize: theme.fontSize16,
     fontWeight: '800',
@@ -561,13 +561,13 @@ const styles = StyleSheet.create({
     maxWidth: '52%',
   },
   streamTitleTop: {
-    color: theme.colorWhite,
+    color: theme.color.text,
     fontSize: theme.fontSize12,
     fontWeight: '500',
     opacity: 0.74,
   },
   categoryText: {
-    color: theme.colorWhite,
+    color: theme.color.text,
     fontSize: theme.fontSize12,
     fontWeight: '600',
     maxWidth: '85%',
@@ -592,7 +592,7 @@ const styles = StyleSheet.create({
     display: 'none',
   },
   viewerCountText: {
-    color: theme.colorWhite,
+    color: theme.color.text,
     fontSize: theme.fontSize12,
     fontWeight: '600',
     opacity: 0.88,

@@ -17,7 +17,7 @@ export function SettingsSection({
         <Text
           type='footnote'
           weight='semibold'
-          color='gray.textLow'
+          color='textSecondary'
           style={styles.sectionTitle}
         >
           {title}
@@ -44,7 +44,7 @@ export function SettingsSection({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: theme.color.backgroundSecondary.dark,
+    backgroundColor: theme.color.surface,
     borderCurve: 'continuous',
     borderRadius: theme.radius.lg,
     overflow: 'hidden',
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.space16,
   },
   separator: {
-    backgroundColor: theme.colorBorderSecondary,
+    backgroundColor: theme.color.border,
     height: StyleSheet.hairlineWidth,
     marginLeft: theme.space16,
   },

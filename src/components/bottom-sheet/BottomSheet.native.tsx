@@ -55,7 +55,7 @@ function resolveSheetHeight(
 }
 
 export function BottomSheet({
-  backgroundColor = theme.color.surface.dark,
+  backgroundColor = theme.color.surface,
   children,
   enableFixedSnapPoints,
   isPresented,

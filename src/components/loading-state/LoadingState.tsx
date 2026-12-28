@@ -86,7 +86,7 @@ function Spinner({ size }: { size: number }) {
         style='stroke'
         strokeWidth={STROKE_WIDTH}
         strokeCap='round'
-        color={theme.color.text.dark}
+        color={theme.color.text}
         transform={transform}
         origin={{ x: size / 2, y: size / 2 }}
       />
@@ -97,7 +97,7 @@ function Spinner({ size }: { size: number }) {
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
     justifyContent: 'center',
   },

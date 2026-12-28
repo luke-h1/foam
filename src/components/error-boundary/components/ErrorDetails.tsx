@@ -60,14 +60,14 @@ export function ErrorDetails({ error, errorInfo, onReset }: ErrorDetailsProps) {
         <SymbolView
           name={{ ios: 'exclamationmark.triangle', android: 'warning' }}
           size={44}
-          tintColor={theme.color.textSecondary.dark}
+          tintColor={theme.color.textSecondary}
         />
 
         <Text type='title2' align='center'>
           {getErrorTitle(errorCategory)}
         </Text>
 
-        <Text type='body' color='gray.textLow' align='center'>
+        <Text type='body' color='textSecondary' align='center'>
           {getFriendlyErrorMessage(errorCategory)}
         </Text>
       </View>
@@ -112,7 +112,7 @@ export function ErrorDetails({ error, errorInfo, onReset }: ErrorDetailsProps) {
                 selectable
                 type='footnote'
                 variant='mono'
-                color='gray.textLow'
+                color='textSecondary'
               >
                 {errorInfo.componentStack.trim()}
               </Text>
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
     gap: theme.space12,
   },
   container: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   contentContainer: {
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     paddingTop: theme.space56,
   },
   details: {
-    backgroundColor: theme.color.surface.dark,
+    backgroundColor: theme.color.surface,
     borderCurve: 'continuous',
     borderRadius: theme.radius.lg,
     maxHeight: 280,

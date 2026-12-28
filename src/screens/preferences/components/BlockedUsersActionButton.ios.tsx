@@ -36,7 +36,9 @@ export function BlockedUsersActionButton({
             variant === 'destructive' ? 'bordered' : 'borderedProminent',
           ),
           controlSize('small'),
-          tint(variant === 'destructive' ? theme.colorRed : theme.colorPrimary),
+          tint(
+            variant === 'destructive' ? theme.color.red : theme.color.accent,
+          ),
           frame({ width, height: 36 }),
         ]}
       />

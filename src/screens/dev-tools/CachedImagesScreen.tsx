@@ -171,9 +171,9 @@ export function CachedImagesScreen() {
 }
 
 const CACHE_TABS = [
-  { id: 'images', label: 'Images', activeColor: theme.colorBlue },
-  { id: 'badges', label: 'Badges', activeColor: theme.colorOrange },
-  { id: 'paints', label: 'Paints', activeColor: theme.colorViolet },
+  { id: 'images', label: 'Images', activeColor: theme.color.accent },
+  { id: 'badges', label: 'Badges', activeColor: theme.color.accent },
+  { id: 'paints', label: 'Paints', activeColor: theme.color.accent },
 ] as const satisfies readonly {
   id: TabType;
   label: string;
@@ -303,8 +303,8 @@ const styles = StyleSheet.create({
   },
   button: {
     alignItems: 'center',
-    backgroundColor: theme.color.backgroundSecondary.dark,
-    borderColor: theme.color.border.dark,
+    backgroundColor: theme.color.surface,
+    borderColor: theme.color.border,
     borderCurve: 'continuous',
     borderRadius: 8,
     borderWidth: 1,
@@ -314,16 +314,16 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   buttonText: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
     fontSize: 13,
     fontWeight: '500',
   },
   buttonTextDisabled: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     opacity: 0.5,
   },
   colorBadge: {
-    borderColor: theme.color.border.dark,
+    borderColor: theme.color.border,
     borderCurve: 'continuous',
     borderRadius: 6,
     borderWidth: 1.5,
@@ -342,27 +342,27 @@ const styles = StyleSheet.create({
     paddingTop: 80,
   },
   emptySubtext: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     fontSize: 14,
     lineHeight: 21,
     opacity: 0.8,
     textAlign: 'center',
   },
   emptyText: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     fontSize: 19,
     fontWeight: '700',
     letterSpacing: -0.3,
     marginBottom: 10,
   },
   headerContainer: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     paddingBottom: 8,
   },
   item: {
     alignItems: 'flex-start',
-    backgroundColor: theme.color.backgroundSecondary.dark,
-    borderColor: theme.color.border.dark,
+    backgroundColor: theme.color.surface,
+    borderColor: theme.color.border,
     borderCurve: 'continuous',
     borderRadius: 14,
     borderWidth: 1,
@@ -383,19 +383,19 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   itemMeta: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     fontSize: 12,
     fontWeight: '500',
   },
   itemName: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
     flex: 1,
     fontSize: 15,
     fontWeight: '600',
     letterSpacing: -0.2,
   },
   itemPath: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     fontFamily: 'monospace',
     fontSize: 10,
     marginTop: 2,
@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
     paddingTop: 8,
   },
   paintPreview: {
-    borderColor: theme.color.border.dark,
+    borderColor: theme.color.border,
     borderCurve: 'continuous',
     borderRadius: 10,
     borderWidth: 2,
@@ -415,8 +415,8 @@ const styles = StyleSheet.create({
     width: 64,
   },
   pathContainer: {
-    backgroundColor: theme.color.backgroundSecondary.dark,
-    borderColor: theme.color.border.dark,
+    backgroundColor: theme.color.surface,
+    borderColor: theme.color.border,
     borderCurve: 'continuous',
     borderRadius: 10,
     borderWidth: 1,
@@ -426,20 +426,20 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   pathLabel: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 0.5,
     marginBottom: 6,
   },
   pathValue: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
     fontFamily: 'monospace',
     fontSize: 11,
     lineHeight: 16,
   },
   providerBadge: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     borderCurve: 'continuous',
     borderRadius: 4,
     marginLeft: 6,
@@ -447,18 +447,18 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   providerBadgeText: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     fontSize: 9,
     fontWeight: '700',
     letterSpacing: 0.5,
   },
   screenContainer: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   sizeBadge: {
-    backgroundColor: theme.color.background.dark,
-    borderColor: theme.color.border.dark,
+    backgroundColor: theme.color.background,
+    borderColor: theme.color.border,
     borderCurve: 'continuous',
     borderRadius: 6,
     borderWidth: 1,
@@ -466,15 +466,15 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   sizeBadgeText: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
     fontFamily: 'monospace',
     fontSize: 11,
     fontWeight: '600',
   },
   tabButton: {
     alignItems: 'center',
-    backgroundColor: theme.color.backgroundSecondary.dark,
-    borderColor: theme.color.border.dark,
+    backgroundColor: theme.color.surface,
+    borderColor: theme.color.border,
     borderCurve: 'continuous',
     borderRadius: 10,
     borderWidth: 1,
@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   tabButtonText: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
     fontSize: 13,
     fontWeight: '600',
     letterSpacing: 0.2,
@@ -509,7 +509,7 @@ const styles = StyleSheet.create({
     width: 64,
   },
   thumbnailContainer: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     borderCurve: 'continuous',
     borderRadius: 10,
     overflow: 'hidden',
@@ -585,7 +585,7 @@ const renderCachedPaintItem: ListRenderItem<PaintInfo> = ({ item }) => (
           styles.paintPreview,
           item.color
             ? { backgroundColor: item.color }
-            : { backgroundColor: theme.color.backgroundSecondary.dark },
+            : { backgroundColor: theme.color.surface },
         ]}
       />
     </View>

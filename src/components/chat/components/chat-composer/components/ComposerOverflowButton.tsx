@@ -41,7 +41,7 @@ export function ComposerOverflowButton({
       <SymbolView
         name={busy ? 'arrow.up.circle' : 'plus'}
         size={22}
-        tintColor={theme.colorGreyHoverAlpha}
+        tintColor={theme.color.textSecondary}
       />
     </PressableScale>
   );
@@ -50,7 +50,7 @@ export function ComposerOverflowButton({
 const styles = StyleSheet.create({
   trigger: {
     alignItems: 'center',
-    backgroundColor: theme.darkActiveContent,
+    backgroundColor: theme.color.fill,
     borderCurve: 'continuous',
     borderRadius: COMPOSER_CONTROL_RADIUS,
     flexShrink: 0,

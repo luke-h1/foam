@@ -1,11 +1,9 @@
 import type { ReactNode, Ref } from 'react';
 import type { TextInstance, TextProps as RNTextProps } from 'react-native';
 
-import type { MarginProps } from '@app/styles/spacing';
-import type { ThemeColor, ThemeColorToken } from '@app/styles/themes';
-
 export type TextType =
   | 'largeTitle'
+  | 'title'
   | 'title1'
   | 'title2'
   | 'title3'
@@ -14,32 +12,26 @@ export type TextType =
   | 'callout'
   | 'subhead'
   | 'footnote'
-  | 'caption'
-  | 'caption2';
+  | 'caption';
 
-export type TextWeight =
-  | 'ultralight'
-  | 'thin'
-  | 'light'
-  | 'normal'
-  | 'medium'
-  | 'semibold'
-  | 'bold'
-  | 'heavy'
-  | 'black';
+export type TextWeight = 'normal' | 'medium' | 'semibold' | 'bold';
+
+export type TextColor =
+  | 'text'
+  | 'textSecondary'
+  | 'accent'
+  | 'onAccent'
+  | 'red';
 
 export type TextVariant = 'default' | 'mono';
 
-export interface TextProps extends RNTextProps, MarginProps {
+export interface TextProps extends RNTextProps {
   ref?: Ref<TextInstance>;
   children?: ReactNode;
   type?: TextType;
   weight?: TextWeight;
   variant?: TextVariant;
-  color?: ThemeColor | ThemeColorToken;
-  contrast?: boolean;
-  highContrast?: boolean;
-  italic?: boolean;
+  color?: TextColor;
   tabular?: boolean;
   align?: 'left' | 'center' | 'right';
 }

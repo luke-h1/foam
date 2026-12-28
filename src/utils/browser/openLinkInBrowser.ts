@@ -32,12 +32,12 @@ function waitForAppToReturnToForeground() {
 export async function openLinkInBrowserAsync(url: string) {
   try {
     await WebBrowser.openBrowserAsync(url, {
-      controlsColor: theme.colorPrimary,
+      controlsColor: theme.color.accent,
       createTask: false,
       dismissButtonStyle: 'close',
       enableBarCollapsing: true,
       showTitle: true,
-      toolbarColor: theme.color.background.dark,
+      toolbarColor: theme.color.background,
     });
   } catch {
     const appReturn = waitForAppToReturnToForeground();

@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
   },
   fallback: {
     alignItems: 'center',
-    backgroundColor: theme.color.surfaceElevated.dark,
+    backgroundColor: theme.color.surfaceElevated,
     justifyContent: 'center',
   },
 });

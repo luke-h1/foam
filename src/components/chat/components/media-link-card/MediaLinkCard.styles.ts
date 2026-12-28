@@ -19,7 +19,7 @@ export const styles = StyleSheet.create({
     maxWidth: 260,
   },
   mediaEyebrow: {
-    color: theme.color.brand.twitchBorder,
+    color: theme.color.textSecondary,
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 0,
@@ -39,7 +39,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   mediaMeta: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     fontSize: 11,
     lineHeight: 13,
   },
@@ -60,7 +60,7 @@ export const styles = StyleSheet.create({
   },
   mediaThumbnailFrame: {
     alignItems: 'center',
-    backgroundColor: theme.colorBlack,
+    backgroundColor: theme.color.background,
     flexShrink: 0,
     height: 50,
     justifyContent: 'center',
@@ -69,7 +69,7 @@ export const styles = StyleSheet.create({
     width: 88,
   },
   mediaTitle: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
     fontSize: theme.fontSize12,
     fontWeight: '600',
     lineHeight: 15,
@@ -114,7 +114,7 @@ export const styles = StyleSheet.create({
     width: 28,
   },
   inlineTitle: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
     flexShrink: 1,
     fontSize: theme.fontSize12,
     lineHeight: 15,

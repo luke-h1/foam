@@ -58,7 +58,7 @@ native default stack animations.
       EmoteSheet near-black menu palette KEPT - it already steps tonally
       (#0A0A0B->header->card), same pattern as the AMOLED containers benchmarking
       turned up.
-- [x] **5 [LOW-MED/low]** RefreshControl DONE: colors=[theme.colorPrimary]
+- [x] **5 [LOW-MED/low]** RefreshControl DONE: colors=[theme.color.accent]
       (dynamic color later removed per iOS-match rule) + progressBackgroundColor
       backgroundSecondary.dark.
 - [x] **6 [LOW/low]** drawDistance DONE: unified to 500 on both platforms in

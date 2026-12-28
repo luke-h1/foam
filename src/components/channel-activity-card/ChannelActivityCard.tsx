@@ -24,7 +24,7 @@ export function ChannelActivityHeader({
     <View style={styles.header}>
       <View style={styles.headerMeta}>{children}</View>
       {timeLabel ? (
-        <Text color='gray.textLow' tabular type='caption' weight='medium'>
+        <Text color='textSecondary' tabular type='caption' weight='medium'>
           {timeLabel}
         </Text>
       ) : null}
@@ -34,7 +34,7 @@ export function ChannelActivityHeader({
 
 export function ChannelActivityTitle({ children }: { children: string }) {
   return (
-    <Text color='gray.text' style={styles.title} type='body' weight='semibold'>
+    <Text color='text' style={styles.title} type='body' weight='semibold'>
       {children}
     </Text>
   );
@@ -58,7 +58,7 @@ export function ChannelActivityFooter({
 }: ChannelActivityFooterProps) {
   return (
     <View style={styles.footer}>
-      <Text color='gray.textLow' tabular type='caption'>
+      <Text color='textSecondary' tabular type='caption'>
         {totalLabel}
       </Text>
       {twitchLink ? (
@@ -110,8 +110,8 @@ const styles = StyleSheet.create({
     gap: theme.space8,
   },
   container: {
-    backgroundColor: theme.color.surface.dark,
-    borderBottomColor: theme.colorBorderSecondary,
+    backgroundColor: theme.color.surface,
+    borderBottomColor: theme.color.border,
     borderBottomWidth: StyleSheet.hairlineWidth,
     gap: theme.space12,
     paddingHorizontal: theme.space16,
@@ -145,8 +145,8 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   track: {
-    backgroundColor: theme.color.background.darkAlt,
-    borderColor: theme.colorBorderSecondary,
+    backgroundColor: theme.color.surface,
+    borderColor: theme.color.border,
     borderRadius: 10,
     borderCurve: 'continuous',
     borderWidth: StyleSheet.hairlineWidth,

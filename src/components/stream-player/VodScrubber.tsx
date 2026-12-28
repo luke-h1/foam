@@ -240,7 +240,7 @@ export function VodScrubber({
 
 const styles = StyleSheet.create({
   fill: {
-    backgroundColor: theme.colorPrimary,
+    backgroundColor: theme.color.accent,
     height: '100%',
     transformOrigin: 'left',
     width: '100%',
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
     gap: theme.space8,
   },
   thumb: {
-    backgroundColor: theme.colorWhite,
+    backgroundColor: theme.color.text,
     borderRadius: theme.radius.full,
     boxShadow: theme.elevation.floating,
     height: THUMB_SIZE,
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
     width: THUMB_SIZE,
   },
   time: {
-    color: theme.colorWhite,
+    color: theme.color.text,
     fontSize: theme.fontSize12,
     fontWeight: '600',
     opacity: 0.88,

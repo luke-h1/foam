@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
     width: SHIMMER_WIDTH,
   },
   skeleton: {
-    backgroundColor: theme.colorSurfaceAlpha,
+    backgroundColor: theme.color.fill,
     borderCurve: 'continuous',
     borderRadius: theme.radius.lg,
     overflow: 'hidden',

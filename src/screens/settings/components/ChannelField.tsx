@@ -42,7 +42,7 @@ export function ChannelField({
         <SymbolView
           name='person.crop.circle'
           size={17}
-          tintColor={theme.color.textSecondary.dark}
+          tintColor={theme.color.textSecondary}
         />
         <TextInput
           ref={inputRef}
@@ -51,9 +51,9 @@ export function ChannelField({
           autoCorrect={false}
           spellCheck={false}
           placeholder='Add a channel'
-          placeholderTextColor={theme.color.textSecondary.dark}
+          placeholderTextColor={theme.color.textSecondary}
           returnKeyType='search'
-          selectionColor={theme.colorTextSelection}
+          selectionColor={theme.color.textSelection}
           style={styles.input}
           onSubmitEditing={event => {
             const login = normaliseChatUsername(event.nativeEvent.text);
@@ -65,14 +65,14 @@ export function ChannelField({
             <SymbolView
               name='xmark.circle.fill'
               size={17}
-              tintColor={theme.color.textSecondary.dark}
+              tintColor={theme.color.textSecondary}
             />
           </Button>
         ) : null}
       </View>
 
       {channelLogin ? (
-        <Text type='footnote' color='gray.textLow' style={styles.status}>
+        <Text type='footnote' color='textSecondary' style={styles.status}>
           {getChannelStatus({
             channelLogin,
             channelName,
@@ -119,7 +119,7 @@ function getChannelStatus({
 const styles = StyleSheet.create({
   field: {
     alignItems: 'center',
-    backgroundColor: theme.colorSurfaceAlpha,
+    backgroundColor: theme.color.fill,
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     flexDirection: 'row',
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.space12,
   },
   input: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
     flex: 1,
     fontSize: theme.fontSize17,
     paddingVertical: theme.space8,

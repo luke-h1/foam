@@ -154,14 +154,14 @@ function ChatComposerComponent({
               onSubmitEditing={handleSubmit}
               accessibilityLabel='Send a message'
               placeholder={placeholder ?? 'Send a message...'}
-              placeholderTextColor={theme.color.textSecondary.dark}
+              placeholderTextColor={theme.color.textSecondary}
               radius='lg'
               returnKeyType='send'
               /**
                * Drives the SwiftUI `.tint` so caret and selection follow the
                * accent; without it the caret falls back near-white.
                */
-              selectionColor={theme.colorPrimary}
+              selectionColor={theme.color.accent}
               style={chatComposerStyles.input}
               submitBehavior='blurAndSubmit'
               variant='soft'
@@ -190,7 +190,7 @@ function ChatComposerComponent({
             label='Send message'
             onPress={handleSubmit}
             prominent
-            prominentColor={theme.colorPrimary}
+            prominentColor={theme.color.accent}
           />
         ) : null}
       </View>

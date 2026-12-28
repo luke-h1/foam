@@ -90,7 +90,7 @@ export const ReplyPreview = memo(function ReplyPreview({
           <SymbolView
             name='xmark'
             size={16}
-            tintColor={theme.colorGreyHoverAlpha}
+            tintColor={theme.color.textSecondary}
           />
         </Button>
       </ReplyPreviewChrome>
@@ -106,8 +106,8 @@ const styles = StyleSheet.create({
   },
   dismissButton: {
     alignItems: 'center',
-    backgroundColor: theme.darkActiveContent,
-    borderColor: theme.colorBorderSecondary,
+    backgroundColor: theme.color.fill,
+    borderColor: theme.color.border,
     borderRadius: DISMISS_BUTTON_SIZE / 2,
     borderWidth: 1,
     height: DISMISS_BUTTON_SIZE,
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   },
   indicator: {
     alignSelf: 'stretch',
-    backgroundColor: theme.colorViolet,
+    backgroundColor: theme.color.accent,
     borderCurve: 'continuous',
     borderRadius: 999,
     width: 3,

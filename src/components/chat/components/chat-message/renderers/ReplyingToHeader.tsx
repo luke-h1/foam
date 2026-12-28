@@ -78,7 +78,7 @@ export function ReplyingToHeader({
     isReplyingToCurrentUser && styles.replyContextTextReplyToYou;
 
   const replyContextPrefixTextStyle = getChatRowTextStyle(
-    'muted',
+    'default',
     textStyles.replyContext,
     styles.replyContextPrefixFlex,
     replyToYouTextStyle,
@@ -97,7 +97,7 @@ export function ReplyingToHeader({
           <ChatRowText
             numberOfLines={1}
             style={getChatRowTextStyle(
-              'muted',
+              'default',
               replyContextPrefixTextStyle,
               quoteContainsEmotes && textStyles.replyContextEmoteLine,
             )}
@@ -124,7 +124,7 @@ export function ReplyingToHeader({
                 <ChatRowText
                   numberOfLines={1}
                   style={getChatRowTextStyle(
-                    'muted',
+                    'default',
                     textStyles.replyContext,
                     replyToYouTextStyle,
                   )}

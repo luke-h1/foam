@@ -501,7 +501,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   container: {
-    backgroundColor: theme.colorBlack,
+    backgroundColor: theme.color.background,
     overflow: 'hidden',
     position: 'relative',
   },

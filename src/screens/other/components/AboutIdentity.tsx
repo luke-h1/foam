@@ -18,7 +18,7 @@ export function AboutIdentity({ style }: AboutIdentityProps) {
         <Text type='title3' weight='bold' numberOfLines={1}>
           Foam
         </Text>
-        <Text type='subhead' color='gray.textLow' numberOfLines={2}>
+        <Text type='subhead' color='textSecondary' numberOfLines={2}>
           A Twitch client built for your phone.
         </Text>
       </View>

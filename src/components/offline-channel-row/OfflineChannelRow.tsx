@@ -44,7 +44,7 @@ function OfflineChannelRowComponent({ channel }: Props) {
           name='chevron.right'
           size={13}
           weight='semibold'
-          tintColor={theme.color.textFaint.dark}
+          tintColor={theme.color.textSecondary}
         />
       </View>
     </PressableArea>

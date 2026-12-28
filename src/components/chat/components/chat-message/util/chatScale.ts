@@ -1,3 +1,4 @@
+import { CHAT_NOTICE_ACCENTS } from '@app/components/chat/util/chatNoticeAccents';
 import type { ChatDensity, ChatFontScale } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 
@@ -60,10 +61,10 @@ interface ChatScale {
 export const CHAT_SURFACE_COLORS = {
   accentBarWidth: 2,
   alternatingRow: 'rgba(255, 255, 255, 0.03)',
-  muted: theme.color.notice.muted,
+  muted: CHAT_NOTICE_ACCENTS.highlight,
   pressed: 'rgba(153, 153, 153, 0.24)',
   radius: 4,
-  strike: theme.color.notice.muted,
+  strike: CHAT_NOTICE_ACCENTS.highlight,
 } as const;
 
 function buildChatScale(

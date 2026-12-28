@@ -61,7 +61,7 @@ export function BlockedUsersDataList({
               <VStack key={user.user_id} alignment='leading' spacing={2}>
                 <NativeText
                   modifiers={[
-                    foregroundStyle(theme.color.text.dark),
+                    foregroundStyle(theme.color.text),
                     font({ textStyle: 'body', weight: 'semibold' }),
                   ]}
                 >
@@ -69,7 +69,7 @@ export function BlockedUsersDataList({
                 </NativeText>
                 <NativeText
                   modifiers={[
-                    foregroundStyle(theme.color.textSecondary.dark),
+                    foregroundStyle(theme.color.textSecondary),
                     font({ textStyle: 'footnote' }),
                   ]}
                 >

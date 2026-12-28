@@ -7,7 +7,7 @@ export function EmoteBadgeViewerLoader() {
   return (
     <Host matchContents>
       <ProgressView
-        modifiers={[controlSize('large'), tint(theme.colorPrimary)]}
+        modifiers={[controlSize('large'), tint(theme.color.accent)]}
       />
     </Host>
   );

@@ -163,13 +163,13 @@ import type {
 } from './NativeForm.types';
 
 const cardColors = {
-  containerColor: theme.color.backgroundSecondary.dark,
-  contentColor: theme.color.text.dark,
+  containerColor: theme.color.surface,
+  contentColor: theme.color.text,
 };
 
 const listItemColors = {
-  containerColor: theme.color.backgroundSecondary.dark,
-  contentColor: theme.color.text.dark,
+  containerColor: theme.color.surface,
+  contentColor: theme.color.text,
 };
 
 export function NativeFormScreen({ children }: NativeFormScreenProps) {
@@ -195,7 +195,7 @@ export function NativeSection({ title, children }: NativeSectionProps) {
     >
       {title ? (
         <Text
-          color={theme.color.textSecondary.dark}
+          color={theme.color.textSecondary}
           modifiers={[padding(4, 0, 4, 0)]}
           style={{ typography: 'labelSmall', fontWeight: '600' }}
         >
@@ -207,7 +207,7 @@ export function NativeSection({ title, children }: NativeSectionProps) {
           {rows.map((row, index) => (
             <Fragment key={index}>
               {index > 0 ? (
-                <HorizontalDivider color={theme.colorBorderSecondary} />
+                <HorizontalDivider color={theme.color.border} />
               ) : null}
               {row}
             </Fragment>
@@ -223,7 +223,7 @@ export function NativeInfoRow({ label, value }: NativeInfoRowProps) {
     <ListItem colors={listItemColors}>
       <ListItem.HeadlineContent>
         <Text
-          color={theme.color.text.dark}
+          color={theme.color.text}
           style={{ typography: 'bodyLarge', fontWeight: '600' }}
         >
           {label}
@@ -232,7 +232,7 @@ export function NativeInfoRow({ label, value }: NativeInfoRowProps) {
       <ListItem.TrailingContent>
         {typeof value === 'string' || typeof value === 'number' ? (
           <Text
-            color={theme.color.textSecondary.dark}
+            color={theme.color.textSecondary}
             style={{ typography: 'bodyMedium' }}
           >
             {String(value)}
@@ -261,14 +261,14 @@ export function NativeActionRow({
             <SymbolView
               name={icon as SymbolViewProps['name']}
               size={20}
-              tintColor={theme.colorWhite}
+              tintColor={theme.color.text}
             />
           </RNHostView>
         </ListItem.LeadingContent>
       ) : null}
       <ListItem.HeadlineContent>
         <Text
-          color={theme.color.text.dark}
+          color={theme.color.text}
           style={{ typography: 'bodyLarge', fontWeight: '600' }}
         >
           {title}
@@ -279,7 +279,7 @@ export function NativeActionRow({
           <SymbolView
             name='chevron.right'
             size={16}
-            tintColor={theme.colorGreyAlpha}
+            tintColor={theme.color.textSecondary}
           />
         </RNHostView>
       </ListItem.TrailingContent>
@@ -379,7 +379,7 @@ export function NativeActionRow({
     <PressableArea style={styles.pressableFill} onPress={onPress}>
       <View style={styles.actionRow}>
         {icon ? (
-          <SymbolView name={icon} size={20} tintColor={theme.colorWhite} />
+          <SymbolView name={icon} size={20} tintColor={theme.color.text} />
         ) : null}
         <Text weight='semibold' color='gray' style={styles.actionLabel}>
           {title}
@@ -387,7 +387,7 @@ export function NativeActionRow({
         <SymbolView
           name='chevron.right'
           size={18}
-          tintColor={theme.colorGreyAlpha}
+          tintColor={theme.color.textSecondary}
         />
       </View>
     </PressableArea>
@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
   actionLabel: { flex: 1 },
   actionRow: {
     alignItems: 'center',
-    borderBottomColor: theme.colorBorderSecondary,
+    borderBottomColor: theme.color.border,
     borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     gap: theme.space12,
@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
   },
   pressableFill: { alignSelf: 'stretch' },
   row: {
-    borderBottomColor: theme.colorBorderSecondary,
+    borderBottomColor: theme.color.border,
     borderBottomWidth: StyleSheet.hairlineWidth,
     gap: theme.space8,
     paddingHorizontal: theme.space16,
@@ -420,7 +420,7 @@ const styles = StyleSheet.create({
   },
   rowLabel: { minWidth: 0 },
   rowValueWrapper: { flexShrink: 1 },
-  screen: { backgroundColor: theme.color.background.dark, flex: 1 },
+  screen: { backgroundColor: theme.color.background, flex: 1 },
   screenContent: {
     gap: theme.space24,
     paddingBottom: theme.space56,
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
   },
   section: { gap: theme.space8 },
   sectionBody: {
-    backgroundColor: theme.color.backgroundSecondary.dark,
+    backgroundColor: theme.color.surface,
     borderCurve: 'continuous',
     borderRadius: theme.borderRadius12,
     marginHorizontal: theme.space16,
@@ -543,7 +543,7 @@ export function NativeToggleRow({
   return (
     <ListItem colors={listItemColors}>
       <ListItem.HeadlineContent>
-        <Text color={theme.color.text.dark} style={{ typography: 'bodyLarge' }}>
+        <Text color={theme.color.text} style={{ typography: 'bodyLarge' }}>
           {label}
         </Text>
       </ListItem.HeadlineContent>

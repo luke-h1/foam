@@ -18,7 +18,7 @@ export function BlockedUsersSectionHeader({
       {count !== undefined ? (
         <Text
           type='caption'
-          color='gray.textLow'
+          color='textSecondary'
           style={styles.sectionCountText}
         >
           {count}
@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
     paddingBottom: theme.space8,
   },
   sectionTitle: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     paddingHorizontal: theme.space16,
   },
 });

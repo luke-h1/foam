@@ -181,7 +181,7 @@ export default function FollowingScreen() {
           );
         case 'noneLive':
           return (
-            <Text type='subhead' color='gray.textLow' style={styles.noneLive}>
+            <Text type='subhead' color='textSecondary' style={styles.noneLive}>
               Nobody you follow is live right now.
             </Text>
           );
@@ -293,7 +293,7 @@ export default function FollowingScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
     overflow: 'hidden',
   },
@@ -302,6 +302,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.space16,
   },
   stateContainer: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
   },
 });

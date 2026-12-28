@@ -12,7 +12,7 @@ export function OverlayBackButton({ onPress }: { onPress: () => void }) {
         <SymbolView
           name='chevron.left'
           size={24}
-          tintColor={theme.colorWhite}
+          tintColor={theme.color.text}
         />
       </Button>
     </GlassButtonSurface>

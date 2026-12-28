@@ -87,8 +87,8 @@ export const styles = StyleSheet.create({
     zIndex: 2,
   },
   highlightedSenderContainer: {
-    backgroundColor: noticeSurfaceTint(theme.color.brand.twitch, 0.08),
-    borderLeftColor: theme.color.brand.twitch,
+    backgroundColor: noticeSurfaceTint(theme.color.twitch, 0.08),
+    borderLeftColor: theme.color.twitch,
     borderLeftWidth: CHAT_SURFACE_COLORS.accentBarWidth,
   },
   highlightedReplyTargetContainer: {
@@ -129,8 +129,8 @@ export const styles = StyleSheet.create({
     textDecorationLine: 'line-through',
   },
   ownMentionContainer: {
-    backgroundColor: noticeSurfaceTint(theme.colorViolet, 0.16),
-    borderLeftColor: theme.colorViolet,
+    backgroundColor: noticeSurfaceTint(CHAT_NOTICE_ACCENTS.ownMention, 0.16),
+    borderLeftColor: CHAT_NOTICE_ACCENTS.ownMention,
     borderLeftWidth: CHAT_SURFACE_COLORS.accentBarWidth,
   },
   messageMetaRow: {
@@ -194,15 +194,15 @@ export const styles = StyleSheet.create({
     color: CHAT_NOTICE_ACCENTS.channelPoints,
   },
   channelPointsMetaMuted: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     fontWeight: '400',
   },
   channelPointsMetaName: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
     fontWeight: '700',
   },
   channelPointsMetaReward: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
     fontWeight: '600',
   },
   raidNoticeSurface: noticeSurface(CHAT_NOTICE_ACCENTS.raid),
@@ -210,7 +210,7 @@ export const styles = StyleSheet.create({
     color: CHAT_NOTICE_ACCENTS.raid,
   },
   raidNoticeText: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
     fontWeight: '600',
     textAlign: 'left',
   },
@@ -230,7 +230,7 @@ export const styles = StyleSheet.create({
     width: '100%',
   },
   systemMessageText: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     textAlign: 'left',
   },
   modAnniversarySurface: noticeSurface(CHAT_NOTICE_ACCENTS.modAnniversary),

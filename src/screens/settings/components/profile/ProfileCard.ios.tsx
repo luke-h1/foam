@@ -73,7 +73,7 @@ export function ProfileCard() {
                   <SymbolView
                     name='person'
                     size={26}
-                    tintColor={theme.colorGreyHoverAlpha}
+                    tintColor={theme.color.textSecondary}
                   />
                 </View>
               )}
@@ -81,7 +81,7 @@ export function ProfileCard() {
                 <Text type='title3' weight='bold' numberOfLines={1}>
                   {user.display_name}
                 </Text>
-                <Text type='subhead' color='gray.textLow' numberOfLines={1}>
+                <Text type='subhead' color='textSecondary' numberOfLines={1}>
                   @{user.login}
                 </Text>
               </View>
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
   },
   avatarPlaceholder: {
     alignItems: 'center',
-    backgroundColor: theme.color.backgroundElement.dark,
+    backgroundColor: theme.color.surfaceElevated,
     borderCurve: 'continuous',
     borderRadius: theme.radius.lg,
     height: 52,

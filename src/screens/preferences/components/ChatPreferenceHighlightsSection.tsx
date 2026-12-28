@@ -19,7 +19,7 @@ export function ChatPreferenceHighlightsSection() {
     <SettingsSection
       title={CHAT_PREFERENCE_SECTION_TITLES.highlights}
       footer={
-        <Text color='gray.textLow' type='subhead'>
+        <Text color='textSecondary' type='subhead'>
           {CHAT_PREFERENCE_FOOTERS.highlights}
         </Text>
       }

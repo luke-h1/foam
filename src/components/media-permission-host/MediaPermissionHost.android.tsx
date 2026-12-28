@@ -26,15 +26,15 @@ export function MediaPermissionHost() {
     <FoamComposeHost pointerEvents='box-none' style={StyleSheet.absoluteFill}>
       <AlertDialog
         colors={{
-          containerColor: theme.color.menu.card,
-          titleContentColor: theme.color.text.dark,
-          textContentColor: theme.color.textSecondary.dark,
+          containerColor: theme.color.surface,
+          titleContentColor: theme.color.text,
+          textContentColor: theme.color.textSecondary,
         }}
         onDismissRequest={() => resolveMediaPermissionPrompt()}
       >
         <AlertDialog.Title>
           <Text
-            color={theme.color.text.dark}
+            color={theme.color.text}
             style={{ typography: 'headlineSmall', fontWeight: '700' }}
           >
             {prompt.title}
@@ -42,7 +42,7 @@ export function MediaPermissionHost() {
         </AlertDialog.Title>
         <AlertDialog.Text>
           <Text
-            color={theme.color.textSecondary.dark}
+            color={theme.color.textSecondary}
             style={{ typography: 'bodyMedium' }}
           >
             {prompt.message}
@@ -50,23 +50,21 @@ export function MediaPermissionHost() {
         </AlertDialog.Text>
         <AlertDialog.DismissButton>
           <TextButton
-            colors={{ contentColor: theme.color.textSecondary.dark }}
+            colors={{ contentColor: theme.color.textSecondary }}
             onClick={() => resolveMediaPermissionPrompt()}
           >
-            <Text color={theme.color.textSecondary.dark}>
-              {prompt.cancelLabel}
-            </Text>
+            <Text color={theme.color.textSecondary}>{prompt.cancelLabel}</Text>
           </TextButton>
         </AlertDialog.DismissButton>
         <AlertDialog.ConfirmButton>
           <TextButton
-            colors={{ contentColor: theme.color.accent.dark }}
+            colors={{ contentColor: theme.color.accent }}
             onClick={() => {
               void Linking.openSettings();
               resolveMediaPermissionPrompt();
             }}
           >
-            <Text color={theme.color.accent.dark}>{prompt.settingsLabel}</Text>
+            <Text color={theme.color.accent}>{prompt.settingsLabel}</Text>
           </TextButton>
         </AlertDialog.ConfirmButton>
       </AlertDialog>

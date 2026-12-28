@@ -54,7 +54,7 @@ export function SettingsIndexAndroidList({
         ) : (
           <SettingsSection
             footer={
-              <Text type='footnote' color='gray.textLow'>
+              <Text type='footnote' color='textSecondary'>
                 {SIGN_IN_FOOTER}
               </Text>
             }
@@ -76,7 +76,7 @@ export function SettingsIndexAndroidList({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   content: {

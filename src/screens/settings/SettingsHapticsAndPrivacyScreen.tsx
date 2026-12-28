@@ -52,7 +52,7 @@ export function SettingsHapticsAndPrivacyScreen() {
 
         <SettingsSection
           footer={
-            <Text type='subhead' color='gray.textLow'>
+            <Text type='subhead' color='textSecondary'>
               {ANALYTICS_FOOTER}
             </Text>
           }
@@ -74,7 +74,7 @@ export function SettingsHapticsAndPrivacyScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   content: {

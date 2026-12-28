@@ -58,7 +58,7 @@ export function InlineMessageLine({
   return (
     <View style={styles.messageLineInline}>
       <ChatRowText
-        style={getChatRowTextStyle('muted', textStyles.body, emoteLineStyle)}
+        style={getChatRowTextStyle('default', textStyles.body, emoteLineStyle)}
       >
         {showTimestamp && timestamp ? (
           <ChatRowText
@@ -86,7 +86,7 @@ export function InlineMessageLine({
             suppressHighlighting
             testID='chat-username-button'
             style={getChatRowTextStyle(
-              'muted',
+              'default',
               textStyles.username,
               emoteLineStyle,
               usernameColor ? getChatColorStyle(usernameColor) : null,

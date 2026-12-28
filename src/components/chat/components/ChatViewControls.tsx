@@ -56,7 +56,7 @@ export const ChatViewControls = memo(
               <SymbolView
                 name='at'
                 size={14}
-                tintColor={theme.colorGreyHoverAlpha}
+                tintColor={theme.color.textSecondary}
               />
               <Text type='callout' style={styles.filterChipText}>
                 Mentions
@@ -72,7 +72,7 @@ export const ChatViewControls = memo(
               <SymbolView
                 name='xmark'
                 size={14}
-                tintColor={theme.colorGreyHoverAlpha}
+                tintColor={theme.color.textSecondary}
               />
               <Text type='callout' style={styles.filterChipText}>
                 Clear
@@ -88,8 +88,8 @@ export const ChatViewControls = memo(
 const styles = StyleSheet.create({
   filterChip: {
     alignItems: 'center',
-    backgroundColor: theme.color.background.darkAlt,
-    borderColor: theme.color.border.dark,
+    backgroundColor: theme.color.surface,
+    borderColor: theme.color.border,
     borderCurve: 'continuous',
     borderRadius: theme.radius.lg,
     borderWidth: 1,
@@ -99,8 +99,8 @@ const styles = StyleSheet.create({
     paddingVertical: theme.space8,
   },
   filterChipActive: {
-    backgroundColor: theme.colorAccentSurface,
-    borderColor: theme.colorAccentAlpha,
+    backgroundColor: theme.color.accentSurface,
+    borderColor: theme.color.accent,
   },
   filterChipText: {
     fontSize: theme.fontSize11,

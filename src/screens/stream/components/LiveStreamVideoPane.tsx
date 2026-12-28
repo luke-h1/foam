@@ -133,7 +133,7 @@ export function LiveStreamVideoPane({
 const styles = StyleSheet.create({
   videoContainer: {
     alignItems: 'center',
-    backgroundColor: theme.colorBlack,
+    backgroundColor: theme.color.background,
     justifyContent: 'center',
     position: 'absolute',
     zIndex: 2,

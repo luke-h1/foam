@@ -22,7 +22,7 @@ export const chatComposerStyles = StyleSheet.create({
   },
   pill: {
     alignItems: 'flex-end',
-    backgroundColor: theme.darkActiveContent,
+    backgroundColor: theme.color.fill,
     borderColor: 'transparent',
     borderCurve: 'continuous',
     borderRadius: COMPOSER_CONTROL_RADIUS,
@@ -34,7 +34,7 @@ export const chatComposerStyles = StyleSheet.create({
     paddingRight: 6,
   },
   pillOverLimit: {
-    borderColor: theme.colorRed,
+    borderColor: theme.color.red,
   },
   inputWrapper: {
     flex: 1,
@@ -58,18 +58,18 @@ export const chatComposerStyles = StyleSheet.create({
   },
   characterCount: {
     alignSelf: 'flex-end',
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     fontVariant: ['tabular-nums'],
     paddingBottom: theme.space4,
     paddingHorizontal: theme.space12,
   },
   characterCountOverLimit: {
-    color: theme.colorRed,
+    color: theme.color.red,
   },
   input: {
     backgroundColor: 'transparent',
     borderWidth: 0,
-    color: theme.color.text.dark,
+    color: theme.color.text,
     fontSize: 16,
     maxHeight: 120,
     minHeight: COMPOSER_INPUT_MIN_HEIGHT - 2,
@@ -77,7 +77,7 @@ export const chatComposerStyles = StyleSheet.create({
     paddingVertical: 12,
   },
   placeholder: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     fontSize: 16,
     left: theme.space16,
     position: 'absolute',

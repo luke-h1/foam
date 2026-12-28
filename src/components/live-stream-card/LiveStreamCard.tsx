@@ -161,7 +161,7 @@ function LiveStreamCardComponent({
   const metaLabel = context ? `${context} · ${uptime}` : uptime;
 
   const meta = (
-    <Text type='footnote' color='gray.textLow' tabular numberOfLines={1}>
+    <Text type='footnote' color='textSecondary' tabular numberOfLines={1}>
       {metaLabel}
     </Text>
   );
@@ -215,7 +215,7 @@ function LiveStreamCardComponent({
             <Text type='callout' weight='semibold' numberOfLines={1}>
               {stream.user_name}
             </Text>
-            <Text type='subhead' color='gray.textLow' numberOfLines={1}>
+            <Text type='subhead' color='textSecondary' numberOfLines={1}>
               {stream.title}
             </Text>
             {metaLine}
@@ -248,7 +248,7 @@ function LiveStreamCardComponent({
               </Text>
             </PressableArea>
 
-            <Text type='subhead' color='gray.textLow' numberOfLines={2}>
+            <Text type='subhead' color='textSecondary' numberOfLines={2}>
               {stream.title}
             </Text>
 

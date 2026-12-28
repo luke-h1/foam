@@ -10,8 +10,8 @@ export function ReplyPreviewChrome({ children }: { children: ReactNode }) {
 const styles = StyleSheet.create({
   shell: {
     alignItems: 'center',
-    backgroundColor: theme.color.background.darkAltAlpha,
-    borderBottomColor: theme.color.border.dark,
+    backgroundColor: theme.color.surface,
+    borderBottomColor: theme.color.border,
     borderBottomWidth: 1,
     flexDirection: 'row',
     gap: theme.space12,

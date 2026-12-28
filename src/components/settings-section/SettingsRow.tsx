@@ -26,15 +26,15 @@ export function SettingsRow({
           <SymbolView
             name={resolveIconName(icon.icon, icon.androidIcon)}
             size={20}
-            tintColor={danger ? theme.colorRed : theme.color.textSecondary.dark}
+            tintColor={danger ? theme.color.red : theme.color.textSecondary}
           />
         </View>
       ) : null}
 
       <View style={styles.copy}>
-        <Text color={danger ? 'red' : 'gray'}>{title}</Text>
+        <Text color={danger ? 'red' : 'text'}>{title}</Text>
         {subtitle ? (
-          <Text type='subhead' color='gray.textLow'>
+          <Text type='subhead' color='textSecondary'>
             {subtitle}
           </Text>
         ) : null}
@@ -45,7 +45,7 @@ export function SettingsRow({
           <SymbolView
             name='chevron.right'
             size={18}
-            tintColor={theme.colorGreyHoverAlpha}
+            tintColor={theme.color.textSecondary}
           />
         ) : null)}
     </View>

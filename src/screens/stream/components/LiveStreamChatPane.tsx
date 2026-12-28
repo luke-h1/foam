@@ -19,11 +19,15 @@ import type { FullscreenChatMode } from '../types';
 function ChatPendingNotice() {
   return (
     <View style={styles.chatConnectionNotice}>
-      <SymbolView tintColor={theme.colorGrey} name='message' size={24} />
-      <Text align='center' color='gray.contrast' type='body' weight='semibold'>
+      <SymbolView
+        tintColor={theme.color.textSecondary}
+        name='message'
+        size={24}
+      />
+      <Text align='center' color='text' type='body' weight='semibold'>
         Chat will connect when the stream starts.
       </Text>
-      <Text align='center' color='gray' type='subhead'>
+      <Text align='center' color='text' type='subhead'>
         This can take up to 10 seconds so video playback stays first.
       </Text>
     </View>
@@ -165,7 +169,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.space24,
   },
   chatContainer: {
-    backgroundColor: theme.colorBlack,
+    backgroundColor: theme.color.background,
     overflow: 'hidden',
     position: 'absolute',
     zIndex: 1,
@@ -212,7 +216,7 @@ const styles = StyleSheet.create({
   },
   overlayChatContent: {
     backgroundColor: 'rgba(10, 11, 16, 0.84)',
-    borderLeftColor: theme.colorBorderSecondary,
+    borderLeftColor: theme.color.border,
     borderLeftWidth: StyleSheet.hairlineWidth,
   },
 });

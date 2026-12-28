@@ -1,20 +1,21 @@
 import { theme } from '@app/styles/themes';
 
 export const CHAT_NOTICE_ACCENTS = {
-  announcement: theme.color.notice.announcement,
-  channelPoints: theme.colorViolet,
-  highlight: theme.color.notice.muted,
-  subscription: theme.color.notice.subscription,
-  charity: theme.color.notice.charity,
-  ritual: theme.colorViolet,
-  firstMessage: theme.colorViolet,
-  returningChatter: theme.colorBlue,
-  viewerMilestone: theme.colorViolet,
-  modAnniversary: theme.colorTeal,
-  raid: theme.colorOrange,
-  replyToYou: theme.color.notice.announcement,
-  stvAdded: theme.colorPrimary,
-  stvRemoved: theme.color.notice.announcement,
+  announcement: '#EB0400',
+  channelPoints: '#A78BFA',
+  highlight: '#ADADB8',
+  subscription: '#FFD700',
+  charity: '#00AD03',
+  ritual: '#A78BFA',
+  firstMessage: '#A78BFA',
+  ownMention: '#A78BFA',
+  returningChatter: '#38BDF8',
+  viewerMilestone: '#A78BFA',
+  modAnniversary: '#2DD4BF',
+  raid: '#FB923C',
+  replyToYou: '#EB0400',
+  stvAdded: theme.color.accent,
+  stvRemoved: '#EB0400',
 } as const;
 
 export function noticeSurfaceTint(hex: string, alpha = 0.06): string {

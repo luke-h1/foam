@@ -1,4 +1,3 @@
-import { Color } from '@app/styles/palette';
 import type { AnyChatMessageType } from '@app/types/chat/chatMessage';
 import type { ChatTimestampFormat } from '@app/types/chat/chatTimestampFormat';
 import {
@@ -26,7 +25,7 @@ export const createSystemMessage = (
       username: SYSTEM_SENDER,
       'user-id': '',
       id: '',
-      color: Color.grayscale[500],
+      color: '#808080',
       badges: {},
       'badges-raw': '',
       'user-type': '',

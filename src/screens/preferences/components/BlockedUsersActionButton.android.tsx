@@ -31,16 +31,18 @@ export function BlockedUsersActionButton({
         onClick={onPress}
         colors={{
           containerColor: isDestructive
-            ? theme.colorRedSurface
-            : theme.colorPrimary,
-          contentColor: isDestructive ? theme.colorRed : theme.colorBlack,
+            ? theme.color.redSurface
+            : theme.color.accent,
+          contentColor: isDestructive
+            ? theme.color.red
+            : theme.color.background,
         }}
         contentPadding={{ start: 12, top: 6, end: 12, bottom: 6 }}
         modifiers={[size(width, 36)]}
         shape={Shape.Pill({})}
       >
         <ComposeText
-          color={isDestructive ? theme.colorRed : theme.colorBlack}
+          color={isDestructive ? theme.color.red : theme.color.background}
           style={{ typography: 'labelMedium', fontWeight: '700' }}
         >
           {label}

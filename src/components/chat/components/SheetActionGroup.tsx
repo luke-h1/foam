@@ -20,7 +20,7 @@ interface SheetActionGroupProps {
 
 export function SheetActionGroup({ title, actions }: SheetActionGroupProps) {
   return (
-    <SettingsSection title={title} cardColor={theme.color.surfaceElevated.dark}>
+    <SettingsSection title={title} cardColor={theme.color.surfaceElevated}>
       {actions.map(action => (
         <SettingsRow
           key={action.label}
@@ -43,10 +43,7 @@ interface SheetDetail {
 
 export function SheetDetailGroup({ details }: { details: SheetDetail[] }) {
   return (
-    <SettingsSection
-      title='Details'
-      cardColor={theme.color.surfaceElevated.dark}
-    >
+    <SettingsSection title='Details' cardColor={theme.color.surfaceElevated}>
       {details.map(detail => (
         <SettingsLinkRow
           key={detail.label}

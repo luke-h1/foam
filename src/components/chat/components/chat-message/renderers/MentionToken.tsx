@@ -80,7 +80,7 @@ function MentionTokenComponent({
   return (
     <ChatRowText
       style={getChatRowTextStyle(
-        'muted',
+        'default',
         getChatTextStyles(fontScale, density).mention,
         emoteLineStyle,
         isHighlightedMention && styles.mentionHighlighted,

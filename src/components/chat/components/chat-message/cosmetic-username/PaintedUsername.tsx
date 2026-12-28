@@ -51,7 +51,7 @@ function PaintedUsernameWithPaint({
   if (paintRenderer === 'off') {
     return (
       <ChatRowText
-        style={getChatRowTextStyleForProp('muted', [
+        style={getChatRowTextStyleForProp('default', [
           styles.plainUsername,
           getChatColorStyle(plainColor),
           usernameTextStyle,
@@ -98,7 +98,7 @@ function PaintedUsernameComponent({
   username,
   paint: paintProp,
   userId,
-  fallbackColor = theme.color.text.dark,
+  fallbackColor = theme.color.text,
   isModerated,
   showColon = true,
   usernameTextStyle,
@@ -112,7 +112,7 @@ function PaintedUsernameComponent({
   if (!paint) {
     return (
       <ChatRowText
-        style={getChatRowTextStyleForProp('muted', [
+        style={getChatRowTextStyleForProp('default', [
           styles.plainUsername,
           getChatColorStyle(fallbackColor),
           usernameTextStyle,

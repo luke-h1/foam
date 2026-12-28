@@ -257,7 +257,7 @@ function AssetPreviewSheetComponent(props: AssetPreviewSheetProps) {
               />
             </View>
             {preview.caption ? (
-              <Text type='footnote' color='gray.textLow' align='center'>
+              <Text type='footnote' color='textSecondary' align='center'>
                 {preview.caption}
               </Text>
             ) : null}

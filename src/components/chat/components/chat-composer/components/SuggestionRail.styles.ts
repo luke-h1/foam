@@ -1,12 +1,12 @@
 import { theme } from '@app/styles/themes';
 
 export const suggestionRailColors = {
-  chipBackground: theme.darkActiveContent,
-  chipBorder: theme.color.border.dark,
-  compactContainerBackground: theme.color.background.darkAltAlpha,
-  containerBorder: theme.color.border.dark,
-  richContainerBackground: theme.color.surfaceElevated.dark,
-  secondaryText: theme.color.textSecondary.dark,
+  chipBackground: theme.color.fill,
+  chipBorder: theme.color.border,
+  compactContainerBackground: theme.color.surface,
+  containerBorder: theme.color.border,
+  richContainerBackground: theme.color.surfaceElevated,
+  secondaryText: theme.color.textSecondary,
   shadow: '0 8px 18px rgba(0, 0, 0, 0.28)',
-  text: theme.color.text.dark,
+  text: theme.color.text,
 } as const;

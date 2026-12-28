@@ -138,8 +138,8 @@ const styles = StyleSheet.create({
   },
   button: {
     alignItems: 'center',
-    backgroundColor: theme.color.backgroundSecondary.dark,
-    borderColor: theme.color.border.dark,
+    backgroundColor: theme.color.surface,
+    borderColor: theme.color.border,
     borderCurve: 'continuous',
     borderRadius: 8,
     borderWidth: 1,
@@ -147,14 +147,14 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   buttonText: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
     fontSize: 13,
     fontWeight: '500',
   },
   cell: {
     alignItems: 'center',
-    backgroundColor: theme.color.backgroundSecondary.dark,
-    borderColor: theme.color.border.dark,
+    backgroundColor: theme.color.surface,
+    borderColor: theme.color.border,
     borderCurve: 'continuous',
     borderRadius: 10,
     borderWidth: 1,
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     width: 56,
   },
   cellPaused: {
-    borderColor: theme.colorOrange,
+    borderColor: theme.color.accent,
     opacity: 0.5,
   },
   content: {
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   hint: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     fontSize: 13,
     lineHeight: 18,
   },
@@ -179,5 +179,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
   },
-  screenContainer: { backgroundColor: theme.color.background.dark, flex: 1 },
+  screenContainer: { backgroundColor: theme.color.background, flex: 1 },
 });

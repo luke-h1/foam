@@ -132,7 +132,7 @@ export function ChangelogDemoScreen() {
           <View style={styles.stateCard}>
             {stateRows.map(([label, value]) => (
               <View key={label} style={styles.stateRow}>
-                <Text type='subhead' color='gray.textLow'>
+                <Text type='subhead' color='textSecondary'>
                   {label}
                 </Text>
                 <Text type='subhead' variant='mono' style={styles.stateValue}>
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
     gap: theme.space12,
   },
   container: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   content: {
@@ -190,20 +190,20 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     alignItems: 'center',
-    backgroundColor: theme.darkActiveContent,
+    backgroundColor: theme.color.fill,
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     paddingHorizontal: theme.space16,
     paddingVertical: theme.space16,
   },
   primaryButtonText: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
   },
   secondaryButton: {
     alignItems: 'center',
-    backgroundColor: theme.color.background.darkAltAlpha,
+    backgroundColor: theme.color.surface,
     borderCurve: 'continuous',
-    borderColor: theme.colorBorderSecondary,
+    borderColor: theme.color.border,
     borderRadius: theme.radius.md,
     borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: theme.space16,
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
     marginTop: theme.space20,
   },
   stateCard: {
-    backgroundColor: theme.color.background.darkAltAlpha,
+    backgroundColor: theme.color.surface,
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     gap: theme.space12,
@@ -224,6 +224,6 @@ const styles = StyleSheet.create({
     gap: theme.space4,
   },
   stateValue: {
-    color: theme.colorPrimary,
+    color: theme.color.accent,
   },
 });

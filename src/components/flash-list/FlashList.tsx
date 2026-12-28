@@ -33,8 +33,8 @@ export function FlashList<TItem>({
         <RefreshControl
           refreshing={Boolean(refreshing)}
           onRefresh={onRefresh}
-          colors={[theme.colorPrimary]}
-          progressBackgroundColor={theme.color.backgroundSecondary.dark}
+          colors={[theme.color.accent]}
+          progressBackgroundColor={theme.color.surface}
         />
       );
     }
@@ -43,7 +43,7 @@ export function FlashList<TItem>({
       <RefreshControl
         refreshing={Boolean(refreshing)}
         onRefresh={onRefresh}
-        tintColor={theme.color.text.dark}
+        tintColor={theme.color.text}
       />
     );
   }, [onRefresh, refreshControl, refreshing]);

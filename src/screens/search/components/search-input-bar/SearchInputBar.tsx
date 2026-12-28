@@ -36,7 +36,7 @@ export function SearchInputBar({
       <SymbolView
         name='magnifyingglass'
         style={styles.icon}
-        tintColor={theme.color.textSecondary.dark}
+        tintColor={theme.color.textSecondary}
       />
       <TextInput
         ref={inputRef}
@@ -46,7 +46,7 @@ export function SearchInputBar({
         onChangeText={onChangeText}
         onSubmitEditing={event => onSubmit(event.nativeEvent.text)}
         placeholder={placeholder}
-        placeholderTextColor={theme.color.textSecondary.dark}
+        placeholderTextColor={theme.color.textSecondary}
         returnKeyType='search'
         style={styles.input}
         testID='search-input'
@@ -59,7 +59,7 @@ export function SearchInputBar({
           onPress={onCancel}
           style={styles.clearButton}
         >
-          <SymbolView name='xmark' tintColor={theme.color.text.dark} />
+          <SymbolView name='xmark' tintColor={theme.color.text} />
         </Pressable>
       )}
     </View>
@@ -76,11 +76,11 @@ const styles = StyleSheet.create({
     width: 22,
   },
   icon: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     opacity: 0.7,
   },
   input: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
     flex: 1,
     fontSize: theme.fontSize16,
     fontWeight: '400',
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   },
   wrap: {
     alignItems: 'center',
-    backgroundColor: theme.colorSurfaceAlpha,
+    backgroundColor: theme.color.fill,
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     flexDirection: 'row',

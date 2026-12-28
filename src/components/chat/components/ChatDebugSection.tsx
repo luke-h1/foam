@@ -54,7 +54,7 @@ export function ChatDebugSection({ build, style }: ChatDebugSectionProps) {
           <SymbolView
             name='doc.on.doc'
             size={13}
-            tintColor={theme.color.textSecondary.dark}
+            tintColor={theme.color.textSecondary}
           />
         </Button>
       </View>
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     width: 26,
   },
   empty: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     fontSize: theme.fontSize12,
   },
   headerRow: {
@@ -119,19 +119,19 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   mono: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     fontSize: theme.fontSize11,
     lineHeight: theme.fontSize11 * 1.45,
   },
   subheading: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     fontSize: theme.fontSize11,
     letterSpacing: 0.2,
     marginTop: theme.space4,
     textTransform: 'uppercase',
   },
   title: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     fontSize: theme.fontSize11,
     letterSpacing: 0.6,
     textTransform: 'uppercase',

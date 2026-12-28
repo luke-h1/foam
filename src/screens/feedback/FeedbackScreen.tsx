@@ -124,7 +124,7 @@ export function FeedbackScreen() {
           keyboardShouldPersistTaps='handled'
           indicatorStyle='white'
         >
-          <Text type='subhead' color='gray.textLow'>
+          <Text type='subhead' color='textSecondary'>
             Found a bug or have an idea? Tell us and it goes straight to the
             team.
           </Text>
@@ -146,7 +146,7 @@ export function FeedbackScreen() {
             <Text
               type='footnote'
               weight='semibold'
-              color='gray.textLow'
+              color='textSecondary'
               style={styles.fieldLabel}
             >
               Message
@@ -161,7 +161,7 @@ export function FeedbackScreen() {
                   ? 'What went wrong, and what were you doing?'
                   : 'What would make Foam better?'
               }
-              placeholderTextColor={theme.color.textFaint.dark}
+              placeholderTextColor={theme.color.textSecondary}
               style={[styles.input, styles.messageInput]}
               value={message}
             />
@@ -171,7 +171,7 @@ export function FeedbackScreen() {
             <Text
               type='footnote'
               weight='semibold'
-              color='gray.textLow'
+              color='textSecondary'
               style={styles.fieldLabel}
             >
               Email (optional)
@@ -184,7 +184,7 @@ export function FeedbackScreen() {
               keyboardType='email-address'
               onChangeText={setEmail}
               placeholder='you@example.com, so we can follow up'
-              placeholderTextColor={theme.color.textFaint.dark}
+              placeholderTextColor={theme.color.textSecondary}
               style={styles.input}
               value={email}
             />
@@ -197,7 +197,7 @@ export function FeedbackScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: theme.color.surface.dark,
+    backgroundColor: theme.color.surface,
     flex: 1,
   },
   content: {
@@ -225,11 +225,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   input: {
-    backgroundColor: theme.color.surfaceElevated.dark,
+    backgroundColor: theme.color.surfaceElevated,
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     borderWidth: 0,
-    color: theme.color.text.dark,
+    color: theme.color.text,
     fontSize: theme.fontSize16,
     paddingHorizontal: theme.space16,
     paddingVertical: theme.space12,

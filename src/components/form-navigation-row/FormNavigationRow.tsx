@@ -33,7 +33,7 @@ export function FormNavigationRow({
     <Button onPress={onPress} modifiers={[buttonStyle('plain')]}>
       <HStack modifiers={[contentShape(shapes.rectangle())]}>
         <Label systemImage={systemImage}>
-          <NativeText modifiers={[foregroundStyle(theme.color.text.dark)]}>
+          <NativeText modifiers={[foregroundStyle(theme.color.text)]}>
             {label}
           </NativeText>
         </Label>
@@ -41,7 +41,7 @@ export function FormNavigationRow({
         <Image
           systemName='chevron.right'
           size={13}
-          color={theme.color.textSecondary.dark}
+          color={theme.color.textSecondary}
         />
       </HStack>
     </Button>

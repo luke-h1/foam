@@ -19,7 +19,7 @@ export function UserSuggestionItem({
         style={[
           styles.userColorDot,
           {
-            backgroundColor: item.color || theme.color.textSecondary.dark,
+            backgroundColor: item.color || theme.color.textSecondary,
           },
         ]}
       />

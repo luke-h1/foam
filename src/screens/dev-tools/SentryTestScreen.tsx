@@ -69,7 +69,7 @@ export function SentryTestScreen() {
 
         <View style={styles.panel}>
           <Text weight='semibold'>Verify delivery</Text>
-          <Text type='subhead' color='gray.textLow'>
+          <Text type='subhead' color='textSecondary'>
             Sends a message event and waits for the network flush, confirming
             Sentry capture works end-to-end from this build.
           </Text>
@@ -89,7 +89,7 @@ export function SentryTestScreen() {
           {delivery.status === 'done' ? (
             <Text
               type='subhead'
-              color={delivery.flushed ? 'gray' : 'gray.textLow'}
+              color={delivery.flushed ? 'text' : 'textSecondary'}
               style={styles.result}
             >
               {delivery.flushed
@@ -101,7 +101,7 @@ export function SentryTestScreen() {
 
         <View style={styles.panel}>
           <Text weight='semibold'>Throw test error</Text>
-          <Text type='subhead' color='gray.textLow'>
+          <Text type='subhead' color='textSecondary'>
             Sends an unhandled JavaScript error through the app error boundary
             and Sentry wrapper.
           </Text>
@@ -133,13 +133,13 @@ function StatusRow({
 }) {
   return (
     <View style={styles.statusRow}>
-      <Text type='body' color='gray.textLow'>
+      <Text type='body' color='textSecondary'>
         {label}
       </Text>
       <Text
         type='body'
         weight='semibold'
-        color='gray'
+        color='text'
         style={warn ? styles.warnValue : undefined}
       >
         {value}
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   },
   errorButton: {
     alignItems: 'center',
-    backgroundColor: theme.colorRed,
+    backgroundColor: theme.color.red,
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     marginTop: theme.space20,
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   panel: {
-    backgroundColor: theme.color.backgroundSecondary.dark,
+    backgroundColor: theme.color.surface,
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     gap: theme.space8,
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     marginTop: theme.space12,
   },
   screenContainer: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   statusRow: {
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
   },
   verifyButton: {
     alignItems: 'center',
-    backgroundColor: theme.colorPrimary,
+    backgroundColor: theme.color.accent,
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     marginTop: theme.space12,
@@ -201,6 +201,6 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   warnValue: {
-    color: theme.colorAmber,
+    color: theme.color.accent,
   },
 });

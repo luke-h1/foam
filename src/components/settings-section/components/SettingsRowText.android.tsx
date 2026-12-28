@@ -17,7 +17,7 @@ export function SettingsRowText({
     <>
       <ListItem.HeadlineContent>
         <Text
-          color={danger ? theme.colorRed : theme.color.text.dark}
+          color={danger ? theme.color.red : theme.color.text}
           style={{ typography: 'titleMedium' }}
         >
           {title}
@@ -26,7 +26,7 @@ export function SettingsRowText({
       {subtitle ? (
         <ListItem.SupportingContent>
           <Text
-            color={theme.color.textSecondary.dark}
+            color={theme.color.textSecondary}
             style={{ typography: 'bodyMedium' }}
           >
             {subtitle}

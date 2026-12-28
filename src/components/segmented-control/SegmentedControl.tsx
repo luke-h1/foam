@@ -28,7 +28,7 @@ export function SegmentedControl({
       onChange={handleChange}
       selectedIndex={currentIndex}
       style={styles.container}
-      tintColor={theme.color.surfaceElevated.dark}
+      tintColor={theme.color.surfaceElevated}
       values={values}
     />
   );

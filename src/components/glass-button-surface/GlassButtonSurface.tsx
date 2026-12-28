@@ -36,7 +36,7 @@ export function GlassButtonSurface({
 
 const styles = StyleSheet.create({
   scrim: {
-    backgroundColor: theme.color.scrim.dark,
+    backgroundColor: theme.color.scrim,
   },
   surface: {
     alignItems: 'center',

@@ -5,7 +5,7 @@ import { BrandIcon } from '@app/components/brand-icon/BrandIcon';
 import { ChatText } from '@app/components/chat/components/chat-text/ChatText';
 import { CHAT_NOTICE_ACCENTS } from '@app/components/chat/util/chatNoticeAccents';
 import { Image } from '@app/components/image/Image';
-import { resolveThemeColor } from '@app/styles/themes';
+import { theme } from '@app/styles/themes';
 import type { MessageToken } from '@app/types/chat/messageToken';
 import { getDisplayEmoteUrl } from '@app/utils/emote/getDisplayEmoteUrl';
 
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   creator: {
-    color: resolveThemeColor('gray.accentHover'),
+    color: theme.color.textSecondary,
   },
   metaContent: {
     alignItems: 'center',

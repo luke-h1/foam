@@ -45,15 +45,15 @@ const styles = StyleSheet.create({
     paddingVertical: theme.space8,
   },
   destructiveButton: {
-    backgroundColor: theme.colorRedSurface,
+    backgroundColor: theme.color.redSurface,
   },
   destructiveLabel: {
-    color: theme.colorRed,
+    color: theme.color.red,
   },
   primaryButton: {
-    backgroundColor: theme.colorPrimary,
+    backgroundColor: theme.color.accent,
   },
   primaryLabel: {
-    color: theme.colorBlack,
+    color: theme.color.background,
   },
 });

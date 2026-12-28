@@ -10,7 +10,7 @@ export default function NotFound() {
     <>
       <Stack.Screen options={{ title: 'Oops!' }} />
       <View style={styles.container}>
-        <Text type='title1' color='gray' align='center' style={styles.title}>
+        <Text type='title1' color='text' align='center' style={styles.title}>
           This screen does not exist.
         </Text>
         <Link href='/' style={styles.link}>
@@ -25,7 +25,7 @@ export default function NotFound() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',

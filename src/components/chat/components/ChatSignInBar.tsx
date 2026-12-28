@@ -45,7 +45,7 @@ export function ChatSignInBar({
           onPress={onOpenSettingsSheet}
           style={styles.settings}
         >
-          <SymbolView name='gearshape' size={20} tintColor={theme.colorWhite} />
+          <SymbolView name='gearshape' size={20} tintColor={theme.color.text} />
         </Button>
       </GlassButtonSurface>
 
@@ -65,7 +65,7 @@ export function ChatSignInBar({
 const styles = StyleSheet.create({
   row: {
     alignItems: 'center',
-    backgroundColor: theme.colorBlack,
+    backgroundColor: theme.color.background,
     flexDirection: 'row',
     gap: COMPOSER_ROW_GAP,
     paddingTop: theme.space4,
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
   },
   signIn: {
     alignItems: 'center',
-    backgroundColor: theme.colorPrimary,
+    backgroundColor: theme.color.accent,
     borderCurve: 'continuous',
     borderRadius: theme.radius.full,
     flex: 1,

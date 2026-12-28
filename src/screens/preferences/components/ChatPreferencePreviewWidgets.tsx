@@ -59,12 +59,12 @@ const PreviewMessage = function PreviewMessage({
         {time}
       </Text>
       <Text
-        color='accent.accentHover'
+        color='accent'
         style={[textStyles.username, styles.previewUsername]}
       >
         {username}
       </Text>
-      <Text color='gray' style={[textStyles.body, styles.previewText]}>
+      <Text color='text' style={[textStyles.body, styles.previewText]}>
         {message}
       </Text>
     </View>
@@ -97,7 +97,7 @@ export const EmojiStylePreview = function EmojiStylePreview({
 
 export function PreviewLabel() {
   return (
-    <Text color='gray.textLow' type='caption' weight='semibold'>
+    <Text color='textSecondary' type='caption' weight='semibold'>
       Preview
     </Text>
   );
@@ -134,8 +134,8 @@ const styles = StyleSheet.create({
   },
   emojiTile: {
     alignItems: 'center',
-    backgroundColor: theme.color.background.dark,
-    borderColor: theme.colorBorderSecondary,
+    backgroundColor: theme.color.background,
+    borderColor: theme.color.border,
     borderRadius: theme.radius.sm,
     borderCurve: 'continuous',
     borderWidth: StyleSheet.hairlineWidth,
@@ -154,8 +154,8 @@ const styles = StyleSheet.create({
     gap: theme.space4,
   },
   previewPanel: {
-    backgroundColor: theme.color.background.dark,
-    borderColor: theme.colorBorderSecondary,
+    backgroundColor: theme.color.background,
+    borderColor: theme.color.border,
     borderRadius: theme.radius.sm,
     borderCurve: 'continuous',
     borderWidth: StyleSheet.hairlineWidth,

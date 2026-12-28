@@ -97,7 +97,7 @@ export function ChannelSurfingScreen() {
           <Row label='Update ID' value={updateId ?? 'embedded'} />
         </View>
 
-        <Text color='gray.textLow' style={styles.hint} type='body'>
+        <Text color='textSecondary' style={styles.hint} type='body'>
           {
             'Enter the channel (or branch mapped to a channel) you want to load. For PR previews this is typically pr-<number>.'
           }
@@ -119,13 +119,13 @@ export function ChannelSurfingScreen() {
             </Text>
           </Button>
           <Button disabled={busy} onPress={reset} style={styles.secondaryBtn}>
-            <Text type='body' weight='semibold' color='red.accent'>
+            <Text type='body' weight='semibold' color='red'>
               Reset to build channel
             </Text>
           </Button>
         </View>
 
-        <Text color='gray.textLow' style={styles.footnote} type='subhead'>
+        <Text color='textSecondary' style={styles.footnote} type='subhead'>
           A bad update on the chosen channel can leave the app unable to start.
           If that happens, force-quit and reopen - the build channel is restored
           on next launch via the embedded bundle.
@@ -138,7 +138,7 @@ export function ChannelSurfingScreen() {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.row}>
-      <Text color='gray.textLow' type='body'>
+      <Text color='textSecondary' type='body'>
         {label}
       </Text>
       <Text type='body'>{value}</Text>
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
     marginTop: theme.space16,
   },
   container: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   content: {
@@ -167,14 +167,14 @@ const styles = StyleSheet.create({
     marginTop: theme.space20,
   },
   info: {
-    backgroundColor: theme.color.background.darkAlt,
+    backgroundColor: theme.color.surface,
     borderRadius: theme.space12,
     marginTop: theme.space16,
     padding: theme.space16,
   },
   primaryBtn: {
     alignItems: 'center',
-    backgroundColor: theme.colorBlue,
+    backgroundColor: theme.color.accent,
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     justifyContent: 'center',

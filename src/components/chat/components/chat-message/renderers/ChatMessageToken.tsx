@@ -121,7 +121,7 @@ export function ChatMessageToken({
           {...{
             content: getMessageTokenText(token),
             baseRowTextStyle: getChatRowTextStyle(
-              'text',
+              'default',
               textStyles.body,
               isModerated && styles.moderatedMessageText,
             ),

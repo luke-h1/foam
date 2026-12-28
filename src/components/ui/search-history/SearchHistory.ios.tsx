@@ -25,7 +25,7 @@ import { theme } from '@app/styles/themes';
 
 import type { SearchHistoryProps } from './SearchHistory.types';
 
-const SECONDARY = theme.color.textSecondary.dark;
+const SECONDARY = theme.color.textSecondary;
 
 const MAX_VISIBLE = 8;
 
@@ -87,7 +87,7 @@ export function SearchHistory({
                 <Text
                   modifiers={[
                     font({ textStyle: 'footnote' }),
-                    foregroundStyle(theme.colorRed),
+                    foregroundStyle(theme.color.red),
                   ]}
                 >
                   Clear All
@@ -104,12 +104,12 @@ export function SearchHistory({
                 onPress={() => onSelectItem(query)}
                 modifiers={[
                   buttonStyle('plain'),
-                  listRowBackground(theme.color.background.dark),
+                  listRowBackground(theme.color.background),
                 ]}
               >
                 <HStack spacing={12}>
                   <Image systemName='clock' size={16} color={SECONDARY} />
-                  <Text modifiers={[foregroundStyle(theme.color.text.dark)]}>
+                  <Text modifiers={[foregroundStyle(theme.color.text)]}>
                     {query}
                   </Text>
                   <Spacer />
@@ -130,7 +130,7 @@ export function SearchHistory({
 
 const styles = StyleSheet.create({
   host: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
 });

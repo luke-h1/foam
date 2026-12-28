@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
     width: PREVIEW_IMAGE_MAX_SIZE,
   },
   previewName: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
     flexShrink: 1,
     fontSize: theme.fontSize20,
     fontWeight: '600',

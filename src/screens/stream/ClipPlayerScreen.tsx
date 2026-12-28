@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     paddingTop: theme.space16,
   },
   container: {
-    backgroundColor: theme.color.surface.dark,
+    backgroundColor: theme.color.surface,
     paddingTop: theme.space28,
   },
   notFound: {
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   },
   player: {
     aspectRatio: 16 / 9,
-    backgroundColor: theme.colorBlack,
+    backgroundColor: theme.color.background,
     width: '100%',
   },
 });

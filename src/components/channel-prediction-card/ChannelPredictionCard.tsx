@@ -78,7 +78,7 @@ function ChannelPredictionCardComponent({
             <View style={styles.outcomeContent}>
               <View style={styles.outcomeLabelRow}>
                 <Text
-                  color='gray.text'
+                  color='text'
                   numberOfLines={1}
                   type='subhead'
                   weight='medium'
@@ -94,7 +94,7 @@ function ChannelPredictionCardComponent({
                 ) : null}
               </View>
               <Text
-                color='gray.textLow'
+                color='textSecondary'
                 tabular
                 type='caption'
                 weight='semibold'
@@ -110,7 +110,7 @@ function ChannelPredictionCardComponent({
         channelLogin={channelLogin}
         totalLabel={`${prediction.totalChannelPoints} total points`}
         twitchLink={
-          isOpen ? { label: 'Predict on Twitch', color: 'amber.accent' } : null
+          isOpen ? { label: 'Predict on Twitch', color: 'accent' } : null
         }
       />
     </ChannelActivityCard>

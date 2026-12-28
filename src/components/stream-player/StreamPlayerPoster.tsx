@@ -81,7 +81,7 @@ export const StreamPlayerPoster = memo(function StreamPlayerPoster({
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    backgroundColor: theme.colorBlack,
+    backgroundColor: theme.color.background,
     justifyContent: 'center',
   },
   image: {

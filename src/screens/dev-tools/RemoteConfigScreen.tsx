@@ -71,12 +71,12 @@ export function RemoteConfigScreen() {
         <Text
           type='subhead'
           weight='semibold'
-          color='gray.textLow'
+          color='textSecondary'
           style={styles.sectionTitle}
         >
           CONFIG VALUES
         </Text>
-        <Text type='subhead' color='gray.textLow' style={styles.appVariant}>
+        <Text type='subhead' color='textSecondary' style={styles.appVariant}>
           App variant: {process.env.EXPO_PUBLIC_APP_VARIANT}
         </Text>
         <View style={styles.card}>
@@ -115,7 +115,7 @@ export function RemoteConfigScreen() {
                   <View
                     style={[styles.sourceTag, getSourceTagStyle(entry.source)]}
                   >
-                    <Text type='subhead' weight='semibold' color='gray.bg'>
+                    <Text type='subhead' weight='semibold' color='text'>
                       {entry.source}
                     </Text>
                   </View>
@@ -125,7 +125,7 @@ export function RemoteConfigScreen() {
                   <View style={styles.valueRow}>
                     <Text
                       type='subhead'
-                      color='gray.textLow'
+                      color='textSecondary'
                       style={styles.valueLabel}
                     >
                       Server
@@ -140,7 +140,7 @@ export function RemoteConfigScreen() {
                   <View style={styles.valueRow}>
                     <Text
                       type='subhead'
-                      color='gray.textLow'
+                      color='textSecondary'
                       style={styles.valueLabel}
                     >
                       Default
@@ -162,7 +162,7 @@ export function RemoteConfigScreen() {
         <Text
           type='subhead'
           weight='semibold'
-          color='gray.textLow'
+          color='textSecondary'
           style={styles.sectionTitle}
         >
           LEGEND
@@ -174,7 +174,7 @@ export function RemoteConfigScreen() {
               size={16}
               tintColor={AC.systemGreen}
             />
-            <Text type='body' color='gray.text'>
+            <Text type='body' color='text'>
               Remote - fetched from Firebase
             </Text>
           </View>
@@ -184,7 +184,7 @@ export function RemoteConfigScreen() {
               size={16}
               tintColor={AC.systemOrange}
             />
-            <Text type='body' color='gray.text'>
+            <Text type='body' color='text'>
               Default - using local fallback
             </Text>
           </View>
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   card: {
-    backgroundColor: theme.darkActiveContent,
+    backgroundColor: theme.color.fill,
     borderCurve: 'continuous',
     borderRadius: theme.radius.lg,
     overflow: 'hidden',
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
     padding: theme.space16,
   },
   configItemBorder: {
-    borderBottomColor: theme.colorBorderSecondary,
+    borderBottomColor: theme.color.border,
     borderBottomWidth: 1,
   },
   contentContainer: {
@@ -226,20 +226,20 @@ const styles = StyleSheet.create({
     paddingBottom: 100,
   },
   defaultValueBox: {
-    backgroundColor: theme.color.background.darkAltAlpha,
+    backgroundColor: theme.color.surface,
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     opacity: 0.7,
     padding: theme.space12,
   },
   defaultValueText: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     fontSize: 12,
     lineHeight: 18,
   },
   fetchButton: {
     alignItems: 'center',
-    backgroundColor: theme.colorBlue,
+    backgroundColor: theme.color.accent,
     borderCurve: 'continuous',
     borderRadius: theme.radius.lg,
     flexDirection: 'row',
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   valueBox: {
-    backgroundColor: theme.color.background.darkAltAlpha,
+    backgroundColor: theme.color.surface,
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     padding: theme.space12,
@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   valueText: {
-    color: theme.colorPrimary,
+    color: theme.color.accent,
     fontSize: 12,
     lineHeight: 18,
   },
@@ -296,12 +296,12 @@ const styles = StyleSheet.create({
 });
 
 function getSourceTagStyle(source: string) {
-  let backgroundColor: string = theme.color.text.dark;
+  let backgroundColor: string = theme.color.text;
 
   if (source === 'remote') {
-    backgroundColor = theme.colorPrimary;
+    backgroundColor = theme.color.accent;
   } else if (source === 'default') {
-    backgroundColor = theme.colorOrange;
+    backgroundColor = theme.color.accent;
   }
 
   return { backgroundColor };

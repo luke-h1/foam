@@ -47,7 +47,7 @@ function NativeItemContent({
       {color ? (
         <NativeImage systemName='circle.fill' color={color} size={12} />
       ) : null}
-      <SwiftText modifiers={[foregroundStyle(theme.color.text.dark)]}>
+      <SwiftText modifiers={[foregroundStyle(theme.color.text)]}>
         {text}
       </SwiftText>
       <Spacer />
@@ -154,9 +154,7 @@ export function PreferenceListEditor<Item>(
           </Section>
         ) : (
           <Section title={copy.emptyTitle}>
-            <SwiftText
-              modifiers={[foregroundStyle(theme.color.textSecondary.dark)]}
-            >
+            <SwiftText modifiers={[foregroundStyle(theme.color.textSecondary)]}>
               {copy.emptySubtitle}
             </SwiftText>
           </Section>
@@ -168,7 +166,7 @@ export function PreferenceListEditor<Item>(
 
 const styles = StyleSheet.create({
   screen: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
 });

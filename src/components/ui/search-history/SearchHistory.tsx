@@ -131,7 +131,7 @@ function SwipeableHistoryItem({
               <SymbolView
                 name='trash.fill'
                 size={20}
-                tintColor={theme.colorWhite}
+                tintColor={theme.color.text}
               />
               <Text style={styles.deleteActionLabel} weight='semibold'>
                 Delete
@@ -144,7 +144,7 @@ function SwipeableHistoryItem({
           <Animated.View style={[styles.historyItem, animatedRowStyle]}>
             <SymbolView
               name='clock'
-              tintColor={theme.color.textSecondary.dark}
+              tintColor={theme.color.textSecondary}
               size={16}
             />
             <Text style={styles.query} numberOfLines={1}>
@@ -152,7 +152,7 @@ function SwipeableHistoryItem({
             </Text>
             <SymbolView
               name='arrow.up.left'
-              tintColor={theme.color.textSecondary.dark}
+              tintColor={theme.color.textSecondary}
               size={16}
             />
           </Animated.View>
@@ -221,7 +221,7 @@ export function SearchHistory({
 const styles = StyleSheet.create({
   deleteAction: {
     alignItems: 'flex-end',
-    backgroundColor: theme.colorRed,
+    backgroundColor: theme.color.red,
     bottom: 0,
     justifyContent: 'center',
     overflow: 'hidden',
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   deleteActionLabel: {
-    color: theme.colorWhite,
+    color: theme.color.text,
     fontSize: 12,
   },
   header: {
@@ -249,14 +249,14 @@ const styles = StyleSheet.create({
   },
   historyItem: {
     alignItems: 'center',
-    backgroundColor: theme.color.backgroundSecondary.dark,
+    backgroundColor: theme.color.surface,
     flexDirection: 'row',
     gap: theme.space12,
     height: HISTORY_ROW_HEIGHT,
     paddingHorizontal: theme.space16,
   },
   historyList: {
-    backgroundColor: theme.colorBorderSecondary,
+    backgroundColor: theme.color.border,
     borderRadius: theme.radius.md,
     borderCurve: 'continuous',
     gap: StyleSheet.hairlineWidth,
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   query: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
     flex: 1,
     minWidth: 0,
   },

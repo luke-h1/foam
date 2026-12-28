@@ -14,12 +14,12 @@ import { theme } from '@app/styles/themes';
 import type { SegmentedControlProps } from './SegmentedControl.types';
 
 const segmentColors = {
-  activeBorderColor: theme.color.border.dark,
-  activeContainerColor: theme.color.surfaceElevated.dark,
-  activeContentColor: theme.color.text.dark,
-  inactiveBorderColor: theme.color.border.dark,
-  inactiveContainerColor: theme.color.surfaceNeutral.dark,
-  inactiveContentColor: theme.color.textSecondary.dark,
+  activeBorderColor: theme.color.border,
+  activeContainerColor: theme.color.surfaceElevated,
+  activeContentColor: theme.color.text,
+  inactiveBorderColor: theme.color.border,
+  inactiveContainerColor: theme.color.surface,
+  inactiveContentColor: theme.color.textSecondary,
 };
 
 export function SegmentedButtons({
@@ -44,8 +44,8 @@ export function SegmentedButtons({
             <Text
               color={
                 index === currentIndex
-                  ? theme.color.text.dark
-                  : theme.color.textSecondary.dark
+                  ? theme.color.text
+                  : theme.color.textSecondary
               }
               style={{ typography: 'labelLarge' }}
             >

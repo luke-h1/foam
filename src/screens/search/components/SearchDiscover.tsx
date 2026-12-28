@@ -55,7 +55,7 @@ const ChannelItem = memo(function ChannelItem({
       <Text type='footnote' weight='medium' align='center' numberOfLines={1}>
         {stream.user_name}
       </Text>
-      <Text type='caption' color='gray.textLow' align='center' tabular>
+      <Text type='caption' color='textSecondary' align='center' tabular>
         {formatViewCountCompact(stream.viewer_count)}
       </Text>
     </Button>
@@ -149,7 +149,7 @@ export function SearchDiscover() {
 
 const styles = StyleSheet.create({
   avatarRing: {
-    borderColor: theme.color.live.dark,
+    borderColor: theme.color.red,
     borderRadius: theme.radius.full,
     borderWidth: 2,
     marginBottom: theme.space4,

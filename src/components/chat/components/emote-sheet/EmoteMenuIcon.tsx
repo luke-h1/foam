@@ -2,25 +2,12 @@ import { memo } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { BrandIcon } from '@app/components/brand-icon/BrandIcon';
-import type { BrandIconName } from '@app/components/brand-icon/util/brandIconRegistry';
 import { isBrandIcon } from '@app/components/brand-icon/util/isBrandIcon';
 import type { EmoteMenuIcon as EmoteMenuIconType } from '@app/components/chat/components/emote-sheet/util/emoteMenuData';
 import { Image } from '@app/components/image/Image';
 import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
 import { theme } from '@app/styles/themes';
-
-type ProviderAccentIcon = BrandIconName | 'ffz' | 'twitch';
-
-const PROVIDER_ACCENT_COLORS = {
-  twitch: theme.colorPlum,
-  stv: theme.colorWhite,
-  ffz: theme.colorPrimary,
-  bttv: theme.colorOrange,
-} satisfies Record<ProviderAccentIcon, string>;
-
-const getProviderAccentColor = (icon: ProviderAccentIcon) =>
-  PROVIDER_ACCENT_COLORS[icon];
 
 interface EmoteMenuIconProps {
   fallbackLabel?: string;
@@ -73,9 +60,7 @@ function EmoteMenuIconComponent({
       <SymbolView
         name='play.tv.fill'
         size={16}
-        tintColor={
-          isActive ? theme.color.text.dark : getProviderAccentColor(icon)
-        }
+        tintColor={isActive ? theme.color.text : theme.color.textSecondary}
       />
     );
   }
@@ -85,7 +70,7 @@ function EmoteMenuIconComponent({
       <BrandIcon
         name={icon}
         size='sm'
-        color={isActive ? theme.color.text.dark : getProviderAccentColor(icon)}
+        color={isActive ? theme.color.text : theme.color.textSecondary}
       />
     );
   }
@@ -117,14 +102,14 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   fallbackIconLabel: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
     fontSize: 11,
     fontWeight: '700',
   },
   ffzTextIcon: {
-    color: theme.colorPrimary,
+    color: theme.color.textSecondary,
   },
   ffzTextIconActive: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
   },
 });

@@ -120,7 +120,7 @@ export function StreamPlayer({
       />
       {!clip && (
         <View style={styles.footer}>
-          <Text color='gray.contrast' type='subhead' numberOfLines={1}>
+          <Text color='text' type='subhead' numberOfLines={1}>
             {channel ?? 'Twitch'} on Twitch
           </Text>
           <Button
@@ -133,7 +133,7 @@ export function StreamPlayer({
             }}
             style={styles.openButton}
           >
-            <Text color='gray.contrast' type='subhead' weight='semibold'>
+            <Text color='text' type='subhead' weight='semibold'>
               Open
             </Text>
           </Button>
@@ -145,7 +145,7 @@ export function StreamPlayer({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: theme.colorBlack,
+    backgroundColor: theme.color.background,
     overflow: 'hidden',
     position: 'relative',
   },

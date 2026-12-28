@@ -48,7 +48,7 @@ export function composerButtonAppearance({
   if (disabled) {
     iconColor = 'rgba(255,255,255,0.36)';
   } else if (prominent) {
-    iconColor = theme.colorWhite;
+    iconColor = theme.color.text;
   } else if (quiet) {
     iconColor = 'rgba(255,255,255,0.45)';
   } else {

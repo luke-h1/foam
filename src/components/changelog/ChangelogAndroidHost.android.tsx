@@ -48,7 +48,7 @@ function ListNotes({ item }: { item: ChangelogListItem }) {
       verticalArrangement={{ spacedBy: 8 }}
     >
       <Text
-        color={theme.color.text.dark}
+        color={theme.color.text}
         style={{ typography: 'titleLarge', fontWeight: '700' }}
       >
         {item.title}
@@ -57,14 +57,14 @@ function ListNotes({ item }: { item: ChangelogListItem }) {
         <ListItem
           key={`${row.title}-${row.description}`}
           colors={{
-            containerColor: theme.color.menu.cardActive,
-            contentColor: theme.color.text.dark,
-            supportingContentColor: theme.color.textSecondary.dark,
+            containerColor: theme.color.surfaceElevated,
+            contentColor: theme.color.text,
+            supportingContentColor: theme.color.textSecondary,
           }}
         >
           <ListItem.HeadlineContent>
             <Text
-              color={theme.color.text.dark}
+              color={theme.color.text}
               style={{ typography: 'titleMedium', fontWeight: '600' }}
             >
               {row.title}
@@ -72,7 +72,7 @@ function ListNotes({ item }: { item: ChangelogListItem }) {
           </ListItem.HeadlineContent>
           <ListItem.SupportingContent>
             <Text
-              color={theme.color.textSecondary.dark}
+              color={theme.color.textSecondary}
               style={{ typography: 'bodyMedium' }}
             >
               {row.description}
@@ -115,13 +115,13 @@ function MediaNotes({ item }: { item: ChangelogMediaItem }) {
         </RNHostView>
       ) : null}
       <Text
-        color={theme.color.text.dark}
+        color={theme.color.text}
         style={{ typography: 'titleLarge', fontWeight: '700' }}
       >
         {item.title}
       </Text>
       <Text
-        color={theme.color.textSecondary.dark}
+        color={theme.color.textSecondary}
         style={{ typography: 'bodyMedium' }}
       >
         {item.description}
@@ -134,7 +134,7 @@ function VersionNotes({ notes }: { notes: ChangelogVersionNotes }) {
   return (
     <Column modifiers={[fillMaxWidth()]} verticalArrangement={{ spacedBy: 12 }}>
       <Text
-        color={theme.color.textSecondary.dark}
+        color={theme.color.textSecondary}
         style={{ typography: 'labelLarge', fontWeight: '600' }}
       >
         {notes.version}
@@ -174,8 +174,8 @@ export function ChangelogAndroidHost() {
       />
       <FoamComposeHost pointerEvents='box-none' style={styles.host}>
         <ModalBottomSheet
-          containerColor={theme.color.menu.background}
-          contentColor={theme.color.text.dark}
+          containerColor={theme.color.surface}
+          contentColor={theme.color.text}
           onDismissRequest={dismissChangelogAndroid}
           showDragHandle
         >
@@ -195,14 +195,14 @@ export function ChangelogAndroidHost() {
             </LazyColumn>
             <Button
               colors={{
-                containerColor: theme.color.menu.cardActive,
-                contentColor: theme.color.text.dark,
+                containerColor: theme.color.surfaceElevated,
+                contentColor: theme.color.text,
               }}
               modifiers={[fillMaxWidth()]}
               onClick={dismissChangelogAndroid}
             >
               <Text
-                color={theme.color.text.dark}
+                color={theme.color.text}
                 style={{ typography: 'titleMedium', fontWeight: '600' }}
               >
                 {doneLabel}

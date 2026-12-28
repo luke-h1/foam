@@ -10,7 +10,7 @@ export function LoadingState({
 }: LoadingStateProps) {
   return (
     <View style={[styles.container, style]}>
-      <ActivityIndicator size={indicatorSize} color={theme.color.text.dark} />
+      <ActivityIndicator size={indicatorSize} color={theme.color.text} />
     </View>
   );
 }
@@ -18,7 +18,7 @@ export function LoadingState({
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
     justifyContent: 'center',
   },

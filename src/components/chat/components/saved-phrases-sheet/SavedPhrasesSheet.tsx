@@ -47,7 +47,7 @@ function SavedPhraseRow({
         <SymbolView
           name='arrow.up.left'
           size={15}
-          tintColor={theme.color.textSecondary.dark}
+          tintColor={theme.color.textSecondary}
         />
       </View>
     </PressableArea>
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
     paddingTop: theme.space4,
   },
   phraseText: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
     flex: 1,
     fontSize: theme.fontSize16,
     lineHeight: 21,

@@ -470,13 +470,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.space16,
   },
   badgeSectionHeader: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     paddingBottom: theme.space8,
     paddingHorizontal: theme.space16,
     paddingTop: theme.space12,
   },
   badgeSectionTitle: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
   },
   centered: {
     alignItems: 'center',
@@ -485,7 +485,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.space28,
   },
   container: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   emoteListContent: {

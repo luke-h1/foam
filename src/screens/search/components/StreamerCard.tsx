@@ -31,11 +31,11 @@ export const StreamerCard = memo(function StreamerCard({ stream }: Props) {
           {isLive && <LiveBadge tone='tinted' />}
         </View>
         {stream.game_name ? (
-          <Text type='subhead' color='gray.textLow' numberOfLines={1}>
+          <Text type='subhead' color='textSecondary' numberOfLines={1}>
             {stream.game_name}
           </Text>
         ) : (
-          <Text type='subhead' color='gray.textLow' numberOfLines={1}>
+          <Text type='subhead' color='textSecondary' numberOfLines={1}>
             {isLive ? 'Streaming' : 'Offline'}
           </Text>
         )}

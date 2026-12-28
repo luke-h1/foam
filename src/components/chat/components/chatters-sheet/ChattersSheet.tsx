@@ -151,7 +151,7 @@ const ChattersSheetComponent = ({
           <Text
             type='footnote'
             weight='semibold'
-            color='gray.textLow'
+            color='textSecondary'
             tabular
             style={styles.sectionHeader}
           >
@@ -198,7 +198,7 @@ const ChattersSheetComponent = ({
           <SymbolView
             name='magnifyingglass'
             size={16}
-            tintColor={theme.color.textSecondary.dark}
+            tintColor={theme.color.textSecondary}
           />
           <Input
             autoCapitalize='none'
@@ -207,7 +207,7 @@ const ChattersSheetComponent = ({
             color='white'
             onChangeText={setQuery}
             placeholder='Filter chatters'
-            placeholderTextColor={theme.color.textSecondary.dark}
+            placeholderTextColor={theme.color.textSecondary}
             radius='none'
             returnKeyType='search'
             size='sm'
@@ -222,9 +222,9 @@ const ChattersSheetComponent = ({
             <SymbolView
               name='person.2'
               size={28}
-              tintColor={theme.color.textSecondary.dark}
+              tintColor={theme.color.textSecondary}
             />
-            <Text type='subhead' color='gray.textLow' align='center'>
+            <Text type='subhead' color='textSecondary' align='center'>
               {query.trim()
                 ? 'No chatters match your filter.'
                 : 'No chatters yet. People appear here once they send a message.'}

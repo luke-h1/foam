@@ -142,14 +142,14 @@ function StreamerProfileHeader({
           {user.display_name}
         </Text>
         {hasOwnHandle ? (
-          <Text type='subhead' color='gray.textLow' numberOfLines={1}>
+          <Text type='subhead' color='textSecondary' numberOfLines={1}>
             @{user.login}
           </Text>
         ) : null}
         {user.description ? (
           <Text
             type='subhead'
-            color='gray.textLow'
+            color='textSecondary'
             align='center'
             numberOfLines={3}
             style={styles.description}
@@ -219,11 +219,11 @@ function MediaCard({
         <Text type='callout' weight='semibold' numberOfLines={2}>
           {title}
         </Text>
-        <Text type='subhead' color='gray.textLow' tabular numberOfLines={1}>
+        <Text type='subhead' color='textSecondary' tabular numberOfLines={1}>
           {meta}
         </Text>
         {detail ? (
-          <Text type='subhead' color='gray.textLow' numberOfLines={1}>
+          <Text type='subhead' color='textSecondary' numberOfLines={1}>
             {detail}
           </Text>
         ) : null}
@@ -574,7 +574,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.space16,
   },
   container: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   description: {
@@ -582,7 +582,7 @@ const styles = StyleSheet.create({
     maxWidth: 360,
   },
   durationBadge: {
-    backgroundColor: theme.color.scrim.dark,
+    backgroundColor: theme.color.scrim,
     borderCurve: 'continuous',
     borderRadius: theme.radius.sm,
     bottom: theme.space8,

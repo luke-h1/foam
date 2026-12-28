@@ -17,7 +17,7 @@ export function ChatPreferenceSyncSection() {
     <SettingsSection
       title={CHAT_PREFERENCE_SECTION_TITLES.sync}
       footer={
-        <Text color='gray.textLow' type='subhead'>
+        <Text color='textSecondary' type='subhead'>
           {CHAT_PREFERENCE_FOOTERS.sync}
         </Text>
       }

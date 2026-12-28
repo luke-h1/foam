@@ -73,7 +73,7 @@ function AccountRow({ user }: { user: UserInfoResponse }) {
           <NativeText
             modifiers={[
               font({ size: 20, weight: 'semibold' }),
-              foregroundStyle(theme.color.text.dark),
+              foregroundStyle(theme.color.text),
             ]}
           >
             {user.display_name}
@@ -81,7 +81,7 @@ function AccountRow({ user }: { user: UserInfoResponse }) {
           <NativeText
             modifiers={[
               font({ size: 15 }),
-              foregroundStyle(theme.color.textSecondary.dark),
+              foregroundStyle(theme.color.textSecondary),
             ]}
           >
             {PROFILE_ROW.subtitle}
@@ -91,7 +91,7 @@ function AccountRow({ user }: { user: UserInfoResponse }) {
         <NativeImage
           systemName='chevron.right'
           size={13}
-          color={theme.color.textSecondary.dark}
+          color={theme.color.textSecondary}
         />
       </HStack>
     </Button>
@@ -116,7 +116,7 @@ export function SettingsIndexIOSForm({
               label={SIGN_IN_ROW.label}
               systemImage={SIGN_IN_ROW.icon}
               onPress={SIGN_IN_ROW.onPress}
-              modifiers={[foregroundStyle(theme.color.accent.dark)]}
+              modifiers={[foregroundStyle(theme.color.accent)]}
             />
           </Section>
         )}

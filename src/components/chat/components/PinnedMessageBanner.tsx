@@ -43,7 +43,7 @@ export const PinnedMessageBanner = memo(
         style={styles.pinnedMessageBanner}
       >
         <View style={styles.pinnedIconShell}>
-          <SymbolView name='mappin' tintColor={theme.colorWhite} size={16} />
+          <SymbolView name='mappin' tintColor={theme.color.text} size={16} />
         </View>
         <View style={styles.pinnedMessageContent}>
           <Text

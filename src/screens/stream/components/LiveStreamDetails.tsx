@@ -52,21 +52,21 @@ export function LiveStreamDetails({
             </Text>
             <Text
               type='footnote'
-              color='gray.textLow'
+              color='textSecondary'
               numberOfLines={1}
               style={styles.category}
             >
               {category}
             </Text>
           </View>
-          <Text type='footnote' color='gray.textLow' numberOfLines={1}>
+          <Text type='footnote' color='textSecondary' numberOfLines={1}>
             {title}
           </Text>
         </View>
         <SymbolView
           name='chevron.right'
           size={12}
-          tintColor={theme.color.textSecondary.dark}
+          tintColor={theme.color.textSecondary}
         />
       </View>
     </PressableArea>
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   },
   row: {
     alignItems: 'center',
-    borderBottomColor: theme.color.border.dark,
+    borderBottomColor: theme.color.border,
     borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     gap: theme.space12,

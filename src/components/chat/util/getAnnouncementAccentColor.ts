@@ -1,16 +1,18 @@
 import { theme } from '@app/styles/themes';
 
+import { CHAT_NOTICE_ACCENTS } from './chatNoticeAccents';
+
 export function getAnnouncementAccentColor(msgParamColor?: string): string {
   switch (msgParamColor?.toUpperCase()) {
     case 'BLUE':
-      return theme.color.notice.blue;
+      return '#1475E1';
     case 'GREEN':
-      return theme.color.notice.charity;
+      return CHAT_NOTICE_ACCENTS.charity;
     case 'ORANGE':
-      return theme.color.notice.orange;
+      return '#FF6905';
     case 'PURPLE':
-      return theme.color.brand.twitch;
+      return theme.color.twitch;
     default:
-      return theme.color.notice.announcement;
+      return CHAT_NOTICE_ACCENTS.announcement;
   }
 }

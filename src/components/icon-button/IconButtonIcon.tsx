@@ -30,7 +30,7 @@ export function IconButtonIcon({
   const fallbackSize = resolveSpacingValue(theme, resolvedSize);
 
   if (loading) {
-    return <ActivityIndicator color={theme.color.text.dark} />;
+    return <ActivityIndicator color={theme.color.text} />;
   }
 
   if (isIconSymbolDescriptor(icon)) {
@@ -38,12 +38,16 @@ export function IconButtonIcon({
       <SymbolView
         name={icon.name}
         size={icon.size ?? fallbackSize}
-        tintColor={icon.color ?? theme.colorGrey}
+        tintColor={icon.color ?? theme.color.textSecondary}
       />
     );
   }
 
   return (
-    <SymbolView name={icon} size={fallbackSize} tintColor={theme.colorGrey} />
+    <SymbolView
+      name={icon}
+      size={fallbackSize}
+      tintColor={theme.color.textSecondary}
+    />
   );
 }

@@ -79,7 +79,7 @@ const PREVIEW_DEFAULTS: PreviewState = {
 
 const previewMessages = {
   plain: createPreviewMessage({
-    color: theme.color.chatSample.blue,
+    color: '#1E90FF',
     displayName: 'StreamEnjoyer',
     id: 'preview-plain',
     login: 'streamenjoyer',
@@ -87,7 +87,7 @@ const previewMessages = {
     userId: '101',
   }),
   reply: createPreviewMessage({
-    color: theme.color.chatSample.green,
+    color: '#3CB371',
     displayName: 'ChatFan',
     id: 'preview-reply',
     login: 'chatfan',
@@ -98,7 +98,7 @@ const previewMessages = {
     userId: '102',
   }),
   mention: createPreviewMessage({
-    color: theme.color.chatSample.purple,
+    color: '#C084FC',
     displayName: 'ModBot',
     id: 'preview-mention',
     login: 'modbot',
@@ -110,7 +110,7 @@ const previewMessages = {
     userId: '103',
   }),
   emoteAnimations: createPreviewMessage({
-    color: theme.color.chatSample.amber,
+    color: '#F59E0B',
     displayName: 'EmoteFan',
     id: 'preview-emote-animations',
     login: 'emotefan',
@@ -125,7 +125,7 @@ const previewMessages = {
   }),
 } as const;
 
-const getMentionColor = () => theme.colorViolet;
+const getMentionColor = () => theme.color.textSecondary;
 
 const parseTextForEmotes = (text: string): MessageToken[] => [textPart(text)];
 
@@ -180,7 +180,7 @@ export const ChatPreferencePreview = memo(function ChatPreferencePreview(
           tokens={previewMessages.emoteAnimations.message}
           testID='chat-preference-preview-emote-animations'
           username='EmoteFan'
-          usernameColor={theme.color.chatSample.amber}
+          usernameColor={'#F59E0B'}
         />
       );
     }
@@ -287,7 +287,7 @@ const ChatPreviewSurface = function ChatPreviewSurface({
           <View style={styles.jumpPillWrap}>
             <View style={styles.jumpPill}>
               <SymbolView
-                tintColor={theme.colorAmberAlpha}
+                tintColor={theme.color.text}
                 name='arrow.down'
                 size={16}
               />
@@ -350,7 +350,7 @@ const PreviewEmoteLine = function PreviewEmoteLine({
             }
 
             return (
-              <Text key={`text-${content}`} color='gray' type='caption'>
+              <Text key={`text-${content}`} color='text' type='caption'>
                 {content}
               </Text>
             );
@@ -564,13 +564,13 @@ function buildProviderEmoteParts(
 function getProviderPreviewColor(provider: PreviewProvider) {
   switch (provider) {
     case '7tv':
-      return theme.colorPlum;
+      return theme.color.textSecondary;
     case 'bttv':
-      return theme.colorOrange;
+      return theme.color.textSecondary;
     case 'ffz':
-      return theme.colorBlue;
+      return theme.color.textSecondary;
     case 'twitch':
-      return theme.colorViolet;
+      return theme.color.textSecondary;
     default: {
       const unreachable: never = provider;
       return unreachable;
@@ -580,8 +580,8 @@ function getProviderPreviewColor(provider: PreviewProvider) {
 
 const styles = StyleSheet.create({
   chatSurface: {
-    backgroundColor: theme.color.backgroundSecondary.dark,
-    borderColor: theme.colorBorderSecondary,
+    backgroundColor: theme.color.surface,
+    borderColor: theme.color.border,
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     borderWidth: StyleSheet.hairlineWidth,
@@ -595,7 +595,7 @@ const styles = StyleSheet.create({
   jumpPill: {
     alignItems: 'center',
     alignSelf: 'center',
-    backgroundColor: theme.colorBlackOverlay,
+    backgroundColor: theme.color.scrim,
     borderCurve: 'continuous',
     borderRadius: theme.radius.xl,
     boxShadow: theme.elevation.floating,
@@ -635,8 +635,8 @@ const styles = StyleSheet.create({
     rowGap: theme.space2,
   },
   providerPreviewSurface: {
-    backgroundColor: theme.color.backgroundSecondary.dark,
-    borderColor: theme.colorBorderSecondary,
+    backgroundColor: theme.color.surface,
+    borderColor: theme.color.border,
     borderCurve: 'continuous',
     borderRadius: theme.radius.md,
     borderWidth: StyleSheet.hairlineWidth,

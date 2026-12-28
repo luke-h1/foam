@@ -60,7 +60,7 @@ export function MediaLinkCardView({
               <SymbolView
                 name='play.tv.fill'
                 size={16}
-                tintColor={theme.colorPlum}
+                tintColor={theme.color.textSecondary}
               />
             ) : (
               <BrandIcon name='stv' size='sm' />
@@ -72,7 +72,7 @@ export function MediaLinkCardView({
             <SymbolView
               name='play.fill'
               size={10}
-              tintColor={theme.colorWhite}
+              tintColor={theme.color.text}
             />
           </View>
         ) : null}
@@ -83,7 +83,7 @@ export function MediaLinkCardView({
             <SymbolView
               name='play.tv.fill'
               size={12}
-              tintColor={theme.colorPlum}
+              tintColor={theme.color.textSecondary}
             />
           ) : (
             <BrandIcon name='stv' size='xs' />

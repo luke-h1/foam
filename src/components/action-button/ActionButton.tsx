@@ -29,13 +29,13 @@ export interface ActionButtonProps extends Pick<
 }
 
 const variantColors = {
-  primary: { background: theme.color.accent.dark, label: theme.colorWhite },
+  primary: { background: theme.color.accent, label: theme.color.text },
   secondary: {
-    background: theme.color.surfaceElevated.dark,
-    label: theme.color.text.dark,
+    background: theme.color.surfaceElevated,
+    label: theme.color.text,
   },
-  plain: { background: 'transparent', label: theme.color.accent.dark },
-  brand: { background: theme.color.brand.twitch, label: theme.colorWhite },
+  plain: { background: 'transparent', label: theme.color.accent },
+  brand: { background: theme.color.twitch, label: theme.color.text },
 } satisfies Record<ActionButtonVariant, { background: string; label: string }>;
 
 /**

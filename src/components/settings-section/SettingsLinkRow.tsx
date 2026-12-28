@@ -18,7 +18,7 @@ export function SettingsLinkRow({
       trailing={
         <View style={styles.linkTrailing}>
           {value ? (
-            <Text type='body' color='gray.textLow'>
+            <Text type='body' color='textSecondary'>
               {value}
             </Text>
           ) : null}
@@ -26,7 +26,7 @@ export function SettingsLinkRow({
             <SymbolView
               name='chevron.right'
               size={18}
-              tintColor={theme.colorGreyHoverAlpha}
+              tintColor={theme.color.textSecondary}
             />
           ) : null}
         </View>

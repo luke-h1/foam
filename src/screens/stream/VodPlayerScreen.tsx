@@ -123,12 +123,12 @@ export function VodPlayerScreen({ id }: VodPlayerScreenProps) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: theme.colorBlack,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   videoContainer: {
     alignItems: 'center',
-    backgroundColor: theme.colorBlack,
+    backgroundColor: theme.color.background,
     justifyContent: 'center',
     position: 'absolute',
     zIndex: 1,

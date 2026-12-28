@@ -9,7 +9,7 @@ export function StorybookScreen() {
       <Text type='title3' weight='semibold' align='center'>
         Storybook is available in the native development app.
       </Text>
-      <Text type='body' color='gray' align='center' style={styles.description}>
+      <Text type='body' color='text' align='center' style={styles.description}>
         The web app uses the normal Expo Router screens so the root route can
         load without bundling the native Storybook runtime.
       </Text>
@@ -20,7 +20,7 @@ export function StorybookScreen() {
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
     gap: 12,
     justifyContent: 'center',

@@ -21,7 +21,7 @@ export function ChatPreferenceMediaSection() {
     <SettingsSection
       title={CHAT_PREFERENCE_SECTION_TITLES.media}
       footer={
-        <Text color='gray.textLow' type='subhead'>
+        <Text color='textSecondary' type='subhead'>
           {CHAT_PREFERENCE_FOOTERS.media}
         </Text>
       }

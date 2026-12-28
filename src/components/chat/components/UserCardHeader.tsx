@@ -64,7 +64,7 @@ export function UserCardHeader({
               <SymbolView
                 name='person.fill'
                 size={22}
-                tintColor={theme.color.textSecondary.dark}
+                tintColor={theme.color.textSecondary}
               />
             </View>
           )}
@@ -76,7 +76,7 @@ export function UserCardHeader({
             {...{
               username,
               userId,
-              fallbackColor: fallbackColor ?? theme.color.text.dark,
+              fallbackColor: fallbackColor ?? theme.color.text,
               usernameTextStyle: styles.displayName,
             }}
           />
@@ -107,7 +107,7 @@ export function UserCardHeader({
               <SymbolView
                 name='paintbrush.fill'
                 size={11}
-                tintColor={theme.colorPrimary}
+                tintColor={theme.color.accent}
               />
               <Text
                 type='callout'
@@ -123,7 +123,7 @@ export function UserCardHeader({
               <SymbolView
                 name='birthday.cake'
                 size={11}
-                tintColor={theme.color.textSecondary.dark}
+                tintColor={theme.color.textSecondary}
               />
               <Text type='callout' style={styles.chipText} numberOfLines={1}>
                 Joined {joinedDate}
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   },
   avatarPlaceholder: {
     alignItems: 'center',
-    backgroundColor: theme.color.surfaceElevated.dark,
+    backgroundColor: theme.color.surfaceElevated,
     borderRadius: theme.radius.full,
     height: 56,
     justifyContent: 'center',
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   },
   chip: {
     alignItems: 'center',
-    backgroundColor: theme.color.surfaceElevated.dark,
+    backgroundColor: theme.color.surfaceElevated,
     borderCurve: 'continuous',
     borderRadius: theme.radius.full,
     flexDirection: 'row',
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
     paddingVertical: theme.space4,
   },
   chipText: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     fontSize: theme.fontSize11,
     fontWeight: '600',
   },
@@ -195,14 +195,14 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   login: {
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     fontSize: theme.fontSize14,
     lineHeight: 18,
   },
   paintChip: {
-    backgroundColor: theme.color.accentSurface.dark,
+    backgroundColor: theme.color.accentSurface,
   },
   paintChipText: {
-    color: theme.colorPrimary,
+    color: theme.color.accent,
   },
 });

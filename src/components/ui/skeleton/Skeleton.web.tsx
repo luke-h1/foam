@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
     width: 180,
   },
   skeleton: {
-    backgroundColor: theme.colorSurfaceAlpha,
+    backgroundColor: theme.color.fill,
     borderCurve: 'continuous',
     borderRadius: theme.radius.lg,
     overflow: 'hidden',

@@ -24,9 +24,13 @@ export function SystemTextToken({
     <ChatRowText
       style={
         isRaidNotice
-          ? getChatRowTextStyle('muted', textStyles.meta, styles.raidNoticeText)
+          ? getChatRowTextStyle(
+              'default',
+              textStyles.meta,
+              styles.raidNoticeText,
+            )
           : getChatRowTextStyle(
-              'muted',
+              'default',
               textStyles.body,
               styles.systemMessageText,
             )

@@ -125,7 +125,7 @@ export function Badge({
 
   const variantConfig = color
     ? generateVariantConfig(color, scheme)[variant]
-    : generateVariantConfigFromBase(theme.colorPrimary, scheme)[variant];
+    : generateVariantConfigFromBase(theme.color.accent, scheme)[variant];
 
   const badgeStyles = [
     {

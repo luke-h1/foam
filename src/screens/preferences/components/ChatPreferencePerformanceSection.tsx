@@ -17,7 +17,7 @@ export function ChatPreferencePerformanceSection() {
     <SettingsSection
       title={CHAT_PREFERENCE_SECTION_TITLES.performance}
       footer={
-        <Text color='gray.textLow' type='subhead'>
+        <Text color='textSecondary' type='subhead'>
           {CHAT_PREFERENCE_FOOTERS.performance}
         </Text>
       }

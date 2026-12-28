@@ -24,7 +24,7 @@ export function SectionHeader({
       <Text type='title3' numberOfLines={1} style={styles.title}>
         {title}
         {detail ? (
-          <Text type='title3' weight='normal' color='gray.textLow' tabular>
+          <Text type='title3' weight='normal' color='textSecondary' tabular>
             {`  ${detail}`}
           </Text>
         ) : null}
