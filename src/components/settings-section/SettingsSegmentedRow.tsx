@@ -10,8 +10,6 @@ import { theme } from '@app/styles/themes';
 
 export function SettingsSegmentedRow<Value>({
   title,
-  subtitle,
-  icon,
   options,
   value,
   onValueChange,
@@ -26,7 +24,7 @@ export function SettingsSegmentedRow<Value>({
 
   return (
     <View>
-      <SettingsRow {...{ title, subtitle, icon }} />
+      <SettingsRow title={title} />
       <View style={styles.segmentedControl}>
         <SegmentedControl
           items={options}

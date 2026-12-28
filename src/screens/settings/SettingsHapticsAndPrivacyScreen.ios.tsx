@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import {
-  Form as NativeForm,
+  Form,
   Host,
   Section,
   Text as NativeText,
@@ -10,7 +10,7 @@ import {
 
 import { updatePreferences, usePreference } from '@app/store/preference-store';
 
-import { ANALYTICS_FOOTER, SHAKE_TO_REPORT_ICON } from './constants';
+import { ANALYTICS_FOOTER } from './constants';
 
 export function SettingsHapticsAndPrivacyScreen() {
   const hapticFeedback = usePreference('hapticFeedback');
@@ -19,29 +19,15 @@ export function SettingsHapticsAndPrivacyScreen() {
 
   return (
     <Host style={styles.host}>
-      <NativeForm>
-        <Section
-          footer={
-            <NativeText>
-              Vibrate when you send a message, refresh, or change a setting.
-            </NativeText>
-          }
-        >
+      <Form>
+        <Section>
           <Toggle
             label='Haptics'
-            systemImage='hand.tap'
             isOn={hapticFeedback}
             onIsOnChange={value => updatePreferences({ hapticFeedback: value })}
           />
-        </Section>
-        <Section
-          footer={
-            <NativeText>Shake your phone to open the feedback form.</NativeText>
-          }
-        >
           <Toggle
             label='Shake to report a problem'
-            systemImage={SHAKE_TO_REPORT_ICON}
             isOn={shakeToReport}
             onIsOnChange={value => updatePreferences({ shakeToReport: value })}
           />
@@ -49,14 +35,13 @@ export function SettingsHapticsAndPrivacyScreen() {
         <Section footer={<NativeText>{ANALYTICS_FOOTER}</NativeText>}>
           <Toggle
             label='Share analytics'
-            systemImage='chart.bar'
             isOn={analyticsEnabled}
             onIsOnChange={value =>
               updatePreferences({ analyticsEnabled: value })
             }
           />
         </Section>
-      </NativeForm>
+      </Form>
     </Host>
   );
 }

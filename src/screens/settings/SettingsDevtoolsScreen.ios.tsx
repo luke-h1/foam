@@ -1,12 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import {
-  Form,
-  Host,
-  Section,
-  Text as NativeText,
-  Toggle,
-} from '@expo/ui/swift-ui';
+import { Form, Host, Section, Toggle } from '@expo/ui/swift-ui';
 
 import { FormNavigationRow } from '@app/components/form-navigation-row/FormNavigationRow';
 import { updatePreferences } from '@app/store/preference-store';
@@ -45,19 +39,17 @@ export function SettingsDevtoolsScreen() {
             {section.toggles.map(toggle => (
               <Toggle
                 key={toggle.key}
+                label={toggle.label}
                 isOn={toggleValues[toggle.key]}
                 onIsOnChange={value =>
                   updatePreferences({ [toggle.key]: value })
                 }
-              >
-                <NativeText>{toggle.label}</NativeText>
-                <NativeText>{toggle.subtitle}</NativeText>
-              </Toggle>
+              />
             ))}
           </Section>
         ))}
 
-        <Section title='Developer Tools'>
+        <Section title='Tools'>
           <NavigationRows rows={DEVTOOLS_ROUTES} />
         </Section>
       </Form>

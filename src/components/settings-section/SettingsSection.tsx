@@ -17,7 +17,7 @@ export function SettingsSection({
           type='footnote'
           weight='semibold'
           color='textSecondary'
-          style={styles.sectionTitle}
+          style={styles.caption}
         >
           {title}
         </Text>
@@ -34,7 +34,11 @@ export function SettingsSection({
         ))}
       </View>
 
-      {footer ? <View style={styles.footer}>{footer}</View> : null}
+      {footer ? (
+        <Text type='footnote' color='textSecondary' style={styles.caption}>
+          {footer}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -46,15 +50,11 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.lg,
     overflow: 'hidden',
   },
-  footer: {
-    marginTop: theme.space8,
-    paddingHorizontal: theme.space16,
-  },
   section: {
     gap: theme.space8,
     marginBottom: theme.space24,
   },
-  sectionTitle: {
+  caption: {
     paddingHorizontal: theme.space16,
   },
   separator: {

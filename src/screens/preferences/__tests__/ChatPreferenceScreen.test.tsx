@@ -1,10 +1,4 @@
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  within,
-} from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
 
 import { ChatInlineImage } from '@app/components/chat/components/chat-message/renderers/ChatInlineImage';
 import {
@@ -13,6 +7,7 @@ import {
   preferences$,
   updatePreferences,
 } from '@app/store/preference-store';
+import render from '@app/test/render';
 
 const { ChatPreferenceScreen } = jest.requireActual<
   typeof import('../ChatPreferenceScreen')

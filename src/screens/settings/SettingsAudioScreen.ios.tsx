@@ -10,23 +10,17 @@ import {
 
 import { updatePreferences, usePreference } from '@app/store/preference-store';
 
+import { BACKGROUND_AUDIO_FOOTER } from './constants';
+
 export function SettingsAudioScreen() {
   const backgroundAudio = usePreference('backgroundAudio');
 
   return (
     <Host style={styles.host}>
       <Form>
-        <Section
-          footer={
-            <NativeText>
-              Keep listening when you leave Foam or lock your device. Pause and
-              resume from the lock screen or Control Center.
-            </NativeText>
-          }
-        >
+        <Section footer={<NativeText>{BACKGROUND_AUDIO_FOOTER}</NativeText>}>
           <Toggle
             label='Background audio'
-            systemImage='headphones'
             isOn={backgroundAudio}
             onIsOnChange={value =>
               updatePreferences({ backgroundAudio: value })

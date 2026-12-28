@@ -1,22 +1,10 @@
-import { useRef } from 'react';
-import {
-  ScrollView,
-  type ScrollViewInstance,
-  StyleSheet,
-  View,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
 import { SettingsLinkRow } from '@app/components/settings-section/SettingsLinkRow';
+import { SettingsScreen } from '@app/components/settings-section/SettingsScreen';
 import { SettingsSection } from '@app/components/settings-section/SettingsSection';
-import { Text } from '@app/components/ui/text/Text';
-import { useScrollToTop } from '@app/hooks/use-scroll-to-top';
-import { theme } from '@app/styles/themes';
 
 import {
   PROFILE_ROW,
   type SettingsIndexListProps,
-  SIGN_IN_FOOTER,
   SIGN_IN_ROW,
   SIGNED_IN_MENU_ROWS,
 } from '../util/settingsMenu';
@@ -26,60 +14,26 @@ export function SettingsIndexAndroidList({
   user,
   sections,
 }: SettingsIndexListProps) {
-  const insets = useSafeAreaInsets();
-  const scrollRef = useRef<ScrollViewInstance>(null);
-
-  useScrollToTop(scrollRef);
-
   return (
-    <View style={styles.container}>
-      <ScrollView
-        ref={scrollRef}
-        contentInsetAdjustmentBehavior='automatic'
-        contentContainerStyle={[
-          styles.content,
-          { paddingBottom: insets.bottom + theme.space48 },
-        ]}
-      >
-        {user ? (
-          <SettingsSection>
-            <SettingsLinkRow
-              title={user.display_name}
-              icon={PROFILE_ROW}
-              onPress={PROFILE_ROW.onPress}
-            />
-            {SIGNED_IN_MENU_ROWS.map(toLinkRow)}
-          </SettingsSection>
-        ) : (
-          <SettingsSection
-            footer={
-              <Text type='footnote' color='textSecondary'>
-                {SIGN_IN_FOOTER}
-              </Text>
-            }
-          >
-            {toLinkRow(SIGN_IN_ROW)}
-          </SettingsSection>
-        )}
+    <SettingsScreen>
+      {user ? (
+        <SettingsSection>
+          <SettingsLinkRow
+            title={user.display_name}
+            icon={PROFILE_ROW.icon}
+            onPress={PROFILE_ROW.onPress}
+          />
+          {SIGNED_IN_MENU_ROWS.map(toLinkRow)}
+        </SettingsSection>
+      ) : (
+        <SettingsSection>{toLinkRow(SIGN_IN_ROW)}</SettingsSection>
+      )}
 
-        {/* oxlint-disable-next-line react-doctor/rn-no-scrollview-mapped-list -- at most five menu sections */}
-        {sections.map(section => (
-          <SettingsSection key={section.title} title={section.title}>
-            {section.rows.map(toLinkRow)}
-          </SettingsSection>
-        ))}
-      </ScrollView>
-    </View>
+      {sections.map(rows => (
+        <SettingsSection key={rows[0]?.label}>
+          {rows.map(toLinkRow)}
+        </SettingsSection>
+      ))}
+    </SettingsScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: theme.color.background,
-    flex: 1,
-  },
-  content: {
-    paddingHorizontal: theme.space16,
-    paddingTop: theme.space16,
-  },
-});

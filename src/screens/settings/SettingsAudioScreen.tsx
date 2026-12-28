@@ -1,20 +1,11 @@
-import { useRef } from 'react';
-import {
-  PermissionsAndroid,
-  Platform,
-  ScrollView,
-  type ScrollViewInstance,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { PermissionsAndroid, Platform } from 'react-native';
 
+import { SettingsScreen } from '@app/components/settings-section/SettingsScreen';
 import { SettingsSection } from '@app/components/settings-section/SettingsSection';
 import { SettingsToggleRow } from '@app/components/settings-section/SettingsToggleRow';
-import { Text } from '@app/components/ui/text/Text';
-import { useScrollToTop } from '@app/hooks/use-scroll-to-top';
 import { updatePreferences, usePreference } from '@app/store/preference-store';
-import { theme } from '@app/styles/themes';
-import BackgroundAudio from '@modules/background-audio/src/BackgroundAudioModule';
+
+import { BACKGROUND_AUDIO_FOOTER } from './constants';
 
 const NOTIFICATION_PERMISSION_API_LEVEL = 33;
 
@@ -33,48 +24,17 @@ function handleBackgroundAudioChange(value: boolean) {
 }
 
 export function SettingsAudioScreen() {
-  const scrollRef = useRef<ScrollViewInstance>(null);
   const backgroundAudio = usePreference('backgroundAudio');
 
-  useScrollToTop(scrollRef);
-
   return (
-    <View style={styles.container}>
-      <ScrollView
-        ref={scrollRef}
-        contentInsetAdjustmentBehavior='automatic'
-        contentContainerStyle={styles.content}
-      >
-        <SettingsSection
-          footer={
-            BackgroundAudio.hasMediaSession ? (
-              <Text type='subhead' color='textSecondary'>
-                Pause and resume from the notification shade or Quick Settings.
-              </Text>
-            ) : null
-          }
-        >
-          <SettingsToggleRow
-            title='Background audio'
-            subtitle='Keep listening when you leave Foam or lock your device'
-            icon={{ icon: 'headphones' }}
-            value={backgroundAudio}
-            onValueChange={handleBackgroundAudioChange}
-          />
-        </SettingsSection>
-      </ScrollView>
-    </View>
+    <SettingsScreen>
+      <SettingsSection footer={BACKGROUND_AUDIO_FOOTER}>
+        <SettingsToggleRow
+          title='Background audio'
+          value={backgroundAudio}
+          onValueChange={handleBackgroundAudioChange}
+        />
+      </SettingsSection>
+    </SettingsScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: theme.color.background,
-    flex: 1,
-  },
-  content: {
-    paddingBottom: theme.space48,
-    paddingHorizontal: theme.space16,
-    paddingTop: theme.space16,
-  },
-});

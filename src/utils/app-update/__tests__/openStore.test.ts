@@ -39,7 +39,7 @@ describe('openStore', () => {
     await expect(openStore()).resolves.toBeUndefined();
 
     expect(jest.mocked(toast.error).mock.calls).toEqual([
-      ['Could not open the store'],
+      ["Couldn't open the store"],
     ]);
   });
 
@@ -49,7 +49,7 @@ describe('openStore', () => {
     await openStore();
 
     expect(jest.mocked(toast.error).mock.calls).toEqual([
-      ['Could not open the store'],
+      ["Couldn't open the store"],
     ]);
   });
 });

@@ -65,10 +65,10 @@ describe('handleMutationError', () => {
 
   test('uses the meta-provided message', () => {
     handleMutationError(new Error('boom'), {
-      errorMessage: 'Could not block user',
+      errorMessage: "Couldn't block user",
     });
 
-    expect(toastErrorMock.mock.calls).toEqual([['Could not block user']]);
+    expect(toastErrorMock.mock.calls).toEqual([["Couldn't block user"]]);
   });
 
   test('suppresses the toast when meta opts out', () => {

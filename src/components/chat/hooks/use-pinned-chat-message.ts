@@ -120,7 +120,7 @@ export function usePinnedChatMessage({
         })
         .catch(error => {
           logger.chat.error('Failed to pin chat message', error);
-          toast.error('Could not pin message');
+          toast.error("Couldn't pin message");
         })
         .finally(() => {
           setPinnedMessageBusy(false);
@@ -168,7 +168,7 @@ export function usePinnedChatMessage({
       } catch (error) {
         logger.chat.error('Failed to update pinned chat message', error);
         if (!silent) {
-          toast.error('Could not refresh pin');
+          toast.error("Couldn't refresh pin");
         }
       }
 
@@ -229,7 +229,7 @@ export function usePinnedChatMessage({
       })
       .catch(error => {
         logger.chat.error('Failed to unpin chat message', error);
-        toast.error('Could not unpin message');
+        toast.error("Couldn't unpin message");
       })
       .finally(() => {
         setPinnedMessageBusy(false);

@@ -240,7 +240,7 @@ describe('usePinnedChatMessage', () => {
     });
 
     await waitFor(() => {
-      expect(mockToastError).toHaveBeenCalledWith('Could not pin message');
+      expect(mockToastError).toHaveBeenCalledWith("Couldn't pin message");
 
       expect(result.current.pinnedMessageBusy).toBe(false);
     });

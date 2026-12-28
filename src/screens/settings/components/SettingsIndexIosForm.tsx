@@ -30,7 +30,6 @@ import {
   PROFILE_ROW,
   type SettingsIndexListProps,
   type SettingsMenuRow,
-  SIGN_IN_FOOTER,
   SIGN_IN_ROW,
   SIGNED_IN_MENU_ROWS,
 } from '../util/settingsMenu';
@@ -103,7 +102,7 @@ export function SettingsIndexIOSForm({
             <MenuRows rows={SIGNED_IN_MENU_ROWS} />
           </Section>
         ) : (
-          <Section footer={<NativeText>{SIGN_IN_FOOTER}</NativeText>}>
+          <Section>
             <Button
               label={SIGN_IN_ROW.label}
               systemImage={SIGN_IN_ROW.icon}
@@ -113,9 +112,9 @@ export function SettingsIndexIOSForm({
           </Section>
         )}
 
-        {sections.map(section => (
-          <Section key={section.title} title={section.title}>
-            <MenuRows rows={section.rows} />
+        {sections.map(rows => (
+          <Section key={rows[0]?.label}>
+            <MenuRows rows={rows} />
           </Section>
         ))}
       </Form>

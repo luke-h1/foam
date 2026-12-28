@@ -7,8 +7,7 @@ export function toLinkRow(row: SettingsMenuRow) {
     <SettingsLinkRow
       key={row.label}
       title={row.label}
-      subtitle={row.subtitle}
-      icon={row}
+      icon={row.icon}
       onPress={row.onPress}
     />
   );

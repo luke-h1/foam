@@ -1,6 +1,5 @@
 import { SettingsSection } from '@app/components/settings-section/SettingsSection';
 import { SettingsToggleRow } from '@app/components/settings-section/SettingsToggleRow';
-import { Text } from '@app/components/ui/text/Text';
 import { updatePreferences, usePreference } from '@app/store/preference-store';
 
 import {
@@ -16,11 +15,7 @@ export function ChatPreferenceMediaSection() {
   return (
     <SettingsSection
       title={CHAT_PREFERENCE_SECTION_TITLES.media}
-      footer={
-        <Text color='textSecondary' type='footnote'>
-          {CHAT_PREFERENCE_FOOTERS.media}
-        </Text>
-      }
+      footer={CHAT_PREFERENCE_FOOTERS.media}
     >
       <SettingsToggleRow
         title={LABELS.disableEmoteAnimations}

@@ -13,11 +13,9 @@ export function PaintRendererSection() {
   }
 
   return (
-    <SettingsSection title='7TV Paint Renderer'>
+    <SettingsSection footer={PAINT_RENDERER_HELP}>
       <SettingsSegmentedRow
-        title='7TV Paint Renderer'
-        subtitle={PAINT_RENDERER_HELP}
-        icon={{ icon: 'paintbrush.fill' }}
+        title='7TV paint renderer'
         options={PAINT_RENDERER_OPTIONS}
         value={sevenTvPaintRenderer}
         onValueChange={value =>

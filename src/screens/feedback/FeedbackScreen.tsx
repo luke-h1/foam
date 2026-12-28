@@ -48,16 +48,6 @@ export function FeedbackScreen() {
   );
 
   const handleSubmit = () => {
-    if (trimmedMessage.length === 0) {
-      notification('error');
-      toast.error('Enter a message first.');
-      return;
-    }
-
-    if (submitting) {
-      return;
-    }
-
     setSubmitting(true);
 
     try {
@@ -69,7 +59,7 @@ export function FeedbackScreen() {
       });
 
       notification('success');
-      toast.success('Feedback sent. Thank you.');
+      toast.success('Feedback sent');
 
       handleDismiss();
     } catch {
@@ -85,7 +75,6 @@ export function FeedbackScreen() {
         <Button
           label='Cancel'
           onPress={handleDismiss}
-          hitSlop={10}
           style={styles.headerSide}
         >
           <Text type='body' color='accent'>
@@ -105,7 +94,6 @@ export function FeedbackScreen() {
           haptic='light'
           disabled={!canSubmit}
           onPress={handleSubmit}
-          hitSlop={10}
           style={[styles.headerSide, styles.headerSideEnd]}
         >
           <Text
@@ -113,7 +101,7 @@ export function FeedbackScreen() {
             color='accent'
             style={canSubmit ? null : styles.sendDisabled}
           >
-            {submitting ? 'Sending…' : 'Send'}
+            Send
           </Text>
         </Button>
       </View>
@@ -124,11 +112,6 @@ export function FeedbackScreen() {
           keyboardShouldPersistTaps='handled'
           indicatorStyle='white'
         >
-          <Text type='subhead' color='textSecondary'>
-            Found a bug or have an idea? Tell us and it goes straight to the
-            team.
-          </Text>
-
           <SegmentedControl
             currentIndex={selectedTypeIndex < 0 ? 0 : selectedTypeIndex}
             items={FEEDBACK_TYPES.map(option => ({
@@ -142,50 +125,30 @@ export function FeedbackScreen() {
             }}
           />
 
-          <View style={styles.field}>
-            <Text
-              type='footnote'
-              weight='semibold'
-              color='textSecondary'
-              style={styles.fieldLabel}
-            >
-              Message
-            </Text>
-            <Input
-              autoCapitalize='sentences'
-              autoCorrect
-              multiline
-              onChangeText={setMessage}
-              placeholder={
-                type === 'bug'
-                  ? 'What went wrong, and what were you doing?'
-                  : 'What would make Foam better?'
-              }
-              style={styles.messageInput}
-              value={message}
-            />
-          </View>
+          <Input
+            accessibilityLabel='Message'
+            autoCapitalize='sentences'
+            autoCorrect
+            multiline
+            onChangeText={setMessage}
+            placeholder={
+              type === 'bug' ? 'What went wrong?' : 'What should Foam do?'
+            }
+            style={styles.messageInput}
+            value={message}
+          />
 
-          <View style={styles.field}>
-            <Text
-              type='footnote'
-              weight='semibold'
-              color='textSecondary'
-              style={styles.fieldLabel}
-            >
-              Email (optional)
-            </Text>
-            <Input
-              autoCapitalize='none'
-              autoComplete='email'
-              autoCorrect={false}
-              inputMode='email'
-              keyboardType='email-address'
-              onChangeText={setEmail}
-              placeholder='you@example.com, so we can follow up'
-              value={email}
-            />
-          </View>
+          <Input
+            accessibilityLabel='Email, optional'
+            autoCapitalize='none'
+            autoComplete='email'
+            autoCorrect={false}
+            inputMode='email'
+            keyboardType='email-address'
+            onChangeText={setEmail}
+            placeholder='Email (optional)'
+            value={email}
+          />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -202,12 +165,6 @@ const styles = StyleSheet.create({
     paddingBottom: theme.space24,
     paddingHorizontal: theme.space16,
     paddingTop: theme.space16,
-  },
-  field: {
-    gap: theme.space8,
-  },
-  fieldLabel: {
-    paddingHorizontal: theme.space4,
   },
   flex: {
     flex: 1,
@@ -226,12 +183,12 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   sendDisabled: {
-    opacity: 0.35,
+    opacity: 0.4,
   },
   sheetHeader: {
     alignItems: 'center',
     flexDirection: 'row',
-    minHeight: 44,
+    minHeight: theme.touchTarget,
     paddingHorizontal: theme.space16,
     paddingTop: theme.space12,
   },

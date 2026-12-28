@@ -2,27 +2,6 @@ import type { ReactNode } from 'react';
 
 import type { SFSymbol } from 'sf-symbols-typescript';
 
-import type { AndroidSymbol } from '@app/components/ui/icon/Icon';
-import type { SymbolViewProps } from '@app/components/ui/icon/Icon';
-
-export type RowIcon =
-  | {
-      icon: SFSymbol;
-      androidIcon?: AndroidSymbol;
-    }
-  | undefined;
-
-export function resolveIconName(
-  icon: SFSymbol,
-  androidIcon: AndroidSymbol | undefined,
-): SymbolViewProps['name'] {
-  if (!androidIcon) {
-    return icon;
-  }
-
-  return { ios: icon, android: androidIcon, web: androidIcon };
-}
-
 export interface SettingsOption<Value> {
   label: string;
   value: Value;
@@ -40,41 +19,35 @@ export function getOptionIndex<Value>(
 
 export interface SettingsSectionProps {
   title?: string;
-  footer?: ReactNode;
+  footer?: string;
   children: ReactNode;
 }
 
 export interface SettingsRowProps {
   title: string;
-  subtitle?: string;
-  icon?: RowIcon;
+  icon?: SFSymbol;
   trailing?: ReactNode;
   onPress?: () => void;
   danger?: boolean;
   disabled?: boolean;
-
-  chevron?: boolean;
 }
 
 export interface SettingsToggleRowProps {
   title: string;
-  subtitle?: string;
-  icon?: RowIcon;
+  icon?: SFSymbol;
   value: boolean;
   onValueChange: (value: boolean) => void;
 }
 
 export interface SettingsLinkRowProps extends Pick<
   SettingsRowProps,
-  'danger' | 'icon' | 'onPress' | 'subtitle' | 'title'
+  'danger' | 'icon' | 'onPress' | 'title'
 > {
   value?: string;
 }
 
 export interface SettingsSegmentedRowProps<Value> {
   title: string;
-  subtitle?: string;
-  icon?: RowIcon;
   options: readonly SettingsOption<Value>[];
   value: Value;
   onValueChange: (value: Value) => void;

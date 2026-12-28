@@ -1,12 +1,6 @@
-import { useRef } from 'react';
-import {
-  ScrollView,
-  type ScrollViewInstance,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { useScrollToTop } from '@app/hooks/use-scroll-to-top';
+import { SettingsScreen } from '@app/components/settings-section/SettingsScreen';
 import { theme } from '@app/styles/themes';
 
 import { ChatPreferenceAppearanceSection } from './components/ChatPreferenceAppearanceSection';
@@ -18,18 +12,8 @@ import { ChatPreview } from './components/ChatPreview';
 import { ChatProviderPreferenceSections } from './components/ChatProviderPreferenceSections';
 
 export function ChatPreferenceScreen() {
-  const scrollRef = useRef<ScrollViewInstance>(null);
-
-  useScrollToTop(scrollRef);
-
   return (
-    <ScrollView
-      ref={scrollRef}
-      style={styles.scroll}
-      contentInsetAdjustmentBehavior='automatic'
-      indicatorStyle='white'
-      contentContainerStyle={styles.content}
-    >
+    <SettingsScreen>
       <View style={styles.preview}>
         <ChatPreview />
       </View>
@@ -39,16 +23,11 @@ export function ChatPreferenceScreen() {
       <ChatPreferenceModerationSection />
       <ChatProviderPreferenceSections />
       <ChatPreferenceMediaSection />
-    </ScrollView>
+    </SettingsScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: {
-    paddingBottom: theme.space48,
-    paddingHorizontal: theme.space16,
-    paddingTop: theme.space16,
-  },
   preview: {
     backgroundColor: theme.color.surface,
     borderCurve: 'continuous',
@@ -56,8 +35,5 @@ const styles = StyleSheet.create({
     marginBottom: theme.space24,
     overflow: 'hidden',
     paddingVertical: theme.space12,
-  },
-  scroll: {
-    flex: 1,
   },
 });

@@ -10,13 +10,13 @@ export async function openStore(): Promise<void> {
     const storeUrl = await getStoreUrlAsync();
 
     if (!storeUrl) {
-      toast.error('Could not open the store');
+      toast.error("Couldn't open the store");
       return;
     }
 
     await openLinkInBrowserAsync(storeUrl);
   } catch (error) {
     logger.main.error('[openStore] failed to open store link', error);
-    toast.error('Could not open the store');
+    toast.error("Couldn't open the store");
   }
 }

@@ -10,8 +10,6 @@ import {
 
 export function SettingsSegmentedRow<Value>({
   title,
-  subtitle,
-  icon,
   options,
   value,
   onValueChange,
@@ -26,7 +24,7 @@ export function SettingsSegmentedRow<Value>({
 
   return (
     <Column modifiers={[fillMaxWidth()]}>
-      <SettingsRow {...{ title, subtitle, icon }} />
+      <SettingsRow title={title} />
       <Row modifiers={[fillMaxWidth(), padding(16, 0, 16, 12)]}>
         <SegmentedButtons
           items={options}

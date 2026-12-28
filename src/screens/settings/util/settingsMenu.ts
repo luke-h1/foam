@@ -13,30 +13,11 @@ export interface SettingsMenuRow {
   label: string;
   icon: SFSymbol;
   onPress: () => void;
-
   opensPage: boolean;
-
-  subtitle?: string;
 }
 
-function pushRow(
-  label: string,
-  icon: SFSymbol,
-  href: Href,
-  subtitle?: string,
-): SettingsMenuRow {
-  const row: SettingsMenuRow = {
-    label,
-    icon,
-    onPress: () => router.push(href),
-    opensPage: true,
-  };
-
-  if (subtitle !== undefined) {
-    row.subtitle = subtitle;
-  }
-
-  return row;
+function pushRow(label: string, icon: SFSymbol, href: Href): SettingsMenuRow {
+  return { label, icon, onPress: () => router.push(href), opensPage: true };
 }
 
 const CHAT_MENU_ROWS: SettingsMenuRow[] = [
@@ -99,9 +80,6 @@ export const SIGN_IN_ROW: SettingsMenuRow = {
   opensPage: false,
 };
 
-export const SIGN_IN_FOOTER =
-  'See the channels you follow and chat as yourself.';
-
 const DEVELOPER_MENU_ROWS: SettingsMenuRow[] = [
   pushRow('Dev tools', 'hammer', '/tabs/settings/dev-tools'),
 ];
@@ -145,14 +123,9 @@ export function getUpdateMenuRows({
   ];
 }
 
-export interface SettingsMenuSection {
-  title: string;
-  rows: SettingsMenuRow[];
-}
-
 export interface SettingsIndexListProps {
   user: UserInfoResponse | undefined;
-  sections: SettingsMenuSection[];
+  sections: SettingsMenuRow[][];
 }
 
 interface GetSettingsMenuSectionsOptions {
@@ -163,97 +136,37 @@ interface GetSettingsMenuSectionsOptions {
 export function getSettingsMenuSections({
   updateRows,
   shouldShowDevTools,
-}: GetSettingsMenuSectionsOptions): SettingsMenuSection[] {
+}: GetSettingsMenuSectionsOptions): SettingsMenuRow[][] {
   return [
-    { title: 'Chat', rows: CHAT_MENU_ROWS },
-    { title: 'App', rows: APP_MENU_ROWS },
-    ...(updateRows.length > 0 ? [{ title: 'Updates', rows: updateRows }] : []),
-    { title: 'Help', rows: HELP_MENU_ROWS },
-    ...(shouldShowDevTools
-      ? [{ title: 'Developer', rows: DEVELOPER_MENU_ROWS }]
-      : []),
-  ];
+    CHAT_MENU_ROWS,
+    APP_MENU_ROWS,
+    updateRows,
+    HELP_MENU_ROWS,
+    shouldShowDevTools ? DEVELOPER_MENU_ROWS : [],
+  ].filter(rows => rows.length > 0);
 }
 
 export const DEVTOOLS_DIAGNOSTICS_ROUTES: SettingsMenuRow[] = [
-  pushRow(
-    'App Diagnostics',
-    'stethoscope',
-    '/tabs/settings/diagnostics',
-    'Version, environment, and runtime details',
-  ),
-  pushRow(
-    'Remote Config',
-    'cloud',
-    '/tabs/settings/remote-config',
-    'Inspect fetched config and local overrides',
-  ),
+  pushRow('Diagnostics', 'stethoscope', '/tabs/settings/diagnostics'),
+  pushRow('Remote config', 'cloud', '/tabs/settings/remote-config'),
 ];
 
 export const DEVTOOLS_ROUTES: SettingsMenuRow[] = [
+  pushRow('Debug', 'ladybug', '/tabs/settings/debug'),
+  pushRow('Cached images', 'photo.stack', '/tabs/settings/cached-images'),
+  pushRow('Changelog', 'list.bullet.rectangle', '/dev-tools/changelog'),
+  pushRow('Sentry test', 'exclamationmark.triangle', '/dev-tools/sentry-demo'),
+  pushRow('Image benchmark', 'speedometer', '/dev-tools/image-benchmark'),
+  pushRow('Chat burst test', 'bolt.horizontal', '/dev-tools/chat-perf'),
+  pushRow('Environment variables', 'doc.text', '/dev-tools/env-vars'),
+  pushRow('Synced emotes', 'metronome', '/dev-tools/synced-emotes'),
   pushRow(
-    'Debug',
-    'ladybug',
-    '/tabs/settings/debug',
-    'Manual debug helpers and experiments',
-  ),
-  pushRow(
-    'Cached Images',
-    'photo.stack',
-    '/tabs/settings/cached-images',
-    'Inspect and manage emote and badge media cache',
-  ),
-  pushRow(
-    'Changelog Demo',
-    'list.bullet.rectangle',
-    '/dev-tools/changelog',
-    'Present sample native changelog payloads',
-  ),
-  pushRow(
-    'Sentry Test',
-    'exclamationmark.triangle',
-    '/dev-tools/sentry-demo',
-    'Throw an error to verify Sentry capture',
-  ),
-  pushRow(
-    'Image Benchmark',
-    'speedometer',
-    '/dev-tools/image-benchmark',
-    'expo-image vs nitro decode + synthetic chat stress test',
-  ),
-  pushRow(
-    'Chat Perf (burst test)',
-    'bolt.horizontal',
-    '/dev-tools/chat-perf',
-    'real cinna chat + synthetic burst flood + live FPS readout',
-  ),
-  pushRow(
-    'Environment Variables',
-    'doc.text',
-    '/dev-tools/env-vars',
-    'Inspect the EXPO_PUBLIC_ vars baked into this build',
-  ),
-  pushRow(
-    'Synced Emotes',
-    'metronome',
-    '/dev-tools/synced-emotes',
-    'staggered mounts of the same emote, frame-locked or not',
-  ),
-  pushRow(
-    'Channel Surfing',
+    'Channel surfing',
     'antenna.radiowaves.left.and.right',
     '/tabs/settings/channel-surfing',
-    'Load an EAS Update from a different channel or PR branch',
   ),
   ...(isDevToolsEnabled
-    ? [
-        pushRow(
-          'Storybook',
-          'book.closed',
-          '/tabs/settings/storybook',
-          'Component previews and design-system inspection',
-        ),
-      ]
+    ? [pushRow('Storybook', 'book.closed', '/tabs/settings/storybook')]
     : []),
 ];
 
@@ -269,8 +182,6 @@ export type DevtoolsToggleKey = keyof Pick<
 interface DevtoolsToggle {
   key: DevtoolsToggleKey;
   label: string;
-  subtitle: string;
-  icon: SFSymbol;
 }
 
 interface DevtoolsToggleSection {
@@ -280,44 +191,34 @@ interface DevtoolsToggleSection {
 
 export const DEVTOOLS_TOGGLE_SECTIONS: DevtoolsToggleSection[] = [
   {
-    title: 'Stream Diagnostics',
+    title: 'Stream',
     toggles: [
       {
         key: 'disableStream',
-        label: 'Disable Stream',
-        subtitle: 'Remove the Twitch WebView to isolate chat performance',
-        icon: 'video.slash',
+        label: 'Disable stream',
       },
       {
         key: 'disableChat',
-        label: 'Disable Chat',
-        subtitle: 'Remove chat rendering to isolate the player',
-        icon: 'message',
+        label: 'Disable chat',
       },
     ],
   },
   {
-    title: 'Feature Flags',
+    title: 'Feature flags',
     toggles: [
       {
         key: 'sharedChatEnabled',
-        label: 'Shared Chat',
-        subtitle: 'Label messages relayed from another channel',
-        icon: 'bubble.left.and.bubble.right',
+        label: 'Shared chat',
       },
       {
         key: 'enhancedVideoStability',
-        label: 'Enhanced Video Stability',
-        subtitle: 'Refresh the player on stalls, errors and high latency',
-        icon: 'wand.and.stars',
+        label: 'Enhanced video stability',
       },
       ...(isDevToolsEnabled
         ? [
             {
               key: 'chatDebugTools',
-              label: 'Chat Debug Tools',
-              subtitle: 'Log raw IRC and show debug info in chat sheets',
-              icon: 'ladybug',
+              label: 'Chat debug tools',
             } satisfies DevtoolsToggle,
           ]
         : []),

@@ -8,7 +8,6 @@ import { iosMatchedSwitchColors } from '@app/styles/compose-switch-colors';
 
 export function SettingsToggleRow({
   title,
-  subtitle,
   icon,
   value,
   onValueChange,
@@ -16,7 +15,7 @@ export function SettingsToggleRow({
   return (
     <ListItem colors={listItemColors}>
       <SettingsRowLeading icon={icon} />
-      <SettingsRowText {...{ title, subtitle }} />
+      <SettingsRowText title={title} />
       <ListItem.TrailingContent>
         <Switch
           value={value}

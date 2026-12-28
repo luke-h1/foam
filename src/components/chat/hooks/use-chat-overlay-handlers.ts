@@ -305,7 +305,7 @@ export function useChatOverlayHandlers({
                   }
                 })
                 .catch(() => {
-                  toast.error('Could not block user');
+                  toast.error("Couldn't block user");
                 });
             },
           },

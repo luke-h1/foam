@@ -1,7 +1,6 @@
 import { SettingsSection } from '@app/components/settings-section/SettingsSection';
 import { SettingsSegmentedRow } from '@app/components/settings-section/SettingsSegmentedRow';
 import { SettingsToggleRow } from '@app/components/settings-section/SettingsToggleRow';
-import { Text } from '@app/components/ui/text/Text';
 import { MESSAGE_TOGGLES } from '@app/constants/chat-preferences';
 import { updatePreferences, usePreferences } from '@app/store/preference-store';
 
@@ -29,11 +28,7 @@ export function ChatPreferenceMessagesSection() {
   return (
     <SettingsSection
       title={CHAT_PREFERENCE_SECTION_TITLES.messages}
-      footer={
-        <Text color='textSecondary' type='footnote'>
-          {CHAT_PREFERENCE_FOOTERS.messages}
-        </Text>
-      }
+      footer={CHAT_PREFERENCE_FOOTERS.messages}
     >
       <SettingsToggleRow
         title={LABELS.recentMessages}

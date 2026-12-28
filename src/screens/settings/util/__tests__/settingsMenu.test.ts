@@ -1,4 +1,4 @@
-import type { SettingsMenuRow, SettingsMenuSection } from '../settingsMenu';
+import type { SettingsMenuRow } from '../settingsMenu';
 
 const originalVariant = process.env.EXPO_PUBLIC_APP_VARIANT;
 
@@ -17,7 +17,7 @@ function devtoolsRouteLabels(
 }
 
 function appRowLabels(isBackgroundAudioAvailable: boolean): string[] {
-  let sections: SettingsMenuSection[] = [];
+  let sections: SettingsMenuRow[][] = [];
 
   jest.isolateModules(() => {
     jest.doMock('@modules/background-audio/src/BackgroundAudioModule', () => ({
@@ -31,9 +31,7 @@ function appRowLabels(isBackgroundAudioAvailable: boolean): string[] {
     });
   });
 
-  const appSection = sections.find(section => section.title === 'App');
-
-  return appSection?.rows.map(row => row.label) ?? [];
+  return sections[1]?.map(row => row.label) ?? [];
 }
 
 afterEach(() => {

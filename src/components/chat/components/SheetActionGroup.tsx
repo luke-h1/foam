@@ -23,11 +23,10 @@ export function SheetActionGroup({ title, actions }: SheetActionGroupProps) {
       {actions.map(action => (
         <SettingsRow
           key={action.label}
-          icon={{ icon: action.icon }}
+          icon={action.icon}
           title={action.label}
           danger={action.destructive}
           disabled={action.disabled}
-          chevron={false}
           onPress={action.onPress}
         />
       ))}

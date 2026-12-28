@@ -84,9 +84,13 @@ export function SettingsSection({
           ))}
         </Column>
         {footer ? (
-          <RNHostView matchContents={{ vertical: true }}>
-            <View style={styles.footer}>{footer}</View>
-          </RNHostView>
+          <Text
+            color={theme.color.textSecondary}
+            modifiers={[padding(16, 0, 16, 0)]}
+            style={{ typography: 'bodySmall' }}
+          >
+            {footer}
+          </Text>
         ) : null}
       </Column>
     </FoamComposeHost>
@@ -94,11 +98,6 @@ export function SettingsSection({
 }
 
 const styles = StyleSheet.create({
-  footer: {
-    paddingHorizontal: theme.space16,
-    paddingTop: theme.space4,
-    width: '100%',
-  },
   host: {
     marginBottom: theme.space24,
   },

@@ -64,7 +64,7 @@ export function useAppUpdate() {
           ...otaTelemetryFields(),
         });
 
-        toast.error('Could not download update', { id: pendingToastId });
+        toast.error("Couldn't download update", { id: pendingToastId });
       }
     })().finally(() => {
       setIsCheckingBundle(false);
