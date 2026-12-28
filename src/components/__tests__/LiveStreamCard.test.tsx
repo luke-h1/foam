@@ -97,4 +97,15 @@ describe('LiveStreamCard', () => {
       screen.queryByText(mockStream.game_name, { exact: false }),
     ).not.toBeOnTheScreen();
   });
+
+  test('takes the language from the tags when Twitch reports other', () => {
+    render(
+      <LiveStreamCard
+        stream={{ ...mockStream, language: 'other', tags: ['foam', 'English'] }}
+        showCategory={false}
+      />,
+    );
+
+    expect(screen.getByText(/^English · /)).toBeOnTheScreen();
+  });
 });

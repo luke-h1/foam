@@ -8,9 +8,6 @@ export function getHomeTab(isLoggedIn: boolean | undefined): HomeTab {
   return isLoggedIn ? '/tabs/following' : '/tabs/top';
 }
 
-/**
- * Undefined until auth has resolved once on this install.
- */
 export function wasSignedIn(): boolean | undefined {
   return storage.getBoolean(WAS_SIGNED_IN_KEY);
 }

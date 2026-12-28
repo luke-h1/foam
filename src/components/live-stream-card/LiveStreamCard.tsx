@@ -73,6 +73,10 @@ const LANGUAGE_NAMES = new Map([
   ['ms', 'Malay'],
 ]);
 
+const LANGUAGE_TAGS = new Set(
+  Array.from(LANGUAGE_NAMES.values(), language => language.toLowerCase()),
+);
+
 function LiveStreamCardComponent({
   stream,
   layout = 'compact',
@@ -149,7 +153,11 @@ function LiveStreamCardComponent({
   const viewerLabel = formatViewCountCompact(stream.viewer_count);
 
   const uptime = elapsedStreamTime(stream.started_at);
-  const languageLabel = LANGUAGE_NAMES.get(stream.language);
+
+  const languageLabel =
+    LANGUAGE_NAMES.get(stream.language) ??
+    stream.tags?.find(tag => LANGUAGE_TAGS.has(tag.toLowerCase()));
+
   const context = showCategory ? stream.game_name : languageLabel;
   const metaLabel = context ? `${context} · ${uptime}` : uptime;
 

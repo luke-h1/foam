@@ -1,6 +1,5 @@
 appId: ${APP_ID}
 ---
-# Open a stream and check the chat UI appears (signed-out sign-in bar).
 - runFlow: common/launch.yaml
 - assertVisible: 'Streams'
 - tapOn:

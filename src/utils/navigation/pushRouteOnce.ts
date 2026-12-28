@@ -1,9 +1,9 @@
 import { type Href, router } from 'expo-router';
 
-const NAV_DEDUPE_MS = 1000;
+const PUSH_DEDUPE_WINDOW_MS = 1000;
 
-let lastNavKey = '';
-let lastNavAt = 0;
+let lastPushedRouteKey = '';
+let lastPushedAtMs = 0;
 
 type HrefObject = Exclude<Href, string>;
 
@@ -12,14 +12,17 @@ function hrefDedupeKey(href: HrefObject): string {
 }
 
 export function pushRouteOnce(href: HrefObject) {
-  const now = Date.now();
+  const nowMs = Date.now();
   const key = hrefDedupeKey(href);
 
-  if (key === lastNavKey && now - lastNavAt < NAV_DEDUPE_MS) {
+  if (
+    key === lastPushedRouteKey &&
+    nowMs - lastPushedAtMs < PUSH_DEDUPE_WINDOW_MS
+  ) {
     return;
   }
 
-  lastNavKey = key;
-  lastNavAt = now;
+  lastPushedRouteKey = key;
+  lastPushedAtMs = nowMs;
   router.push(href);
 }

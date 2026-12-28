@@ -1,5 +1,5 @@
-import type { ReactElement } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
+import type { ReactElement } from 'react';
 
 import { LiveStreamCardSkeletons } from '@app/components/live-stream-card/LiveStreamCardSkeleton';
 import { useSideInsetContentStyle } from '@app/hooks/use-side-inset-content-style';

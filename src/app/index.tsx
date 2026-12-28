@@ -24,10 +24,6 @@ import {
 
 const MAX_AUTH_WAIT_MS = 2000;
 
-/**
- * True once the splash is gone or auth has had its 2 seconds, so the destination
- * can open with its own skeleton.
- */
 function useShouldStopWaitingForAuth(): boolean {
   const [hasTimedOut, setHasTimedOut] = useState(false);
   const isSplashVisible = useSyncExternalStore(

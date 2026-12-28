@@ -12,6 +12,14 @@ import {
   setGuessedHomeTab,
 } from '@app/utils/navigation/homeTab';
 
+function afterNextPaint(callback: () => void) {
+  let frame = requestAnimationFrame(() => {
+    frame = requestAnimationFrame(callback);
+  });
+
+  return () => cancelAnimationFrame(frame);
+}
+
 function useHideSplashAtDestination(pathname: string) {
   const reduceMotion = useReducedMotion();
   const isAtDestination = pathname !== '/';
@@ -21,26 +29,11 @@ function useHideSplashAtDestination(pathname: string) {
       return;
     }
 
-    // The first frame commits the destination and the second one shows it.
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => {
-        hideLaunchSplash({ fade: !reduceMotion });
-      });
-    });
-
-    return () => cancelAnimationFrame(frame);
+    return afterNextPaint(() => hideLaunchSplash({ fade: !reduceMotion }));
   }, [isAtDestination, reduceMotion]);
 }
 
-/**
- * Slow auth opens the tab that the last session used. When auth then resolves
- * the other way, this moves the user to the right tab, unless they left it.
- */
-function useCorrectGuessedHomeTab() {
-  const pathname = usePathname();
-  const { authState, ready } = useAuthContext();
-  const isLoggedIn = ready ? authState?.isLoggedIn : undefined;
-
+function useRememberSignedIn(isLoggedIn: boolean | undefined) {
   useEffect(() => {
     if (isLoggedIn === undefined) {
       return;
@@ -48,6 +41,10 @@ function useCorrectGuessedHomeTab() {
 
     rememberSignedIn(isLoggedIn);
   }, [isLoggedIn]);
+}
+
+function useCorrectGuessedHomeTab(isLoggedIn: boolean | undefined) {
+  const pathname = usePathname();
 
   useEffect(() => {
     const guessedTab = getGuessedHomeTab();
@@ -76,9 +73,12 @@ function useCorrectGuessedHomeTab() {
 
 export function LaunchEffects() {
   const pathname = usePathname();
+  const { authState, ready } = useAuthContext();
+  const isLoggedIn = ready ? authState?.isLoggedIn : undefined;
 
   useHideSplashAtDestination(pathname);
-  useCorrectGuessedHomeTab();
+  useRememberSignedIn(isLoggedIn);
+  useCorrectGuessedHomeTab(isLoggedIn);
 
   return null;
 }

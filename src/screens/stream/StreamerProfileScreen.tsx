@@ -28,6 +28,7 @@ import {
   userQueryOptions,
 } from '@app/lib/react-query/queries/twitch';
 import { theme } from '@app/styles/themes';
+import { normaliseChatUsername } from '@app/utils/chat/chat-usernames/normaliseChatUsername';
 import type { TwitchClip } from '@app/types/twitch/clip';
 import type { UserInfoResponse } from '@app/types/twitch/user';
 import type { TwitchVideo } from '@app/types/twitch/video';
@@ -46,11 +47,8 @@ interface StreamerProfileScreenProps {
   id: string;
 }
 
-/**
- * The list keeps loading pages, so stats after the last item are out of reach.
- * An even count fills whole rows in the two column layout.
- */
-const ITEMS_ABOVE_CHAT_STATS = 4;
+const WIDE_COLUMN_COUNT = 2;
+const ITEMS_ABOVE_CHAT_STATS = WIDE_COLUMN_COUNT * 2;
 
 type ProfileListExtraData = {
   activeTab: ProfileTab;
@@ -126,7 +124,9 @@ function StreamerProfileHeader({
   onTabChange,
   user,
 }: StreamerProfileHeaderProps) {
-  const hasOwnHandle = user.display_name.toLowerCase() !== user.login;
+  const hasOwnHandle =
+    normaliseChatUsername(user.display_name) !==
+    normaliseChatUsername(user.login);
 
   return (
     <View style={styles.header}>
@@ -402,7 +402,7 @@ export function StreamerProfileScreen({ id }: StreamerProfileScreenProps) {
     ? Math.min(420, (windowWidth - theme.space20 * 3) / 2)
     : windowWidth - theme.space16 * 2;
 
-  const columns = isWideWindow ? 2 : 1;
+  const columns = isWideWindow ? WIDE_COLUMN_COUNT : 1;
 
   const vodFallbackImage =
     user?.offline_image_url ?? user?.profile_image_url ?? '';
