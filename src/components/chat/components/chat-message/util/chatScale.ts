@@ -27,7 +27,6 @@ const ROW_PADDING_HORIZONTAL = {
 
 const SECONDARY_FONT_RATIO = 0.86;
 const EMOTE_RATIO = 2.15;
-const EMOTE_HEADROOM_RATIO = 0.3;
 const REPLY_EMOTE_RATIO = 1.43;
 const GIF_RATIO = 8;
 const BADGE_RATIO = 1.28;
@@ -76,7 +75,7 @@ function buildChatScale(
   const secondaryFontSize = Math.round(bodyFontSize * SECONDARY_FONT_RATIO);
   const emoteSize = Math.round(bodyFontSize * EMOTE_RATIO);
   const replyEmoteSize = Math.round(bodyFontSize * REPLY_EMOTE_RATIO);
-  const emoteHeadroom = Math.round(bodyFontSize * EMOTE_HEADROOM_RATIO);
+  const emoteHeadroom = Math.round(bodyFontSize * (ratio - 1));
 
   return {
     accentInset: Math.round(bodyFontSize * ACCENT_INSET_RATIO),

@@ -3,7 +3,8 @@ import { TextInput as MockTextInput } from 'react-native';
 import * as keyboardControllerModule from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { act, render } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
 
 import * as useChatImageUploadModule from '@app/components/chat/hooks/use-chat-image-upload';
 import * as chatUserStateModule from '@app/components/chat/util/chat-user-state';
@@ -132,23 +133,16 @@ describe('ChatInputShell', () => {
     expect(mockSetText.mock.calls.at(-1)?.[0]).toEqual('hello KEKW ');
   });
 
-  test('typed /refresh while signed out reaches canSend and runs the refresh', () => {
-    const onRefreshCommand = jest.fn();
-    renderShell({ onRefreshCommand, user: undefined });
+  test('signed out, the composer is replaced by a sign-in button and chat settings', () => {
+    renderShell({ user: undefined });
 
-    expect(latestComposerProps().canSend).toBe(false);
+    fireEvent.press(screen.getByLabelText('Sign in to chat'));
 
-    act(() => {
-      latestComposerProps().onChangeText('/refresh');
-    });
+    expect(jest.mocked(router.push).mock.calls).toEqual([['/auth-sheet']]);
 
-    expect(latestComposerProps().canSend).toBe(true);
+    expect(screen.getByLabelText('Chat settings')).toBeTruthy();
 
-    act(() => {
-      latestComposerProps().onSubmit();
-    });
-
-    expect(onRefreshCommand).toHaveBeenCalledTimes(1);
+    expect(mockChatComposer).not.toHaveBeenCalled();
   });
 
   test('/refresh with trailing text still refreshes instead of toasting usage', () => {

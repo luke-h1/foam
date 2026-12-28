@@ -33,6 +33,7 @@ import { appendWithSpace } from './chat-composer/util/appendWithSpace';
 import { formatReplyPrefix } from './chat-composer/util/formatReplyPrefix';
 import { ChatInputSection } from './ChatInputSection';
 import type { ReplyToData } from './ChatInputSection.types';
+import { ChatSignInBar } from './ChatSignInBar';
 
 export interface ChatInputShellHandle {
   appendEmote: (emoteName: string) => void;
@@ -145,11 +146,6 @@ export const ChatInputShell = memo(function ChatInputShell({
       return;
     }
 
-    if (!isAuthenticated) {
-      logger.chat.warn('Cannot send chat message while signed out');
-      return;
-    }
-
     // Twitch dropped slash commands from IRC in 2023; known moderation
     // commands run against Helix instead of going out as chat text.
     const modCommand = parseModCommand(currentInput);
@@ -251,7 +247,6 @@ export const ChatInputShell = memo(function ChatInputShell({
     channelName,
     clearDraft,
     isChatConnected,
-    isAuthenticated,
     onRefreshCommand,
     processMessageEmotes,
     replyTo,
@@ -300,19 +295,24 @@ export const ChatInputShell = memo(function ChatInputShell({
     [handleClearReply, isAuthenticated, writeComposerText],
   );
 
+  if (!isAuthenticated) {
+    return (
+      <ChatSignInBar
+        includeHorizontalSafeArea={includeHorizontalSafeArea}
+        onOpenSettingsSheet={onOpenSettingsSheet}
+      />
+    );
+  }
+
   return (
     <ChatInputSection
       {...{
-        isAuthenticated,
         messageInput,
         onChangeText: handleComposerTextChange,
         onSubmit: handleSendMessage,
         onOpenEmoteSheet,
         onOpenSettingsSheet,
-        onAttachImage:
-          isAuthenticated && !isShortLandscapeWindow
-            ? handleAttachImage
-            : undefined,
+        onAttachImage: isShortLandscapeWindow ? undefined : handleAttachImage,
         isUploadingImage,
         replyTo,
         onClearReply: handleClearReply,

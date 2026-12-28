@@ -48,21 +48,17 @@ describe('ChatInputSection', () => {
     mockChatComposer.mockClear();
   });
 
-  function renderWithConnection(props: {
-    messageInput: string;
-    isAuthenticated: boolean;
-  }) {
+  function renderWithInput(messageInput: string) {
     render(
       <SafeAreaProvider initialMetrics={TEST_SAFE_AREA_METRICS}>
         <ChatInputSection
-          messageInput={props.messageInput}
+          messageInput={messageInput}
           onChangeText={jest.fn()}
           onSubmit={jest.fn()}
           onOpenEmoteSheet={jest.fn()}
           onOpenSettingsSheet={jest.fn()}
           replyTo={null}
           onClearReply={jest.fn()}
-          isAuthenticated={props.isAuthenticated}
         />
       </SafeAreaProvider>,
     );
@@ -70,21 +66,11 @@ describe('ChatInputSection', () => {
     return firstComposerProps();
   }
 
-  test('allows sending a normal message when signed in', () => {
-    const props = renderWithConnection({
-      messageInput: 'hello there',
-      isAuthenticated: true,
-    });
-
-    expect(props.canSend).toBe(true);
+  test('allows sending a message', () => {
+    expect(renderWithInput('hello there').canSend).toBe(true);
   });
 
-  test('blocks sending a normal message when signed out', () => {
-    const props = renderWithConnection({
-      messageInput: 'hello there',
-      isAuthenticated: false,
-    });
-
-    expect(props.canSend).toBe(false);
+  test('blocks sending a blank message', () => {
+    expect(renderWithInput('   ').canSend).toBe(false);
   });
 });
