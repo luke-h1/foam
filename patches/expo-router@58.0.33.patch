@@ -1,0 +1,12 @@
+diff --git a/build/link/zoom/usePreventZoomTransitionDismissal.ios.js b/build/link/zoom/usePreventZoomTransitionDismissal.ios.js
+index b5533b97e96d950fe0e8aad08115f0d29a26fc7a..5591b9c945f1ff3d1895c381df66d9a52624e20f 100644
+--- a/build/link/zoom/usePreventZoomTransitionDismissal.ios.js
++++ b/build/link/zoom/usePreventZoomTransitionDismissal.ios.js
+@@ -87,6 +87,7 @@ function usePreventZoomTransitionDismissal(options) {
+         options?.unstable_dismissalBoundsRect?.minY,
+         options?.unstable_dismissalBoundsRect?.maxY,
+         context.setDismissalBoundsRect,
++        context.hasEnabler,
+         gestureEnabled,
+         navigation,
+         isFocused,

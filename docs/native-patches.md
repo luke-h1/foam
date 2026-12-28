@@ -37,6 +37,8 @@ before restoring an iOS hunk.
 - A second form sheet opened while the first is still closing never appears, and that stack stays stuck ([expo/expo#51740](https://github.com/expo/expo/issues/51740)). `auth-sheet` and `feedback` are both on the root stack. The patch retries the modal update when the dismissal ends.
 - SF Symbol tab icons can sit in the wrong place after a stack screen, until you tap a tab ([expo/expo#42364](https://github.com/expo/expo/issues/42364)). The patch asks the tab bar to lay out again when the icons are set and when the bar appears.
 
+`patches/expo-router@58.0.33.patch` is JS only. `usePreventZoomTransitionDismissal` sends its bounds to the native view that the zoom link adds. That view can mount after the hook first runs, and the hook did not run again, so the bounds were lost and a swipe right on the live video closed the stream. The patch runs the hook again when the view mounts.
+
 Nothing in `src/` imports `SegmentedButton` by name, so a grep makes the `@expo/ui` patch and its autolinking entry look unused. They are in use: `src/components/segmented-control/SegmentedControl.tsx` imports `@expo/ui/community/segmented-control`, and its `SegmentedControl.android.tsx` renders `SingleChoiceSegmentedButtonRow` and `SegmentedButton` from the Jetpack Compose tree. If you remove the patch or the `buildFromSource` entry, every Android segmented control shows the checkmark again.
 
 Do not add `minSdkVersion` to the `build.gradle` of a module in `modules/`. `expo-module-gradle-plugin` already sets `minSdk` from the root project (`ProjectConfiguration.kt`). A local value would hold the module below the app the next time the app's `minSdkVersion` goes up.
