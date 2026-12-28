@@ -38,6 +38,7 @@ import { appendWithSpace } from './chat-composer/util/appendWithSpace';
 import { formatReplyPrefix } from './chat-composer/util/formatReplyPrefix';
 import { ChatInputSection } from './ChatInputSection';
 import type { ReplyToData } from './ChatInputSection.types';
+import { ChatSignInBar } from './ChatSignInBar';
 
 export interface ChatInputShellHandle {
   focus: () => void;
@@ -318,8 +319,17 @@ export const ChatInputShell = memo(function ChatInputShell({
     [handleClearReply, isAuthenticated, writeComposerText],
   );
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated && idleHeight !== undefined) {
     return <View style={{ height: idleHeight }} />;
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <ChatSignInBar
+        includeHorizontalSafeArea={includeHorizontalSafeArea}
+        onOpenSettingsSheet={onOpenSettingsSheet}
+      />
+    );
   }
 
   const isHidden = idleHeight !== undefined && !isWriting;

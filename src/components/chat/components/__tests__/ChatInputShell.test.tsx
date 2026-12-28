@@ -137,10 +137,22 @@ describe('ChatInputShell', () => {
     expect(mockSetText.mock.calls.at(-1)?.[0]).toEqual('hello KEKW ');
   });
 
-  test('signed out, the composer does not render', () => {
+  test('signed out, chat on its own shows a sign-in button and chat settings', () => {
     renderShell({ user: undefined });
 
     expect(mockChatComposer).not.toHaveBeenCalled();
+
+    expect(screen.getByLabelText('Sign in to chat')).toBeTruthy();
+
+    expect(screen.getByLabelText('Chat settings')).toBeTruthy();
+  });
+
+  test('signed out, chat under the channel tabs shows no second sign-in button', () => {
+    renderShell({ idleHeight: 60, user: undefined });
+
+    expect(mockChatComposer).not.toHaveBeenCalled();
+
+    expect(screen.queryByLabelText('Sign in to chat')).toBeNull();
   });
 
   test('the composer stays hidden until the viewer writes, and a draft keeps it open', () => {
