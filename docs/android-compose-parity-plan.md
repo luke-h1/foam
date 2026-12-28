@@ -26,11 +26,9 @@ Two facts that shape the plan:
   iOS look (cards, section titles, dividers). Converting those to Compose is
   mostly upside on interactive controls (`Switch`, `TextField`, segmented
   `Picker`, native ripple) and lower value on read-only content.
-- `@expo/ui/jetpack-compose` and `useNativeState` are already installed and used
-  in `src/utils/actionMenu/ActionMenuHost.android.tsx`,
-  `src/utils/media/MediaPermissionHost.android.tsx`,
-  `src/screens/Preferences/components/BlockedUsersActionButton.android.tsx`, and
-  `src/components/Changelog/ChangelogAndroidHost.android.tsx`. Use those as live
+- `@expo/ui/jetpack-compose` is already installed and used in
+  `src/components/settings-section/*.android.tsx` and
+  `src/components/changelog/ChangelogAndroidHost.android.tsx`. Use those as live
   references.
 
 ### Native modules (no action)
