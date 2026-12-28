@@ -55,7 +55,7 @@ describe('AssetPreviewSheet', () => {
       <AssetPreviewSheet kind='emote' asset={emote} onDismiss={jest.fn()} />,
     );
 
-    fireEvent.press(getByText('Copy emote URL'));
+    fireEvent.press(getByText('Copy URL'));
 
     await waitFor(() => {
       expect(clipboardSetStringAsyncMock).toHaveBeenCalledWith(
@@ -71,7 +71,7 @@ describe('AssetPreviewSheet', () => {
       <AssetPreviewSheet kind='badge' asset={badge} onDismiss={jest.fn()} />,
     );
 
-    fireEvent.press(getByText('Copy badge name'));
+    fireEvent.press(getByText('Copy name'));
 
     await waitFor(() => {
       expect(clipboardSetStringAsyncMock).toHaveBeenCalledWith('Subscriber');

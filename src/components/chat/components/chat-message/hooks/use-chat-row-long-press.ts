@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import type { GestureResponderEvent } from 'react-native';
 
 import { beginRowTouchHold } from '@app/components/chat/util/chatRowTouchHold';
-import { openChatEmoteActions } from '@app/store/chat/actions/chat-overlays';
+import { openChatEmotePreview } from '@app/store/chat/actions/chat-overlays';
 import type { EmotePressData } from '@app/store/chat/types/chat-press-data';
 
 export const MESSAGE_LONG_PRESS_DELAY_MS = 650;
@@ -100,7 +100,7 @@ export function useChatRowLongPress({
       pressedEmotePartRef.current = null;
 
       if (pressedEmotePart && channelId) {
-        openChatEmoteActions(channelId, pressedEmotePart);
+        openChatEmotePreview(channelId, pressedEmotePart);
         return;
       }
 

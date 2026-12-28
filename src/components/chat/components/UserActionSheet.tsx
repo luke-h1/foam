@@ -180,7 +180,9 @@ function QuickActions({ actions }: { actions: QuickAction[] }) {
               name={action.icon}
               size={20}
               weight='medium'
-              tintColor={action.active ? theme.color.text : theme.color.text}
+              tintColor={
+                action.active ? theme.color.onAccent : theme.color.text
+              }
             />
           </View>
           <Text
@@ -372,15 +374,15 @@ const styles = StyleSheet.create({
   quickAction: {
     alignItems: 'center',
     flex: 1,
-    gap: 6,
+    gap: theme.space4,
   },
   quickActionCircle: {
     alignItems: 'center',
     backgroundColor: theme.color.surfaceElevated,
     borderRadius: theme.radius.full,
-    height: 50,
+    height: 48,
     justifyContent: 'center',
-    width: 50,
+    width: 48,
   },
   quickActionCircleActive: {
     backgroundColor: theme.color.accent,
@@ -390,7 +392,7 @@ const styles = StyleSheet.create({
     gap: theme.space8,
   },
   recentMessages: {
-    gap: 4,
+    gap: theme.space4,
     paddingHorizontal: theme.space16,
     paddingVertical: theme.space12,
   },

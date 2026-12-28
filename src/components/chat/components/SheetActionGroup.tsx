@@ -42,7 +42,7 @@ interface SheetDetail {
 
 export function SheetDetailGroup({ details }: { details: SheetDetail[] }) {
   return (
-    <SettingsSection title='Details'>
+    <SettingsSection>
       {details.map(detail => (
         <SettingsLinkRow
           key={detail.label}

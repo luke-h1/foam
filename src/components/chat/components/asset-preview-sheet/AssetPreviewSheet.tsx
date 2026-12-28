@@ -31,7 +31,6 @@ import {
   SheetDetailGroup,
 } from '@app/components/chat/components/SheetActionGroup';
 import { Image } from '@app/components/image/Image';
-import { Text } from '@app/components/ui/text/Text';
 import { useSaveImageToGallery } from '@app/hooks/use-save-image-to-gallery';
 import { copyWithToast } from '@app/lib/clipboard';
 import {
@@ -70,7 +69,6 @@ const MIN_EMOTE_SIZE = 36;
 
 interface AssetPreview {
   cacheVariant: AssetKind;
-  caption?: string;
   details: { label: string; value?: string }[];
   imageStyle: ImageStyle;
   imageUrl: string;
@@ -115,7 +113,6 @@ function buildEmotePreview({
 
   return {
     cacheVariant: 'emote',
-    caption: emote.site,
     details: [
       { label: 'Provider', value: emote.site },
       { label: 'Creator', value: emote.creator ?? undefined },
@@ -127,11 +124,7 @@ function buildEmotePreview({
             : undefined,
       },
     ],
-    imageStyle: {
-      ...getEmoteImageSize(emote, screenWidth),
-      borderCurve: 'continuous',
-      borderRadius: theme.radius.md,
-    },
+    imageStyle: getEmoteImageSize(emote, screenWidth),
     imageUrl: getSheetEmoteUrl(emote, disableAnimations),
     name,
     openUrl: emote.emote_link || undefined,
@@ -142,7 +135,6 @@ function buildEmotePreview({
 function buildBadgePreview(badge: SanitisedBadgeSet): AssetPreview {
   return {
     cacheVariant: 'badge',
-    caption: badge.type,
     details: [
       { label: 'Type', value: badge.type },
       { label: 'Provider', value: badge.provider?.toUpperCase() },
@@ -181,12 +173,12 @@ function AssetPreviewSheetComponent(props: AssetPreviewSheetProps) {
   const actions: SheetAction[] = [
     {
       icon: 'doc.on.doc',
-      label: `Copy ${kind} name`,
+      label: 'Copy name',
       onPress: () => copyWithToast(preview.name, `${label} name copied`),
     },
     {
       icon: 'link',
-      label: `Copy ${kind} URL`,
+      label: 'Copy URL',
       onPress: () => copyWithToast(preview.imageUrl, `${label} URL copied`),
     },
     ...(saveUrl
@@ -199,7 +191,7 @@ function AssetPreviewSheetComponent(props: AssetPreviewSheetProps) {
               saveImage(
                 { url: saveUrl },
                 {
-                  onError: () => toast.error(`Could not save ${kind}`),
+                  onError: () => toast.error(`Couldn't save ${kind}`),
                   onSuccess: () => toast.success(`${label} saved to gallery`),
                 },
               ),
@@ -222,9 +214,7 @@ function AssetPreviewSheetComponent(props: AssetPreviewSheetProps) {
     kind: 'content',
     minHeight: SHEET_CHROME.assetPreviewMinHeight,
     sections: [
-      ...(details.length > 0
-        ? [{ rowCount: details.length, titled: true }]
-        : []),
+      ...(details.length > 0 ? [{ rowCount: details.length }] : []),
       { rowCount: actions.length },
     ],
   };
@@ -256,11 +246,6 @@ function AssetPreviewSheetComponent(props: AssetPreviewSheetProps) {
                 style={preview.imageStyle}
               />
             </View>
-            {preview.caption ? (
-              <Text type='footnote' color='textSecondary' align='center'>
-                {preview.caption}
-              </Text>
-            ) : null}
           </View>
 
           {details.length > 0 ? <SheetDetailGroup details={details} /> : null}
@@ -302,8 +287,6 @@ const styles = StyleSheet.create({
   },
   imageStage: {
     alignItems: 'center',
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.lg,
     justifyContent: 'center',
     width: '100%',
   },

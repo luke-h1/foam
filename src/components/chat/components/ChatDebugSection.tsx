@@ -6,7 +6,6 @@ import { toast } from 'sonner-native';
 import { Button } from '@app/components/button/Button';
 import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
-import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import type { ChatDebugIrcLine } from '@app/store/chat/actions/chat-debug-log';
 import { usePreference } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
@@ -38,18 +37,13 @@ export function ChatDebugSection({ build, style }: ChatDebugSectionProps) {
       : payloadJson;
     Clipboard.setStringAsync(clipboardPayload)
       .then(() => toast.success('Debug info copied'))
-      .catch(() => toast.error('Could not copy debug info'));
+      .catch(() => toast.error("Couldn't copy debug info"));
   };
 
   return (
     <View style={[styles.card, style]} testID='chat-debug-section'>
       <View style={styles.headerRow}>
-        <Text
-          type='caption'
-          color='textSecondary'
-          style={styles.title}
-          weight='semibold'
-        >
+        <Text type='caption' color='textSecondary' weight='semibold'>
           Debug
         </Text>
         <Button
@@ -65,31 +59,26 @@ export function ChatDebugSection({ build, style }: ChatDebugSectionProps) {
         </Button>
       </View>
 
-      <Text type='body' selectable style={styles.mono} variant='mono'>
+      <Text type='caption' color='textSecondary' selectable variant='mono'>
         {payloadJson}
       </Text>
 
       {data.ircLines ? (
         <>
-          <Text
-            type='caption'
-            color='textSecondary'
-            style={styles.subheading}
-            weight='semibold'
-          >
+          <Text type='caption' color='textSecondary' weight='semibold'>
             Raw IRC lines
           </Text>
           {data.ircLines.length === 0 ? (
             <Text type='caption' color='textSecondary'>
-              No captured IRC lines for this user
+              No captured IRC lines
             </Text>
           ) : (
             data.ircLines.map(entry => (
               <Text
-                type='body'
+                type='caption'
+                color='textSecondary'
                 key={`${entry.receivedAt}_${entry.line}`}
                 selectable
-                style={styles.mono}
                 variant='mono'
               >
                 {entry.dropped ? '[DROPPED] ' : ''}
@@ -105,7 +94,7 @@ export function ChatDebugSection({ build, style }: ChatDebugSectionProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: theme.color.fill,
     borderCurve: 'continuous',
     borderRadius: theme.radius.lg,
     gap: theme.space8,
@@ -113,29 +102,13 @@ const styles = StyleSheet.create({
   },
   copyButton: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.09)',
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.full,
-    height: 26,
     justifyContent: 'center',
-    width: 26,
+    minHeight: 24,
+    minWidth: 24,
   },
   headerRow: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
-  },
-  mono: {
-    color: theme.color.textSecondary,
-    ...sizeStyles.caption,
-  },
-  subheading: {
-    letterSpacing: 0.2,
-    marginTop: theme.space4,
-    textTransform: 'uppercase',
-  },
-  title: {
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
   },
 });

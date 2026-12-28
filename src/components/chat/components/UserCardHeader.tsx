@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 
-import { SymbolView } from '@app/components/ui/icon/Icon';
+import { Avatar } from '@app/components/avatar/Avatar';
 import { Text } from '@app/components/ui/text/Text';
 import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import { userQueryOptions } from '@app/lib/react-query/queries/twitch';
@@ -44,160 +44,76 @@ export function UserCardHeader({
   const paint = useUserPaint(userId);
   const sevenTvBadge = useUserSevenTvBadge(userId);
 
-  const joinedDate = user?.created_at
-    ? formatDate(user.created_at, 'MMMM d yyyy')
-    : null;
+  const accountLine = [
+    login && login !== normalisedUsername ? `@${login}` : null,
+    user?.created_at
+      ? `Joined ${formatDate(user.created_at, 'MMMM d yyyy')}`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
-  const showLogin = Boolean(login) && login !== normalisedUsername;
+  const cosmeticsLine = [sevenTvBadge?.title, paint?.name]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <View style={styles.container}>
-      <View style={styles.identityRow}>
-        <View style={styles.avatarFrame}>
-          {user?.profile_image_url ? (
-            <Image
-              source={{ uri: user.profile_image_url }}
-              style={styles.avatar}
-              transition={120}
-            />
-          ) : (
-            <View style={styles.avatarPlaceholder}>
-              <SymbolView
-                name='person.fill'
-                size={22}
-                tintColor={theme.color.textSecondary}
-              />
-            </View>
-          )}
-        </View>
-        <View style={styles.identityText}>
-          <PaintedUsername
-            isModerated={false}
-            showColon={false}
-            {...{
-              username,
-              userId,
-              fallbackColor: fallbackColor ?? theme.color.text,
-              usernameTextStyle: styles.displayName,
-            }}
-          />
-          {showLogin ? (
-            <Text type='subhead' color='textSecondary' numberOfLines={1}>
-              @{login}
-            </Text>
-          ) : null}
-        </View>
-      </View>
-
-      {sevenTvBadge || paint || joinedDate ? (
-        <View style={styles.chipsRow}>
-          {sevenTvBadge?.url ? (
-            <View style={styles.chip}>
+      <Avatar uri={user?.profile_image_url} name={username} size={56} />
+      <View style={styles.text}>
+        <PaintedUsername
+          isModerated={false}
+          showColon={false}
+          username={username}
+          userId={userId}
+          fallbackColor={fallbackColor ?? theme.color.text}
+          usernameTextStyle={sizeStyles.title}
+        />
+        {accountLine ? (
+          <Text type='footnote' color='textSecondary'>
+            {accountLine}
+          </Text>
+        ) : null}
+        {cosmeticsLine ? (
+          <View style={styles.cosmetics}>
+            {sevenTvBadge?.url ? (
               <Image
                 source={{ uri: sevenTvBadge.url }}
                 useAppleWebpCodec={false}
                 style={styles.badgeImage}
               />
-              <Text type='body' style={styles.chipText} numberOfLines={1}>
-                {sevenTvBadge.title}
-              </Text>
-            </View>
-          ) : null}
-          {paint ? (
-            <View style={[styles.chip, styles.paintChip]}>
-              <SymbolView
-                name='paintbrush.fill'
-                size={11}
-                tintColor={theme.color.accent}
-              />
-              <Text
-                type='body'
-                style={[styles.chipText, styles.paintChipText]}
-                numberOfLines={1}
-              >
-                {paint.name || 'Paint'}
-              </Text>
-            </View>
-          ) : null}
-          {joinedDate ? (
-            <View style={styles.chip}>
-              <SymbolView
-                name='birthday.cake'
-                size={11}
-                tintColor={theme.color.textSecondary}
-              />
-              <Text type='body' style={styles.chipText} numberOfLines={1}>
-                Joined {joinedDate}
-              </Text>
-            </View>
-          ) : null}
-        </View>
-      ) : null}
+            ) : null}
+            <Text type='footnote' color='textSecondary' style={styles.shrink}>
+              {cosmeticsLine}
+            </Text>
+          </View>
+        ) : null}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  avatar: {
-    borderRadius: theme.radius.full,
-    height: 56,
-    width: 56,
-  },
-  avatarFrame: {
-    borderRadius: theme.radius.full,
-  },
-  avatarPlaceholder: {
-    alignItems: 'center',
-    backgroundColor: theme.color.surfaceElevated,
-    borderRadius: theme.radius.full,
-    height: 56,
-    justifyContent: 'center',
-    width: 56,
-  },
   badgeImage: {
-    height: 14,
-    width: 14,
-  },
-  chip: {
-    alignItems: 'center',
-    backgroundColor: theme.color.surfaceElevated,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.full,
-    flexDirection: 'row',
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: theme.space4,
-  },
-  chipText: {
-    color: theme.color.textSecondary,
-    ...sizeStyles.caption,
-    fontWeight: '600',
-  },
-  chipsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: theme.space8,
+    height: 16,
+    width: 16,
   },
   container: {
-    gap: 10,
-  },
-  displayName: {
-    ...sizeStyles.title,
-  },
-  identityRow: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: theme.space12,
   },
-  identityText: {
+  cosmetics: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: theme.space4,
+  },
+  shrink: {
+    flexShrink: 1,
+  },
+  text: {
     flex: 1,
-    gap: 2,
+    gap: theme.space4,
     minWidth: 0,
-  },
-  paintChip: {
-    backgroundColor: theme.color.accentSurface,
-  },
-  paintChipText: {
-    color: theme.color.accent,
   },
 });

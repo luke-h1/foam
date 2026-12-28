@@ -21,9 +21,7 @@ import {
   chatOverlays$,
   createEmptyChatOverlayState,
 } from '@app/store/chat/observables/chat-overlays';
-import type { EmotePressData } from '@app/store/chat/types/chat-press-data';
 import { createRef } from '@app/test/create-ref';
-import { createEmoteToken } from '@app/utils/chat/__tests__/__fixtures__/messageToken.fixture';
 
 jest.spyOn(sevenTvService, 'get7tvUserId').mockResolvedValue('');
 
@@ -126,15 +124,6 @@ describe('useChatOverlayActions', () => {
     const message = createChatMessage();
     const hook = renderOverlayActions();
 
-    const emote: EmotePressData = createEmoteToken('Kappa', {
-      name: 'Kappa',
-      original_name: 'Kappa',
-      site: '7TV Channel',
-      url: 'https://cdn.example.test/kappa.webp',
-      creator: null,
-      emote_link: 'https://cdn.example.test/kappa.webp',
-    });
-
     const usernameData = {
       username: 'Viewer',
       displayName: 'Viewer',
@@ -157,12 +146,6 @@ describe('useChatOverlayActions', () => {
     expect(chatOverlays$.peek().isSettingsSheetMounted).toBe(true);
 
     expect(chatOverlays$.peek().isEmoteSheetMounted).toBe(false);
-
-    act(() => {
-      hook.result.current.handleEmotePress(emote);
-    });
-
-    expect(chatOverlays$.peek().selectedEmote).toEqual(emote);
 
     act(() => {
       hook.result.current.handleMessageLongPress(

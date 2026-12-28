@@ -59,8 +59,7 @@
         "files": [
           "src/components/chat/hooks/use-chat-messages.ts",
           "src/components/stream-player/hooks/use-player-bridge.ts",
-          "src/components/stream-player/hooks/use-stream-player-source.ts",
-          "src/components/chat/components/emote-action-sheet/EmoteActionSheet.tsx"
+          "src/components/stream-player/hooks/use-stream-player-source.ts"
         ],
         "rules": ["react-hooks-js/refs"]
       },

@@ -532,7 +532,7 @@ describe('ChatRow', () => {
       });
     });
 
-    test('a long press on an emote opens the channel emote action sheet', () => {
+    test('a long press on an emote opens the emote preview sheet', () => {
       chatOverlays$.set(createEmptyChatOverlayState('chan-1'));
 
       const emoteData: MessageToken<'emote'> = {
@@ -565,11 +565,11 @@ describe('ChatRow', () => {
       expect({
         channelId: chatOverlays$.channelId.peek(),
         longPressCalls: mockOnMessageLongPress.mock.calls.length,
-        selectedEmoteAction: chatOverlays$.selectedEmoteAction.peek(),
+        selectedEmote: chatOverlays$.selectedEmote.peek(),
       }).toEqual({
         channelId: 'chan-1',
         longPressCalls: 0,
-        selectedEmoteAction: emoteData,
+        selectedEmote: emoteData,
       });
 
       chatOverlays$.set(createEmptyChatOverlayState(''));
