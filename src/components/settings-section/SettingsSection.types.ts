@@ -11,7 +11,7 @@ export function getOptionLabel<Value>(
   options: readonly SettingsOption<NoInfer<Value>>[],
   value: Value,
 ): string | undefined {
-  return options.find(option => option.value === value)?.label;
+  return (options.find(option => option.value === value) ?? options[0])?.label;
 }
 
 export interface SettingsSectionProps {

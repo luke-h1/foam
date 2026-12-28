@@ -26,6 +26,6 @@ export function runModCommand(
         command: command.type,
         channel_id: channelId,
       });
-      toast.error("Couldn't apply that. Check that you moderate this channel.");
+      toast.error("Couldn't run that command. Try again.");
     });
 }

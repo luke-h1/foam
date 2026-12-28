@@ -125,7 +125,6 @@ const quickActions = [
   {
     id: 'following',
     title: 'Following',
-    subtitle: 'Open followed channels',
     icon: 'favorite',
     params: {
       href: '/tabs/following',
@@ -133,17 +132,15 @@ const quickActions = [
   },
   {
     id: 'live',
-    title: 'Live',
-    subtitle: 'Browse live streams',
+    title: 'Top',
     icon: 'play',
     params: {
-      href: '/tabs/top/streams',
+      href: '/tabs/top',
     },
   },
   {
     id: 'search',
     title: 'Search',
-    subtitle: 'Find streamers and categories',
     icon: 'search',
     params: {
       href: '/tabs/search',

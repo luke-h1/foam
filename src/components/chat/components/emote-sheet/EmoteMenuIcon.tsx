@@ -79,11 +79,13 @@ export const EmoteMenuIcon = memo(EmoteMenuIconComponent);
 
 const styles = StyleSheet.create({
   avatarIcon: {
+    borderCurve: 'continuous',
     borderRadius: theme.radius.full,
     height: 24,
     width: 24,
   },
   avatarIconContainer: {
+    borderCurve: 'continuous',
     borderRadius: theme.radius.full,
     height: 24,
     overflow: 'hidden',

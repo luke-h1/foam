@@ -59,6 +59,7 @@ export const ChannelPredictionCard = memo(
           title: outcome.isWinner ? `${outcome.title} · Won` : outcome.title,
           detail: `${outcome.percentage}% · ${outcome.channelPoints} points · ${outcome.users} users`,
           percentage: outcome.percentage,
+          hasVotes: outcome.channelPoints > 0,
           color: getOutcomeColor(outcome.color),
         }))}
         status={timeLabel ? `${status} · ${timeLabel}` : status}

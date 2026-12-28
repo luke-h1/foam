@@ -33,6 +33,7 @@ export const ChannelPollCard = memo(
           title: choice.title,
           detail: `${choice.percentage}% · ${choice.votes}`,
           percentage: choice.percentage,
+          hasVotes: choice.votes > 0,
           color: theme.color.accent,
         }))}
         status={timeLabel ? `${status} · ${timeLabel}` : status}

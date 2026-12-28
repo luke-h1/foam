@@ -62,8 +62,6 @@ interface UserActionSheetProps extends UsernamePressData {
 
 const MAX_RECENT_USER_MESSAGES = 5;
 
-const RECENT_MESSAGE_LINE_HEIGHT = 24;
-
 const RECENT_MESSAGE_MAX_LINES = 2;
 
 function getRecentUserMessages(login?: string, username?: string) {
@@ -397,7 +395,7 @@ const styles = StyleSheet.create({
     paddingVertical: theme.space12,
   },
   recentMessage: {
-    maxHeight: RECENT_MESSAGE_MAX_LINES * RECENT_MESSAGE_LINE_HEIGHT,
+    maxHeight: RECENT_MESSAGE_MAX_LINES * sizeStyles.footnote.lineHeight,
     overflow: 'hidden',
   },
   recentMessageText: {

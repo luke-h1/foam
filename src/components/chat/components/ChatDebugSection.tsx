@@ -102,8 +102,8 @@ const styles = StyleSheet.create({
   copyButton: {
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 24,
-    minWidth: 24,
+    minHeight: 28,
+    minWidth: 28,
   },
   headerRow: {
     alignItems: 'center',

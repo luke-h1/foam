@@ -60,7 +60,7 @@ native default stack animations.
       turned up.
 - [x] **5 [LOW-MED/low]** RefreshControl DONE: colors=[theme.color.accent]
       (dynamic color later removed per iOS-match rule) + progressBackgroundColor
-      backgroundSecondary.dark.
+      theme.color.surface.
 - [x] **6 [LOW/low]** drawDistance DONE: unified to 500 on both platforms in
       FollowingScreen + CategoryScreen (Platform import removed).
 - [ ] **7 [LOW]** allowBackup=true - mitigated by backup rules; optional stricter posture.
@@ -165,8 +165,8 @@ match iOS in terms of colors.** Dynamic/Material You color is OUT for foam. Fina
 
 - [x] DELETED src/styles/androidDynamicColors.ts + its test; zero references remain.
 - [x] All former dynamic sinks use the fixed brand palette (identical to iOS):
-      tab bar tintColor=colorWhite, nav theme primary=colorPrimary, spinners +
-      RefreshControl colors=colorPrimary, settings icons=colorPrimary fallback.
+      tab bar tintColor=colorWhite, nav theme primary, spinners and
+      RefreshControl colors=theme.color.accent.
 - [x] Compose Switches pinned to iOS UISwitch colors via
       src/styles/composeSwitchColors.ts (iosMatchedSwitchColors: on=#30D158 green +
       white thumb, off=#39393D track + white thumb) in ToggleRow.android +

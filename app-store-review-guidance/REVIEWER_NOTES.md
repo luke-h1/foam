@@ -126,8 +126,8 @@ the next build.
 
 5.1.1(v) Account deletion
 Foam has no accounts of its own; sign-in uses Twitch OAuth, so the only account
-is the user's Twitch account, managed by Twitch. We added Settings -> Account ->
-Delete account, which explains this and links directly to Twitch's Security and
+is the user's Twitch account, managed by Twitch. We added Settings -> your name
+-> Delete account, which explains this and links directly to Twitch's Security and
 Privacy settings (https://www.twitch.tv/settings/security) to disable or delete
 the account. "Sign out" removes the saved token from the device. A recording is
 in the App Review notes.

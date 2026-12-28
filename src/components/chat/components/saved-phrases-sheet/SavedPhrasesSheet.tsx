@@ -38,10 +38,9 @@ function SavedPhraseRow({
       feedback='highlight'
       accessibilityLabel={`Insert ${phrase.text}`}
       onPress={() => onSelect(phrase.text)}
+      style={styles.row}
     >
-      <Text style={styles.row} numberOfLines={2}>
-        {phrase.text}
-      </Text>
+      <Text numberOfLines={2}>{phrase.text}</Text>
     </PressableArea>
   );
 }
@@ -159,6 +158,8 @@ const styles = StyleSheet.create({
     paddingTop: theme.space4,
   },
   row: {
+    justifyContent: 'center',
+    minHeight: theme.touchTarget,
     paddingHorizontal: theme.space16,
     paddingVertical: theme.space12,
   },

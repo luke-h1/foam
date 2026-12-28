@@ -17,6 +17,7 @@ export function SheetDragHandle() {
 const styles = StyleSheet.create({
   pill: {
     backgroundColor: theme.color.textSecondary,
+    borderCurve: 'continuous',
     borderRadius: theme.radius.full,
     height: 5,
     opacity: 0.5,

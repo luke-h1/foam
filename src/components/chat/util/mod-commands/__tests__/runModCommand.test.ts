@@ -69,7 +69,7 @@ describe('runModCommand', () => {
     });
 
     expect(mockToast.error).toHaveBeenCalledWith(
-      "Couldn't apply that. Check that you moderate this channel.",
+      "Couldn't run that command. Try again.",
     );
 
     expect(mockToast.success).not.toHaveBeenCalled();

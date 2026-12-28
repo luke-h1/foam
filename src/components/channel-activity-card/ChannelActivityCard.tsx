@@ -10,6 +10,7 @@ interface ChannelActivityOption {
   title: string;
   detail: string;
   percentage: number;
+  hasVotes: boolean;
   color: string;
 }
 
@@ -57,7 +58,7 @@ export function ChannelActivityCard({
                 styles.fill,
                 {
                   backgroundColor: option.color,
-                  width: `${option.percentage}%`,
+                  width: `${Math.max(option.percentage, option.hasVotes ? 4 : 0)}%`,
                 },
               ]}
             />
