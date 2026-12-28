@@ -185,19 +185,8 @@ export const ChatMessagePane = memo(
 
         {visibleMessages.length === 0 && rawMessages.length > 0 ? (
           <View style={styles.emptyState}>
-            <Text
-              type='subhead'
-              weight='semibold'
-              style={styles.emptyStateTitle}
-            >
-              No messages
-            </Text>
-            <Text
-              type='caption'
-              color='textSecondary'
-              style={styles.emptyStateBody}
-            >
-              Clear filters or jump to the latest messages.
+            <Text align='center' color='textSecondary'>
+              No matching messages
             </Text>
           </View>
         ) : null}

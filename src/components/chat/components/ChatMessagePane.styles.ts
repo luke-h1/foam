@@ -8,23 +8,7 @@ export const styles = StyleSheet.create({
     paddingVertical: theme.space8,
   },
   emptyState: {
-    alignItems: 'center',
-    backgroundColor: theme.color.surface,
-    borderColor: theme.color.border,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.lg,
-    borderWidth: 1,
-    marginHorizontal: theme.space12,
-    marginTop: theme.space12,
-    paddingHorizontal: theme.space16,
-    paddingVertical: theme.space16,
-  },
-  emptyStateBody: {
-    marginTop: theme.space8,
-    textAlign: 'center',
-  },
-  emptyStateTitle: {
-    textAlign: 'center',
+    padding: theme.space16,
   },
   listContent: {
     flexGrow: 1,
