@@ -3,7 +3,10 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 
-import { COMPOSER_ROW_GAP } from '@app/components/chat/components/chat-composer/util/composerSizing';
+import {
+  COMPOSER_PADDING,
+  COMPOSER_ROW_GAP,
+} from '@app/components/chat/components/chat-composer/util/composerSizing';
 import { theme } from '@app/styles/themes';
 
 import { ChatComposer } from './chat-composer/ChatComposer';
@@ -11,14 +14,8 @@ import { ReplyPreview } from './chat-composer/components/ReplyPreview';
 import { useChatInputSectionState } from './chat-composer/hooks/use-chat-input-section-state';
 import type { ChatInputSectionProps } from './ChatInputSection.types';
 
-const COMPOSER_PADDING = Platform.select({
-  ios: { bottom: 0, horizontal: theme.space12 },
-  default: { bottom: theme.space8, horizontal: theme.space16 },
-});
-
 export const ChatInputSection = memo(
   ({
-    isAuthenticated,
     messageInput,
     onChangeText,
     onSubmit,
@@ -38,7 +35,7 @@ export const ChatInputSection = memo(
       inputPlaceholder,
       insets,
       reservedCharacters,
-    } = useChatInputSectionState({ isAuthenticated, messageInput, replyTo });
+    } = useChatInputSectionState({ messageInput, replyTo });
 
     return (
       <View style={styles.wrapper} testID='chat-input-bar'>

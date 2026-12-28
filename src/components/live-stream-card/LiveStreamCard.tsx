@@ -2,7 +2,7 @@ import { memo, useCallback } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { type Href, Link, router } from 'expo-router';
+import { Link, router } from 'expo-router';
 
 import { LiveBadge } from '@app/components/live-badge/LiveBadge';
 import { Text } from '@app/components/ui/text/Text';
@@ -13,6 +13,7 @@ import type { StreamListLayout } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 import type { TwitchStream } from '@app/types/twitch/stream';
 import { elapsedStreamTime } from '@app/utils/date-time/elapsedStreamTime';
+import { pushRouteOnce } from '@app/utils/navigation/pushRouteOnce';
 import { shareDeepLink } from '@app/utils/sharing/shareDeepLink';
 import {
   formatViewCount,
@@ -45,30 +46,6 @@ const LANGUAGE_NAMES = new Map([
   ['de', 'German'],
   ['pt', 'Portuguese'],
 ]);
-
-const NAV_DEDUPE_MS = 1000;
-
-let lastNavKey = '';
-let lastNavAt = 0;
-
-type HrefObject = Exclude<Href, string>;
-
-function hrefDedupeKey(href: HrefObject): string {
-  return `${href.pathname}?${JSON.stringify(href.params ?? {})}`;
-}
-
-function pushRouteOnce(href: HrefObject) {
-  const now = Date.now();
-  const key = hrefDedupeKey(href);
-
-  if (key === lastNavKey && now - lastNavAt < NAV_DEDUPE_MS) {
-    return;
-  }
-
-  lastNavKey = key;
-  lastNavAt = now;
-  router.push(href);
-}
 
 function LiveStreamCardComponent({
   stream,

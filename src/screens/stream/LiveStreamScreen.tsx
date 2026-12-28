@@ -29,6 +29,7 @@ import { normaliseChatUsername } from '@app/utils/chat/chat-usernames/normaliseC
 
 import { LandscapeChatControls } from './components/LandscapeChatControls';
 import { LiveStreamChatPane } from './components/LiveStreamChatPane';
+import { LiveStreamDetails } from './components/LiveStreamDetails';
 import { LiveStreamVideoPane } from './components/LiveStreamVideoPane';
 import { useChatConnectionReadiness } from './hooks/use-chat-connection-readiness';
 import { useLiveStreamActions } from './hooks/use-live-stream-actions';
@@ -191,10 +192,7 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
 
   const { data: user } = useQuery({
     ...userQueryOptions(normalizedLogin),
-    enabled:
-      shouldResolveChannelIdentity &&
-      shouldFetchChannelMetadata &&
-      (!isStreamEnabled || !stream?.user_id),
+    enabled: shouldResolveChannelIdentity && shouldFetchChannelMetadata,
   });
 
   const {
@@ -302,6 +300,17 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
       resolvedChannelLogin,
     });
 
+  const details =
+    stream && isStreamEnabled && !isLandscape ? (
+      <LiveStreamDetails
+        category={stream.game_name}
+        login={resolvedChannelLogin}
+        name={stream.user_name}
+        profileImageUrl={profileImageUrl ?? stream.profilePicture}
+        title={stream.title}
+      />
+    ) : null;
+
   return (
     <View style={styles.contentContainer}>
       <StatusBar verticalBarBehaviorIOS='disabled' />
@@ -346,6 +355,7 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
           prediction={prediction}
           animatedStyle={animatedChatStyle}
           containerStyle={landscapeChatContainerStyle}
+          details={details}
           fullscreenChatMode={fullscreenChatMode}
           isLandscape={isLandscape}
           isStreamEnabled={isStreamEnabled}
@@ -355,7 +365,16 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
           shouldMountChat={shouldMountChat}
           shouldShowChatConnectionNotice={shouldShowChatConnectionNotice}
         />
-      ) : null}
+      ) : (
+        <View
+          style={[
+            styles.detailsWithoutChat,
+            { top: portraitTopInset + videoDimensions.height },
+          ]}
+        >
+          {details}
+        </View>
+      )}
 
       {shouldRenderLandscapeChatControls ? (
         <LandscapeChatControls
@@ -377,5 +396,10 @@ const styles = StyleSheet.create({
     flex: 1,
     overflow: 'hidden',
     position: 'relative',
+  },
+  detailsWithoutChat: {
+    left: 0,
+    position: 'absolute',
+    right: 0,
   },
 });
