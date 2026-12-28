@@ -5,14 +5,12 @@ import {
   View,
   type ViewStyle,
 } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { ContentUnavailableView, Host } from '@expo/ui/swift-ui';
 
 import { ActionButton } from '@app/components/action-button/ActionButton';
 import { type SFSymbol, SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
-import { motion } from '@app/styles/motion';
 import { theme } from '@app/styles/themes';
 
 /**
@@ -24,8 +22,7 @@ const supportsContentUnavailableView =
 
 export interface EmptyStateProps {
   heading: string;
-  content?: string;
-  iconName?: SFSymbol;
+  iconName: SFSymbol;
   button?: string;
   buttonOnPress?: () => void;
   style?: StyleProp<ViewStyle>;
@@ -33,69 +30,33 @@ export interface EmptyStateProps {
 
 export function EmptyState({
   heading,
-  content,
-  iconName = 'tv',
+  iconName,
   button,
   buttonOnPress,
   style,
 }: EmptyStateProps) {
-  const action =
-    button && buttonOnPress ? (
-      <ActionButton
-        title={button}
-        size='small'
-        onPress={buttonOnPress}
-        style={styles.action}
-      />
-    ) : null;
-
-  if (supportsContentUnavailableView) {
-    return (
-      <Animated.View
-        entering={FadeIn.duration(motion.medium)}
-        style={[styles.container, style]}
-      >
-        <Host style={styles.iosHost}>
-          <ContentUnavailableView
-            title={heading}
-            systemImage={iconName}
-            {...(content !== undefined ? { description: content } : {})}
-          />
-        </Host>
-        {action}
-      </Animated.View>
-    );
-  }
-
   return (
-    <Animated.View
-      entering={FadeIn.duration(motion.medium)}
-      style={[styles.container, style]}
-    >
-      <View style={styles.body}>
-        <SymbolView
-          name={iconName}
-          size={44}
-          tintColor={theme.color.textSecondary}
-        />
-
-        <Text type='title' align='center' style={styles.heading}>
-          {heading}
-        </Text>
-
-        {content ? (
-          <Text
-            type='subhead'
-            align='center'
-            color='textSecondary'
-            style={styles.content}
-          >
-            {content}
+    <View style={[styles.container, style]}>
+      {supportsContentUnavailableView ? (
+        <Host style={styles.iosHost}>
+          <ContentUnavailableView title={heading} systemImage={iconName} />
+        </Host>
+      ) : (
+        <>
+          <SymbolView
+            name={iconName}
+            size={44}
+            tintColor={theme.color.textSecondary}
+          />
+          <Text type='title' align='center'>
+            {heading}
           </Text>
-        ) : null}
-      </View>
-      {action}
-    </Animated.View>
+        </>
+      )}
+      {button && buttonOnPress ? (
+        <ActionButton title={button} size='small' onPress={buttonOnPress} />
+      ) : null}
+    </View>
   );
 }
 
@@ -103,22 +64,10 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     flex: 1,
+    gap: theme.space16,
     justifyContent: 'center',
     paddingBottom: theme.space48,
     paddingHorizontal: theme.space24,
-  },
-  body: {
-    alignItems: 'center',
-    maxWidth: 360,
-  },
-  heading: {
-    marginTop: theme.space16,
-  },
-  content: {
-    marginTop: theme.space8,
-  },
-  action: {
-    marginTop: theme.space16,
   },
   iosHost: {
     alignSelf: 'stretch',

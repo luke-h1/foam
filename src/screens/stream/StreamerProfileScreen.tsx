@@ -324,7 +324,6 @@ function ProfileTabEmptyState({
       <EmptyState
         iconName='exclamationmark.triangle'
         heading={isVods ? "Couldn't load videos" : "Couldn't load clips"}
-        content='Check your connection and try again.'
         button='Try again'
         buttonOnPress={onRetry}
         style={styles.tabState}
@@ -335,12 +334,7 @@ function ProfileTabEmptyState({
   return (
     <EmptyState
       iconName={isVods ? 'play.rectangle' : 'scissors'}
-      heading={isVods ? 'No past broadcasts' : 'No clips yet'}
-      content={
-        isVods
-          ? 'Past broadcasts appear here.'
-          : 'Clips people make on this channel appear here.'
-      }
+      heading={isVods ? 'No past broadcasts' : 'No clips'}
       style={styles.tabState}
     />
   );
@@ -476,14 +470,22 @@ export function StreamerProfileScreen({ id }: StreamerProfileScreenProps) {
     return <StreamerProfileSkeleton cardWidth={cardWidth} />;
   }
 
-  if (isUserError || !user) {
+  if (isUserError) {
+    return (
+      <EmptyState
+        iconName='exclamationmark.triangle'
+        heading="Couldn't load this channel"
+        button='Try again'
+        buttonOnPress={() => refetchUser()}
+      />
+    );
+  }
+
+  if (!user) {
     return (
       <EmptyState
         iconName='person.crop.circle.badge.questionmark'
-        heading='Streamer not found'
-        content='Could not load this channel.'
-        button='Try again'
-        buttonOnPress={() => refetchUser()}
+        heading='Channel not found'
       />
     );
   }

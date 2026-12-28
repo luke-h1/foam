@@ -21,7 +21,6 @@ export function ClipPlayerScreen({ id }: ClipPlayerScreenProps) {
         <EmptyState
           iconName='scissors'
           heading='Clip not found'
-          content='This link does not point to a clip.'
           button='Close'
           buttonOnPress={goBackOrHome}
         />

@@ -1,18 +1,20 @@
 import { memo } from 'react';
-import { View } from 'react-native';
-import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
+import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@app/components/button/Button';
 import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
 import { theme } from '@app/styles/themes';
 
-import { chatEntranceSpring } from '../util/chatEntranceSpring';
 import type { PinnedChatMessageViewModel } from '../util/pinnedChatMessageViewModel';
-import { styles } from './PinnedMessageBanner.styles';
 
-const pinnedBannerEntering = chatEntranceSpring(FadeInUp);
-const pinnedBannerExiting = FadeOutUp.duration(150);
+interface PinnedMessageBannerProps {
+  canModerateChat: boolean;
+  onRefresh: () => void;
+  onUnpin: () => void;
+  pinnedMessage: PinnedChatMessageViewModel | null;
+  pinnedMessageBusy: boolean;
+}
 
 export const PinnedMessageBanner = memo(
   ({
@@ -21,72 +23,72 @@ export const PinnedMessageBanner = memo(
     onUnpin,
     pinnedMessage,
     pinnedMessageBusy,
-  }: {
-    canModerateChat: boolean;
-    onRefresh: () => void;
-    onUnpin: () => void;
-    pinnedMessage: PinnedChatMessageViewModel | null;
-    pinnedMessageBusy: boolean;
-  }) => {
+  }: PinnedMessageBannerProps) => {
     if (!pinnedMessage?.text.trim()) {
       return null;
     }
 
-    const title = pinnedMessage.senderName
-      ? `${pinnedMessage.senderName} pinned`
-      : 'Pinned message';
-
     return (
-      <Animated.View
-        entering={pinnedBannerEntering}
-        exiting={pinnedBannerExiting}
-        style={styles.pinnedMessageBanner}
-      >
-        <View style={styles.pinnedIconShell}>
-          <SymbolView name='mappin' tintColor={theme.color.text} size={16} />
-        </View>
-        <View style={styles.pinnedMessageContent}>
-          <Text
-            type='caption'
-            numberOfLines={1}
-
-            weight='semibold'
-          >
-            {title}
+      <View style={styles.banner}>
+        <View style={styles.message}>
+          <Text type='caption' color='textSecondary' numberOfLines={1}>
+            {pinnedMessage.senderName
+              ? `${pinnedMessage.senderName} pinned`
+              : 'Pinned'}
           </Text>
-          <Text type='caption' numberOfLines={2}>
+          <Text type='footnote' numberOfLines={2}>
             {pinnedMessage.text}
           </Text>
         </View>
         {canModerateChat ? (
-          <View style={styles.pinnedMessageActions}>
+          <>
             <Button
               disabled={pinnedMessageBusy}
               label='Refresh pin'
               onPress={onRefresh}
-              style={styles.pinnedMessageActionButton}
+              style={styles.action}
             >
               <SymbolView
                 name='arrow.clockwise'
-                tintColor='rgba(255,255,255,0.78)'
-                size={14}
+                tintColor={theme.color.textSecondary}
+                size={16}
               />
             </Button>
             <Button
               disabled={pinnedMessageBusy}
               label='Unpin message'
               onPress={onUnpin}
-              style={styles.pinnedMessageActionButton}
+              style={styles.action}
             >
               <SymbolView
                 name='xmark'
-                tintColor='rgba(255,255,255,0.78)'
-                size={15}
+                tintColor={theme.color.textSecondary}
+                size={16}
               />
             </Button>
-          </View>
+          </>
         ) : null}
-      </Animated.View>
+      </View>
     );
   },
 );
+
+const styles = StyleSheet.create({
+  action: {
+    alignItems: 'center',
+    height: theme.touchTarget,
+    justifyContent: 'center',
+    width: theme.touchTarget,
+  },
+  banner: {
+    alignItems: 'center',
+    backgroundColor: theme.color.surface,
+    flexDirection: 'row',
+    paddingHorizontal: theme.space16,
+    paddingVertical: theme.space8,
+  },
+  message: {
+    flex: 1,
+    minWidth: 0,
+  },
+});

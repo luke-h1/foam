@@ -86,6 +86,8 @@ describe('CategoryScreen', () => {
 
     render(<CategoryScreen id='cat1' />);
 
-    expect(await screen.findByText('Nobody is live')).toBeOnTheScreen();
+    expect(
+      await screen.findByText(`No one is live in ${mockCategory.name}`),
+    ).toBeOnTheScreen();
   });
 });

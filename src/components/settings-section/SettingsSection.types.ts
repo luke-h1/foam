@@ -42,7 +42,6 @@ export interface SettingsSectionProps {
   title?: string;
   footer?: ReactNode;
   children: ReactNode;
-  cardColor?: string;
 }
 
 export interface SettingsRowProps {

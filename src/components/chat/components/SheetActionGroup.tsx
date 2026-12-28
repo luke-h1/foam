@@ -3,7 +3,6 @@ import type { SFSymbol } from 'sf-symbols-typescript';
 import { SettingsLinkRow } from '@app/components/settings-section/SettingsLinkRow';
 import { SettingsRow } from '@app/components/settings-section/SettingsRow';
 import { SettingsSection } from '@app/components/settings-section/SettingsSection';
-import { theme } from '@app/styles/themes';
 
 export interface SheetAction {
   icon: SFSymbol;
@@ -20,7 +19,7 @@ interface SheetActionGroupProps {
 
 export function SheetActionGroup({ title, actions }: SheetActionGroupProps) {
   return (
-    <SettingsSection title={title} cardColor={theme.color.surfaceElevated}>
+    <SettingsSection title={title}>
       {actions.map(action => (
         <SettingsRow
           key={action.label}
@@ -43,7 +42,7 @@ interface SheetDetail {
 
 export function SheetDetailGroup({ details }: { details: SheetDetail[] }) {
   return (
-    <SettingsSection title='Details' cardColor={theme.color.surfaceElevated}>
+    <SettingsSection title='Details'>
       {details.map(detail => (
         <SettingsLinkRow
           key={detail.label}

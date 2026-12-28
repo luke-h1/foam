@@ -4,32 +4,19 @@ import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 import { Text } from '@app/components/ui/text/Text';
 import { theme } from '@app/styles/themes';
 
-type LiveBadgeTone = 'overlay' | 'tinted';
-
 interface LiveBadgeProps {
-  tone?: LiveBadgeTone;
   label?: string;
   style?: StyleProp<ViewStyle>;
 }
 
 export const LiveBadge = memo(function LiveBadge({
-  tone = 'overlay',
   label = 'LIVE',
   style,
 }: LiveBadgeProps) {
-  const isTinted = tone === 'tinted';
-
   return (
-    <View
-      style={[styles.pill, isTinted ? styles.tinted : styles.overlay, style]}
-    >
+    <View style={[styles.pill, style]}>
       <View style={styles.dot} />
-      <Text
-        type='caption'
-        weight='semibold'
-        tabular
-        style={isTinted ? styles.tintedLabel : styles.overlayLabel}
-      >
+      <Text type='caption' weight='semibold' tabular>
         {label}
       </Text>
     </View>
@@ -39,18 +26,13 @@ export const LiveBadge = memo(function LiveBadge({
 const styles = StyleSheet.create({
   pill: {
     alignItems: 'center',
+    backgroundColor: theme.color.scrim,
     borderCurve: 'continuous',
     borderRadius: theme.radius.sm,
-    columnGap: 5,
+    gap: theme.space4,
     flexDirection: 'row',
-    paddingHorizontal: 6,
+    paddingHorizontal: theme.space8,
     paddingVertical: 2,
-  },
-  overlay: {
-    backgroundColor: theme.color.scrim,
-  },
-  tinted: {
-    backgroundColor: theme.color.redSurface,
   },
   dot: {
     backgroundColor: theme.color.red,
@@ -58,11 +40,5 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.full,
     height: 6,
     width: 6,
-  },
-  overlayLabel: {
-    color: theme.color.text,
-  },
-  tintedLabel: {
-    color: theme.color.red,
   },
 });

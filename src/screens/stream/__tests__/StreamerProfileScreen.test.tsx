@@ -207,13 +207,13 @@ describe('StreamerProfileScreen', () => {
     ).toBeOnTheScreen();
   });
 
-  test('shows a not-found state when the user fails to load', async () => {
+  test('shows an error state when the user fails to load', async () => {
     getUserSpy.mockRejectedValue(new Error('network error'));
 
     render(<StreamerProfileScreen id='shroud' />);
 
     expect(
-      await screen.findByText('Streamer not found', {}, FIND_TIMEOUT),
+      await screen.findByText("Couldn't load this channel", {}, FIND_TIMEOUT),
     ).toBeOnTheScreen();
   });
 
@@ -221,7 +221,7 @@ describe('StreamerProfileScreen', () => {
     render(<StreamerProfileScreen id='' />);
 
     expect(
-      await screen.findByText('Streamer not found', {}, FIND_TIMEOUT),
+      await screen.findByText('Channel not found', {}, FIND_TIMEOUT),
     ).toBeOnTheScreen();
 
     expect(getStreamSpy).not.toHaveBeenCalled();

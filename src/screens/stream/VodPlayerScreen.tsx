@@ -66,7 +66,6 @@ export function VodPlayerScreen({ id }: VodPlayerScreenProps) {
       <EmptyState
         iconName='play.rectangle'
         heading='Video not found'
-        content='This video may have been deleted or made private.'
         button='Close'
         buttonOnPress={goBackOrHome}
       />

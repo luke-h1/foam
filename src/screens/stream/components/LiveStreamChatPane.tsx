@@ -7,32 +7,13 @@ import {
 } from 'react-native-gesture-handler';
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 
-import { ChannelPollCard } from '@app/components/channel-poll-card/ChannelPollCard';
-import { ChannelPredictionCard } from '@app/components/channel-prediction-card/ChannelPredictionCard';
+import { ChannelPollCard } from '@app/components/channel-activity-card/ChannelPollCard';
+import { ChannelPredictionCard } from '@app/components/channel-activity-card/ChannelPredictionCard';
 import { Chat } from '@app/components/chat/Chat';
-import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
 import { theme } from '@app/styles/themes';
 
 import type { FullscreenChatMode } from '../types';
-
-function ChatPendingNotice() {
-  return (
-    <View style={styles.chatConnectionNotice}>
-      <SymbolView
-        tintColor={theme.color.textSecondary}
-        name='message'
-        size={24}
-      />
-      <Text align='center' color='text' type='body' weight='semibold'>
-        Chat will connect when the stream starts.
-      </Text>
-      <Text align='center' color='text' type='subhead'>
-        This can take up to 10 seconds so video playback stays first.
-      </Text>
-    </View>
-  );
-}
 
 interface ChatPaneContentProps {
   details: ReactNode;
@@ -86,7 +67,11 @@ function ChatPaneContent({
           includeHorizontalSafeArea={!isLandscape}
         />
       ) : (
-        <ChatPendingNotice />
+        <View style={styles.chatConnectionNotice}>
+          <Text type='subhead' color='textSecondary'>
+            Connecting to chat…
+          </Text>
+        </View>
       )}
     </View>
   );
@@ -149,10 +134,7 @@ export function LiveStreamChatPane({
             accessibilityRole='adjustable'
             style={[styles.chatResizeHandle, animatedResizeHandleStyle]}
           >
-            <View style={styles.chatResizeDividerLine} />
-            <View style={styles.chatResizeGrip}>
-              <View style={styles.chatResizeIndicator} />
-            </View>
+            <View style={styles.chatResizeIndicator} />
           </Animated.View>
         </GestureDetector>
       ) : null}
@@ -164,9 +146,7 @@ const styles = StyleSheet.create({
   chatConnectionNotice: {
     alignItems: 'center',
     flex: 1,
-    gap: theme.space8,
     justifyContent: 'center',
-    paddingHorizontal: theme.space24,
   },
   chatContainer: {
     backgroundColor: theme.color.background,
@@ -179,25 +159,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     width: '100%',
   },
-  chatResizeDividerLine: {
-    backgroundColor: 'rgba(255,255,255,0.22)',
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-    top: 0,
-    width: StyleSheet.hairlineWidth,
-  },
-  chatResizeGrip: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(18,18,22,0.74)',
-    borderColor: 'rgba(255,255,255,0.4)',
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.full,
-    borderWidth: StyleSheet.hairlineWidth,
-    height: 52,
-    justifyContent: 'center',
-    width: 16,
-  },
   chatResizeHandle: {
     alignItems: 'center',
     bottom: 0,
@@ -205,18 +166,16 @@ const styles = StyleSheet.create({
     left: 0,
     position: 'absolute',
     top: 0,
-    width: 30,
+    width: theme.touchTarget,
     zIndex: 8,
   },
   chatResizeIndicator: {
-    backgroundColor: 'rgba(255,255,255,0.85)',
+    backgroundColor: theme.color.textSecondary,
     borderRadius: theme.radius.full,
-    height: 26,
-    width: 3,
+    height: 36,
+    width: 4,
   },
   overlayChatContent: {
-    backgroundColor: 'rgba(10, 11, 16, 0.84)',
-    borderLeftColor: theme.color.border,
-    borderLeftWidth: StyleSheet.hairlineWidth,
+    backgroundColor: theme.color.scrim,
   },
 });

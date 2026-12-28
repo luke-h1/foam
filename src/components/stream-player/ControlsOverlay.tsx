@@ -1,11 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  type StyleProp,
-  StyleSheet,
-  type TextStyle,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated, {
   type SharedValue,
   useAnimatedStyle,
@@ -18,12 +12,11 @@ import {
 } from '@expo/ui/community/menu';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { Button } from '@app/components/button/Button';
-import { GlassButtonSurface } from '@app/components/glass-button-surface/GlassButtonSurface';
+import { GlassButton } from '@app/components/glass-button/GlassButton';
 import { LiveBadge } from '@app/components/live-badge/LiveBadge';
+import { BACK_SYMBOL_NAME } from '@app/components/ui/icon/constants';
 import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
-import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import { useVideoLatencySeconds } from '@app/store/stream/react/selectors';
 import { theme } from '@app/styles/themes';
 import { formatViewCount } from '@app/utils/string/formatViewCount';
@@ -35,7 +28,6 @@ import {
   type VodSkipDirection,
 } from './constants';
 import { useOverlayLayout } from './hooks/use-overlay-layout';
-import { OverlayBackButton } from './OverlayBackButton';
 import type { StreamInfo } from './types';
 import { formatDuration } from './util/formatStreamDuration';
 import {
@@ -69,11 +61,9 @@ interface ControlsOverlayProps extends Omit<
 function StreamDurationLabel({
   isVisible,
   startedAt,
-  style,
 }: {
   isVisible: boolean;
   startedAt?: string;
-  style?: StyleProp<TextStyle>;
 }) {
   const [duration, setDuration] = useState('0:00');
 
@@ -92,7 +82,11 @@ function StreamDurationLabel({
     return () => clearInterval(interval);
   }, [isVisible, startedAt]);
 
-  return <Text style={style}>{startedAt ? duration : '0:00'}</Text>;
+  return (
+    <Text type='caption' weight='semibold' tabular>
+      {startedAt ? duration : '0:00'}
+    </Text>
+  );
 }
 
 interface PlayerActionButtonsProps {
@@ -111,19 +105,11 @@ function PlayerActionButtons({
   return (
     <>
       {onMutePress && (
-        <GlassButtonSurface>
-          <Button
-            label={muted ? 'Unmute' : 'Mute'}
-            style={styles.controlButton}
-            onPress={onMutePress}
-          >
-            <SymbolView
-              name={muted ? 'speaker.slash.fill' : 'speaker.wave.2.fill'}
-              size={18}
-              tintColor={theme.color.text}
-            />
-          </Button>
-        </GlassButtonSurface>
+        <GlassButton
+          icon={muted ? 'speaker.slash.fill' : 'speaker.wave.2.fill'}
+          label={muted ? 'Unmute' : 'Mute'}
+          onPress={onMutePress}
+        />
       )}
 
       {secondaryActions.length > 0 && (
@@ -131,19 +117,7 @@ function PlayerActionButtons({
           actions={secondaryActions}
           onPressAction={handleSecondaryAction}
         >
-          <GlassButtonSurface>
-            <View
-              accessibilityLabel='More'
-              accessibilityRole='button'
-              style={styles.controlButton}
-            >
-              <SymbolView
-                name='ellipsis'
-                size={18}
-                tintColor={theme.color.text}
-              />
-            </View>
-          </GlassButtonSurface>
+          <GlassButton icon='ellipsis' label='More' />
         </MenuView>
       )}
     </>
@@ -162,33 +136,21 @@ function StreamMetadataColumn({
   return (
     <View pointerEvents='box-none' style={styles.streamMetadataColumn}>
       <View style={[styles.liveRail, isPortrait && styles.liveRailPortrait]}>
-        <LiveBadge label='LIVE' />
+        <LiveBadge />
         <StreamDurationLabel
-          style={[
-            styles.durationText,
-            isPortrait && styles.durationTextPortrait,
-          ]}
           {...{ isVisible, startedAt: streamInfo?.startedAt }}
         />
-        <View
-          style={[
-            styles.viewerCountRow,
-            isPortrait && styles.viewerCountRowPortrait,
-          ]}
-        >
-          <SymbolView
-            name='person'
-            size={13}
-            style={styles.userIcon}
-            tintColor={theme.color.text}
-          />
-          <Text style={styles.viewerCountText}>
-            {formatViewCount(streamInfo?.viewerCount)}
-          </Text>
-        </View>
+        {isPortrait ? null : (
+          <View style={styles.viewerCountRow}>
+            <SymbolView name='person' size={13} tintColor={theme.color.text} />
+            <Text type='caption' weight='semibold' tabular>
+              {formatViewCount(streamInfo?.viewerCount)}
+            </Text>
+          </View>
+        )}
       </View>
       {streamInfo?.gameName && !isPortrait && (
-        <Text numberOfLines={1} style={styles.categoryText}>
+        <Text type='caption' numberOfLines={1}>
           {streamInfo.gameName}
         </Text>
       )}
@@ -203,22 +165,13 @@ function SkipButton({
   direction: VodSkipDirection;
   onPress: () => void;
 }) {
-  const isBack = direction === 'back';
-
   return (
-    <GlassButtonSurface>
-      <Button
-        label={`${isBack ? 'Back' : 'Forward'} ${VOD_SKIP_SECONDS} seconds`}
-        style={styles.controlButton}
-        onPress={onPress}
-      >
-        <SymbolView
-          name={VOD_SKIP_SYMBOLS[direction]}
-          size={22}
-          tintColor={theme.color.text}
-        />
-      </Button>
-    </GlassButtonSurface>
+    <GlassButton
+      icon={VOD_SKIP_SYMBOLS[direction]}
+      iconSize={22}
+      label={`${direction === 'back' ? 'Back' : 'Forward'} ${VOD_SKIP_SECONDS} seconds`}
+      onPress={onPress}
+    />
   );
 }
 
@@ -249,22 +202,27 @@ function OverlayHeader({
         { paddingTop },
       ]}
     >
-      {onBackPress && <OverlayBackButton onPress={onBackPress} />}
+      {onBackPress && (
+        <GlassButton
+          icon={BACK_SYMBOL_NAME}
+          label='Back'
+          onPress={onBackPress}
+        />
+      )}
 
       {showStreamer ? (
         <View
           pointerEvents='none'
           style={[
             styles.headerMetadata,
-            isPortrait && styles.headerMetadataPortrait,
             !onBackPress && styles.headerMetadataBesideFallbackBack,
           ]}
         >
-          <Text numberOfLines={1} style={styles.streamerNameTop}>
+          <Text type='headline' numberOfLines={1}>
             {streamInfo?.userName || streamInfo?.userLogin || ''}
           </Text>
           {streamInfo?.title && !isPortrait && (
-            <Text numberOfLines={1} style={styles.streamTitleTop}>
+            <Text type='caption' numberOfLines={1}>
               {streamInfo.title}
             </Text>
           )}
@@ -295,19 +253,13 @@ function CenterControls({
         <SkipButton direction='back' onPress={() => onSkip('back')} />
       ) : null}
 
-      <GlassButtonSurface size={size}>
-        <Button
-          label={paused ? 'Play' : 'Pause'}
-          style={[styles.playPauseButton, { height: size, width: size }]}
-          onPress={onPlayPausePress}
-        >
-          <SymbolView
-            name={paused ? 'play.fill' : 'pause.fill'}
-            size={size / 2}
-            tintColor={theme.color.text}
-          />
-        </Button>
-      </GlassButtonSurface>
+      <GlassButton
+        icon={paused ? 'play.fill' : 'pause.fill'}
+        iconSize={size / 2}
+        label={paused ? 'Play' : 'Pause'}
+        onPress={onPlayPausePress}
+        size={size}
+      />
 
       {onSkip ? (
         <SkipButton direction='forward' onPress={() => onSkip('forward')} />
@@ -478,28 +430,12 @@ const styles = StyleSheet.create({
     right: 0,
     top: 0,
   },
-  controlButton: {
-    alignItems: 'center',
-    height: 44,
-    justifyContent: 'center',
-    width: 44,
-  },
   controlsOverlay: {
     bottom: 0,
     left: 0,
     position: 'absolute',
     right: 0,
     top: 0,
-  },
-  durationText: {
-    color: theme.color.text,
-    ...sizeStyles.caption,
-    fontVariant: ['tabular-nums'],
-    fontWeight: '600',
-    opacity: 0.88,
-  },
-  durationTextPortrait: {
-    ...sizeStyles.caption,
   },
   header: {
     alignItems: 'flex-start',
@@ -527,10 +463,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.space8,
     paddingVertical: theme.space4,
   },
-  playPauseButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   spacer: {
     flex: 1,
   },
@@ -540,39 +472,14 @@ const styles = StyleSheet.create({
     gap: theme.space8,
     minWidth: 0,
   },
-  streamerNameTop: {
-    color: theme.color.text,
-    flex: 1,
-    ...sizeStyles.body,
-    fontWeight: '800',
-    opacity: 0.95,
-  },
   headerMetadata: {
     flex: 1,
-    gap: 2,
     justifyContent: 'center',
-    minHeight: 44,
+    minHeight: theme.touchTarget,
     minWidth: 0,
   },
   headerMetadataBesideFallbackBack: {
     marginLeft: theme.space48,
-  },
-  headerMetadataPortrait: {
-    flex: 0,
-    maxWidth: '52%',
-  },
-  streamTitleTop: {
-    color: theme.color.text,
-    ...sizeStyles.caption,
-    fontWeight: '500',
-    opacity: 0.74,
-  },
-  categoryText: {
-    color: theme.color.text,
-    ...sizeStyles.caption,
-    fontWeight: '600',
-    maxWidth: '85%',
-    opacity: 0.72,
   },
   topGradient: {
     height: 132,
@@ -581,21 +488,9 @@ const styles = StyleSheet.create({
     right: 0,
     top: 0,
   },
-  userIcon: {
-    opacity: 0.86,
-  },
   viewerCountRow: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: theme.space8,
-  },
-  viewerCountRowPortrait: {
-    display: 'none',
-  },
-  viewerCountText: {
-    color: theme.color.text,
-    ...sizeStyles.caption,
-    fontWeight: '600',
-    opacity: 0.88,
   },
 });

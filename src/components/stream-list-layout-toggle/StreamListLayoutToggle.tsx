@@ -3,28 +3,26 @@ import { StyleSheet } from 'react-native';
 import { Button } from '@app/components/button/Button';
 import { SymbolView } from '@app/components/ui/icon/Icon';
 import { selection } from '@app/lib/haptics';
-import { type StreamListLayout } from '@app/store/preference-store';
+import {
+  type StreamListLayoutKey,
+  updatePreferences,
+  usePreference,
+} from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 
 export function StreamListLayoutToggle({
-  value,
-  onChange,
+  preference,
 }: {
-  value: StreamListLayout;
-  onChange: (value: StreamListLayout) => void;
+  preference: StreamListLayoutKey;
 }) {
-  const isCompact = value === 'compact';
+  const isCompact = usePreference(preference) === 'compact';
 
   return (
     <Button
-      accessibilityRole='button'
-      accessibilityLabel={
-        isCompact ? 'Switch to media layout' : 'Switch to compact layout'
-      }
-      hitSlop={10}
+      label={isCompact ? 'Switch to media layout' : 'Switch to compact layout'}
       onPress={() => {
         selection();
-        onChange(isCompact ? 'media' : 'compact');
+        updatePreferences({ [preference]: isCompact ? 'media' : 'compact' });
       }}
       style={styles.button}
     >
@@ -40,9 +38,8 @@ export function StreamListLayoutToggle({
 const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
-    borderRadius: theme.radius.full,
-    height: 48,
+    height: theme.touchTarget,
     justifyContent: 'center',
-    width: 48,
+    width: theme.touchTarget,
   },
 });

@@ -324,10 +324,7 @@ function UserActionSheetComponent({
           showsVerticalScrollIndicator={false}
         >
           {recentMessages.length > 0 ? (
-            <SettingsSection
-              title='Recent messages'
-              cardColor={theme.color.surfaceElevated}
-            >
+            <SettingsSection title='Recent messages'>
               <View style={styles.recentMessages}>
                 {recentMessages.map(message => (
                   <MessageTokenLine

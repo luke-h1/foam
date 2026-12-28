@@ -29,7 +29,7 @@ describe('TopStreamsScreen', () => {
 
     render(<TopStreamsScreen header={<></>} />);
 
-    expect(await screen.findByText('No streams right now')).toBeOnTheScreen();
+    expect(await screen.findByText('No live streams')).toBeOnTheScreen();
   });
 
   test('shows error state when the fetch fails', async () => {

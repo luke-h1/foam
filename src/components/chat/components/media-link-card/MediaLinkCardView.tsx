@@ -34,10 +34,10 @@ export function MediaLinkCardView({
   if (isPending && !thumbnail) {
     return (
       <View style={[styles.mediaContainer, styles.mediaCard]}>
-        <Skeleton shimmer={false} style={styles.mediaThumbnailFrame} />
+        <Skeleton style={styles.mediaThumbnailFrame} />
         <View style={styles.mediaInfo}>
-          <Skeleton shimmer={false} style={styles.mediaTitleSkeleton} />
-          <Skeleton shimmer={false} style={styles.mediaMetaSkeleton} />
+          <Skeleton style={styles.mediaTitleSkeleton} />
+          <Skeleton style={styles.mediaMetaSkeleton} />
         </View>
       </View>
     );

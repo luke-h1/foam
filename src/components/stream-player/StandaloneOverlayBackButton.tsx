@@ -1,22 +1,26 @@
 import { StyleSheet, View } from 'react-native';
 
+import { GlassButton } from '@app/components/glass-button/GlassButton';
+import { BACK_SYMBOL_NAME } from '@app/components/ui/icon/constants';
+
 import { useOverlayLayout } from './hooks/use-overlay-layout';
-import { OverlayBackButton } from './OverlayBackButton';
+
+interface StandaloneOverlayBackButtonProps {
+  isLandscape: boolean;
+  onPress: () => void;
+}
 
 export function StandaloneOverlayBackButton({
   isLandscape,
   onPress,
-}: {
-  isLandscape: boolean;
-  onPress: () => void;
-}) {
+}: StandaloneOverlayBackButtonProps) {
   const { edgePadding, headerTopOffset } = useOverlayLayout(isLandscape);
 
   return (
     <View
       style={[styles.standalone, { left: edgePadding, top: headerTopOffset }]}
     >
-      <OverlayBackButton onPress={onPress} />
+      <GlassButton icon={BACK_SYMBOL_NAME} label='Back' onPress={onPress} />
     </View>
   );
 }

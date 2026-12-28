@@ -9,7 +9,6 @@ export function SettingsSection({
   title,
   footer,
   children,
-  cardColor,
 }: SettingsSectionProps) {
   return (
     <View style={styles.section}>
@@ -24,9 +23,7 @@ export function SettingsSection({
         </Text>
       ) : null}
 
-      <View
-        style={[styles.card, cardColor ? { backgroundColor: cardColor } : null]}
-      >
+      <View style={styles.card}>
         {Children.toArray(children).map((child, index, rows) => (
           <Fragment
             key={isValidElement(child) ? String(child.key) : 'settings-row'}

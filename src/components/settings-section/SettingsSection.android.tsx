@@ -39,10 +39,8 @@ export function SettingsSection({
   title,
   footer,
   children,
-  cardColor,
 }: SettingsSectionProps) {
   const rows = Children.toArray(children).filter(isValidElement);
-  const groupColor = cardColor ?? theme.color.surface;
 
   return (
     <FoamComposeHost matchContents={{ vertical: true }} style={styles.host}>
@@ -63,7 +61,7 @@ export function SettingsSection({
           modifiers={[
             fillMaxWidth(),
             clip(Shapes.RoundedCorner(theme.radius.lg)),
-            background(groupColor),
+            background(theme.color.surface),
           ]}
         >
           {rows.map((row, index) => (

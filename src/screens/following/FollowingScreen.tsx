@@ -104,10 +104,13 @@ export default function FollowingScreen() {
   );
 
   // SAFETY: the query only runs under `enabled: !!user?.id`, so the id is set whenever it is read.
-  const { data: followedChannels, isLoading: isLoadingFollowedChannels } =
-    useFollowedChannelsQuery(user?.id as string, {
-      enabled: !!user?.id,
-    });
+  const {
+    data: followedChannels,
+    isLoading: isLoadingFollowedChannels,
+    refetch: refetchFollowedChannels,
+  } = useFollowedChannelsQuery(user?.id as string, {
+    enabled: !!user?.id,
+  });
 
   const offlineChannels = useMemo(() => {
     if (!followedChannels) {
@@ -182,7 +185,7 @@ export default function FollowingScreen() {
         case 'noneLive':
           return (
             <Text type='subhead' color='textSecondary' style={styles.noneLive}>
-              Nobody you follow is live right now.
+              No one is live
             </Text>
           );
         case 'offlineChannel':
@@ -212,8 +215,7 @@ export default function FollowingScreen() {
       <EmptyState
         button='Sign in'
         buttonOnPress={() => router.push('/auth-sheet')}
-        content='Sign in to see streams from channels you follow.'
-        heading='Your followed streams'
+        heading='Sign in to see followed channels'
         iconName='person.2'
         style={[styles.stateContainer, { paddingBottom: tabBarOverflow }]}
       />
@@ -230,44 +232,47 @@ export default function FollowingScreen() {
   if (!user?.id) {
     return (
       <EmptyState
-        content='Log in to see streams from channels you follow.'
-        heading='Your followed streams'
+        button='Sign in'
+        buttonOnPress={() => router.push('/auth-sheet')}
+        heading='Sign in to see followed channels'
         iconName='person.2'
         style={[styles.stateContainer, { paddingBottom: tabBarOverflow }]}
       />
     );
   }
 
-  if (isFetched && isError) {
+  const hasNoChannels =
+    streamsWithProfilePictures.length === 0 && offlineChannels.length === 0;
+
+  const couldNotLoadChannels =
+    hasNoChannels && !isLoadingFollowedChannels && !followedChannels;
+
+  if ((isFetched && isError) || couldNotLoadChannels) {
     return (
       <EmptyState
         button='Try again'
-        buttonOnPress={() => void handleRefreshFollowing()}
-        content='Twitch did not return your followed streams.'
-        heading="Couldn't load following"
+        buttonOnPress={() => {
+          void handleRefreshFollowing();
+          void refetchFollowedChannels();
+        }}
+        heading="Couldn't load followed channels"
         iconName='exclamationmark.triangle'
         style={[styles.stateContainer, { paddingBottom: tabBarOverflow }]}
       />
     );
   }
 
-  if (
-    !streams ||
-    (streamsWithProfilePictures.length === 0 &&
-      offlineChannels.length === 0 &&
-      isLoadingFollowedChannels)
-  ) {
+  if (!streams || (hasNoChannels && isLoadingFollowedChannels)) {
     return <FollowingSkeleton />;
   }
 
-  if (streamsWithProfilePictures.length === 0 && offlineChannels.length === 0) {
+  if (hasNoChannels) {
     return (
       <EmptyState
-        button='Refresh'
-        buttonOnPress={() => void handleRefreshFollowing()}
-        content='None of your followed streamers are live right now.'
-        heading='No one is live'
-        iconName='antenna.radiowaves.left.and.right'
+        button='Browse'
+        buttonOnPress={() => router.navigate('/tabs/top')}
+        heading='No followed channels'
+        iconName='person.2'
         style={[styles.stateContainer, { paddingBottom: tabBarOverflow }]}
       />
     );

@@ -16,7 +16,6 @@ const accentSurface = role(theme.color.accentSurface);
 const canvas = role(theme.color.background);
 const surface = role(theme.color.surface);
 const surfaceRaised = role(theme.color.surfaceElevated);
-const surfaceSunken = role(theme.color.surface);
 const text = role(theme.color.text);
 const textSecondary = role(theme.color.textSecondary);
 const outline = role(theme.color.border);
@@ -64,7 +63,7 @@ export const foamMaterialColorOverrides = {
   surfaceContainer: surface,
   surfaceContainerHigh: surfaceRaised,
   surfaceContainerHighest: surfaceRaised,
-  surfaceContainerLow: surfaceSunken,
+  surfaceContainerLow: surface,
   surfaceContainerLowest: canvas,
   primaryFixed: accent,
   primaryFixedDim: accentPress,

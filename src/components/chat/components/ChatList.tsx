@@ -78,15 +78,13 @@ function ChatListRowSkeleton({ index }: { index: number }) {
       testID='chat-row-skeleton'
     >
       <Skeleton
-        shimmer={false}
         style={[
           styles.skeletonBadge,
           { height: scale.badgeSize, width: scale.badgeSize },
         ]}
       />
-      <Skeleton shimmer={false} style={[lineHeight, styles.skeletonUsername]} />
+      <Skeleton style={[lineHeight, styles.skeletonUsername]} />
       <Skeleton
-        shimmer={false}
         style={[lineHeight, { width: SKELETON_BODY_WIDTHS[index % 3] }]}
       />
     </View>

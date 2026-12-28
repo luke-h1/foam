@@ -114,7 +114,6 @@ export function TopCategoriesScreen({ header }: { header: ReactElement }) {
         header={header}
         iconName='exclamationmark.triangle'
         heading="Couldn't load categories"
-        content='Check your connection and try again.'
         button='Try again'
         buttonOnPress={() => void onRefresh()}
       />
@@ -126,8 +125,7 @@ export function TopCategoriesScreen({ header }: { header: ReactElement }) {
       <TopSceneMessage
         header={header}
         iconName='square.grid.2x2'
-        heading='No categories right now'
-        content='Twitch returned no top categories. Refresh to try again.'
+        heading='No categories'
         button='Refresh'
         buttonOnPress={() => void onRefresh()}
       />

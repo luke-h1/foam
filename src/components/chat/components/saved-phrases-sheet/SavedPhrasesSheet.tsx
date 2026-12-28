@@ -135,8 +135,7 @@ const SavedPhrasesSheetComponent = ({
         {phrases.length === 0 ? (
           <EmptyState
             iconName='text.bubble'
-            heading='No saved phrases yet'
-            content='Save phrases you type often. Tap one to insert it.'
+            heading='No saved phrases'
             button='Add a phrase'
             buttonOnPress={handleManage}
           />

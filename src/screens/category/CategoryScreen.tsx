@@ -209,7 +209,6 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
       <EmptyState
         iconName='exclamationmark.triangle'
         heading="Couldn't load this category"
-        content='Check your connection and try again.'
         button='Try again'
         buttonOnPress={handleRetry}
       />
@@ -218,11 +217,7 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
 
   if (!category) {
     return (
-      <EmptyState
-        iconName='square.grid.2x2'
-        heading='Category not found'
-        content='This category may have been renamed or removed.'
-      />
+      <EmptyState iconName='square.grid.2x2' heading='Category not found' />
     );
   }
 
@@ -230,8 +225,7 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
     return (
       <EmptyState
         iconName='moon.zzz'
-        heading='Nobody is live'
-        content={`No one is streaming ${category.name} right now.`}
+        heading={`No one is live in ${category.name}`}
         button='Refresh'
         buttonOnPress={handleRefresh}
       />

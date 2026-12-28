@@ -3,10 +3,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { router } from 'expo-router';
 
-import { Button } from '@app/components/button/Button';
-import { GlassButtonSurface } from '@app/components/glass-button-surface/GlassButtonSurface';
-import { SymbolView } from '@app/components/ui/icon/Icon';
-import { Text } from '@app/components/ui/text/Text';
+import { ActionButton } from '@app/components/action-button/ActionButton';
+import { GlassButton } from '@app/components/glass-button/GlassButton';
 import { theme } from '@app/styles/themes';
 
 import {
@@ -39,25 +37,19 @@ export function ChatSignInBar({
         },
       ]}
     >
-      <GlassButtonSurface size={COMPOSER_CONTROL_SIZE}>
-        <Button
-          label='Chat settings'
-          onPress={onOpenSettingsSheet}
-          style={styles.settings}
-        >
-          <SymbolView name='gearshape' size={20} tintColor={theme.color.text} />
-        </Button>
-      </GlassButtonSurface>
+      <GlassButton
+        icon='gearshape'
+        iconSize={20}
+        label='Chat settings'
+        onPress={onOpenSettingsSheet}
+        size={COMPOSER_CONTROL_SIZE}
+      />
 
-      <Button
-        label='Sign in to chat'
+      <ActionButton
+        title='Sign in to chat'
         onPress={() => router.push('/auth-sheet')}
         style={styles.signIn}
-      >
-        <Text type='headline' numberOfLines={1}>
-          Sign in to chat
-        </Text>
-      </Button>
+      />
     </View>
   );
 }
@@ -70,20 +62,8 @@ const styles = StyleSheet.create({
     gap: COMPOSER_ROW_GAP,
     paddingTop: theme.space4,
   },
-  settings: {
-    alignItems: 'center',
-    height: COMPOSER_CONTROL_SIZE,
-    justifyContent: 'center',
-    width: COMPOSER_CONTROL_SIZE,
-  },
   signIn: {
-    alignItems: 'center',
-    backgroundColor: theme.color.accent,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.full,
     flex: 1,
-    justifyContent: 'center',
     minHeight: COMPOSER_CONTROL_SIZE,
-    paddingHorizontal: theme.space16,
   },
 });

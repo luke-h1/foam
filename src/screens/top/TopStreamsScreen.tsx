@@ -88,7 +88,6 @@ export function TopStreamsScreen({ header }: { header: ReactElement }) {
         header={header}
         iconName='exclamationmark.triangle'
         heading="Couldn't load top streams"
-        content='Check your connection and try again.'
         button='Try again'
         buttonOnPress={onRefresh}
       />
@@ -100,8 +99,7 @@ export function TopStreamsScreen({ header }: { header: ReactElement }) {
       <TopSceneMessage
         header={header}
         iconName='tv'
-        heading='No streams right now'
-        content='Nobody is live on Twitch top streams. Refresh to try again.'
+        heading='No live streams'
         button='Refresh'
         buttonOnPress={onRefresh}
       />

@@ -134,10 +134,7 @@ const SettingsSheetComponent = ({
           showsVerticalScrollIndicator={false}
         >
           {hasActions ? (
-            <SettingsSection
-              title='Actions'
-              cardColor={theme.color.surfaceElevated}
-            >
+            <SettingsSection title='Actions'>
               {onOpenMessageSearch ? (
                 <SettingsLinkRow
                   title='Search messages'
@@ -169,10 +166,7 @@ const SettingsSheetComponent = ({
             </SettingsSection>
           ) : null}
 
-          <SettingsSection
-            title='Appearance'
-            cardColor={theme.color.surfaceElevated}
-          >
+          <SettingsSection title='Appearance'>
             <SettingsLinkRow
               title='Density'
               icon={{ icon: 'text.alignleft' }}
@@ -195,10 +189,7 @@ const SettingsSheetComponent = ({
             />
           </SettingsSection>
 
-          <SettingsSection
-            title='Connection'
-            cardColor={theme.color.surfaceElevated}
-          >
+          <SettingsSection title='Connection'>
             <SettingsLinkRow
               title='Sync to live'
               subtitle='Jump to the live edge'
@@ -215,10 +206,7 @@ const SettingsSheetComponent = ({
           </SettingsSection>
 
           {hasStorage ? (
-            <SettingsSection
-              title='Storage'
-              cardColor={theme.color.surfaceElevated}
-            >
+            <SettingsSection title='Storage'>
               <SettingsLinkRow
                 title='Clear cache'
                 icon={{ icon: 'trash' }}

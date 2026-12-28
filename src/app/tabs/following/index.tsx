@@ -15,8 +15,7 @@ function FollowingRouteContent() {
       <EmptyState
         iconName='exclamationmark.triangle'
         heading="Couldn't check your account"
-        content='You can still browse top streams while Foam retries.'
-        button='Browse top streams'
+        button='Browse'
         buttonOnPress={() => router.replace('/tabs/top')}
       />
     );

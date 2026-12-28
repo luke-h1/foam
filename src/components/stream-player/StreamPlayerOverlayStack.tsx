@@ -2,8 +2,9 @@ import { Platform } from 'react-native';
 import type { ComponentProps } from 'react';
 
 import { ControlsOverlay } from './ControlsOverlay';
+import { DebugErrorOverlay } from './DebugErrorOverlay';
 import { StandaloneOverlayBackButton } from './StandaloneOverlayBackButton';
-import { DebugErrorOverlay, TouchBlockOverlay } from './StreamPlayerOverlays';
+import { TouchBlockOverlay } from './TouchBlockOverlay';
 import type { PlayerHttpError } from './types';
 import { PIP_ENABLED } from './util/pipFeature';
 

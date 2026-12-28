@@ -11,7 +11,7 @@ import { onlineManager } from '@tanstack/react-query';
 
 import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
-import { motion } from '@app/styles/motion';
+import { spring } from '@app/styles/motion';
 import { theme } from '@app/styles/themes';
 
 const HIDDEN_OFFSET = 80;
@@ -23,7 +23,7 @@ export function OfflineBanner() {
 
   useEffect(() => {
     return onlineManager.subscribe(isOnline => {
-      progress.set(withSpring(isOnline ? 0 : 1, motion.spring.gentle));
+      progress.set(withSpring(isOnline ? 0 : 1, spring.gentle));
     });
   }, [progress]);
 

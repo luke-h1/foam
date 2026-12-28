@@ -66,7 +66,7 @@ const MyClipRow = memo(function MyClipRow({
             transition={150}
           />
         ) : (
-          <Skeleton shimmer={loading} style={styles.thumbnail} />
+          <Skeleton style={styles.thumbnail} />
         )}
         <View style={styles.rowText}>
           {loading && !clip ? (
@@ -135,8 +135,7 @@ export function MyClipsScreen() {
   if (records.length === 0) {
     return (
       <EmptyState
-        content='Create one from the live player.'
-        heading='No clips yet'
+        heading='No clips'
         iconName='scissors'
         style={styles.emptyState}
       />

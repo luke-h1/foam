@@ -47,11 +47,6 @@ export function StreamUnavailablePanel({
       <Text type='headline' weight='semibold' align='center' numberOfLines={1}>
         {isOffline ? `${name} is offline` : "Couldn't load this stream"}
       </Text>
-      <Text type='subhead' color='textSecondary' align='center'>
-        {isOffline
-          ? 'Chat stays open. Catch up on past broadcasts and clips.'
-          : 'Check your connection and try again.'}
-      </Text>
 
       <ActionButton
         title={isOffline ? 'Videos and clips' : 'Try again'}
