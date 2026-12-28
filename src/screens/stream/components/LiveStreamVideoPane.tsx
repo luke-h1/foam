@@ -37,7 +37,7 @@ interface LiveStreamVideoPaneProps {
   onPlaybackLatencyChange: (latencySeconds: number) => void;
   onPlayerLoaded: () => void;
   onRetry: () => void;
-  onSelectChannel: (login: string) => void;
+  onSettleSwipe: (from: string, to: string) => void;
   onSharePress: () => void;
   onSleepTimerPress: () => void;
   onVideoAreaPress: () => void;
@@ -72,7 +72,7 @@ export function LiveStreamVideoPane({
   onPlaybackLatencyChange,
   onPlayerLoaded,
   onRetry,
-  onSelectChannel,
+  onSettleSwipe,
   onSharePress,
   onSleepTimerPress,
   onVideoAreaPress,
@@ -92,10 +92,11 @@ export function LiveStreamVideoPane({
     channelCount: channels.length,
     index: channelIndex,
     onSettle: index => {
-      const channel = channels[index];
+      const from = channels[channelIndex];
+      const to = channels[index];
 
-      if (channel) {
-        onSelectChannel(channel.login);
+      if (from && to) {
+        onSettleSwipe(from.login, to.login);
       }
     },
     width: videoWidth,

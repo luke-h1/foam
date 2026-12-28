@@ -24,7 +24,6 @@ import { useAuthContext } from '@app/context/AuthContext';
 import { useChannelPoll } from '@app/hooks/use-channel-poll';
 import { useChannelPrediction } from '@app/hooks/use-channel-prediction';
 import { useSyncRef } from '@app/hooks/use-sync-ref';
-import { selection } from '@app/lib/haptics';
 import {
   streamQueryOptions,
   userQueryOptions,
@@ -44,6 +43,7 @@ import { LiveStreamChatPane } from './components/LiveStreamChatPane';
 import { LiveStreamVideoPane } from './components/LiveStreamVideoPane';
 import { StreamBar } from './components/StreamBar';
 import { STREAM_BAR_HEIGHT } from './constants';
+import { useChannelSelection } from './hooks/use-channel-selection';
 import { useChatConnectionReadiness } from './hooks/use-chat-connection-readiness';
 import { useLiveChannelStreams } from './hooks/use-live-channel-streams';
 import { useLiveChannels } from './hooks/use-live-channels';
@@ -76,11 +76,6 @@ const LANDSCAPE_CHAT_CONTROLS_TOP_OFFSET = 60;
 
 function handlePlaybackLatencyChange(latencySeconds: number) {
   setMeasuredVideoLatencySeconds(latencySeconds);
-}
-
-function selectChannel(login: string) {
-  selection();
-  router.setParams({ id: login });
 }
 
 export const LiveStreamScreen = memo(function LiveStreamScreen({
@@ -206,6 +201,7 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
   const shouldFetchChannelMetadata = isFocused && normalizedLogin.length > 0;
 
   const channelStreams = useLiveChannelStreams(from, normalizedLogin);
+  const { selectChannel, settleSwipe } = useChannelSelection(normalizedLogin);
 
   const {
     data: streamData,
@@ -437,7 +433,7 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
           onPlaybackEnded,
           onPlaybackLatencyChange: handlePlaybackLatencyChange,
           onPlayerLoaded: handlePlayerLoaded,
-          onSelectChannel: selectChannel,
+          onSettleSwipe: settleSwipe,
           onSharePress: handleSharePress,
           onSleepTimerPress: handleSleepTimerPress,
           onVideoAreaPress: cycleLandscapeChatMode,
