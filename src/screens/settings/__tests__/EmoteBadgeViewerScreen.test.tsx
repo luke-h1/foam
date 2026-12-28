@@ -77,6 +77,6 @@ describe('EmoteBadgeViewerScreen', () => {
 
     fireEvent.press(screen.getByTestId('segmented-control-option-Badges'));
 
-    expect(await screen.findByText('No badges found')).toBeOnTheScreen();
+    expect(await screen.findByText('No badges')).toBeOnTheScreen();
   });
 });

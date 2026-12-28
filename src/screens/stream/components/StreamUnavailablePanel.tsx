@@ -49,7 +49,7 @@ export function StreamUnavailablePanel({
       </Text>
 
       <ActionButton
-        title={isOffline ? 'Videos and clips' : 'Try again'}
+        title={isOffline ? 'View profile' : 'Try again'}
         size='small'
         haptic='selection'
         style={styles.action}

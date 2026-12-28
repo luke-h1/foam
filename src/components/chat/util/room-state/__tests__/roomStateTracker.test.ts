@@ -31,9 +31,7 @@ describe('createRoomStateTracker', () => {
         slowSeconds: 30,
         subsOnly: false,
       },
-      notices: [
-        'Chat modes active: emote-only, slow mode (30s), followers-only (5m)',
-      ],
+      notices: ['Chat modes: emote-only, slow mode (30s), followers-only (5m)'],
     });
   });
 
@@ -54,7 +52,7 @@ describe('createRoomStateTracker', () => {
       tracker.ingest({ ...inactiveTags, slow: '60' }),
     ).toEqual<RoomStateUpdate>({
       state: { ...emptyRoomState, slowSeconds: 60 },
-      notices: ['Slow mode enabled (60s)'],
+      notices: ['Slow mode on (60s)'],
     });
   });
 
@@ -83,7 +81,7 @@ describe('createRoomStateTracker', () => {
       tracker.ingest({ ...inactiveTags, slow: '30' }),
     ).toEqual<RoomStateUpdate>({
       state: { ...emptyRoomState, slowSeconds: 30 },
-      notices: ['Chat modes active: slow mode (30s)'],
+      notices: ['Chat modes: slow mode (30s)'],
     });
   });
 
@@ -100,7 +98,7 @@ describe('createRoomStateTracker', () => {
         slowSeconds: 10,
         subsOnly: true,
       },
-      notices: ['Slow mode enabled (10s)'],
+      notices: ['Slow mode on (10s)'],
     });
   });
 
@@ -109,7 +107,7 @@ describe('createRoomStateTracker', () => {
 
     expect(tracker.ingest({ r9k: '1' })).toEqual<RoomStateUpdate>({
       state: { ...emptyRoomState, r9k: true },
-      notices: ['Chat modes active: unique-chat'],
+      notices: ['Chat modes: unique-chat'],
     });
   });
 });

@@ -192,7 +192,7 @@ const VodCard = memo(function VodCard({
       width={width}
       thumbnail={getVodThumbnailUrl(vod, fallbackImage)}
       duration={formatVodDuration(vod.duration)}
-      title={vod.title || 'Untitled broadcast'}
+      title={vod.title || 'Untitled video'}
       meta={`${formatViewCount(vod.view_count)} views · ${formatRelativeAge(vod.published_at || vod.created_at)}`}
       onPress={handleView}
     />
@@ -276,7 +276,7 @@ function ProfileTabEmptyState({
   return (
     <EmptyState
       iconName={isVods ? 'play.rectangle' : 'scissors'}
-      heading={isVods ? 'No past broadcasts' : 'No clips'}
+      heading={isVods ? 'No videos' : 'No clips'}
       style={styles.tabState}
     />
   );

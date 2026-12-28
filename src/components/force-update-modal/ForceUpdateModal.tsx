@@ -44,7 +44,7 @@ function ForceUpdateAlert() {
 
       Alert.alert(
         'Update required',
-        `Foam ${currentVersion} is no longer supported. Update to ${minimumVersion} or later to keep using the app.`,
+        `Foam ${currentVersion} is no longer supported. Update to ${minimumVersion} or later.`,
         [
           {
             text: 'Update',

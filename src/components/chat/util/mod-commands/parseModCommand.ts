@@ -86,7 +86,7 @@ export function parseModCommand(input: string): ModCommand | null {
 
       return {
         type: 'chatMode',
-        label: `Slow mode (${seconds}s)`,
+        label: `Slow mode on (${seconds}s)`,
         patch: { slow_mode: true, slow_mode_wait_time: seconds },
       };
     }
@@ -106,7 +106,7 @@ export function parseModCommand(input: string): ModCommand | null {
 
       return {
         type: 'chatMode',
-        label: 'Followers-only mode',
+        label: 'Followers-only mode on',
         patch: { follower_mode: true, follower_mode_duration: minutes },
       };
     }
@@ -119,7 +119,7 @@ export function parseModCommand(input: string): ModCommand | null {
     case 'subscribers':
       return {
         type: 'chatMode',
-        label: 'Subscribers-only mode',
+        label: 'Subscribers-only mode on',
         patch: { subscriber_mode: true },
       };
     case 'subscribersoff':
@@ -131,7 +131,7 @@ export function parseModCommand(input: string): ModCommand | null {
     case 'emoteonly':
       return {
         type: 'chatMode',
-        label: 'Emote-only mode',
+        label: 'Emote-only mode on',
         patch: { emote_mode: true },
       };
     case 'emoteonlyoff':
@@ -143,7 +143,7 @@ export function parseModCommand(input: string): ModCommand | null {
     case 'uniquechat':
       return {
         type: 'chatMode',
-        label: 'Unique-chat mode',
+        label: 'Unique-chat mode on',
         patch: { unique_chat_mode: true },
       };
     case 'uniquechatoff':

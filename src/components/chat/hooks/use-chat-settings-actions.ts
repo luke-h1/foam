@@ -58,7 +58,7 @@ export function useChatSettingsActions({
     addMessage(
       createSystemMessage(
         channelNameRef.current,
-        'Refreshed emotes and badges',
+        'Reloaded emotes and badges',
         getPreferences().chatTimestampFormat,
       ),
     );

@@ -53,7 +53,7 @@ export function useLiveStreamActions({
       .then(clip => {
         if (!clip) {
           notification('error');
-          toast.error('Clipping is not available for this stream right now');
+          toast.error("This stream can't be clipped");
           return;
         }
 
@@ -80,7 +80,7 @@ export function useLiveStreamActions({
         });
 
         notification('error');
-        toast.error("Couldn't create clip");
+        toast.error("Couldn't create clip. Try again.");
       })
       .finally(() => {
         isCreatingClipRef.current = false;

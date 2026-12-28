@@ -96,7 +96,7 @@ describe('ChatOverlayLayer moderation targets', () => {
     expect(showActionMenuMock).toHaveBeenCalledTimes(1);
 
     const menu = pickDurationOption(3);
-    expect(menu.title).toBe('Timeout viewer');
+    expect(menu.title).toBe('Time out viewer');
 
     expect(menu.actions.map(action => action.label)).toEqual([
       '10 seconds',

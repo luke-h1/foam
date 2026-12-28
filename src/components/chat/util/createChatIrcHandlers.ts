@@ -314,7 +314,7 @@ export function createChatIrcHandlers({
       return;
     }
 
-    appendSystemMessage(`Connected to ${channelName}'s room`);
+    appendSystemMessage(`Connected to ${channelName}`);
   };
 
   const onPart = (channel: string) => {

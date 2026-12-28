@@ -424,7 +424,7 @@ function useAuthContextValue(): AuthContextState {
       await SecureStore.setItemAsync(storageKeys.user, JSON.stringify(token));
     } catch (error) {
       logger.auth.error('Failed to get user info after login', error);
-      toast.error("Couldn't authenticate with twitch");
+      toast.error("Couldn't sign in. Try again.");
       await doAnonAuth(undefined, { force: true });
       return LOGIN_FAILED;
     }
@@ -442,7 +442,7 @@ function useAuthContextValue(): AuthContextState {
     }
 
     if (!response || response.type !== 'success') {
-      toast.error("Couldn't authenticate with twitch");
+      toast.error("Couldn't sign in. Try again.");
       await doAnonAuth();
       return LOGIN_FAILED;
     }
@@ -456,7 +456,7 @@ function useAuthContextValue(): AuthContextState {
         responseUrl: response.url,
       });
 
-      toast.error("Couldn't authenticate with twitch");
+      toast.error("Couldn't sign in. Try again.");
       await doAnonAuth();
       return LOGIN_FAILED;
     }

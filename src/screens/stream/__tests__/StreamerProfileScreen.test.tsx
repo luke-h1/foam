@@ -177,11 +177,7 @@ describe('StreamerProfileScreen', () => {
     render(<StreamerProfileScreen id='shroud' />);
 
     expect(
-      await screen.findByText(
-        'Chat stats from StreamElements',
-        {},
-        FIND_TIMEOUT,
-      ),
+      await screen.findByText('From StreamElements', {}, FIND_TIMEOUT),
     ).toBeOnTheScreen();
 
     expect(screen.getByText('OMEGALUL')).toBeOnTheScreen();
@@ -192,9 +188,7 @@ describe('StreamerProfileScreen', () => {
 
     await screen.findByText('Epic Broadcast', {}, FIND_TIMEOUT);
 
-    expect(
-      screen.queryByText('Chat stats from StreamElements'),
-    ).not.toBeOnTheScreen();
+    expect(screen.queryByText('From StreamElements')).not.toBeOnTheScreen();
   });
 
   test('shows an empty state when the channel has no VODs', async () => {
@@ -203,7 +197,7 @@ describe('StreamerProfileScreen', () => {
     render(<StreamerProfileScreen id='shroud' />);
 
     expect(
-      await screen.findByText('No past broadcasts', {}, FIND_TIMEOUT),
+      await screen.findByText('No videos', {}, FIND_TIMEOUT),
     ).toBeOnTheScreen();
   });
 

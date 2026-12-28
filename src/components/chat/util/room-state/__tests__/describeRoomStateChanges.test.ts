@@ -14,14 +14,14 @@ describe('describeRoomStateChanges', () => {
         ...emptyRoomState,
         emoteOnly: true,
       }),
-    ).toEqual(['Emote-only mode enabled']);
+    ).toEqual(['Emote-only mode on']);
 
     expect(
       describeRoomStateChanges(
         { ...emptyRoomState, emoteOnly: true },
         emptyRoomState,
       ),
-    ).toEqual(['Emote-only mode disabled']);
+    ).toEqual(['Emote-only mode off']);
   });
 
   test('describes subscribers-only toggles', () => {
@@ -30,7 +30,7 @@ describe('describeRoomStateChanges', () => {
         ...emptyRoomState,
         subsOnly: true,
       }),
-    ).toEqual(['Subscribers-only mode enabled']);
+    ).toEqual(['Subscribers-only mode on']);
   });
 
   test('describes unique-chat toggles', () => {
@@ -39,7 +39,7 @@ describe('describeRoomStateChanges', () => {
         ...emptyRoomState,
         r9k: true,
       }),
-    ).toEqual(['Unique-chat mode enabled']);
+    ).toEqual(['Unique-chat mode on']);
   });
 
   test('describes slow mode changes', () => {
@@ -48,14 +48,14 @@ describe('describeRoomStateChanges', () => {
         ...emptyRoomState,
         slowSeconds: 20,
       }),
-    ).toEqual(['Slow mode enabled (20s)']);
+    ).toEqual(['Slow mode on (20s)']);
 
     expect(
       describeRoomStateChanges(
         { ...emptyRoomState, slowSeconds: 20 },
         emptyRoomState,
       ),
-    ).toEqual(['Slow mode disabled']);
+    ).toEqual(['Slow mode off']);
   });
 
   test('describes followers-only changes', () => {
@@ -64,21 +64,21 @@ describe('describeRoomStateChanges', () => {
         ...emptyRoomState,
         followersOnlyMinutes: 0,
       }),
-    ).toEqual(['Followers-only mode enabled']);
+    ).toEqual(['Followers-only mode on']);
 
     expect(
       describeRoomStateChanges(emptyRoomState, {
         ...emptyRoomState,
         followersOnlyMinutes: 10,
       }),
-    ).toEqual(['Followers-only mode enabled (10m)']);
+    ).toEqual(['Followers-only mode on (10m)']);
 
     expect(
       describeRoomStateChanges(
         { ...emptyRoomState, followersOnlyMinutes: 10 },
         emptyRoomState,
       ),
-    ).toEqual(['Followers-only mode disabled']);
+    ).toEqual(['Followers-only mode off']);
   });
 
   test('combines multiple changes in order', () => {
@@ -91,11 +91,11 @@ describe('describeRoomStateChanges', () => {
         subsOnly: true,
       }),
     ).toEqual([
-      'Emote-only mode enabled',
-      'Subscribers-only mode enabled',
-      'Unique-chat mode enabled',
-      'Slow mode enabled (5s)',
-      'Followers-only mode enabled',
+      'Emote-only mode on',
+      'Subscribers-only mode on',
+      'Unique-chat mode on',
+      'Slow mode on (5s)',
+      'Followers-only mode on',
     ]);
   });
 });

@@ -34,7 +34,9 @@ describe('runModCommand', () => {
 
     expect(mockToast.error).toHaveBeenCalledTimes(2);
 
-    expect(mockToast.error).toHaveBeenCalledWith('Moderation action failed');
+    expect(mockToast.error).toHaveBeenCalledWith(
+      'Sign in to moderate this channel',
+    );
   });
 
   test('executes the command and shows the success message as a toast', async () => {
@@ -66,7 +68,9 @@ describe('runModCommand', () => {
       channel_id: 'channel-1',
     });
 
-    expect(mockToast.error).toHaveBeenCalledWith('Moderation action failed');
+    expect(mockToast.error).toHaveBeenCalledWith(
+      "Couldn't apply that. Check that you moderate this channel.",
+    );
 
     expect(mockToast.success).not.toHaveBeenCalled();
   });

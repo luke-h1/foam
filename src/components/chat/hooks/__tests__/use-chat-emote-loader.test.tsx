@@ -303,7 +303,8 @@ describe('useChatEmoteLoader', () => {
     ).toEqual([
       {
         type: 'text',
-        content: "Couldn't load channel emotes and badges. Try refreshing.",
+        content:
+          "Couldn't load emotes and badges. Reload them in chat settings.",
       },
     ]);
   });

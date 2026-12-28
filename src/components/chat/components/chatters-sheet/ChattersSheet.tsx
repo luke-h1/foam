@@ -206,7 +206,7 @@ const ChattersSheetComponent = ({
         {items.length === 0 ? (
           <EmptyState
             iconName='person.2'
-            heading={query.trim() ? 'No matches' : 'No one has chatted yet'}
+            heading={query.trim() ? 'No matches' : 'No chatters'}
           />
         ) : (
           <FlashList

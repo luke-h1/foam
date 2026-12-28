@@ -222,7 +222,7 @@ describe('useChatSettingsActions', () => {
       userPaintIds: {},
     });
 
-    expect(systemMessageContents()).toEqual(['Refreshed emotes and badges']);
+    expect(systemMessageContents()).toEqual(['Reloaded emotes and badges']);
   });
 });
 

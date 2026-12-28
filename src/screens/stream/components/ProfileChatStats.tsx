@@ -23,7 +23,7 @@ export function ProfileChatStats({
   const topEmote = getTopChatEmote(stats);
 
   return (
-    <SettingsSection title='Chat' footer='Chat stats from StreamElements'>
+    <SettingsSection title='Chat' footer='From StreamElements'>
       <SettingsLinkRow
         title='Messages'
         value={formatViewCountCompact(stats.totalMessages)}

@@ -28,7 +28,7 @@ function buildShareLink(entity: ShareableEntity): BuiltShareLink {
         appUrl: `${APP_SCHEME}://streams/streamer-profile/${login}`,
         webUrl: `${PUBLIC_TWITCH_BASE}/${login}/about`,
         title: `${name} on Foam`,
-        message: `Check out ${name} on Foam`,
+        message: `${name} on Foam`,
       };
     }
     case 'liveStream': {
@@ -62,7 +62,7 @@ function buildShareLink(entity: ShareableEntity): BuiltShareLink {
         appUrl: `${APP_SCHEME}://category/${id}`,
         webUrl: `${PUBLIC_TWITCH_BASE}/directory/category/${id}`,
         title: `${name} on Foam`,
-        message: `Check out ${name} on Foam`,
+        message: `${name} on Foam`,
       };
     }
   }

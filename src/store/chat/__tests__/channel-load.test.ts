@@ -631,7 +631,7 @@ describe('loadChannelResources cache fallback', () => {
 
     expect(text).toContain('FFZ');
 
-    expect(text).toContain('. Using cached ones.');
+    expect(text).toContain('. Using saved ones.');
   });
 
   test('posts a system message when stale badge refresh requests reject', async () => {
@@ -669,7 +669,7 @@ describe('loadChannelResources cache fallback', () => {
 
     expect(text).toContain('FFZ');
 
-    expect(text).toContain('. Using cached ones.');
+    expect(text).toContain('. Using saved ones.');
   });
 
   test('posts no system message when every provider fetch succeeds', async () => {

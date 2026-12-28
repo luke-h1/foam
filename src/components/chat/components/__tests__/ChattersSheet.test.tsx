@@ -117,7 +117,7 @@ describe('ChattersSheet', () => {
       onSelectChatter: jest.fn(),
     });
 
-    expect(getByText('No one has chatted yet')).toBeOnTheScreen();
+    expect(getByText('No chatters')).toBeOnTheScreen();
   });
 
   test('gives a mention-only chatter no user id', () => {

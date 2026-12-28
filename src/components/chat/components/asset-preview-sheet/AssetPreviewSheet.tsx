@@ -191,7 +191,8 @@ function AssetPreviewSheetComponent(props: AssetPreviewSheetProps) {
               saveImage(
                 { url: saveUrl },
                 {
-                  onError: () => toast.error(`Couldn't save ${kind}`),
+                  onError: () =>
+                    toast.error(`Couldn't save ${kind}. Try again.`),
                   onSuccess: () => toast.success(`${label} saved to gallery`),
                 },
               ),

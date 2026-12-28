@@ -163,7 +163,7 @@ describe('executeModCommand', () => {
       { slow_mode: true, slow_mode_wait_time: 30 },
     );
 
-    expect(message).toEqual('Slow mode applied');
+    expect(message).toEqual('Slow mode');
   });
 
   test('shield toggles shield mode on', async () => {
@@ -178,7 +178,7 @@ describe('executeModCommand', () => {
       true,
     );
 
-    expect(message).toEqual('Shield mode enabled');
+    expect(message).toEqual('Shield mode on');
   });
 
   test('shield toggles shield mode off', async () => {
@@ -193,7 +193,7 @@ describe('executeModCommand', () => {
       false,
     );
 
-    expect(message).toEqual('Shield mode disabled');
+    expect(message).toEqual('Shield mode off');
   });
 
   test('rejects when the login cannot be resolved to a user id', async () => {

@@ -421,7 +421,7 @@ export function usePlayerBridge({
         });
         break;
       case 'showPipUnavailableToast':
-        toast.error('Picture in Picture is not available for this stream');
+        toast.error("This stream doesn't support Picture in Picture");
         break;
       case 'unlockOverlay':
         setPlaybackUi(prev => ({ ...prev, overlayUnlocked: true }));

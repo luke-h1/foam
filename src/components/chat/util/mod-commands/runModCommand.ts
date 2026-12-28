@@ -14,7 +14,7 @@ export function runModCommand(
   const moderatorId = currentUserId?.trim();
 
   if (!moderatorId) {
-    toast.error('Moderation action failed');
+    toast.error('Sign in to moderate this channel');
     return;
   }
 
@@ -26,6 +26,6 @@ export function runModCommand(
         command: command.type,
         channel_id: channelId,
       });
-      toast.error('Moderation action failed');
+      toast.error("Couldn't apply that. Check that you moderate this channel.");
     });
 }

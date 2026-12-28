@@ -169,10 +169,7 @@ export function EmoteSheet({ onDismiss, onEmoteSelect }: EmoteSheetProps) {
           <>
             <View style={styles.body}>
               {sheet.showEmpty ? (
-                <EmptyState
-                  iconName='magnifyingglass'
-                  heading='No emotes found'
-                />
+                <EmptyState iconName='magnifyingglass' heading='No emotes' />
               ) : (
                 <LegendList
                   ref={emoteListRef}

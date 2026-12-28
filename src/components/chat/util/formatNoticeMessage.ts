@@ -26,24 +26,24 @@ export function formatNoticeMessage(
     case 'msg_banned':
       return 'You are permanently banned from this channel.';
     case 'msg_bad_characters':
-      return 'Your message contained unsupported characters.';
+      return 'Your message has unsupported characters.';
     case 'msg_channel_blocked':
-      return 'Your account cannot chat in this channel right now.';
+      return "You can't chat in this channel right now.";
     case 'msg_channel_suspended':
       return 'This channel is unavailable or suspended.';
     case 'msg_duplicate':
-      return 'Duplicate message blocked.';
+      return 'You already sent that message.';
     case 'msg_emoteonly':
-      return 'Emote-only mode is enabled.';
+      return 'Emote-only mode is on.';
     case 'msg_followersonly':
     case 'msg_followersonly_zero':
-      return 'Followers-only mode is enabled. Follow to chat.';
+      return 'Followers-only mode is on. Follow to chat.';
     case 'msg_followersonly_followed':
-      return 'Followers-only mode is enabled. Keep following to chat.';
+      return 'Followers-only mode is on. Keep following to chat.';
     case 'msg_r9k':
-      return 'Unique-chat blocked your message.';
+      return 'Unique-chat mode is on. Send something different.';
     case 'msg_ratelimit':
-      return 'You are sending messages too quickly.';
+      return 'You are sending messages too fast. Wait a moment.';
     case 'msg_rejected':
       return 'AutoMod held your message for review.';
     case 'msg_rejected_mandatory':
@@ -53,17 +53,17 @@ export function formatNoticeMessage(
     case 'msg_slowmode': {
       const seconds = extractFirstNumber(trimmed);
       return seconds !== null
-        ? `Slow mode is enabled (${seconds}s remaining).`
-        : 'Slow mode is enabled. Wait before sending another message.';
+        ? `Slow mode is on. Wait ${seconds}s.`
+        : 'Slow mode is on. Wait before you send again.';
     }
     case 'msg_subsonly':
-      return 'Subscribers-only mode is enabled.';
+      return 'Subscribers-only mode is on.';
     case 'msg_suspended':
       return "You don't have permission to do that.";
     case 'msg_timedout': {
       const seconds = extractFirstNumber(trimmed);
       return seconds !== null
-        ? `You are timed out (${seconds}s remaining).`
+        ? `You are timed out for ${seconds}s.`
         : 'You are timed out.';
     }
     case 'msg_verified_email':

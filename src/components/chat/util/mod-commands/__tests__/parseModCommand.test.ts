@@ -102,13 +102,13 @@ describe('parseModCommand', () => {
   test('parses slow mode commands', () => {
     expect(parseModCommand('/slow')).toEqual<ModCommand>({
       type: 'chatMode',
-      label: 'Slow mode (30s)',
+      label: 'Slow mode on (30s)',
       patch: { slow_mode: true, slow_mode_wait_time: 30 },
     });
 
     expect(parseModCommand('/slow 120')).toEqual<ModCommand>({
       type: 'chatMode',
-      label: 'Slow mode (120s)',
+      label: 'Slow mode on (120s)',
       patch: { slow_mode: true, slow_mode_wait_time: 120 },
     });
 
@@ -122,13 +122,13 @@ describe('parseModCommand', () => {
   test('parses follower mode commands', () => {
     expect(parseModCommand('/followers 10')).toEqual<ModCommand>({
       type: 'chatMode',
-      label: 'Followers-only mode',
+      label: 'Followers-only mode on',
       patch: { follower_mode: true, follower_mode_duration: 10 },
     });
 
     expect(parseModCommand('/followers')).toEqual<ModCommand>({
       type: 'chatMode',
-      label: 'Followers-only mode',
+      label: 'Followers-only mode on',
       patch: { follower_mode: true, follower_mode_duration: 0 },
     });
 
@@ -142,7 +142,7 @@ describe('parseModCommand', () => {
   test('parses the remaining chat mode toggles', () => {
     expect(parseModCommand('/subscribers')).toEqual<ModCommand>({
       type: 'chatMode',
-      label: 'Subscribers-only mode',
+      label: 'Subscribers-only mode on',
       patch: { subscriber_mode: true },
     });
 
@@ -154,7 +154,7 @@ describe('parseModCommand', () => {
 
     expect(parseModCommand('/uniquechat')).toEqual<ModCommand>({
       type: 'chatMode',
-      label: 'Unique-chat mode',
+      label: 'Unique-chat mode on',
       patch: { unique_chat_mode: true },
     });
   });

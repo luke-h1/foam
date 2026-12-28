@@ -172,7 +172,7 @@ function EmotesTab({ channelResources, onSelectEmote }: EmotesTabProps) {
   }
 
   if (providers.length === 0) {
-    return <EmptyState iconName='face.smiling' heading='No emotes found' />;
+    return <EmptyState iconName='face.smiling' heading='No emotes' />;
   }
 
   return (
@@ -335,7 +335,7 @@ function BadgesTab({ channelBadges, onSelectBadge }: BadgesTabProps) {
   }
 
   if (badges.length === 0) {
-    return <EmptyState iconName='checkmark.seal' heading='No badges found' />;
+    return <EmptyState iconName='checkmark.seal' heading='No badges' />;
   }
 
   return (

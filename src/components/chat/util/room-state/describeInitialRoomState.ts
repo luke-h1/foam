@@ -15,5 +15,5 @@ export function describeInitialRoomState(
     return null;
   }
 
-  return `Chat modes active: ${activeModes.join(', ')}`;
+  return `Chat modes: ${activeModes.join(', ')}`;
 }

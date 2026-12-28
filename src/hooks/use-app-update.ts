@@ -24,7 +24,7 @@ export function useAppUpdate() {
     }
 
     if (!OTA_UPDATES_ACTIVE) {
-      toast.error('Over-the-air updates are not available for this build');
+      toast.error("This build can't download updates");
       return;
     }
 
@@ -36,7 +36,7 @@ export function useAppUpdate() {
         const fetched = await checkAndFetchOtaUpdate();
 
         if (!fetched) {
-          toast.success('You are on the latest version', {
+          toast.success('Foam is up to date', {
             id: pendingToastId,
           });
           return;
@@ -44,7 +44,6 @@ export function useAppUpdate() {
 
         toast.success('Update downloaded', {
           id: pendingToastId,
-          description: 'Restart the app to apply the update',
           duration: 10_000,
           action: {
             label: 'Restart',
@@ -64,7 +63,9 @@ export function useAppUpdate() {
           ...otaTelemetryFields(),
         });
 
-        toast.error("Couldn't download update", { id: pendingToastId });
+        toast.error("Couldn't download update. Try again.", {
+          id: pendingToastId,
+        });
       }
     })().finally(() => {
       setIsCheckingBundle(false);
