@@ -2,76 +2,34 @@ import { Section, Toggle } from '@expo/ui/swift-ui';
 
 import { updatePreferences, usePreference } from '@app/store/preference-store';
 
-import {
-  CHAT_PREFERENCE_ROWS as ROWS,
-  PROVIDER_PREFERENCE_SECTIONS,
-} from '../constants';
-import type { ProviderPreferenceSection } from '../util/chatPreferenceTypes';
-import { hostPreview } from './ChatPreferenceFormHostPreview';
-import { ProviderPreviewItem } from './ChatPreferencePreviewWidgets';
-
-interface ProviderFormSectionProps {
-  section: ProviderPreferenceSection;
-  previewWidth: number;
-}
+import { PROVIDER_PREFERENCE_SECTIONS } from '../constants';
 
 function ProviderFormSection({
   section,
-  previewWidth,
-}: ProviderFormSectionProps) {
-  const emotesEnabled = usePreference(section.emotes.key);
-  const badgesEnabled = usePreference(section.badges.key);
+}: {
+  section: (typeof PROVIDER_PREFERENCE_SECTIONS)[number];
+}) {
+  const emotesEnabled = usePreference(section.emotes);
+  const badgesEnabled = usePreference(section.badges);
 
   return (
     <Section title={section.title}>
       <Toggle
-        label={ROWS.providerEmotes.title}
-        systemImage={ROWS.providerEmotes.icon}
+        label='Emotes'
         isOn={emotesEnabled}
-        onIsOnChange={value =>
-          updatePreferences({ [section.emotes.key]: value })
-        }
+        onIsOnChange={value => updatePreferences({ [section.emotes]: value })}
       />
-      {hostPreview(
-        <ProviderPreviewItem
-          enabled={emotesEnabled}
-          provider={section.provider}
-          variant='emotes'
-        />,
-        previewWidth,
-        false,
-      )}
       <Toggle
-        label={ROWS.providerBadges.title}
-        systemImage={ROWS.providerBadges.icon}
+        label='Badges'
         isOn={badgesEnabled}
-        onIsOnChange={value =>
-          updatePreferences({ [section.badges.key]: value })
-        }
+        onIsOnChange={value => updatePreferences({ [section.badges]: value })}
       />
-      {hostPreview(
-        <ProviderPreviewItem
-          enabled={badgesEnabled}
-          provider={section.provider}
-          variant='badges'
-        />,
-        previewWidth,
-        false,
-      )}
     </Section>
   );
 }
 
-export function ChatPreferenceFormProviderSections({
-  previewWidth,
-}: {
-  previewWidth: number;
-}) {
+export function ChatPreferenceFormProviderSections() {
   return PROVIDER_PREFERENCE_SECTIONS.map(section => (
-    <ProviderFormSection
-      key={section.title}
-      section={section}
-      previewWidth={previewWidth}
-    />
+    <ProviderFormSection key={section.title} section={section} />
   ));
 }

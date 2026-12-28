@@ -24,12 +24,14 @@ const meta = {
       </SafeAreaProvider>
     ),
   ],
-  argTypes: {
-    onRefetchEmotes: { action: 'onRefetchEmotes' },
-    onReconnect: { action: 'onReconnect' },
-  },
   args: {
+    onClearCache: () => {},
     onDismiss: () => {},
+    onOpenChatters: () => {},
+    onOpenMessageSearch: () => {},
+    onOpenSavedPhrases: () => {},
+    onReconnect: () => {},
+    onRefetchEmotes: () => {},
   },
 } satisfies Meta<typeof SettingsSheet>;
 

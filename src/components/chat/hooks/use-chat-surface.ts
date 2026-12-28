@@ -133,9 +133,7 @@ export function useChatSurface({
   });
 
   const {
-    handleClearChatCache,
-    handleClearImageCache,
-    handleClearSevenTvCosmeticsCache,
+    handleClearCache,
     handleRefreshEmotesAndBadges,
     handleResumeScrollToBottom,
     handleSettingsReconnect,
@@ -198,9 +196,7 @@ export function useChatSurface({
     hidePhraseFromView,
     hideUserFromView,
     onAppendMention: appendMentionToComposer,
-    onClearChatCache: handleClearChatCache,
-    onClearImageCache: handleClearImageCache,
-    onClearSevenTvCosmeticsCache: handleClearSevenTvCosmeticsCache,
+    onClearCache: handleClearCache,
     onInsertEmote: handleEmoteSelect,
     onInsertPhrase: insertPhraseToComposer,
     onPinMessage: handlePinMessage,

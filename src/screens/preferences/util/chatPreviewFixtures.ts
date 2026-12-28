@@ -1,0 +1,106 @@
+import { EmoteSetKind } from '@app/graphql/generated/gql';
+import type { SanitisedEmote } from '@app/types/emote';
+import type { SanitisedBadgeSet } from '@app/types/twitch/badge';
+
+export const previewBadges = {
+  '7tv': {
+    id: '62f99d0ce46eb00e438a6984',
+    provider: '7tv',
+    set: 'preview-7tv',
+    title: '7TV Supporter',
+    type: '7TV Badge',
+    url: 'https://cdn.7tv.app/badge/62f99d0ce46eb00e438a6984/4x.webp',
+  },
+  bttv: {
+    id: 'preview-bttv-badge',
+    provider: 'bttv',
+    set: 'preview-bttv',
+    title: 'BTTV Supporter',
+    type: 'BTTV Badge',
+    url: 'https://cdn.betterttv.net/emote/5f1c24b91ab9be446c4d78dc/3x',
+  },
+  ffz: {
+    id: 'vip_badge',
+    set: 'vip',
+    title: 'VIP',
+    type: 'FFZ Channel Badge',
+    provider: 'ffz',
+    url: 'https://cdn.frankerfacez.com/room-badge/vip/id/12943173/v/384f5396/4',
+  },
+  twitch: {
+    id: 'subscriber_0',
+    set: 'subscriber',
+    provider: 'twitch',
+    title: 'Subscriber',
+    type: 'Twitch Global Badge',
+    url: 'https://static-cdn.jtvnw.net/badges/v1/5d9f2208-5dd8-11e7-8513-2ff4adfae661/3',
+  },
+} satisfies Record<string, SanitisedBadgeSet>;
+
+export const previewEmotes = {
+  '7tv': {
+    aspect_ratio: 1,
+    creator: 'yoim5th',
+    emote_link: 'https://7tv.app/emotes/01F5PA9D3000034VRANA2SYVDP',
+    flags: 0,
+    format: 'avif',
+    frame_count: 72,
+    height: 128,
+    id: '01F5PA9D3000034VRANA2SYVDP',
+    name: 'yePls',
+    original_name: 'kanyePls',
+    set_metadata: {
+      capacity: 1000,
+      kind: EmoteSetKind.Normal,
+      ownerId: '01F6Z6B6A0000E13Z2T8PKGDWP',
+      setId: '01K6JX5NYKV4R3XJ8HZY9EGEFF',
+      setName: 'willy_2',
+      totalCount: 997,
+      updatedAt: '2026-06-11T01:54:11.599+00:00',
+    },
+    provider: '7tv',
+    site: '7TV Channel',
+    static_url:
+      'https://cdn.7tv.app/emote/01F5PA9D3000034VRANA2SYVDP/4x_static.avif',
+    url: 'https://cdn.7tv.app/emote/01F5PA9D3000034VRANA2SYVDP/4x.avif',
+    width: 128,
+    zero_width: false,
+  },
+  bttv: {
+    creator: null,
+    emote_link: 'https://betterttv.com/emotes/5f1c24b91ab9be446c4d78dc',
+    id: '5f1c24b91ab9be446c4d78dc',
+    name: 'catJAM',
+    original_name: 'UNKNOWN',
+    provider: 'bttv',
+    site: 'BTTV',
+    static_url:
+      'https://cdn.betterttv.net/emote/5f1c24b91ab9be446c4d78dc/3x.png',
+    url: 'https://cdn.betterttv.net/emote/5f1c24b91ab9be446c4d78dc/3x',
+  },
+  ffz: {
+    aspect_ratio: 0.96875,
+    creator: 'dourgent',
+    emote_link: 'https://www.frankerfacez.com/emoticon/128054',
+    height: 32,
+    id: '128054',
+    name: 'OMEGALUL',
+    original_name: 'UNKNOWN',
+    provider: 'ffz',
+    site: 'FFZ',
+    static_url: 'https://cdn.frankerfacez.com/emote/128054/4',
+    url: 'https://cdn.frankerfacez.com/emote/128054/4',
+    width: 31,
+  },
+  twitch: {
+    creator: null,
+    emote_link: 'https://static-cdn.jtvnw.net/emoticons/v2/25/default/dark/3.0',
+    id: '25',
+    name: 'Kappa',
+    original_name: 'Kappa',
+    provider: 'twitch',
+    site: 'Twitch Global',
+    static_url: 'https://static-cdn.jtvnw.net/emoticons/v2/25/static/dark/3.0',
+    url: 'https://static-cdn.jtvnw.net/emoticons/v2/25/default/dark/3.0',
+  },
+} satisfies Record<string, SanitisedEmote>;

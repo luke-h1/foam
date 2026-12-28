@@ -51,9 +51,7 @@ function renderOverlayLayer() {
       hidePhraseFromView={jest.fn()}
       hideUserFromView={jest.fn()}
       onAppendMention={jest.fn()}
-      onClearChatCache={jest.fn()}
-      onClearImageCache={jest.fn()}
-      onClearSevenTvCosmeticsCache={jest.fn()}
+      onClearCache={jest.fn()}
       onInsertEmote={jest.fn()}
       onInsertPhrase={jest.fn()}
       onPinMessage={jest.fn()}

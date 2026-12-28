@@ -1,4 +1,5 @@
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -10,6 +11,7 @@ import {
   getPreferences,
   initialPreferences,
   preferences$,
+  updatePreferences,
 } from '@app/store/preference-store';
 
 const { ChatPreferenceScreen } = jest.requireActual<
@@ -21,8 +23,8 @@ function isSwitchOn(label: string, index = 0): boolean {
     .checked;
 }
 
-function getPreviewEmoteUrls(testID: string): string[] {
-  return within(screen.getByTestId(testID))
+function getPreviewEmoteUrls(): string[] {
+  return within(screen.getByTestId('chat-preview'))
     .UNSAFE_queryAllByType(ChatInlineImage.type)
     .map(image => image.props['sourceUrl']);
 }
@@ -32,6 +34,8 @@ describe('ChatPreferenceScreen', () => {
     preferences$.set({
       ...initialPreferences,
       updatedAt: 1,
+      chatTimestamps: true,
+      chatTimestampFormat: '24h',
       showUnreadJumpPill: true,
       showAlternatingChatRows: false,
       show7TvEmotes: true,
@@ -39,18 +43,22 @@ describe('ChatPreferenceScreen', () => {
     });
   });
 
-  test('hides the jump pill in the context preview when the toggle is turned off', () => {
+  test('hides the jump pill in the preview when the toggle is turned off', () => {
     render(<ChatPreferenceScreen />);
 
-    const preview = screen.getByTestId('chat-preference-preview-context');
+    const preview = screen.getByTestId('chat-preview');
 
-    expect(isSwitchOn('Show Jump Pill')).toBe(true);
+    expect(isSwitchOn('Jump to latest button')).toBe(true);
 
     expect(within(preview).getByText('Jump to latest')).toBeOnTheScreen();
 
-    fireEvent(screen.getByLabelText('Show Jump Pill'), 'valueChange', false);
+    fireEvent(
+      screen.getByLabelText('Jump to latest button'),
+      'valueChange',
+      false,
+    );
 
-    expect(isSwitchOn('Show Jump Pill')).toBe(false);
+    expect(isSwitchOn('Jump to latest button')).toBe(false);
 
     expect(within(preview).queryByText('Jump to latest')).not.toBeOnTheScreen();
 
@@ -61,19 +69,19 @@ describe('ChatPreferenceScreen', () => {
     render(<ChatPreferenceScreen />);
 
     const getSecondRow = () =>
-      within(
-        screen.getByTestId('chat-preference-preview-alternating-rows'),
-      ).getAllByTestId('chat-message')[1];
+      within(screen.getByTestId('chat-preview')).getAllByTestId(
+        'chat-message',
+      )[1];
 
-    expect(isSwitchOn('Alternating Rows')).toBe(false);
+    expect(isSwitchOn('Alternating rows')).toBe(false);
 
     expect(getSecondRow()).not.toHaveStyle({
       backgroundColor: 'rgba(255, 255, 255, 0.03)',
     });
 
-    fireEvent(screen.getByLabelText('Alternating Rows'), 'valueChange', true);
+    fireEvent(screen.getByLabelText('Alternating rows'), 'valueChange', true);
 
-    expect(isSwitchOn('Alternating Rows')).toBe(true);
+    expect(isSwitchOn('Alternating rows')).toBe(true);
 
     expect(getSecondRow()).toHaveStyle({
       backgroundColor: 'rgba(255, 255, 255, 0.03)',
@@ -82,27 +90,25 @@ describe('ChatPreferenceScreen', () => {
     expect(getPreferences().showAlternatingChatRows).toBe(true);
   });
 
-  test('shows emote names as plain text in the 7TV preview when 7TV emotes are turned off', () => {
+  test('shows the 7TV emote name as text in the preview when 7TV emotes are turned off', () => {
     render(<ChatPreferenceScreen />);
 
-    const previewTestID = 'chat-preference-preview-7tv-emotes';
     expect(isSwitchOn('Emotes')).toBe(true);
 
-    expect(getPreviewEmoteUrls(previewTestID)).toEqual([
+    expect(getPreviewEmoteUrls()).toContain(
       'https://cdn.7tv.app/emote/01F5PA9D3000034VRANA2SYVDP/4x.avif',
-      'https://cdn.7tv.app/emote/01GB4EV0Q800090V9B3D8CGEHV/4x.avif',
-    ]);
+    );
 
     fireEvent(screen.getAllByLabelText('Emotes')[0]!, 'valueChange', false);
 
     expect(isSwitchOn('Emotes')).toBe(false);
 
-    expect(getPreviewEmoteUrls(previewTestID)).toEqual([]);
+    expect(getPreviewEmoteUrls()).not.toContain(
+      'https://cdn.7tv.app/emote/01F5PA9D3000034VRANA2SYVDP/4x.avif',
+    );
 
     expect(
-      within(screen.getByTestId(previewTestID)).getByText(
-        'hello yePls FeelsStrongMan world',
-      ),
+      within(screen.getByTestId('chat-preview')).getByText(/yePls/),
     ).toBeOnTheScreen();
 
     expect(getPreferences().show7TvEmotes).toBe(false);
@@ -111,28 +117,36 @@ describe('ChatPreferenceScreen', () => {
   test('loads the static emote image in the preview when emote animations are disabled', () => {
     render(<ChatPreferenceScreen />);
 
-    const previewTestID = 'chat-preference-preview-emote-animations';
+    expect(isSwitchOn('Disable emote animations')).toBe(false);
 
-    expect(isSwitchOn('Disable Emote Animations')).toBe(false);
-
-    expect(getPreviewEmoteUrls(previewTestID)).toEqual([
+    expect(getPreviewEmoteUrls()).toContain(
       'https://cdn.betterttv.net/emote/5f1c24b91ab9be446c4d78dc/3x',
-      'https://cdn.betterttv.net/emote/5ee22dfb924aa35e32a7a112/3x',
-    ]);
+    );
 
     fireEvent(
-      screen.getByLabelText('Disable Emote Animations'),
+      screen.getByLabelText('Disable emote animations'),
       'valueChange',
       true,
     );
 
-    expect(isSwitchOn('Disable Emote Animations')).toBe(true);
+    expect(isSwitchOn('Disable emote animations')).toBe(true);
 
-    expect(getPreviewEmoteUrls(previewTestID)).toEqual([
+    expect(getPreviewEmoteUrls()).toContain(
       'https://cdn.betterttv.net/emote/5f1c24b91ab9be446c4d78dc/3x.png',
-      'https://cdn.betterttv.net/emote/5ee22dfb924aa35e32a7a112/3x',
-    ]);
+    );
 
     expect(getPreferences().disableEmoteAnimations).toBe(true);
+  });
+
+  test('changes the preview timestamps with the timestamp format', () => {
+    render(<ChatPreferenceScreen />);
+
+    const preview = screen.getByTestId('chat-preview');
+
+    expect(within(preview).getAllByText(/20:15/)).toHaveLength(3);
+
+    act(() => updatePreferences({ chatTimestampFormat: '12h' }));
+
+    expect(within(preview).getAllByText(/8:15 PM/i)).toHaveLength(3);
   });
 });

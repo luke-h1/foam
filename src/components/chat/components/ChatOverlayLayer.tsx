@@ -45,9 +45,7 @@ export interface ChatOverlayLayerProps {
   hidePhraseFromView: (phrase?: string) => void;
   hideUserFromView: (username?: string) => void;
   onAppendMention: (username: string) => void;
-  onClearChatCache: () => void;
-  onClearImageCache: () => void;
-  onClearSevenTvCosmeticsCache: () => void;
+  onClearCache: () => void;
   onInsertEmote: (item: EmotePickerItem) => void;
   onInsertPhrase: (text: string) => void;
   onPinMessage: (message: MessageActionData<'usernotice'>) => void;
@@ -71,9 +69,7 @@ export const ChatOverlayLayer = memo(function ChatOverlayLayer({
   hidePhraseFromView,
   hideUserFromView,
   onAppendMention,
-  onClearChatCache,
-  onClearImageCache,
-  onClearSevenTvCosmeticsCache,
+  onClearCache,
   onInsertEmote,
   onInsertPhrase,
   onPinMessage,
@@ -176,9 +172,7 @@ export const ChatOverlayLayer = memo(function ChatOverlayLayer({
 
       {isSettingsSheetMounted ? (
         <SettingsSheet
-          onClearChatCache={onClearChatCache}
-          onClearImageCache={onClearImageCache}
-          onClearSevenTvCosmeticsCache={onClearSevenTvCosmeticsCache}
+          onClearCache={onClearCache}
           onDismiss={handleSettingsSheetDidDismiss}
           onOpenChatters={handleOpenChatters}
           onOpenMessageSearch={handleOpenMessageSearch}
