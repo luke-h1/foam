@@ -368,7 +368,7 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
 
   const bar = (
     <StreamBar
-      canWrite={shouldMountChat}
+      canWrite={!isSignedIn || shouldMountChat}
       channels={channels}
       currentLogin={normalizedLogin}
       isSignedIn={isSignedIn}

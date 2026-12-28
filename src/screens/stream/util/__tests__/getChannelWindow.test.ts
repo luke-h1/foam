@@ -17,6 +17,13 @@ describe('getChannelWindow', () => {
     );
   });
 
+  test('keeps one entry for a channel that restarted its stream', () => {
+    const before = createTwitchStream({ id: '1', user_login: 'restarted' });
+    const after = createTwitchStream({ id: '2', user_login: 'restarted' });
+
+    expect(getChannelWindow([before, after], 'restarted')).toEqual([after]);
+  });
+
   test.each([
     { first: 'channel0', last: 'channel39', login: 'channel0' },
     { first: 'channel30', last: 'channel69', login: 'channel50' },

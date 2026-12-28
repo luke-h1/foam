@@ -1,4 +1,10 @@
-import { type Dispatch, useCallback, useEffect, useState } from 'react';
+import {
+  type Dispatch,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useState,
+} from 'react';
 
 import { setMeasuredVideoLatencySeconds } from '@app/store/stream/video-latency';
 
@@ -27,7 +33,7 @@ export function useChatConnectionReadiness({
     });
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setMeasuredVideoLatencySeconds(null);
   }, [streamSessionKey]);
 

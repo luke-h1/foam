@@ -64,12 +64,18 @@ function createChannelPan({
     .onUpdate(event => {
       'worklet';
 
+      const from = playerIndex.get();
       const next = startPosition.get() - event.translationX / width;
-      const inRange = Math.min(lastIndex, Math.max(0, next));
+
+      const inRange = Math.min(
+        lastIndex,
+        from + 1,
+        Math.max(0, from - 1, next),
+      );
 
       position.set(inRange + (next - inRange) * END_RESISTANCE);
     })
-    .onEnd(event => {
+    .onEnd((event, isSuccess) => {
       'worklet';
 
       const from = playerIndex.get();
@@ -77,11 +83,13 @@ function createChannelPan({
         position.get() -
         (event.velocityX * VELOCITY_PROJECTION_SECONDS) / width;
 
-      const target = Math.min(
-        lastIndex,
-        from + 1,
-        Math.max(0, from - 1, Math.round(projected)),
-      );
+      const target = isSuccess
+        ? Math.min(
+            lastIndex,
+            from + 1,
+            Math.max(0, from - 1, Math.round(projected)),
+          )
+        : from;
 
       position.set(
         withSpring(target, SETTLE_SPRING, finished => {

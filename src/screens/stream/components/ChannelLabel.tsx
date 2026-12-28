@@ -8,7 +8,12 @@ import type { LiveChannel } from '../types';
 export function ChannelLabel({ channel }: { channel: LiveChannel }) {
   return (
     <View style={styles.label}>
-      <Text type='subhead' weight='semibold' numberOfLines={1}>
+      <Text
+        type='subhead'
+        weight='semibold'
+        numberOfLines={1}
+        style={styles.name}
+      >
         {channel.name}
       </Text>
       <Text type='subhead' numberOfLines={1} style={styles.title}>
@@ -25,6 +30,9 @@ const styles = StyleSheet.create({
     gap: theme.space8,
     paddingHorizontal: theme.space16,
     paddingVertical: theme.space8,
+  },
+  name: {
+    flexShrink: 1,
   },
   title: {
     flex: 1,

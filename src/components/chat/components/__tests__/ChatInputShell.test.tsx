@@ -75,6 +75,7 @@ function latestComposerProps(): RenderedComposerProps {
 }
 
 interface RenderShellOptions {
+  channelId?: string;
   idleHeight?: number;
   onWritingChange?: jest.Mock;
   onRefreshCommand?: jest.Mock;
@@ -88,7 +89,7 @@ function renderShell(props: RenderShellOptions) {
   render(
     <SafeAreaProvider initialMetrics={TEST_SAFE_AREA_METRICS}>
       <ChatInputShell
-        channelId='123'
+        channelId={props.channelId ?? '123'}
         channelName='testchannel'
         idleHeight={props.idleHeight}
         isChatConnected={() => true}
@@ -178,6 +179,12 @@ describe('ChatInputShell', () => {
 
     renderShell({ user });
     act(() => latestComposerProps().onChangeText('half a thought'));
+    screen.unmount();
+
+    renderShell({ channelId: '456', user });
+
+    expect(latestComposerProps().initialText).toBe('');
+
     screen.unmount();
 
     renderShell({ user });

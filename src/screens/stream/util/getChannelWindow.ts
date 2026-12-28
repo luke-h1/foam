@@ -7,10 +7,15 @@ import type { TwitchStream } from '@app/types/twitch/stream';
 const MAX_CHANNELS = 40;
 
 export function getChannelWindow(streams: TwitchStream[], login: string) {
-  const index = streams.findIndex(stream => stream.user_login === login);
-  const lastStart = Math.max(0, streams.length - MAX_CHANNELS);
+  // Twitch gives a restarted stream a new id, so two cached pages can hold one channel twice.
+  const channels = [
+    ...new Map(streams.map(stream => [stream.user_login, stream])).values(),
+  ];
+
+  const index = channels.findIndex(channel => channel.user_login === login);
+  const lastStart = Math.max(0, channels.length - MAX_CHANNELS);
 
   const start = Math.min(Math.max(0, index - MAX_CHANNELS / 2), lastStart);
 
-  return streams.slice(start, start + MAX_CHANNELS);
+  return channels.slice(start, start + MAX_CHANNELS);
 }

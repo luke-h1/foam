@@ -28,7 +28,7 @@ export function useChatInputSectionState({
     composerGesture,
     inputPlaceholder: replyTo
       ? `Reply to ${replyTo.username}`
-      : `Message ${channelName}`,
+      : `Message ${channelName || 'chat'}`,
     insets,
     reservedCharacters: replyTo
       ? messageLength(formatReplyPrefix(replyTo.username))
