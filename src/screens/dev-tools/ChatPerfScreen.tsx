@@ -1,14 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  Pressable,
-  type StyleProp,
-  StyleSheet,
-  Text,
-  TextInput,
-  type TextInputProps,
-  type TextStyle,
-  View,
-} from 'react-native';
+import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 import Animated, {
   type SharedValue,
   useAnimatedProps,
@@ -19,7 +10,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useLocalSearchParams } from 'expo-router';
 
+import { ActionButton } from '@app/components/action-button/ActionButton';
 import { Chat } from '@app/components/chat/Chat';
+import { Text } from '@app/components/ui/text/Text';
+import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import {
   type ChatHotspotResult,
   runChatHotspotBenchmarks,
@@ -32,8 +26,15 @@ import {
   setSyntheticChatControl,
   SYNTHETIC_PRESETS,
 } from '@app/dev/image-benchmark/synthetic-chat-control';
+import { theme } from '@app/styles/themes';
+
+import { FloodPresetPicker } from './components/FloodPresetPicker';
+import { PerfTableRow } from './components/PerfTableRow';
 
 const CINNA = { channelId: '204730616', channelName: 'cinna' };
+
+const RESULT_COLUMNS = ['phase', 'ui-fps', 'ui-jank', 'mem +/-', 'cpu %'];
+const HOTSPOT_COLUMNS = ['ms', 'mean', 'median', 'min', 'max'];
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
@@ -44,15 +45,12 @@ interface AnimatedTextInputProps extends TextInputProps {
   text: string;
 }
 
-function CountdownSeconds({
-  ms,
-  suffix,
-  style,
-}: {
+interface CountdownSecondsProps {
   ms: SharedValue<number>;
   suffix: string;
-  style: StyleProp<TextStyle>;
-}) {
+}
+
+function CountdownSeconds({ ms, suffix }: CountdownSecondsProps) {
   const animatedProps = useAnimatedProps<AnimatedTextInputProps>(() => {
     const secs = Math.max(0, Math.ceil(ms.value / 1000));
     return { text: `${secs}${suffix}` };
@@ -64,7 +62,7 @@ function CountdownSeconds({
       defaultValue={`0${suffix}`}
       editable={false}
       pointerEvents='none'
-      style={[styles.countdownInput, style]}
+      style={styles.countdown}
       underlineColorAndroid='transparent'
     />
   );
@@ -171,18 +169,16 @@ export function ChatPerfScreen() {
       <LiveChatPerfOverlay live={live} renderer='expo-image' />
 
       {suite.running ? (
-        <View style={styles.suiteCard}>
+        <View style={styles.panel}>
           <View style={styles.suiteHeader}>
-            <Text style={styles.suiteTitle}>
-              {suite.phaseLabel} · {suite.phaseSub}
-            </Text>
-            <Pressable
-              style={styles.stopBtn}
+            <Text>{`${suite.phaseLabel} · ${suite.phaseSub}`}</Text>
+            <ActionButton
+              title='Stop'
+              variant='secondary'
+              size='small'
               onPress={stopSuite}
               testID='suite-stop'
-            >
-              <Text style={styles.chipText}>Stop</Text>
-            </Pressable>
+            />
           </View>
           <View style={styles.progressTrack}>
             <Animated.View style={[styles.progressFill, progressStyle]} />
@@ -190,59 +186,32 @@ export function ChatPerfScreen() {
           <View style={styles.countdownRow}>
             <CountdownSeconds
               ms={phaseCountdownMs}
-              suffix='s'
-              style={[
-                styles.countdown,
-                suite.measuring && styles.countdownMeasuring,
-              ]}
+              suffix={suite.measuring ? 's measuring' : 's warming up'}
             />
-            <View style={styles.countdownSubRow}>
-              <Text style={styles.countdownSub}>{suite.phaseSub} · total </Text>
-              <CountdownSeconds
-                ms={totalCountdownMs}
-                suffix='s left'
-                style={styles.countdownSub}
-              />
-            </View>
+            <CountdownSeconds ms={totalCountdownMs} suffix='s left' />
           </View>
         </View>
       ) : (
-        <View style={styles.controls}>
-          <Pressable
-            style={styles.runBtn}
-            onPress={runSuite}
+        <View style={styles.panel}>
+          <ActionButton
+            title={`Run suite (${totalMins} min)`}
+            onPress={() => void runSuite()}
             testID='suite-run'
             disabled={hotspotBusy}
-          >
-            <Text style={styles.runText}>
-              ▶ Run suite · {totalMins}m medium + heavy
-            </Text>
-          </Pressable>
-          <Pressable
-            style={[styles.hotspotBtn, hotspotBusy && styles.btnOff]}
+          />
+          <ActionButton
+            title={hotspotBusy ? hotspotStatus : 'Run hotspot benchmarks'}
+            variant='secondary'
             onPress={() => void runHotspots()}
             testID='hotspot-run'
             disabled={hotspotBusy}
-          >
-            <Text style={styles.runText}>
-              {hotspotBusy
-                ? `⏱ ${hotspotStatus}`
-                : '⏱ Run hotspot microbenches'}
-            </Text>
-          </Pressable>
-          <View style={styles.group}>
-            {Object.keys(SYNTHETIC_PRESETS).map(key => (
-              <Pressable
-                key={key}
-                style={[styles.chip, flood === key && styles.chipFlood]}
-                onPress={() => setPreset(key)}
-                testID={`perf-flood-${key}`}
-                disabled={hotspotBusy}
-              >
-                <Text style={styles.chipText}>{key}</Text>
-              </Pressable>
-            ))}
-          </View>
+          />
+          <FloodPresetPicker
+            selected={flood}
+            onSelect={setPreset}
+            testIDPrefix='perf-flood'
+            disabled={hotspotBusy}
+          />
         </View>
       )}
 
@@ -251,13 +220,11 @@ export function ChatPerfScreen() {
           style={styles.results}
           testID={suite.done ? 'suite-done' : 'suite-results'}
         >
-          <ResultRow
-            header
-            cells={['phase', 'ui-fps', 'ui-jank', 'memΔ', 'cpu%']}
-          />
+          <PerfTableRow columns={RESULT_COLUMNS} />
           {suite.results.map(r => (
-            <ResultRow
+            <PerfTableRow
               key={r.preset}
+              columns={RESULT_COLUMNS}
               cells={[
                 r.preset,
                 String(r.uiFpsAvg),
@@ -272,14 +239,11 @@ export function ChatPerfScreen() {
 
       {hotspotResults.length > 0 ? (
         <View style={styles.results}>
-          <Text style={styles.hotspotHeading}>Hotspots (ms · mean/med)</Text>
-          <HotspotResultRow
-            header
-            cells={['scenario', 'mean', 'med', 'min', 'max']}
-          />
+          <PerfTableRow columns={HOTSPOT_COLUMNS} />
           {hotspotResults.map(result => (
-            <HotspotResultRow
+            <PerfTableRow
               key={result.id}
+              columns={HOTSPOT_COLUMNS}
               cells={[
                 result.name,
                 String(result.meanMs),
@@ -304,149 +268,46 @@ export function ChatPerfScreen() {
   );
 }
 
-const RESULT_COLUMNS = ['phase', 'ui-fps', 'ui-jank', 'memΔ', 'cpu%'];
-const HOTSPOT_COLUMNS = ['scenario', 'mean', 'med', 'min', 'max'];
-
-function ResultRow({ cells, header }: { cells: string[]; header?: boolean }) {
-  return (
-    <View style={styles.resRow}>
-      {RESULT_COLUMNS.map((col, i) => (
-        <Text
-          key={col}
-          style={[
-            styles.resCell,
-            i === 0 && styles.resCellFirst,
-            header && styles.resHeader,
-          ]}
-        >
-          {cells[i]}
-        </Text>
-      ))}
-    </View>
-  );
-}
-
-function HotspotResultRow({
-  cells,
-  header,
-}: {
-  cells: string[];
-  header?: boolean;
-}) {
-  return (
-    <View style={styles.resRow}>
-      {HOTSPOT_COLUMNS.map((col, i) => (
-        <Text
-          key={col}
-          style={[
-            styles.resCell,
-            i === 0 && styles.hotspotCellFirst,
-            header && styles.resHeader,
-          ]}
-        >
-          {cells[i]}
-        </Text>
-      ))}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#000' },
-  controls: { paddingHorizontal: 8, paddingTop: 8, gap: 8 },
-  group: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  runBtn: {
-    backgroundColor: '#06c',
-    paddingVertical: 10,
-    borderRadius: 8,
-    alignItems: 'center',
+  chat: {
+    flex: 1,
   },
-  hotspotBtn: {
-    backgroundColor: '#355',
-    paddingVertical: 10,
-    borderRadius: 8,
-    alignItems: 'center',
+  countdown: {
+    ...sizeStyles.subhead,
+    color: theme.color.textSecondary,
+    fontVariant: ['tabular-nums'],
+    padding: 0,
   },
-  btnOff: { opacity: 0.5 },
-  runText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '700',
-    fontFamily: 'Menlo',
-  },
-  chip: {
-    backgroundColor: '#222',
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 6,
-  },
-  chipFlood: { backgroundColor: '#a33' },
-  chipText: { color: '#fff', fontSize: 12, fontFamily: 'Menlo' },
-  suiteCard: {
-    margin: 8,
-    padding: 12,
-    backgroundColor: '#111',
-    borderRadius: 10,
-    gap: 8,
-  },
-  suiteHeader: {
+  countdownRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
   },
-  suiteTitle: {
-    color: '#fff',
-    fontSize: 14,
-    fontFamily: 'Menlo',
-    fontWeight: '700',
-  },
-  stopBtn: {
-    backgroundColor: '#a33',
-    paddingVertical: 6,
-    paddingHorizontal: 14,
-    borderRadius: 6,
-  },
-  progressTrack: {
-    height: 6,
-    backgroundColor: '#333',
-    borderRadius: 3,
-    overflow: 'hidden',
+  panel: {
+    gap: theme.space12,
+    padding: theme.space12,
   },
   progressFill: {
-    height: 6,
-    width: '100%',
-    backgroundColor: '#3ddc84',
+    backgroundColor: theme.color.accent,
+    height: theme.space4,
     transformOrigin: 'left',
+    width: '100%',
   },
-  countdownRow: { flexDirection: 'row', alignItems: 'baseline', gap: 10 },
-  countdown: {
-    color: '#ffcc00',
-    fontSize: 30,
-    fontWeight: '800',
-    fontFamily: 'Menlo',
+  progressTrack: {
+    backgroundColor: theme.color.surfaceElevated,
+    borderRadius: theme.radius.full,
+    height: theme.space4,
+    overflow: 'hidden',
   },
-  countdownMeasuring: { color: '#3ddc84' },
-  countdownSub: { color: '#888', fontSize: 11, fontFamily: 'Menlo' },
-  countdownSubRow: { flexDirection: 'row', alignItems: 'baseline' },
-  countdownInput: { padding: 0 },
-  results: { paddingHorizontal: 10, paddingVertical: 4 },
-  hotspotHeading: {
-    color: '#9cf',
-    fontSize: 11,
-    fontFamily: 'Menlo',
-    fontWeight: '700',
-    marginBottom: 2,
+  results: {
+    paddingHorizontal: theme.space12,
   },
-  resRow: { flexDirection: 'row', paddingVertical: 2 },
-  resCell: {
+  root: {
+    backgroundColor: theme.color.background,
     flex: 1,
-    color: '#ccc',
-    fontSize: 11,
-    fontFamily: 'Menlo',
-    textAlign: 'right',
   },
-  resCellFirst: { flex: 1.6, textAlign: 'left' },
-  hotspotCellFirst: { flex: 2.4, textAlign: 'left' },
-  resHeader: { color: '#fff', fontWeight: '700' },
-  chat: { flex: 1, marginTop: 4 },
+  suiteHeader: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
 });

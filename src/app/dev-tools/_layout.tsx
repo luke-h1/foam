@@ -5,34 +5,24 @@ import { nativeStackScreenOptions } from '@app/utils/navigation/nativeStackOptio
 
 function DevToolsLayout() {
   return (
-    <Stack screenOptions={nativeStackScreenOptions}>
-      <Stack.Screen
-        name='changelog'
-        options={{ title: 'Changelog Demo', headerBackTitle: 'Dev Tools' }}
-      />
-      <Stack.Screen
-        name='sentry-demo'
-        options={{ title: 'Sentry Test', headerBackTitle: 'Dev Tools' }}
-      />
+    <Stack
+      screenOptions={{
+        ...nativeStackScreenOptions,
+        headerBackTitle: 'Dev tools',
+      }}
+    >
+      <Stack.Screen name='changelog' options={{ title: 'Changelog demo' }} />
+      <Stack.Screen name='sentry-demo' options={{ title: 'Sentry test' }} />
       <Stack.Screen
         name='image-benchmark'
-        options={{ title: 'Image Benchmark', headerBackTitle: 'Dev Tools' }}
+        options={{ title: 'Image benchmark' }}
       />
-      <Stack.Screen
-        name='chat-perf'
-        options={{ title: 'Chat Perf', headerBackTitle: 'Dev Tools' }}
-      />
+      <Stack.Screen name='chat-perf' options={{ title: 'Chat perf' }} />
       <Stack.Screen
         name='env-vars'
-        options={{
-          title: 'Environment Variables',
-          headerBackTitle: 'Dev Tools',
-        }}
+        options={{ title: 'Environment variables' }}
       />
-      <Stack.Screen
-        name='synced-emotes'
-        options={{ title: 'Synced Emotes', headerBackTitle: 'Dev Tools' }}
-      />
+      <Stack.Screen name='synced-emotes' options={{ title: 'Synced emotes' }} />
     </Stack>
   );
 }

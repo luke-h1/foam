@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Button } from '@app/components/button/Button';
-import { Text } from '@app/components/ui/text/Text';
+import { SettingsLinkRow } from '@app/components/settings-section/SettingsLinkRow';
+import { SettingsRow } from '@app/components/settings-section/SettingsRow';
+import { SettingsScreen } from '@app/components/settings-section/SettingsScreen';
+import { SettingsSection } from '@app/components/settings-section/SettingsSection';
 import { getSentryStatus, verifySentryDelivery } from '@app/lib/sentry';
-import { theme } from '@app/styles/themes';
 
 function SentryTestError(): never {
   throw new Error('Sentry test error from Foam dev tools');
@@ -14,6 +14,16 @@ type DeliveryState =
   | { status: 'idle' }
   | { status: 'sending' }
   | { status: 'done'; eventId: string | undefined; flushed: boolean };
+
+function getDeliveryResult(delivery: DeliveryState): string | undefined {
+  if (delivery.status !== 'done') {
+    return undefined;
+  }
+
+  return delivery.flushed
+    ? `Delivered (event ${delivery.eventId ?? 'unknown'})`
+    : "Couldn't confirm that the event was sent.";
+}
 
 export function SentryTestScreen() {
   const [shouldThrow, setShouldThrow] = useState(false);
@@ -37,170 +47,36 @@ export function SentryTestScreen() {
   }
 
   return (
-    <View style={styles.screenContainer}>
+    <SettingsScreen>
       {shouldThrow ? <SentryTestError /> : null}
-      <ScrollView
-        contentInsetAdjustmentBehavior='automatic'
-        contentContainerStyle={styles.content}
-      >
-        {Platform.OS === 'ios' ? null : (
-          <Text type='title' weight='bold' style={styles.title}>
-            Sentry Test
-          </Text>
-        )}
 
-        <View style={styles.panel}>
-          <Text weight='semibold'>Sentry status</Text>
-          <StatusRow
-            label='Enabled'
-            value={status.enabled ? 'Yes' : 'No'}
-            warn={!status.enabled}
-          />
-          <StatusRow
-            label='DSN'
-            value={status.hasDsn ? 'present' : 'missing'}
-            warn={!status.hasDsn}
-          />
-          <StatusRow label='Environment' value={status.environment} />
-          <StatusRow label='Release' value={status.release ?? 'Unknown'} />
-          <StatusRow label='Dist' value={status.dist ?? 'Unknown'} />
-          <StatusRow label='Debug' value={status.debug ? 'Yes' : 'No'} />
-        </View>
+      <SettingsSection title='Status'>
+        <SettingsLinkRow
+          title='Enabled'
+          value={status.enabled ? 'Yes' : 'No'}
+        />
+        <SettingsLinkRow
+          title='DSN'
+          value={status.hasDsn ? 'Present' : 'Missing'}
+        />
+        <SettingsLinkRow title='Environment' value={status.environment} />
+        <SettingsLinkRow title='Release' value={status.release || 'Unknown'} />
+        <SettingsLinkRow title='Dist' value={status.dist || 'Unknown'} />
+        <SettingsLinkRow title='Debug' value={status.debug ? 'Yes' : 'No'} />
+      </SettingsSection>
 
-        <View style={styles.panel}>
-          <Text weight='semibold'>Verify delivery</Text>
-          <Text type='subhead' color='textSecondary'>
-            Sends a message event and waits for the network flush, confirming
-            Sentry capture works end-to-end from this build.
-          </Text>
-
-          <Button
-            accessibilityRole='button'
-            label='Verify delivery'
-            onPress={handleVerifyDelivery}
-            disabled={delivery.status === 'sending'}
-            style={styles.verifyButton}
-          >
-            <Text type='body' weight='semibold' style={styles.verifyButtonText}>
-              {delivery.status === 'sending' ? 'Sending…' : 'Verify delivery'}
-            </Text>
-          </Button>
-
-          {delivery.status === 'done' ? (
-            <Text
-              type='subhead'
-              color={delivery.flushed ? 'text' : 'textSecondary'}
-              style={styles.result}
-            >
-              {delivery.flushed
-                ? `Delivered ✓ (event ${delivery.eventId ?? '—'})`
-                : 'Flush failed - event was not confirmed sent.'}
-            </Text>
-          ) : null}
-        </View>
-
-        <View style={styles.panel}>
-          <Text weight='semibold'>Throw test error</Text>
-          <Text type='subhead' color='textSecondary'>
-            Sends an unhandled JavaScript error through the app error boundary
-            and Sentry wrapper.
-          </Text>
-
-          <Button
-            accessibilityRole='button'
-            label='Throw Sentry test error'
-            onPress={() => setShouldThrow(true)}
-            style={styles.errorButton}
-          >
-            <Text type='body' weight='semibold' style={styles.errorButtonText}>
-              Throw Error
-            </Text>
-          </Button>
-        </View>
-      </ScrollView>
-    </View>
+      <SettingsSection footer={getDeliveryResult(delivery)}>
+        <SettingsRow
+          title={delivery.status === 'sending' ? 'Sending' : 'Verify delivery'}
+          disabled={delivery.status === 'sending'}
+          onPress={() => void handleVerifyDelivery()}
+        />
+        <SettingsRow
+          title='Throw test error'
+          danger
+          onPress={() => setShouldThrow(true)}
+        />
+      </SettingsSection>
+    </SettingsScreen>
   );
 }
-
-function StatusRow({
-  label,
-  value,
-  warn,
-}: {
-  label: string;
-  value: string;
-  warn?: boolean;
-}) {
-  return (
-    <View style={styles.statusRow}>
-      <Text type='body' color='textSecondary'>
-        {label}
-      </Text>
-      <Text
-        type='body'
-        weight='semibold'
-        color='text'
-        style={warn ? styles.warnValue : undefined}
-      >
-        {value}
-      </Text>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  content: {
-    gap: theme.space16,
-    padding: theme.space16,
-    paddingBottom: 100,
-  },
-  errorButton: {
-    alignItems: 'center',
-    backgroundColor: theme.color.red,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.md,
-    marginTop: theme.space16,
-    paddingHorizontal: theme.space16,
-    paddingVertical: theme.space12,
-  },
-  errorButtonText: {
-    color: '#fff',
-  },
-  panel: {
-    backgroundColor: theme.color.surface,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.md,
-    gap: theme.space8,
-    padding: theme.space16,
-  },
-  result: {
-    marginTop: theme.space12,
-  },
-  screenContainer: {
-    backgroundColor: theme.color.background,
-    flex: 1,
-  },
-  statusRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  title: {
-    marginBottom: theme.space24,
-  },
-  verifyButton: {
-    alignItems: 'center',
-    backgroundColor: theme.color.accent,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.md,
-    marginTop: theme.space12,
-    paddingHorizontal: theme.space16,
-    paddingVertical: theme.space12,
-  },
-  verifyButtonText: {
-    color: '#fff',
-  },
-  warnValue: {
-    color: theme.color.accent,
-  },
-});

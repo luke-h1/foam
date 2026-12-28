@@ -449,7 +449,6 @@ const local = {
         'src/**/*.stories.{ts,tsx}',
         'src/**/*StoryFixtures.{ts,tsx}',
         'src/components/brand-icon/**',
-        'src/screens/dev-tools/**',
       ],
       rules: {
         'local/no-hardcoded-color': 'off',

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useLocalSearchParams } from 'expo-router';
 
+import { ActionButton } from '@app/components/action-button/ActionButton';
+import { Text } from '@app/components/ui/text/Text';
 import {
   appendRun,
   markPhase,
@@ -24,29 +25,14 @@ import {
   SYNTHETIC_PRESETS,
   syntheticChatControl,
 } from '@app/dev/image-benchmark/synthetic-chat-control';
+import { theme } from '@app/styles/themes';
+
+import { FloodPresetPicker } from './components/FloodPresetPicker';
+import { PerfTableRow } from './components/PerfTableRow';
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 const DECODE_COLUMNS = ['scenario', 'mean', 'p50', 'p95', 'total'];
-
-function Row({ cells, header }: { cells: string[]; header?: boolean }) {
-  return (
-    <View style={[styles.row, header && styles.headerRow]}>
-      {DECODE_COLUMNS.map((col, i) => (
-        <Text
-          key={col}
-          style={[
-            styles.cell,
-            i === 0 && styles.cellFirst,
-            header && styles.cellHeader,
-          ]}
-        >
-          {cells[i]}
-        </Text>
-      ))}
-    </View>
-  );
-}
 
 function decodeRow(
   runs: PassResult[],
@@ -57,7 +43,7 @@ function decodeRow(
   const r = runs.find(x => x.pass === pass && x.mode === mode);
 
   if (!r) {
-    return [label, '—', '—', '—', '—'];
+    return [label, '-', '-', '-', '-'];
   }
 
   return [
@@ -84,8 +70,6 @@ export function ImageBenchmarkScreen() {
       unmountedRef.current = true;
     };
   }, []);
-
-  const insets = useSafeAreaInsets();
 
   const runPasses = async () => {
     await resetMemoryCache();
@@ -209,108 +193,87 @@ export function ImageBenchmarkScreen() {
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top + 52, paddingBottom: insets.bottom + 48 },
-      ]}
+      contentContainerStyle={styles.content}
+      contentInsetAdjustmentBehavior='automatic'
     >
-      <Text style={styles.h1}>expo-image decode benchmark</Text>
-      <Text style={styles.status} testID='bench-status'>
+      <Text color='textSecondary' testID='bench-status'>
         {status}
       </Text>
 
-      <View style={styles.btnRow}>
-        <Pressable
-          style={[styles.btn, busy && styles.btnOff]}
-          onPress={runAll}
-          testID='bench-run-all'
+      <View style={styles.actions}>
+        <ActionButton
+          title={busy ? 'Running' : 'Run decode'}
+          size='small'
           disabled={busy}
-        >
-          <Text style={styles.btnText}>{busy ? 'running…' : 'Run decode'}</Text>
-        </Pressable>
-        <Pressable
-          style={styles.btn}
+          onPress={() => void runAll()}
+          testID='bench-run-all'
+        />
+        <ActionButton
+          title='Reset'
+          variant='secondary'
+          size='small'
           onPress={() => {
             resetResults();
             setRuns([]);
             setStatus('reset');
           }}
           testID='bench-reset'
-        >
-          <Text style={styles.btnText}>Reset</Text>
-        </Pressable>
+        />
       </View>
 
-      <Text style={styles.h2}>Decode latency — cinna 942 × 2x AVIF (ms)</Text>
-      <Row header cells={['scenario', 'mean', 'p50', 'p95', 'total']} />
-      <Row cells={decodeRow(runs, 'cold seq', 'cold', 'sequential')} />
-      <Row cells={decodeRow(runs, 'warm seq', 'warm', 'sequential')} />
-      <Row cells={decodeRow(runs, 'warm concurrent', 'warm', 'concurrent')} />
-
-      <Text style={styles.h2}>Synthetic chat flood (stress test)</Text>
-      <Text style={styles.note}>
-        Set a preset, then open a channel chat whose 7TV set is loaded (e.g.
-        cinna). Floods the real pipeline with emote-heavy bursts.
+      <Text type='headline' style={styles.heading}>
+        Decode time, 942 AVIF emotes at 2x (ms)
       </Text>
-      <View style={styles.btnRow}>
-        {Object.keys(SYNTHETIC_PRESETS).map(key => (
-          <Pressable
-            key={key}
-            style={[styles.btnSm, flood === key && styles.btnActive]}
-            onPress={() => setFloodPreset(key)}
-            testID={`flood-${key}`}
-          >
-            <Text style={styles.btnText}>{key}</Text>
-          </Pressable>
-        ))}
+      <View>
+        <PerfTableRow columns={DECODE_COLUMNS} />
+        <PerfTableRow
+          columns={DECODE_COLUMNS}
+          cells={decodeRow(runs, 'cold seq', 'cold', 'sequential')}
+        />
+        <PerfTableRow
+          columns={DECODE_COLUMNS}
+          cells={decodeRow(runs, 'warm seq', 'warm', 'sequential')}
+        />
+        <PerfTableRow
+          columns={DECODE_COLUMNS}
+          cells={decodeRow(runs, 'warm conc', 'warm', 'concurrent')}
+        />
       </View>
-      <Text style={styles.note}>
-        active: {flood} ·{' '}
-        {syntheticChatControl.current.active
-          ? `${syntheticChatControl.current.msgPerSec}/s + bursts of ${syntheticChatControl.current.burstSize}`
-          : 'off'}
+
+      <Text type='headline' style={styles.heading}>
+        Synthetic chat flood
       </Text>
+      <Text type='footnote' color='textSecondary'>
+        Pick a preset, then open a channel that has a 7TV emote set.
+      </Text>
+      <FloodPresetPicker
+        selected={flood}
+        onSelect={setFloodPreset}
+        testIDPrefix='flood'
+      />
+      {syntheticChatControl.current.active ? (
+        <Text type='footnote' color='textSecondary'>
+          {`${syntheticChatControl.current.msgPerSec} messages per second, bursts of ${syntheticChatControl.current.burstSize}`}
+        </Text>
+      ) : null}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000' },
-  content: { padding: 16, gap: 8, paddingBottom: 48 },
-  h1: { color: '#fff', fontSize: 18, fontWeight: '700' },
-  h2: { color: '#8ab4ff', fontSize: 14, fontWeight: '600', marginTop: 16 },
-  status: { color: '#0f0', fontSize: 13, fontFamily: 'Menlo' },
-  note: { color: '#888', fontSize: 11 },
-  btnRow: { flexDirection: 'row', gap: 8, marginTop: 8, flexWrap: 'wrap' },
-  btn: {
-    backgroundColor: '#243',
-    paddingVertical: 10,
-    paddingHorizontal: 18,
-    borderRadius: 8,
-  },
-  btnSm: {
-    backgroundColor: '#222',
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 8,
-  },
-  btnOff: { backgroundColor: '#333' },
-  btnActive: { backgroundColor: '#06c' },
-  btnText: { color: '#fff', fontSize: 13 },
-  row: {
+  actions: {
     flexDirection: 'row',
-    paddingVertical: 4,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#222',
+    gap: theme.space8,
   },
-  headerRow: { borderBottomColor: '#444' },
-  cell: {
+  container: {
+    backgroundColor: theme.color.background,
     flex: 1,
-    color: '#ccc',
-    fontSize: 11,
-    fontFamily: 'Menlo',
-    textAlign: 'right',
   },
-  cellFirst: { flex: 1.6, textAlign: 'left' },
-  cellHeader: { color: '#fff', fontWeight: '700' },
+  content: {
+    gap: theme.space12,
+    padding: theme.space16,
+  },
+  heading: {
+    marginTop: theme.space16,
+  },
 });

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Button } from '@app/components/button/Button';
+import { ActionButton } from '@app/components/action-button/ActionButton';
 import { ChatInlineImage } from '@app/components/chat/components/chat-message/renderers/ChatInlineImage';
 import { getChatScale } from '@app/components/chat/components/chat-message/util/chatScale';
 import {
@@ -51,24 +51,28 @@ export function SyncedEmotesScreen() {
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior='automatic'
     >
-      <Text style={styles.hint}>
-        Mounts the same emote several times over to check the expo-image patch
-        really does hold every copy of a gif or avif on the same frame.
+      <Text type='footnote' color='textSecondary'>
+        Every copy of an emote must show the same frame.
       </Text>
       <View style={styles.actions}>
-        <Button onPress={() => remountCells(false)} style={styles.button}>
-          <Text style={styles.buttonText}>Remount</Text>
-        </Button>
-        <Button onPress={() => remountCells(true)} style={styles.button}>
-          <Text style={styles.buttonText}>Staggered Remount</Text>
-        </Button>
-      </View>
-      <View style={styles.actions}>
-        <Button onPress={toggleSharedClock} style={styles.button}>
-          <Text style={styles.buttonText}>
-            Shared clock: {sharedClock ? 'on' : 'off'}
-          </Text>
-        </Button>
+        <ActionButton
+          title='Remount'
+          variant='secondary'
+          size='small'
+          onPress={() => remountCells(false)}
+        />
+        <ActionButton
+          title='Staggered remount'
+          variant='secondary'
+          size='small'
+          onPress={() => remountCells(true)}
+        />
+        <ActionButton
+          title={`Shared clock: ${sharedClock ? 'on' : 'off'}`}
+          variant='secondary'
+          size='small'
+          onPress={() => void toggleSharedClock()}
+        />
       </View>
       {emoteUrls.map(url => (
         <View key={url} style={styles.row}>
@@ -86,15 +90,17 @@ export function SyncedEmotesScreen() {
   );
 }
 
+interface SyncedEmoteCellProps {
+  emoteSize: number;
+  mountDelayMs: number;
+  sourceUrl: string;
+}
+
 function SyncedEmoteCell({
   emoteSize,
   mountDelayMs,
   sourceUrl,
-}: {
-  emoteSize: number;
-  mountDelayMs: number;
-  sourceUrl: string;
-}) {
+}: SyncedEmoteCellProps) {
   const [visibility] = useState(createRowVisibilityStore);
   const [mounted, setMounted] = useState(mountDelayMs === 0);
   const [paused, setPaused] = useState(false);
@@ -134,50 +140,28 @@ function SyncedEmoteCell({
 const styles = StyleSheet.create({
   actions: {
     flexDirection: 'row',
-    gap: 8,
-  },
-  button: {
-    alignItems: 'center',
-    backgroundColor: theme.color.surface,
-    borderColor: theme.color.border,
-    borderCurve: 'continuous',
-    borderRadius: 8,
-    borderWidth: 1,
-    flex: 1,
-    paddingVertical: 8,
-  },
-  buttonText: {
-    color: theme.color.text,
-    fontSize: 13,
-    fontWeight: '500',
+    flexWrap: 'wrap',
+    gap: theme.space8,
   },
   cell: {
     alignItems: 'center',
     backgroundColor: theme.color.surface,
-    borderColor: theme.color.border,
     borderCurve: 'continuous',
-    borderRadius: 10,
-    borderWidth: 1,
+    borderRadius: theme.radius.sm,
     height: 56,
     justifyContent: 'center',
     width: 56,
   },
   cellPaused: {
-    borderColor: theme.color.accent,
     opacity: 0.5,
   },
   content: {
-    gap: 12,
-    padding: 16,
-  },
-  hint: {
-    color: theme.color.textSecondary,
-    fontSize: 13,
-    lineHeight: 18,
+    gap: theme.space12,
+    padding: theme.space16,
   },
   row: {
     flexDirection: 'row',
-    gap: 10,
+    gap: theme.space8,
   },
   screenContainer: { backgroundColor: theme.color.background, flex: 1 },
 });

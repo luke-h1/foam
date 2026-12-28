@@ -18,7 +18,7 @@ type ActionButtonSize = 'regular' | 'small';
 
 export interface ActionButtonProps extends Pick<
   ButtonProps,
-  'onPress' | 'haptic'
+  'onPress' | 'haptic' | 'testID'
 > {
   title: string;
   variant?: ActionButtonVariant;
@@ -53,6 +53,7 @@ export function ActionButton({
   disabled = false,
   onPress,
   haptic,
+  testID,
   style,
 }: ActionButtonProps) {
   const { background, label } = variantColors[variant];
@@ -71,7 +72,7 @@ export function ActionButton({
         disabled ? styles.disabled : null,
         style,
       ]}
-      {...{ haptic, onPress }}
+      {...{ haptic, onPress, testID }}
     >
       <View style={[styles.content, loading ? styles.hidden : null]}>
         {icon ? (

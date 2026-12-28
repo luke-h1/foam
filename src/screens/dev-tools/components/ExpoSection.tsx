@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 
 import Constants from 'expo-constants';
 
-import * as Form from '@app/components/form/Form';
+import { SettingsLinkRow } from '@app/components/settings-section/SettingsLinkRow';
+import { SettingsSection } from '@app/components/settings-section/SettingsSection';
 
 import { getHermesVersion } from '../util/getHermesVersion';
 import { getReleaseTypeAsync } from '../util/getReleaseTypeAsync';
@@ -10,15 +11,8 @@ import { getReleaseTypeAsync } from '../util/getReleaseTypeAsync';
 export function ExpoSection() {
   const [envName, setEnvName] = useState<string | null>(null);
 
-  const sdkVersion = (() => {
-    const current = Constants.expoConfig?.sdkVersion;
-
-    if (current && current.includes('.')) {
-      return current.split('.').shift();
-    }
-
-    return current ?? 'Unknown';
-  })();
+  const sdkVersion =
+    Constants.expoConfig?.sdkVersion?.split('.')[0] ?? 'Unknown';
 
   useEffect(() => {
     void getReleaseTypeAsync().then(name => {
@@ -29,17 +23,18 @@ export function ExpoSection() {
   const hermes = getHermesVersion();
 
   return (
-    <>
-      <Form.Section title='Expo' titleHint={`SDK ${sdkVersion}`}>
-        <Form.Text hint={envName || 'Unknown'}>Environment</Form.Text>
-        {hermes && <Form.Text hint={hermes}>Hermes</Form.Text>}
-        <Form.Text hint={__DEV__ ? 'development' : 'production'}>
-          Mode
-        </Form.Text>
-      </Form.Section>
-      <Form.Section footer='Embedded origin URL that Expo Router uses to invoke React Server Functions. This should be hosted and available to the client.'>
-        <Form.Text hint={window.location?.href || 'unknown'}>Host</Form.Text>
-      </Form.Section>
-    </>
+    <SettingsSection title='Expo'>
+      <SettingsLinkRow title='SDK' value={sdkVersion} />
+      <SettingsLinkRow title='Environment' value={envName || 'Unknown'} />
+      {hermes ? <SettingsLinkRow title='Hermes' value={hermes} /> : null}
+      <SettingsLinkRow
+        title='Mode'
+        value={__DEV__ ? 'Development' : 'Production'}
+      />
+      <SettingsLinkRow
+        title='Host'
+        value={window.location?.href || 'Unknown'}
+      />
+    </SettingsSection>
   );
 }

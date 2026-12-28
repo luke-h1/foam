@@ -338,8 +338,6 @@ const config: ExpoConfig = {
     ],
     ['app-icon-badge', appIconBadgeConfig],
     'expo-secure-store',
-    '@bacons/apple-colors',
-    './src/plugins/with-android-keep-apple-colors.js',
     'react-native-legal',
     'react-native-edge-to-edge',
     [
@@ -367,7 +365,7 @@ const config: ExpoConfig = {
     './src/plugins/with-ios-static-framework-header-fix.js',
     // Disabled: repointing ExpoModulesCore's modulemap to the public-headers
     // path drops its Swift-generated header, hiding `@objc` classes like
-    // ExpoFabricView from consumer modules (expo-blur, expo-image, ...) and
+    // ExpoFabricView from consumer modules (expo-image, ...) and
     // failing the archive. Testing whether the "no such module 'Expo'" race it
     // papered over is gone now that RNRepo's mixed modulemaps are disabled.
     // './src/plugins/with-expo-modulemap-archive-fix.js',

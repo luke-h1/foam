@@ -113,7 +113,6 @@
   },
   "dependencies": {
     "@babel/runtime": "7.29.14",
-    "@bacons/apple-colors": "^0.0.8",
     "@expo/metro-runtime": "~58.0.17",
     "@expo/ui": "~58.0.30",
     "@legendapp/list": "3.3.3",
@@ -135,7 +134,6 @@
     "expo": "~58.1.0",
     "expo-application": "~58.1.2",
     "expo-auth-session": "~58.0.20",
-    "expo-blur": "~58.0.6",
     "expo-build-properties": "~58.0.12",
     "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.16",
