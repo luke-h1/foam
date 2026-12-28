@@ -15,7 +15,6 @@ import { ActionMenuHost } from '@app/components/action-menu-host/ActionMenuHost'
 import { ChangelogAndroidHost } from '@app/components/changelog/ChangelogAndroidHost';
 import { ErrorBoundary } from '@app/components/error-boundary/ErrorBoundary';
 import { GlobalErrorGate } from '@app/components/global-error-gate/GlobalErrorGate';
-import { MediaPermissionHost } from '@app/components/media-permission-host/MediaPermissionHost';
 import { OfflineBanner } from '@app/components/offline-banner/OfflineBanner';
 import { ShakeToReport } from '@app/components/shake-to-report/ShakeToReport';
 import { AuthContextProvider } from '@app/context/AuthContext';
@@ -70,7 +69,6 @@ export function Providers({ children }: PropsWithChildren) {
                       {children}
                       <ActionMenuHost />
                       <ChangelogAndroidHost />
-                      <MediaPermissionHost />
                     </PressablesConfig>
                   </QueryProviderWithDevTools>
                 </AnalyticsProvider>

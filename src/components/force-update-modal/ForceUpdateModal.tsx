@@ -1,121 +1,82 @@
-import { Modal as RNModal, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useEffect, useRef } from 'react';
+import { Alert, AppState } from 'react-native';
 
-import { SymbolView } from '@app/components/ui/icon/Icon';
-import { Text } from '@app/components/ui/text/Text';
-import { theme } from '@app/styles/themes';
 import { openStore } from '@app/utils/app-update/openStore';
 
-import { ActionButton } from '../action-button/ActionButton';
-import { UPDATE_REQUIRED_BODY, UPDATE_REQUIRED_TITLE } from './constants';
 import { useArmedWhenIdle } from './hooks/use-armed-when-idle';
 import { useUpdateRequirement } from './hooks/use-update-requirement';
+
+const ALERT_REPRESENT_DELAY_MS = 300;
 
 export function ForceUpdateModal() {
   const armed = useArmedWhenIdle();
 
-  return armed ? <ForceUpdateModalContent /> : null;
+  return armed ? <ForceUpdateAlert /> : null;
 }
 
-function ForceUpdateModalContent() {
+function ForceUpdateAlert() {
   const { updateRequired, currentVersion, minimumVersion } =
     useUpdateRequirement();
 
-  const insets = useSafeAreaInsets();
+  const alertVisibleRef = useRef(false);
 
-  return (
-    <RNModal
-      animationType='fade'
-      transparent
-      visible={updateRequired}
-      statusBarTranslucent
-    >
-      <View style={[styles.overlay, { paddingTop: insets.top }]}>
-        <View style={styles.card}>
-          <SymbolView
-            name='arrow.down.app'
-            size={44}
-            tintColor={theme.color.accent}
-          />
+  useEffect(() => {
+    if (!updateRequired) {
+      return;
+    }
 
-          <Text type='title' align='center' style={styles.title}>
-            {UPDATE_REQUIRED_TITLE}
-          </Text>
+    let alertTimer: ReturnType<typeof setTimeout> | undefined;
 
-          <Text
-            color='textSecondary'
-            type='subhead'
-            align='center'
-            style={styles.subtitle}
-          >
-            {UPDATE_REQUIRED_BODY}
-          </Text>
+    const scheduleAlert = () => {
+      if (alertTimer) {
+        clearTimeout(alertTimer);
+      }
 
-          <View style={styles.versionInfo}>
-            <View style={styles.versionRow}>
-              <Text color='textSecondary' type='subhead'>
-                Current version
-              </Text>
-              <Text type='subhead' weight='semibold' tabular>
-                {currentVersion}
-              </Text>
-            </View>
-            <View style={styles.versionRow}>
-              <Text color='textSecondary' type='subhead'>
-                Minimum required
-              </Text>
-              <Text type='subhead' weight='semibold' tabular>
-                {minimumVersion}
-              </Text>
-            </View>
-          </View>
+      alertTimer = setTimeout(presentAlert, ALERT_REPRESENT_DELAY_MS);
+    };
 
-          <ActionButton
-            title='Update now'
-            onPress={openStore}
-            style={styles.updateButton}
-          />
-        </View>
-      </View>
-    </RNModal>
-  );
+    const presentAlert = () => {
+      if (alertVisibleRef.current) {
+        return;
+      }
+
+      alertVisibleRef.current = true;
+
+      Alert.alert(
+        'Update required',
+        `Foam ${currentVersion} is no longer supported. Update to ${minimumVersion} or later to keep using the app.`,
+        [
+          {
+            text: 'Update',
+            onPress: () => {
+              alertVisibleRef.current = false;
+              void openStore().then(scheduleAlert);
+            },
+          },
+        ],
+        { cancelable: false },
+      );
+    };
+
+    const appStateSubscription = AppState.addEventListener('change', state => {
+      if (state === 'active') {
+        scheduleAlert();
+      }
+    });
+
+    if (AppState.currentState === 'active') {
+      presentAlert();
+    }
+
+    return () => {
+      appStateSubscription.remove();
+      alertVisibleRef.current = false;
+
+      if (alertTimer) {
+        clearTimeout(alertTimer);
+      }
+    };
+  }, [updateRequired, currentVersion, minimumVersion]);
+
+  return null;
 }
-
-const styles = StyleSheet.create({
-  card: {
-    alignItems: 'center',
-    backgroundColor: theme.color.surface,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.xl,
-    maxWidth: 340,
-    padding: theme.space24,
-    width: '100%',
-  },
-  overlay: {
-    alignItems: 'center',
-    backgroundColor: theme.color.scrim,
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: theme.space16,
-  },
-  title: {
-    marginTop: theme.space16,
-  },
-  subtitle: {
-    marginBottom: theme.space16,
-    marginTop: theme.space8,
-  },
-  updateButton: {
-    alignSelf: 'stretch',
-  },
-  versionInfo: {
-    alignSelf: 'stretch',
-    gap: theme.space8,
-    marginBottom: theme.space24,
-  },
-  versionRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-});
