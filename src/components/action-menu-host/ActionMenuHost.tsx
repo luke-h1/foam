@@ -59,7 +59,7 @@ export function ActionMenuHost() {
 
 const styles = StyleSheet.create({
   backdrop: {
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: theme.color.scrim,
     flex: 1,
     justifyContent: 'flex-end',
   },

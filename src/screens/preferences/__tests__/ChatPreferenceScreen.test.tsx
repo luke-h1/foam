@@ -7,6 +7,7 @@ import {
   preferences$,
   updatePreferences,
 } from '@app/store/preference-store';
+import { theme } from '@app/styles/themes';
 import render from '@app/test/render';
 
 const { ChatPreferenceScreen } = jest.requireActual<
@@ -71,7 +72,7 @@ describe('ChatPreferenceScreen', () => {
     expect(isSwitchOn('Alternating rows')).toBe(false);
 
     expect(getSecondRow()).not.toHaveStyle({
-      backgroundColor: 'rgba(255, 255, 255, 0.03)',
+      backgroundColor: theme.color.fill,
     });
 
     fireEvent(screen.getByLabelText('Alternating rows'), 'valueChange', true);
@@ -79,7 +80,7 @@ describe('ChatPreferenceScreen', () => {
     expect(isSwitchOn('Alternating rows')).toBe(true);
 
     expect(getSecondRow()).toHaveStyle({
-      backgroundColor: 'rgba(255, 255, 255, 0.03)',
+      backgroundColor: theme.color.fill,
     });
 
     expect(getPreferences().showAlternatingChatRows).toBe(true);

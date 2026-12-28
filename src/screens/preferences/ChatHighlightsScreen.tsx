@@ -1,3 +1,4 @@
+/* oxlint-disable local/no-hardcoded-color -- the user picks one of these colours */
 import { useState } from 'react';
 
 import { updatePreferences, usePreference } from '@app/store/preference-store';

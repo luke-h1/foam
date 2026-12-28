@@ -439,7 +439,7 @@ const local = {
     {
       files: ['src/components/**/*.{ts,tsx}', 'src/screens/**/*.{ts,tsx}'],
       rules: {
-        'local/no-hardcoded-hex-color': 'warn',
+        'local/no-hardcoded-color': 'error',
       },
     },
     {
@@ -452,7 +452,7 @@ const local = {
         'src/screens/dev-tools/**',
       ],
       rules: {
-        'local/no-hardcoded-hex-color': 'off',
+        'local/no-hardcoded-color': 'off',
       },
     },
     {

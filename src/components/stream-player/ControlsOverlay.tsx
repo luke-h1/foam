@@ -318,6 +318,7 @@ export function ControlsOverlay({
   return (
     <Animated.View style={[styles.controlsOverlay, animatedStyle]}>
       <LinearGradient
+        // oxlint-disable-next-line local/no-hardcoded-color -- keeps the controls readable over any video frame
         colors={['rgba(0,0,0,0.86)', 'rgba(0,0,0,0.42)', 'transparent']}
         style={styles.topGradient}
         pointerEvents='none'
@@ -340,6 +341,7 @@ export function ControlsOverlay({
       />
 
       <LinearGradient
+        // oxlint-disable-next-line local/no-hardcoded-color -- keeps the controls readable over any video frame
         colors={['transparent', 'rgba(0,0,0,0.48)', 'rgba(0,0,0,0.92)']}
         style={styles.bottomGradient}
         pointerEvents='none'

@@ -1,3 +1,4 @@
+/* oxlint-disable local/no-hardcoded-color -- each Twitch notice type has its own colour */
 import { theme } from '@app/styles/themes';
 
 export const CHAT_NOTICE_ACCENTS = {

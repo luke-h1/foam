@@ -32,7 +32,7 @@ export const chatComposerStyles = StyleSheet.create({
     flexDirection: 'row',
     minHeight: COMPOSER_INPUT_MIN_HEIGHT,
     minWidth: 0,
-    paddingRight: 6,
+    paddingRight: theme.space8,
   },
   pillOverLimit: {
     borderColor: theme.color.red,

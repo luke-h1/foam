@@ -9,6 +9,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { theme } from '@app/styles/themes';
+
 const PULSE_DURATION_MS = 750;
 const PULSE_MIN = 0.35;
 const PULSE_MAX = 0.85;
@@ -52,8 +54,8 @@ export function ChatImageShimmer({ animate = true }: { animate?: boolean }) {
 
 const styles = StyleSheet.create({
   fill: {
-    backgroundColor: 'rgba(255, 255, 255, 0.13)',
-    borderRadius: 4,
+    backgroundColor: theme.color.border,
+    borderRadius: theme.radius.sm,
     borderCurve: 'continuous',
   },
 });

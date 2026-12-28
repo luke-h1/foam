@@ -9,6 +9,7 @@ import {
 } from '@testing-library/react-native';
 
 import { ChatMessagePressable } from '@app/components/chat/components/chat-message/ChatMessagePressable';
+import { theme } from '@app/styles/themes';
 
 function touchAt(pageX: number, pageY: number) {
   return { nativeEvent: { pageX, pageY } };
@@ -71,7 +72,7 @@ describe('ChatMessagePressable', () => {
       backgroundColor: pressedStyle.backgroundColor,
       padding: pressedStyle.padding,
     }).toEqual({
-      backgroundColor: 'rgba(153, 153, 153, 0.24)',
+      backgroundColor: theme.color.ripple,
       padding: 2,
     });
 
@@ -83,7 +84,7 @@ describe('ChatMessagePressable', () => {
           screen.getByTestId('target').props['style'],
         ) ?? {}
       ).backgroundColor,
-    ).toEqual('rgba(153, 153, 153, 0.24)');
+    ).toEqual(theme.color.ripple);
 
     act(() => {
       jest.advanceTimersByTime(130);

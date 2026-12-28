@@ -68,7 +68,7 @@ export function ActionMenuHost() {
                   ) : null}
                   <ListItem
                     colors={{
-                      containerColor: theme.color.surfaceElevated,
+                      containerColor: theme.color.surface,
                       contentColor: theme.color.text,
                     }}
                     modifiers={[
@@ -111,6 +111,6 @@ export function ActionMenuHost() {
 
 const styles = StyleSheet.create({
   scrim: {
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    backgroundColor: theme.color.scrim,
   },
 });

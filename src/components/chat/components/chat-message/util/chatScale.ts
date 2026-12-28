@@ -60,9 +60,9 @@ interface ChatScale {
 
 export const CHAT_SURFACE_COLORS = {
   accentBarWidth: 2,
-  alternatingRow: 'rgba(255, 255, 255, 0.03)',
+  alternatingRow: theme.color.fill,
   muted: CHAT_NOTICE_ACCENTS.highlight,
-  pressed: 'rgba(153, 153, 153, 0.24)',
+  pressed: theme.color.ripple,
   radius: 4,
   strike: CHAT_NOTICE_ACCENTS.highlight,
 } as const;

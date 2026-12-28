@@ -57,7 +57,7 @@ function ListNotes({ item }: { item: ChangelogListItem }) {
         <ListItem
           key={`${row.title}-${row.description}`}
           colors={{
-            containerColor: theme.color.surfaceElevated,
+            containerColor: theme.color.surface,
             contentColor: theme.color.text,
             supportingContentColor: theme.color.textSecondary,
           }}
@@ -220,11 +220,11 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
   },
   scrim: {
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    backgroundColor: theme.color.scrim,
   },
   mediaFrame: {
     borderCurve: 'continuous',
-    borderRadius: 16,
+    borderRadius: theme.radius.lg,
     height: 180,
     overflow: 'hidden',
     width: '100%',

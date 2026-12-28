@@ -16,10 +16,10 @@ function getOutcomeColor(
 ) {
   switch (color) {
     case 'blue':
-      // oxlint-disable-next-line local/no-hardcoded-hex-color -- Twitch assigns this colour to the outcome
+      // oxlint-disable-next-line local/no-hardcoded-color -- Twitch assigns this colour to the outcome
       return '#3B82F6';
     case 'pink':
-      // oxlint-disable-next-line local/no-hardcoded-hex-color -- Twitch assigns this colour to the outcome
+      // oxlint-disable-next-line local/no-hardcoded-color -- Twitch assigns this colour to the outcome
       return '#EC4899';
     default:
       return theme.color.textSecondary;

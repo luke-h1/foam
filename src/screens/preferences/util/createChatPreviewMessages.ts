@@ -1,3 +1,4 @@
+/* oxlint-disable local/no-hardcoded-color -- sample usernames use Twitch chat colours */
 import type { EmoteRenderPreferences } from '@app/store/preference-store';
 import type { ChatMessageType } from '@app/types/chat/chatMessage';
 import type { ChatTimestampFormat } from '@app/types/chat/chatTimestampFormat';

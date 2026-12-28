@@ -2,9 +2,7 @@ import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@app/components/button/Button';
-import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
-import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import { theme } from '@app/styles/themes';
 
 import { ChatSearchField } from './ChatSearchField';
@@ -35,51 +33,39 @@ export const ChatViewControls = memo(
 
     return (
       <View style={styles.wrapper}>
-        <View style={styles.searchTray}>
-          {searchActive ? (
-            <ChatSearchField
-              onClose={onCloseSearch}
-              onQueryChange={onSearchQueryChange}
-            />
-          ) : null}
+        {searchActive ? (
+          <ChatSearchField
+            onClose={onCloseSearch}
+            onQueryChange={onSearchQueryChange}
+          />
+        ) : null}
 
-          <View style={styles.filterRow}>
-            <Button
-              accessibilityLabel='Mentions'
-              accessibilityRole='button'
-              accessibilityState={{ selected: showOnlyMentions }}
-              style={[
-                styles.filterChip,
-                showOnlyMentions && styles.filterChipActive,
-              ]}
-              onPress={onToggleShowOnlyMentions}
-            >
-              <SymbolView
-                name='at'
-                size={14}
-                tintColor={theme.color.textSecondary}
-              />
-              <Text type='body' style={styles.filterChipText}>
-                Mentions
-              </Text>
-            </Button>
+        <View style={styles.filterRow}>
+          <Button
+            accessibilityLabel='Mentions'
+            accessibilityRole='button'
+            accessibilityState={{ selected: showOnlyMentions }}
+            style={[
+              styles.filterChip,
+              showOnlyMentions && styles.filterChipActive,
+            ]}
+            onPress={onToggleShowOnlyMentions}
+          >
+            <Text type='caption' weight='semibold'>
+              Mentions
+            </Text>
+          </Button>
 
-            <Button
-              accessibilityLabel='Clear'
-              accessibilityRole='button'
-              style={styles.filterChip}
-              onPress={onClearFilters}
-            >
-              <SymbolView
-                name='xmark'
-                size={14}
-                tintColor={theme.color.textSecondary}
-              />
-              <Text type='body' style={styles.filterChipText}>
-                Clear
-              </Text>
-            </Button>
-          </View>
+          <Button
+            accessibilityLabel='Clear'
+            accessibilityRole='button'
+            style={styles.filterChip}
+            onPress={onClearFilters}
+          >
+            <Text type='caption' weight='semibold'>
+              Clear
+            </Text>
+          </Button>
         </View>
       </View>
     );
@@ -88,34 +74,22 @@ export const ChatViewControls = memo(
 
 const styles = StyleSheet.create({
   filterChip: {
-    alignItems: 'center',
-    backgroundColor: theme.color.surface,
-    borderColor: theme.color.border,
+    backgroundColor: theme.color.fill,
     borderCurve: 'continuous',
-    borderRadius: theme.radius.lg,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: theme.space8,
+    borderRadius: theme.radius.full,
     paddingHorizontal: theme.space16,
     paddingVertical: theme.space8,
   },
   filterChipActive: {
     backgroundColor: theme.color.accentSurface,
-    borderColor: theme.color.accent,
-  },
-  filterChipText: {
-    ...sizeStyles.caption,
-    fontWeight: '600',
   },
   filterRow: {
     flexDirection: 'row',
-    gap: theme.space12,
-    marginTop: theme.space12,
-  },
-  searchTray: {
-    marginTop: theme.space12,
+    gap: theme.space8,
   },
   wrapper: {
+    gap: theme.space12,
     paddingHorizontal: theme.space12,
+    paddingTop: theme.space12,
   },
 });

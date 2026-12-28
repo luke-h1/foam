@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.74)',
+    backgroundColor: theme.color.scrim,
     bottom: 0,
     flexDirection: 'row',
     gap: theme.space8,
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
   },
   openButton: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    backgroundColor: theme.color.surfaceElevated,
     borderRadius: theme.radius.md,
     justifyContent: 'center',
     paddingHorizontal: theme.space12,

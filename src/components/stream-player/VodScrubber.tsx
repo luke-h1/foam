@@ -10,7 +10,6 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Text } from '@app/components/ui/text/Text';
-import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import { impact } from '@app/lib/haptics';
 import { theme } from '@app/styles/themes';
 import { formatClockDuration } from '@app/utils/date-time/formatClockDuration';
@@ -201,7 +200,7 @@ export function VodScrubber({
 
   return (
     <View style={styles.row}>
-      <Text style={styles.time} tabular>
+      <Text type='caption' weight='semibold' tabular>
         {formatClockDuration(shownSeconds)}
       </Text>
 
@@ -232,7 +231,7 @@ export function VodScrubber({
         </View>
       </GestureDetector>
 
-      <Text style={styles.time} tabular>
+      <Text type='caption' weight='semibold' tabular>
         {formatClockDuration(Math.floor(duration))}
       </Text>
     </View>
@@ -259,13 +258,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: THUMB_SIZE,
   },
-  time: {
-    color: theme.color.text,
-    ...sizeStyles.caption,
-    fontWeight: '600',
-    opacity: 0.88,
-  },
   track: {
+    // oxlint-disable-next-line local/no-hardcoded-color -- the track must show over any video frame
     backgroundColor: 'rgba(255, 255, 255, 0.32)',
     borderRadius: theme.radius.full,
     height: 4,
@@ -274,7 +268,7 @@ const styles = StyleSheet.create({
   },
   trackHitArea: {
     flex: 1,
-    height: 28,
+    height: theme.space24,
     justifyContent: 'center',
   },
 });

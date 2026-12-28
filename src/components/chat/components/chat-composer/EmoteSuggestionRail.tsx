@@ -1,10 +1,10 @@
 import { useDeferredValue } from 'react';
 
+import { theme } from '@app/styles/themes';
 import type { SanitisedEmote } from '@app/types/emote';
 
 import { EmoteSuggestionItem } from './components/EmoteSuggestionItem';
 import { SuggestionRail } from './components/SuggestionRail';
-import { SUGGESTION_ITEM_WIDTH } from './constants';
 import { useEmoteSuggestions } from './hooks/use-emote-suggestions';
 
 interface EmoteSuggestionRailProps {
@@ -28,12 +28,11 @@ export function EmoteSuggestionRail({
 
   return (
     <SuggestionRail
-      estimatedItemSize={SUGGESTION_ITEM_WIDTH.emote}
+      estimatedItemSize={theme.touchTarget}
       Item={EmoteSuggestionItem}
       items={filteredEmotes}
       keyExtractor={getEmoteKey}
       onSelect={onSelect}
-      title='Emotes'
     />
   );
 }

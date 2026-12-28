@@ -1,3 +1,4 @@
+/* oxlint-disable local/no-hardcoded-color -- Twitch defines the announcement colours */
 import { theme } from '@app/styles/themes';
 
 import { CHAT_NOTICE_ACCENTS } from './chatNoticeAccents';

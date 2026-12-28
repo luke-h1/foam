@@ -43,17 +43,8 @@ export function composerButtonAppearance({
     resolvedButtonStyle = prominent && !disabled ? 'bordered' : 'plain';
   }
 
-  let iconColor: string;
-
-  if (disabled) {
-    iconColor = 'rgba(255,255,255,0.36)';
-  } else if (prominent) {
-    iconColor = theme.color.text;
-  } else if (quiet) {
-    iconColor = 'rgba(255,255,255,0.45)';
-  } else {
-    iconColor = 'rgba(255,255,255,0.86)';
-  }
+  const iconColor =
+    disabled || quiet ? theme.color.textSecondary : theme.color.text;
 
   let resolvedBackground: string;
 
@@ -64,7 +55,7 @@ export function composerButtonAppearance({
   } else if (liquidGlassAvailable) {
     resolvedBackground = 'transparent';
   } else {
-    resolvedBackground = 'rgba(255,255,255,0.12)';
+    resolvedBackground = theme.color.surfaceElevated;
   }
 
   const buttonModifiers: ViewModifier[] = [

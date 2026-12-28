@@ -14,7 +14,6 @@ interface MediaLinkCardViewProps {
   isPending: boolean;
   isTwitchClip: boolean;
   mediaImageFit: 'contain' | 'cover';
-  mediaLabel: string;
   mediaMeta: string;
   onPress?: () => void;
   thumbnail: string | undefined;
@@ -25,7 +24,6 @@ export function MediaLinkCardView({
   isPending,
   isTwitchClip,
   mediaImageFit,
-  mediaLabel,
   mediaMeta,
   onPress,
   thumbnail,
@@ -78,18 +76,6 @@ export function MediaLinkCardView({
         ) : null}
       </View>
       <View style={styles.mediaInfo}>
-        <View style={styles.mediaEyebrowRow}>
-          {isTwitchClip ? (
-            <SymbolView
-              name='play.tv.fill'
-              size={12}
-              tintColor={theme.color.textSecondary}
-            />
-          ) : (
-            <BrandIcon name='stv' size='xs' />
-          )}
-          <ChatText style={styles.mediaEyebrow}>{mediaLabel}</ChatText>
-        </View>
         <ChatText
           ellipsizeMode='tail'
           numberOfLines={1}
