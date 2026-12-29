@@ -17,9 +17,9 @@ export function SettingsScreen({ children }: PropsWithChildren) {
     <ScrollView
       ref={scrollRef}
       contentInsetAdjustmentBehavior='automatic'
-      // oxlint-disable-next-line react-doctor/rn-scrollview-dynamic-padding -- the inset changes only when the device rotates
       contentContainerStyle={{
         padding: theme.space16,
+        // oxlint-disable-next-line react-doctor/rn-scrollview-dynamic-padding -- the inset changes only when the device rotates
         paddingBottom: theme.space48 + androidBottomInset,
       }}
       indicatorStyle='white'
