@@ -62,6 +62,7 @@ export function ChannelTabs({
       style={styles.bar}
       testID='channel-tabs'
     >
+      {/* react-doctor-disable-next-line react-doctor/rn-no-scrollview-mapped-list -- at most 40 tabs, and centring one needs its measured position */}
       {channels.map(channel => {
         const isCurrent = channel.login === currentLogin;
 

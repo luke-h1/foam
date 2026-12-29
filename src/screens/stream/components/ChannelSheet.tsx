@@ -125,6 +125,7 @@ export function ChannelSheet({
 
         <FlashList
           nestedScrollEnabled
+          // react-doctor-disable-next-line react-doctor/rn-scrollview-dynamic-padding -- the safe area does not change while the list scrolls
           contentContainerStyle={{ paddingBottom: insets.bottom }}
           data={channels.filter(channel => channel.login !== current.login)}
           keyExtractor={channel => channel.login}

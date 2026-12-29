@@ -76,6 +76,10 @@ export interface StreamPlayerProps {
   muted?: boolean;
   onBackPress?: () => void;
   onEnded?: () => void;
+  /**
+   * The web player does not call this. Its mute button is inside the Twitch
+   * iframe.
+   */
   onMutedChange?: (muted: boolean) => void;
   onPlaybackLatencyChange?: (latencySeconds: number) => void;
   onPlay?: () => void;
