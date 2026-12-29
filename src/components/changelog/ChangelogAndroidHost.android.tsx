@@ -38,7 +38,7 @@ function changelogVideoHtml(url: string): string {
     .replaceAll('"', '&quot;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;');
-  return `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/><style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:100%;height:100%;background:#000;overflow:hidden}video{width:100%;height:100%;object-fit:cover}</style></head><body><video src="${escaped}" autoplay muted loop playsinline></video></body></html>`;
+  return `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/><style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:100%;height:100%;background:${theme.color.background};overflow:hidden}video{width:100%;height:100%;object-fit:cover}</style></head><body><video src="${escaped}" autoplay muted loop playsinline></video></body></html>`;
 }
 
 function ListNotes({ item }: { item: ChangelogListItem }) {
