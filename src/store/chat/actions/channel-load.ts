@@ -833,6 +833,7 @@ export const clearCache = (channelId: string) => {
     }
   });
 
+  clearChannelPersonalEmotes(channelId);
   clearGlobalResourceCache();
   invalidateCosmeticsCache();
 };
