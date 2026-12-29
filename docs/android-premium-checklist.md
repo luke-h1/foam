@@ -165,7 +165,7 @@ match iOS in terms of colors.** Dynamic/Material You color is OUT for foam. Fina
 
 - [x] DELETED src/styles/androidDynamicColors.ts + its test; zero references remain.
 - [x] All former dynamic sinks use the fixed brand palette (identical to iOS):
-      tab bar tintColor=colorWhite, nav theme primary, spinners and
+      tab bar tint=theme.color.text, nav theme primary and
       RefreshControl colors=theme.color.accent.
 - [x] Compose Switches pinned to iOS UISwitch colors via
       src/styles/composeSwitchColors.ts (iosMatchedSwitchColors: on=#30D158 green +

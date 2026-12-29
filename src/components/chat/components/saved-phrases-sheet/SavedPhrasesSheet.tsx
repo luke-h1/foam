@@ -38,9 +38,10 @@ function SavedPhraseRow({
       feedback='highlight'
       accessibilityLabel={`Insert ${phrase.text}`}
       onPress={() => onSelect(phrase.text)}
-      style={styles.row}
     >
-      <Text numberOfLines={2}>{phrase.text}</Text>
+      <View style={styles.row}>
+        <Text numberOfLines={2}>{phrase.text}</Text>
+      </View>
     </PressableArea>
   );
 }
