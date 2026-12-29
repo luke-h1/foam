@@ -40,7 +40,7 @@ export function SheetHeader({
           name='xmark'
           size={13}
           weight='bold'
-          tintColor={theme.color.textSecondary.dark}
+          tintColor={theme.color.textSecondary}
         />
       </Button>
     </View>
@@ -50,7 +50,7 @@ export function SheetHeader({
 const styles = StyleSheet.create({
   close: {
     alignItems: 'center',
-    backgroundColor: theme.color.surfaceElevated.dark,
+    backgroundColor: theme.color.surfaceElevated,
     borderRadius: theme.radius.full,
     height: 30,
     justifyContent: 'center',

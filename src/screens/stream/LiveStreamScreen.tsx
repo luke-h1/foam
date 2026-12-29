@@ -392,7 +392,7 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
 
 const styles = StyleSheet.create({
   contentContainer: {
-    backgroundColor: theme.colorBlack,
+    backgroundColor: theme.color.background,
     flex: 1,
     overflow: 'hidden',
     position: 'relative',

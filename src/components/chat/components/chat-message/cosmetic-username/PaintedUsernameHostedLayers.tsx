@@ -70,7 +70,7 @@ export function PaintedUsernameHostedLayers({
   if (waitingForTexture) {
     return (
       <ChatRowText
-        style={getChatRowTextStyleForProp('muted', [
+        style={getChatRowTextStyleForProp('default', [
           styles.plainUsername,
           usernameTextStyle,
           paintTextStyle,

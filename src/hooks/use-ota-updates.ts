@@ -131,11 +131,11 @@ export function useOTAUpdates() {
     });
 
     Alert.alert(
-      'Update Available',
-      'A new version is ready to install. Relaunch now?',
+      'Update ready',
+      'Restart Foam to install it.',
       [
         {
-          text: 'Relaunch',
+          text: 'Restart',
           style: 'default',
           onPress: () => {
             countOtaMetric('ota.update.applied', {

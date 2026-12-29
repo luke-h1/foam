@@ -66,7 +66,6 @@ export function VodPlayerScreen({ id }: VodPlayerScreenProps) {
       <EmptyState
         iconName='play.rectangle'
         heading='Video not found'
-        content='This video may have been deleted or made private.'
         button='Close'
         buttonOnPress={goBackOrHome}
       />
@@ -95,10 +94,6 @@ export function VodPlayerScreen({ id }: VodPlayerScreenProps) {
           ref={streamPlayerRef}
           video={id}
           onEnded={onPlaybackEnded}
-          autoplay
-          muted={false}
-          height='100%'
-          width='100%'
           isLandscape={isLandscape}
           showOverlayControls
           onBackPress={isAndroid ? undefined : goBackOrHome}
@@ -123,12 +118,12 @@ export function VodPlayerScreen({ id }: VodPlayerScreenProps) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: theme.colorBlack,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   videoContainer: {
     alignItems: 'center',
-    backgroundColor: theme.colorBlack,
+    backgroundColor: theme.color.background,
     justifyContent: 'center',
     position: 'absolute',
     zIndex: 1,

@@ -143,10 +143,10 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   emphasis: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
   },
   name: {
-    color: theme.colorViolet,
+    color: CHAT_NOTICE_ACCENTS.channelPoints,
     fontWeight: '600',
   },
 });

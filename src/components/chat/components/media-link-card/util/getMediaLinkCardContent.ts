@@ -42,9 +42,9 @@ function getTwitchClipMeta(
       : null,
   ]
     .filter(Boolean)
-    .join(' - ');
+    .join(' · ');
 
-  return parts || 'Open Twitch clip';
+  return parts || 'Twitch clip';
 }
 
 function getSevenTvEmoteMeta(createdBy: string | null | undefined) {
@@ -88,9 +88,7 @@ export function getMediaLinkCardContent({
     : getSevenTvEmoteMeta(createdBy);
 
   return {
-    createdBy,
     mediaImageFit: isTwitchClip ? ('cover' as const) : ('contain' as const),
-    mediaLabel: isTwitchClip ? 'Twitch clip' : '7TV emote',
     mediaMeta,
     thumbnail,
     title,

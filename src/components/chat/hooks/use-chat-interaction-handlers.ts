@@ -7,7 +7,6 @@ import type { EmotePickerItem } from '@app/components/chat/components/emote-shee
 import { impact, selection } from '@app/lib/haptics';
 import {
   openChatBadgePreview,
-  openChatEmotePreview,
   openChatEmoteSheet,
   openChatMessageActions,
   openChatSettingsSheet,
@@ -17,7 +16,6 @@ import { getMessageSenderLogin } from '@app/store/chat/actions/messages';
 import { fetchUserCosmetics } from '@app/store/chat/actions/user-cosmetics-fetch';
 import type {
   BadgePressData,
-  EmotePressData,
   MessageActionData,
   UsernamePressData,
 } from '@app/store/chat/types/chat-press-data';
@@ -108,14 +106,6 @@ export function useChatOverlayActions(channelId: string) {
     [channelId],
   );
 
-  const handleEmotePress = useCallback(
-    (emote: EmotePressData) => {
-      selection();
-      openChatEmotePreview(channelId, emote);
-    },
-    [channelId],
-  );
-
   const handleUsernamePress = useCallback(
     (usernameData: UsernamePressData) => {
       selection();
@@ -126,7 +116,6 @@ export function useChatOverlayActions(channelId: string) {
 
   return {
     handleBadgeLongPress,
-    handleEmotePress,
     handleMessageLongPress,
     handleOpenEmoteSheet,
     handleOpenSettingsSheet,

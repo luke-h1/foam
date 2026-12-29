@@ -3,7 +3,7 @@ import type { EmoteImageVariants } from '@app/types/emote';
 import { deriveEmoteImageVariantsFromUrl } from '@app/utils/emote/emote-image-variants/deriveEmoteImageVariantsFromUrl';
 import { getChatEmoteDisplayUrl } from '@app/utils/emote/getChatEmoteDisplayUrl';
 
-export function getSheetEmoteImageVariants(
+function getSheetEmoteImageVariants(
   emote: MessageToken<'emote'>,
 ): EmoteImageVariants | null | undefined {
   return emote.image_variants ?? deriveEmoteImageVariantsFromUrl(emote.url);

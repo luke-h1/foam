@@ -9,7 +9,6 @@ export function SettingsSection({
   title,
   footer,
   children,
-  cardColor,
 }: SettingsSectionProps) {
   return (
     <View style={styles.section}>
@@ -17,16 +16,14 @@ export function SettingsSection({
         <Text
           type='footnote'
           weight='semibold'
-          color='gray.textLow'
-          style={styles.sectionTitle}
+          color='textSecondary'
+          style={styles.caption}
         >
           {title}
         </Text>
       ) : null}
 
-      <View
-        style={[styles.card, cardColor ? { backgroundColor: cardColor } : null]}
-      >
+      <View style={styles.card}>
         {Children.toArray(children).map((child, index, rows) => (
           <Fragment
             key={isValidElement(child) ? String(child.key) : 'settings-row'}
@@ -37,31 +34,31 @@ export function SettingsSection({
         ))}
       </View>
 
-      {footer ? <View style={styles.footer}>{footer}</View> : null}
+      {footer ? (
+        <Text type='footnote' color='textSecondary' style={styles.caption}>
+          {footer}
+        </Text>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: theme.color.backgroundSecondary.dark,
+    backgroundColor: theme.color.surface,
     borderCurve: 'continuous',
     borderRadius: theme.radius.lg,
     overflow: 'hidden',
-  },
-  footer: {
-    marginTop: theme.space8,
-    paddingHorizontal: theme.space16,
   },
   section: {
     gap: theme.space8,
     marginBottom: theme.space24,
   },
-  sectionTitle: {
+  caption: {
     paddingHorizontal: theme.space16,
   },
   separator: {
-    backgroundColor: theme.colorBorderSecondary,
+    backgroundColor: theme.color.border,
     height: StyleSheet.hairlineWidth,
     marginLeft: theme.space16,
   },

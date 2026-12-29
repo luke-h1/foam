@@ -14,57 +14,51 @@ import { theme } from '@app/styles/themes';
 import type { SegmentedControlProps } from './SegmentedControl.types';
 
 const segmentColors = {
-  activeBorderColor: theme.color.border.dark,
-  activeContainerColor: theme.color.surfaceElevated.dark,
-  activeContentColor: theme.color.text.dark,
-  inactiveBorderColor: theme.color.border.dark,
-  inactiveContainerColor: theme.color.surfaceNeutral.dark,
-  inactiveContentColor: theme.color.textSecondary.dark,
+  activeBorderColor: theme.color.border,
+  activeContainerColor: theme.color.surfaceElevated,
+  activeContentColor: theme.color.text,
+  inactiveBorderColor: theme.color.border,
+  inactiveContainerColor: theme.color.surface,
+  inactiveContentColor: theme.color.textSecondary,
 };
 
-export function SegmentedButtons({
+export function SegmentedControl({
   items,
   currentIndex,
   onChange,
 }: SegmentedControlProps) {
   return (
-    <SingleChoiceSegmentedButtonRow modifiers={[fillMaxWidth()]}>
-      {items.map((item, index) => (
-        <SegmentedButton
-          key={item.label}
-          colors={segmentColors}
-          enabled
-          onClick={() => {
-            onChange(index);
-            selection();
-          }}
-          selected={index === currentIndex}
-        >
-          <SegmentedButton.Label>
-            <Text
-              color={
-                index === currentIndex
-                  ? theme.color.text.dark
-                  : theme.color.textSecondary.dark
-              }
-              style={{ typography: 'labelLarge' }}
-            >
-              {item.label}
-            </Text>
-          </SegmentedButton.Label>
-        </SegmentedButton>
-      ))}
-    </SingleChoiceSegmentedButtonRow>
-  );
-}
-
-export function SegmentedControl(props: SegmentedControlProps) {
-  return (
     <FoamComposeHost
       matchContents={{ vertical: true }}
       style={styles.container}
     >
-      <SegmentedButtons {...props} />
+      <SingleChoiceSegmentedButtonRow modifiers={[fillMaxWidth()]}>
+        {items.map((item, index) => (
+          <SegmentedButton
+            key={item.label}
+            colors={segmentColors}
+            enabled
+            onClick={() => {
+              onChange(index);
+              selection();
+            }}
+            selected={index === currentIndex}
+          >
+            <SegmentedButton.Label>
+              <Text
+                color={
+                  index === currentIndex
+                    ? theme.color.text
+                    : theme.color.textSecondary
+                }
+                style={{ typography: 'labelLarge' }}
+              >
+                {item.label}
+              </Text>
+            </SegmentedButton.Label>
+          </SegmentedButton>
+        ))}
+      </SingleChoiceSegmentedButtonRow>
     </FoamComposeHost>
   );
 }

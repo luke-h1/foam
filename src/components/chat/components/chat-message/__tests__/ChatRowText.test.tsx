@@ -2,9 +2,11 @@ import { StyleSheet, type TextStyle } from 'react-native';
 
 import { render, screen } from '@testing-library/react-native';
 
-import { ChatText } from '@app/components/chat/components/chat-text/ChatText';
+import {
+  ChatText,
+  type ChatTextProps,
+} from '@app/components/chat/components/chat-text/ChatText';
 import { getChatColorStyle } from '@app/components/chat/util/chatColorStyles';
-import type { TextProps } from '@app/components/ui/text/Text.types';
 import type { ChatDensity, ChatFontScale } from '@app/store/preference-store';
 
 import { styles } from '../ChatRow.styles';
@@ -27,7 +29,7 @@ function getRenderedTextProps(label: string) {
 }
 
 interface SpanCase {
-  chatTextProps: Omit<TextProps, 'children'>;
+  chatTextProps: Omit<ChatTextProps, 'children'>;
   parts: ChatRowTextPart[];
   tone: ChatRowTextTone;
 }
@@ -40,7 +42,7 @@ function getSiteCases(t: ChatTextStyles): [string, SpanCase][] {
       'the inline body line',
       {
         chatTextProps: { style: [t.body, undefined] },
-        tone: 'muted',
+        tone: 'default',
         parts: [t.body, undefined],
       },
     ],
@@ -48,7 +50,7 @@ function getSiteCases(t: ChatTextStyles): [string, SpanCase][] {
       'the inline body line with emotes',
       {
         chatTextProps: { style: [t.body, t.bodyEmoteLine] },
-        tone: 'muted',
+        tone: 'default',
         parts: [t.body, t.bodyEmoteLine],
       },
     ],
@@ -76,7 +78,7 @@ function getSiteCases(t: ChatTextStyles): [string, SpanCase][] {
           testID: 'chat-username-button',
           style: [t.username, t.bodyEmoteLine, usernameColor],
         },
-        tone: 'muted',
+        tone: 'default',
         parts: [t.username, t.bodyEmoteLine, usernameColor],
       },
     ],
@@ -84,7 +86,7 @@ function getSiteCases(t: ChatTextStyles): [string, SpanCase][] {
       'the inline username without a colour',
       {
         chatTextProps: { style: [t.username, undefined, null] },
-        tone: 'muted',
+        tone: 'default',
         parts: [t.username, undefined, null],
       },
     ],
@@ -92,7 +94,7 @@ function getSiteCases(t: ChatTextStyles): [string, SpanCase][] {
       'an inline link',
       {
         chatTextProps: { style: [t.link, t.bodyEmoteLine] },
-        tone: 'muted',
+        tone: 'default',
         parts: [t.link, t.bodyEmoteLine],
       },
     ],
@@ -100,10 +102,9 @@ function getSiteCases(t: ChatTextStyles): [string, SpanCase][] {
       'an inline text run with a text colour',
       {
         chatTextProps: {
-          color: 'gray.text',
           style: [[t.body, t.bodyEmoteLine], usernameColor],
         },
-        tone: 'text',
+        tone: 'default',
         parts: [t.body, t.bodyEmoteLine, usernameColor],
       },
     ],
@@ -111,10 +112,9 @@ function getSiteCases(t: ChatTextStyles): [string, SpanCase][] {
       'an inline text run without a text colour',
       {
         chatTextProps: {
-          color: 'gray.text',
           style: [[t.body, undefined], null],
         },
-        tone: 'text',
+        tone: 'default',
         parts: [t.body, undefined, null],
       },
     ],
@@ -122,10 +122,9 @@ function getSiteCases(t: ChatTextStyles): [string, SpanCase][] {
       'a reply text run to the current user',
       {
         chatTextProps: {
-          color: 'gray.text',
           style: [[t.replyContext, styles.replyContextTextReplyToYou], null],
         },
-        tone: 'text',
+        tone: 'default',
         parts: [t.replyContext, styles.replyContextTextReplyToYou, null],
       },
     ],
@@ -141,7 +140,7 @@ function getSiteCases(t: ChatTextStyles): [string, SpanCase][] {
             styles.moderatedMessageText,
           ],
         },
-        tone: 'muted',
+        tone: 'default',
         parts: [
           t.mention,
           t.bodyEmoteLine,
@@ -157,15 +156,15 @@ function getSiteCases(t: ChatTextStyles): [string, SpanCase][] {
         chatTextProps: {
           style: [t.mention, undefined, false, usernameColor, undefined],
         },
-        tone: 'muted',
+        tone: 'default',
         parts: [t.mention, undefined, false, usernameColor, undefined],
       },
     ],
     [
       'a reply target mention',
       {
-        chatTextProps: { color: 'gray.text', style: [t.body, t.bodyEmoteLine] },
-        tone: 'text',
+        chatTextProps: { style: [t.body, t.bodyEmoteLine] },
+        tone: 'default',
         parts: [t.body, t.bodyEmoteLine],
       },
     ],
@@ -173,10 +172,9 @@ function getSiteCases(t: ChatTextStyles): [string, SpanCase][] {
       'a wrapped text token on a moderated row',
       {
         chatTextProps: {
-          color: 'gray.text',
           style: [t.body, usernameColor, styles.moderatedMessageText],
         },
-        tone: 'text',
+        tone: 'default',
         parts: [t.body, usernameColor, styles.moderatedMessageText],
       },
     ],
@@ -184,7 +182,7 @@ function getSiteCases(t: ChatTextStyles): [string, SpanCase][] {
       'a wrapped link',
       {
         chatTextProps: { style: [t.link, false] },
-        tone: 'muted',
+        tone: 'default',
         parts: [t.link, false],
       },
     ],
@@ -192,7 +190,7 @@ function getSiteCases(t: ChatTextStyles): [string, SpanCase][] {
       'a system line',
       {
         chatTextProps: { style: [t.body, styles.systemMessageText] },
-        tone: 'muted',
+        tone: 'default',
         parts: [t.body, styles.systemMessageText],
       },
     ],
@@ -200,7 +198,7 @@ function getSiteCases(t: ChatTextStyles): [string, SpanCase][] {
       'a raid line',
       {
         chatTextProps: { style: [t.meta, styles.raidNoticeText] },
-        tone: 'muted',
+        tone: 'default',
         parts: [t.meta, styles.raidNoticeText],
       },
     ],
@@ -218,7 +216,7 @@ function getSiteCases(t: ChatTextStyles): [string, SpanCase][] {
             t.replyContextEmoteLine,
           ],
         },
-        tone: 'muted',
+        tone: 'default',
         parts: [
           t.replyContext,
           styles.replyContextPrefixFlex,
@@ -234,7 +232,7 @@ function getSiteCases(t: ChatTextStyles): [string, SpanCase][] {
           numberOfLines: 1,
           style: [t.replyContext, styles.replyContextPrefixFlex, false],
         },
-        tone: 'muted',
+        tone: 'default',
         parts: [t.replyContext, styles.replyContextPrefixFlex, false],
       },
     ],
@@ -266,7 +264,6 @@ describe('ChatRowText', () => {
     'renders the same as ChatText for %s at %s %s',
     (_label, _fontScale, _density, { chatTextProps, parts, tone }) => {
       const {
-        color: _color,
         style: _style,
         tabular: _tabular,
         ...passthroughProps
@@ -297,31 +294,31 @@ describe('getChatRowTextStyle', () => {
   const t = getChatTextStyles('default', 'comfortable');
 
   test('returns the same object for the same parts', () => {
-    expect(getChatRowTextStyle('muted', t.username, t.bodyEmoteLine)).toBe(
-      getChatRowTextStyle('muted', t.username, t.bodyEmoteLine),
+    expect(getChatRowTextStyle('default', t.username, t.bodyEmoteLine)).toBe(
+      getChatRowTextStyle('default', t.username, t.bodyEmoteLine),
     );
   });
 
   test('treats every falsy part as the same part', () => {
-    expect(getChatRowTextStyle('text', t.body, undefined, null)).toBe(
-      getChatRowTextStyle('text', t.body, false),
+    expect(getChatRowTextStyle('default', t.body, undefined, null)).toBe(
+      getChatRowTextStyle('default', t.body, false),
     );
   });
 
   test('keeps tones apart', () => {
-    expect(getChatRowTextStyle('muted', t.body)).not.toBe(
-      getChatRowTextStyle('text', t.body),
+    expect(getChatRowTextStyle('default', t.body)).not.toBe(
+      getChatRowTextStyle('tabular', t.body),
     );
   });
 
   test('gives a new colour its own style', () => {
     expect(
-      getChatRowTextStyle('muted', t.username, getChatColorStyle('#ff0000'))
+      getChatRowTextStyle('default', t.username, getChatColorStyle('#ff0000'))
         .color,
     ).toBe('#ff0000');
 
     expect(
-      getChatRowTextStyle('muted', t.username, getChatColorStyle('#00ff00'))
+      getChatRowTextStyle('default', t.username, getChatColorStyle('#00ff00'))
         .color,
     ).toBe('#00ff00');
   });

@@ -29,14 +29,11 @@ describe('SavedPhrasesScreen', () => {
     render(<SavedPhrasesScreen />);
 
     fireEvent.changeText(
-      screen.getByPlaceholderText('Add a phrase to save…'),
+      screen.getByPlaceholderText('Add a phrase'),
       '  gg wp  ',
     );
 
-    fireEvent(
-      screen.getByPlaceholderText('Add a phrase to save…'),
-      'submitEditing',
-    );
+    fireEvent(screen.getByPlaceholderText('Add a phrase'), 'submitEditing');
 
     const added = getPreferences().savedPhrases;
     expect(added.map(phrase => phrase.text)).toEqual(['gg wp']);
@@ -56,12 +53,9 @@ describe('SavedPhrasesScreen', () => {
 
     expect(screen.getByText('be right back')).toBeOnTheScreen();
 
-    fireEvent.press(screen.getByLabelText('Remove phrase'));
+    fireEvent.press(screen.getByLabelText('Remove be right back'));
 
-    expect(alertSpy.mock.calls[0]?.slice(0, 2)).toEqual([
-      'Remove phrase',
-      'Remove "be right back" from your saved phrases?',
-    ]);
+    expect(alertSpy.mock.calls[0]?.[0]).toBe('Remove "be right back"?');
 
     expect(getPreferences().savedPhrases).toEqual([]);
 

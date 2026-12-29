@@ -10,7 +10,6 @@ import type { BottomSheetHandle } from './util/bottomSheetHandle';
 export type { BottomSheetHandle };
 
 function BottomSheetComponent({
-  backgroundColor = theme.color.surface.dark,
   children,
   isPresented,
   onDismiss,
@@ -37,10 +36,7 @@ function BottomSheetComponent({
   return (
     <View
       testID={testID}
-      style={[
-        styles.fallback,
-        { backgroundColor, width: Math.min(windowWidth - 32, 520) },
-      ]}
+      style={[styles.fallback, { width: Math.min(windowWidth - 32, 520) }]}
     >
       {showDragIndicator ? <SheetDragHandle /> : null}
       {children}
@@ -50,6 +46,7 @@ function BottomSheetComponent({
 
 const styles = StyleSheet.create({
   fallback: {
+    backgroundColor: theme.color.surface,
     alignItems: 'stretch',
     alignSelf: 'center',
   },

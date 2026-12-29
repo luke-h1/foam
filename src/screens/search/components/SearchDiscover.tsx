@@ -1,11 +1,5 @@
 import { memo, useMemo } from 'react';
-import {
-  ScrollView,
-  type StyleProp,
-  StyleSheet,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
@@ -13,6 +7,7 @@ import { router } from 'expo-router';
 import { Avatar } from '@app/components/avatar/Avatar';
 import { Button } from '@app/components/button/Button';
 import { CategoryCard } from '@app/components/category-card/CategoryCard';
+import { CategoryCardSkeleton } from '@app/components/category-card/CategoryCardSkeleton';
 import { SectionHeader } from '@app/components/section-header/SectionHeader';
 import { Skeleton } from '@app/components/ui/skeleton/Skeleton';
 import { Text } from '@app/components/ui/text/Text';
@@ -28,7 +23,6 @@ import { formatViewCountCompact } from '@app/utils/string/formatViewCount';
 
 const RAIL_LENGTH = 15;
 const AVATAR_SIZE = 64;
-const TILE_WIDTH = 104;
 const SKELETON_KEYS = ['a', 'b', 'c', 'd', 'e'];
 
 const ChannelItem = memo(function ChannelItem({
@@ -55,27 +49,18 @@ const ChannelItem = memo(function ChannelItem({
       <Text type='footnote' weight='medium' align='center' numberOfLines={1}>
         {stream.user_name}
       </Text>
-      <Text type='caption' color='gray.textLow' align='center' tabular>
+      <Text type='caption' color='textSecondary' align='center' tabular>
         {formatViewCountCompact(stream.viewer_count)}
       </Text>
     </Button>
   );
 });
 
-interface RailSkeletonProps {
-  cellStyle: StyleProp<ViewStyle>;
-  mediaStyle: StyleProp<ViewStyle>;
-}
-
-function RailSkeleton({ cellStyle, mediaStyle }: RailSkeletonProps) {
+function ChannelSkeleton() {
   return (
-    <View style={styles.skeletonRow}>
-      {SKELETON_KEYS.map(key => (
-        <View key={key} style={cellStyle}>
-          <Skeleton style={mediaStyle} />
-          <Skeleton style={styles.lineSkeleton} />
-        </View>
-      ))}
+    <View style={styles.channel}>
+      <Skeleton style={styles.avatarSkeleton} />
+      <Skeleton style={styles.lineSkeleton} />
     </View>
   );
 }
@@ -103,10 +88,11 @@ export function SearchDiscover() {
         <>
           <SectionHeader title='Live now' />
           {streams.length === 0 ? (
-            <RailSkeleton
-              cellStyle={styles.channel}
-              mediaStyle={styles.avatarSkeleton}
-            />
+            <View style={[styles.rail, styles.skeletonRow]}>
+              {SKELETON_KEYS.map(key => (
+                <ChannelSkeleton key={key} />
+              ))}
+            </View>
           ) : (
             <ScrollView
               horizontal
@@ -126,12 +112,18 @@ export function SearchDiscover() {
         <>
           <SectionHeader title='Top categories' />
           {categories.length === 0 ? (
-            <RailSkeleton cellStyle={styles.tile} mediaStyle={styles.boxArt} />
+            <View style={[styles.categoryRail, styles.skeletonRow]}>
+              {SKELETON_KEYS.map(key => (
+                <View key={key} style={styles.tile}>
+                  <CategoryCardSkeleton />
+                </View>
+              ))}
+            </View>
           ) : (
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.rail}
+              contentContainerStyle={styles.categoryRail}
             >
               {/* oxlint-disable-next-line react-doctor/rn-no-scrollview-mapped-list -- capped at RAIL_LENGTH items */}
               {categories.map(category => (
@@ -149,29 +141,23 @@ export function SearchDiscover() {
 
 const styles = StyleSheet.create({
   avatarRing: {
-    borderColor: theme.color.live.dark,
+    borderColor: theme.color.red,
     borderRadius: theme.radius.full,
     borderWidth: 2,
     marginBottom: theme.space4,
-    padding: 2,
+    padding: theme.space4,
   },
   avatarSkeleton: {
     borderRadius: theme.radius.full,
-    height: AVATAR_SIZE + 8,
+    height: AVATAR_SIZE + theme.space12,
     marginBottom: theme.space4,
-    width: AVATAR_SIZE + 8,
+    width: AVATAR_SIZE + theme.space12,
   },
-  boxArt: {
-    aspectRatio: 3 / 4,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.md,
-    marginBottom: theme.space8,
-    overflow: 'hidden',
-    width: TILE_WIDTH,
+  categoryRail: {
+    paddingHorizontal: theme.space8,
   },
   channel: {
     alignItems: 'center',
-    gap: 2,
     width: AVATAR_SIZE + 16,
   },
   lineSkeleton: {
@@ -186,12 +172,9 @@ const styles = StyleSheet.create({
   },
   skeletonRow: {
     flexDirection: 'row',
-    gap: theme.space12,
     overflow: 'hidden',
-    paddingBottom: theme.space8,
-    paddingHorizontal: theme.space16,
   },
   tile: {
-    width: TILE_WIDTH,
+    width: 112,
   },
 });

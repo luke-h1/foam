@@ -11,7 +11,6 @@ import {
 
 import { FormNavigationRow } from '@app/components/form-navigation-row/FormNavigationRow';
 import { openLicenseList } from '@app/lib/legal';
-import { SWIFTUI_ROW_CONTENT_INSET } from '@app/styles/native-form';
 import { openLinkInBrowser } from '@app/utils/browser/openLinkInBrowser';
 
 import { AboutIdentity } from './components/AboutIdentity';
@@ -26,36 +25,30 @@ export function AboutScreen() {
       <Form>
         <Section>
           <RNHostView matchContents>
-            <AboutIdentity style={styles.hostedRowInset} />
+            <AboutIdentity />
           </RNHostView>
-        </Section>
-
-        <Section title='Resources'>
           <FormNavigationRow
             label='Website'
-            systemImage='globe'
             onPress={() => openLinkInBrowser(websiteUrl)}
           />
           <FormNavigationRow
             label='Status'
-            systemImage='checkmark.shield'
             onPress={() => openLinkInBrowser(statusPageUrl)}
           />
           <FormNavigationRow
             label='Licenses'
-            systemImage='doc.text'
             onPress={() => openLicenseList('Licenses')}
           />
         </Section>
 
-        <Section title='Build'>
+        <Section>
           <LabeledContent label='Version'>
             <NativeText>{version}</NativeText>
           </LabeledContent>
           <LabeledContent label='Build'>
             <NativeText>{build}</NativeText>
           </LabeledContent>
-          <LabeledContent label='OTA'>
+          <LabeledContent label='Update'>
             <NativeText>{otaLabel}</NativeText>
           </LabeledContent>
         </Section>
@@ -67,8 +60,5 @@ export function AboutScreen() {
 const styles = StyleSheet.create({
   host: {
     flex: 1,
-  },
-  hostedRowInset: {
-    paddingHorizontal: SWIFTUI_ROW_CONTENT_INSET,
   },
 });

@@ -30,7 +30,10 @@ export default function SettingsLayout() {
         name='channel-surfing'
         options={{ title: 'Channel surfing' }}
       />
-      <Stack.Screen name='chat-highlights' options={{ title: 'Highlights' }} />
+      <Stack.Screen
+        name='chat-highlights'
+        options={{ title: 'Highlighted phrases' }}
+      />
       <Stack.Screen name='chat-preferences' options={{ title: 'Chat' }} />
       <Stack.Screen name='my-clips' options={{ title: 'My clips' }} />
       <Stack.Screen name='debug' options={{ title: 'Debug' }} />
@@ -44,7 +47,7 @@ export default function SettingsLayout() {
       />
       <Stack.Screen name='licenses' options={{ title: 'Licenses' }} />
       <Stack.Screen name='profile' options={{ title: 'Profile' }} />
-      <Stack.Screen name='remote-config' options={{ title: 'Remote Config' }} />
+      <Stack.Screen name='remote-config' options={{ title: 'Remote config' }} />
       <Stack.Screen name='saved-phrases' options={{ title: 'Saved phrases' }} />
       <Stack.Screen name='storybook' options={{ title: 'Storybook' }} />
     </Stack>

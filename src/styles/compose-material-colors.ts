@@ -9,19 +9,18 @@ function role(color: string): RgbaHex {
   return hex.toUpperCase() as RgbaHex;
 }
 
-const accent = role(theme.colorPrimary);
-const onAccent = role(theme.color.onAccent.dark);
-const accentPress = role(theme.color.accentPress.dark);
-const accentSurface = role(theme.colorAccentSurface);
-const canvas = role(theme.color.background.dark);
-const surface = role(theme.color.surfaceNeutral.dark);
-const surfaceRaised = role(theme.color.surfaceElevated.dark);
-const surfaceSunken = role(theme.color.menu.background);
-const text = role(theme.color.text.dark);
-const textSecondary = role(theme.color.textSecondary.dark);
-const outline = role(theme.colorBorderSecondary);
-const error = role(theme.colorRed);
-const errorSurface = role(theme.colorRedSurface);
+const accent = role(theme.color.accent);
+const onAccent = role(theme.color.onAccent);
+const accentPress = role(theme.color.accentPressed);
+const accentSurface = role(theme.color.accentSurface);
+const canvas = role(theme.color.background);
+const surface = role(theme.color.surface);
+const surfaceRaised = role(theme.color.surfaceElevated);
+const text = role(theme.color.text);
+const textSecondary = role(theme.color.textSecondary);
+const outline = role(theme.color.border);
+const error = role(theme.color.red);
+const errorSurface = role(theme.color.redSurface);
 
 /**
  * Material 3 roles for every Compose host.
@@ -58,13 +57,13 @@ export const foamMaterialColorOverrides = {
   onErrorContainer: text,
   outline,
   outlineVariant: outline,
-  scrim: role('#0000009E'),
+  scrim: role(theme.color.scrim),
   surfaceBright: surfaceRaised,
   surfaceDim: canvas,
   surfaceContainer: surface,
   surfaceContainerHigh: surfaceRaised,
   surfaceContainerHighest: surfaceRaised,
-  surfaceContainerLow: surfaceSunken,
+  surfaceContainerLow: surface,
   surfaceContainerLowest: canvas,
   primaryFixed: accent,
   primaryFixedDim: accentPress,

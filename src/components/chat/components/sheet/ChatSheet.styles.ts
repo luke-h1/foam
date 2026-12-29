@@ -22,7 +22,7 @@ export const chatSheetStyles = StyleSheet.create({
   },
   wrapper: {
     alignSelf: 'stretch',
-    gap: theme.space20,
+    gap: theme.space16,
     paddingHorizontal: theme.space16,
     paddingTop: theme.space12,
     width: '100%',

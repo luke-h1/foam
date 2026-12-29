@@ -4,17 +4,11 @@ import { updatePreferences, usePreference } from '@app/store/preference-store';
 
 import {
   CHAT_PREFERENCE_FOOTERS,
-  CHAT_PREFERENCE_ROWS as ROWS,
+  CHAT_PREFERENCE_LABELS as LABELS,
   CHAT_PREFERENCE_SECTION_TITLES,
 } from '../constants';
-import { hostPreview } from './ChatPreferenceFormHostPreview';
-import { ChatPreferencePreview } from './ChatPreferencesPreview';
 
-export function ChatPreferenceFormMediaSection({
-  previewWidth,
-}: {
-  previewWidth: number;
-}) {
+export function ChatPreferenceFormMediaSection() {
   const disableEmoteAnimations = usePreference('disableEmoteAnimations');
   const showChatGifs = usePreference('showChatGifs');
 
@@ -24,23 +18,14 @@ export function ChatPreferenceFormMediaSection({
       footer={<NativeText>{CHAT_PREFERENCE_FOOTERS.media}</NativeText>}
     >
       <Toggle
-        label={ROWS.disableEmoteAnimations.title}
-        systemImage={ROWS.disableEmoteAnimations.icon}
+        label={LABELS.disableEmoteAnimations}
         isOn={disableEmoteAnimations}
         onIsOnChange={value =>
           updatePreferences({ disableEmoteAnimations: value })
         }
       />
-      {hostPreview(
-        <ChatPreferencePreview
-          variant='emoteAnimations'
-          value={disableEmoteAnimations}
-        />,
-        previewWidth,
-      )}
       <Toggle
-        label={ROWS.showChatGifs.title}
-        systemImage={ROWS.showChatGifs.icon}
+        label={LABELS.showChatGifs}
         isOn={showChatGifs}
         onIsOnChange={value => updatePreferences({ showChatGifs: value })}
       />

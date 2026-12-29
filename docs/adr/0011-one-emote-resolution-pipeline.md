@@ -2,7 +2,7 @@
 
 `processEmotes` (`utils/chat/emoteProcessor.ts`) is the only
 text-to-emote resolver. The preferences preview
-(`screens/preferences/components/ChatPreferencesPreview.tsx`) calls it directly; `replaceTextWithEmotes`
+(`screens/preferences/util/createChatPreviewMessages.ts`) calls it directly; `replaceTextWithEmotes`
 and its private support code (`findEmotesInText`, `getEmoteMatchIndex`,
 `splitTextWithTwemoji`, `sanitizeInput`) are deleted.
 

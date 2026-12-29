@@ -88,7 +88,7 @@ function buildChatTextStyles(
     },
     link: {
       ...body,
-      color: theme.color.brand.twitch,
+      color: theme.color.twitch,
       textDecorationLine: 'underline',
     },
     mention: body,
@@ -120,7 +120,7 @@ function buildChatTextStyles(
     },
     surface: {
       borderLeftWidth: CHAT_SURFACE_COLORS.accentBarWidth,
-      marginVertical: 2,
+      marginVertical: Math.round(scale.gap / 2),
       paddingHorizontal: scale.surfacePaddingHorizontal,
       paddingVertical: scale.surfacePaddingVertical,
     },

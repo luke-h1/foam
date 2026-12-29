@@ -111,8 +111,7 @@ const renderGalleryRow: ListRenderItem<GalleryRow> = ({ item }) => {
   if (item.kind === 'header') {
     return (
       <ChatText
-        color='gray.text'
-        type='body'
+        color='text'
         weight='bold'
         style={{ paddingTop: 16, paddingBottom: 4 }}
       >
@@ -123,9 +122,7 @@ const renderGalleryRow: ListRenderItem<GalleryRow> = ({ item }) => {
 
   return (
     <View style={{ gap: 2, paddingBottom: 10 }}>
-      <ChatText color='gray.textLow' type='subhead'>
-        {item.paint.name}
-      </ChatText>
+      <ChatText color='textSecondary'>{item.paint.name}</ChatText>
       {item.animated ? (
         <SkiaPaintName paint={item.paint} username='Preview' />
       ) : (
@@ -174,9 +171,7 @@ const animatedPreviewNames = ['Lu', 'FoamPreview'] as const;
 function AnimatedPaintRow({ paint }: { paint: PaintData }) {
   return (
     <View style={{ gap: 4, paddingBottom: 14 }}>
-      <ChatText color='gray.textLow' type='subhead'>
-        {paint.name}
-      </ChatText>
+      <ChatText color='textSecondary'>{paint.name}</ChatText>
       {animatedPreviewNames.map(username => (
         <SkiaPaintName key={username} paint={paint} username={username} />
       ))}
@@ -190,12 +185,7 @@ const renderAnimatedRow: ListRenderItem<PaintData> = ({ item }) => (
 
 function AnimatedPaintHeader() {
   return (
-    <ChatText
-      color='gray.text'
-      type='body'
-      weight='bold'
-      style={{ paddingBottom: 8 }}
-    >
+    <ChatText color='text' weight='bold' style={{ paddingBottom: 8 }}>
       {animatedPaints.length} animated paints from the 7TV catalog
     </ChatText>
   );

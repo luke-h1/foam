@@ -1,10 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import { Redirect, router } from 'expo-router';
 
-import { Button } from '@app/components/button/Button';
-import { Text } from '@app/components/ui/text/Text';
+import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
 import { useAuthContext } from '@app/context/AuthContext';
 import { useStartupMark } from '@app/hooks/use-startup-mark';
 import {
@@ -15,7 +13,6 @@ import {
 import { storage } from '@app/lib/storage';
 import { ONBOARDING_SEEN_KEY } from '@app/screens/onboarding/constants';
 import { isE2EMode } from '@app/services/api/env';
-import { theme } from '@app/styles/themes';
 import {
   getHomeTab,
   setGuessedHomeTab,
@@ -77,32 +74,11 @@ function AuthStateMissing() {
   }, []);
 
   return (
-    <View style={styles.container}>
-      <Text type='title3' align='center' style={styles.message}>
-        Authentication state is not ready.
-      </Text>
-      <Button
-        onPress={() => {
-          router.replace('/tabs/top');
-        }}
-      >
-        <Text type='headline' color='accent' contrast align='center'>
-          Continue
-        </Text>
-      </Button>
-    </View>
+    <EmptyState
+      button='Browse'
+      buttonOnPress={() => router.replace('/tabs/top')}
+      heading="Couldn't check your account"
+      iconName='exclamationmark.triangle'
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    backgroundColor: theme.color.background.dark,
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: theme.space28,
-  },
-  message: {
-    marginTop: theme.space16,
-  },
-});

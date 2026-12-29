@@ -17,7 +17,7 @@ describe('StreamUnavailablePanel', () => {
 
     expect(screen.getByText('Streamer1 is offline')).toBeOnTheScreen();
 
-    fireEvent.press(screen.getByText('Videos and clips'));
+    fireEvent.press(screen.getByText('View profile'));
 
     expect(router.push).toHaveBeenCalledWith(
       '/streams/streamer-profile/streamer1',

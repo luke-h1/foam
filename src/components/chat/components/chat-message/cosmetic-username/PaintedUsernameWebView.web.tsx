@@ -6,7 +6,7 @@ import type { PaintedUsernameWebViewProps } from './PaintedUsernameWebView.types
 
 export function PaintedUsernameWebView({
   username,
-  fallbackColor = theme.color.text.dark,
+  fallbackColor = theme.color.text,
   fontSize,
 }: PaintedUsernameWebViewProps) {
   return (

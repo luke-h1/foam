@@ -1,21 +1,23 @@
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert } from 'react-native';
 
-import { Button } from '@app/components/button/Button';
-import { Text } from '@app/components/ui/text/Text';
+import { SettingsLinkRow } from '@app/components/settings-section/SettingsLinkRow';
+import { SettingsRow } from '@app/components/settings-section/SettingsRow';
+import { SettingsScreen } from '@app/components/settings-section/SettingsScreen';
+import { SettingsSection } from '@app/components/settings-section/SettingsSection';
 import { theme } from '@app/styles/themes';
 import type { ChangelogPresentOptions } from '@modules/changelog/src/Changelog.types';
 import ChangelogModule from '@modules/changelog/src/ChangelogModule';
 
-type ChangelogState = {
+interface ChangelogState {
   currentVersion: string;
   latestSeenAppVersion: string | null;
   latestSeenOTAVersion: string | null;
-};
+}
 
 const demoOptions: ChangelogPresentOptions = {
   configuration: {
-    accentColorHex: '#1AC9A2',
+    accentColorHex: theme.color.accent,
     doneButtonLabel: 'Done',
     nextButtonLabel: 'Next',
   },
@@ -85,12 +87,6 @@ export function ChangelogDemoScreen() {
     readChangelogState(),
   );
 
-  const stateRows = [
-    ['Current app version', state.currentVersion],
-    ['Latest seen app version', state.latestSeenAppVersion ?? 'none'],
-    ['Latest seen OTA version', state.latestSeenOTAVersion ?? 'none'],
-  ];
-
   const refreshState = () => {
     setState(readChangelogState());
   };
@@ -122,108 +118,30 @@ export function ChangelogDemoScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.section}>
-          <Text weight='semibold'>Module state</Text>
-          <View style={styles.stateCard}>
-            {stateRows.map(([label, value]) => (
-              <View key={label} style={styles.stateRow}>
-                <Text type='subhead' color='gray.textLow'>
-                  {label}
-                </Text>
-                <Text type='subhead' variant='mono' style={styles.stateValue}>
-                  {value}
-                </Text>
-              </View>
-            ))}
-          </View>
-        </View>
+    <SettingsScreen>
+      <SettingsSection>
+        <SettingsLinkRow title='App version' value={state.currentVersion} />
+        <SettingsLinkRow
+          title='Last seen app version'
+          value={state.latestSeenAppVersion ?? 'None'}
+        />
+        <SettingsLinkRow
+          title='Last seen OTA version'
+          value={state.latestSeenOTAVersion ?? 'None'}
+        />
+      </SettingsSection>
 
-        <View style={styles.section}>
-          <Text weight='semibold'>Actions</Text>
-          <View style={styles.actions}>
-            <Button
-              label='Present app changelog'
-              onPress={() => void handlePresentCurrent()}
-              style={styles.primaryButton}
-            >
-              <Text weight='semibold' style={styles.primaryButtonText}>
-                Present app changelog
-              </Text>
-            </Button>
-            <Button
-              label='Present OTA changelog'
-              onPress={() => void handlePresentOTA()}
-              style={styles.secondaryButton}
-            >
-              <Text weight='semibold'>Present OTA changelog</Text>
-            </Button>
-            <Button
-              label='Reset seen versions'
-              onPress={handleReset}
-              style={styles.secondaryButton}
-            >
-              <Text weight='semibold'>Reset seen versions</Text>
-            </Button>
-          </View>
-        </View>
-      </ScrollView>
-    </View>
+      <SettingsSection>
+        <SettingsRow
+          title='Show app changelog'
+          onPress={() => void handlePresentCurrent()}
+        />
+        <SettingsRow
+          title='Show OTA changelog'
+          onPress={() => void handlePresentOTA()}
+        />
+        <SettingsRow title='Reset seen versions' onPress={handleReset} />
+      </SettingsSection>
+    </SettingsScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  actions: {
-    gap: theme.space12,
-  },
-  container: {
-    backgroundColor: theme.color.background.dark,
-    flex: 1,
-  },
-  content: {
-    padding: theme.space20,
-    paddingBottom: theme.space56,
-  },
-  primaryButton: {
-    alignItems: 'center',
-    backgroundColor: theme.darkActiveContent,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.md,
-    paddingHorizontal: theme.space16,
-    paddingVertical: theme.space16,
-  },
-  primaryButtonText: {
-    color: theme.color.text.dark,
-  },
-  secondaryButton: {
-    alignItems: 'center',
-    backgroundColor: theme.color.background.darkAltAlpha,
-    borderCurve: 'continuous',
-    borderColor: theme.colorBorderSecondary,
-    borderRadius: theme.radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: theme.space16,
-    paddingVertical: theme.space16,
-  },
-  section: {
-    gap: theme.space12,
-    marginTop: theme.space20,
-  },
-  stateCard: {
-    backgroundColor: theme.color.background.darkAltAlpha,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.md,
-    gap: theme.space12,
-    padding: theme.space16,
-  },
-  stateRow: {
-    gap: theme.space4,
-  },
-  stateValue: {
-    color: theme.colorPrimary,
-  },
-});

@@ -10,7 +10,7 @@ import {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { markSignpost } from '@app/lib/signpost';
-import { motion } from '@app/styles/motion';
+import { spring } from '@app/styles/motion';
 import { theme } from '@app/styles/themes';
 
 import type { FullscreenChatMode } from '../types';
@@ -25,7 +25,7 @@ const LANDSCAPE_CHAT_CLOSE_VELOCITY = 900;
 const RESIZE_LAYOUT_STEP_PX = 32;
 
 const CHAT_REVEAL_ANIMATION_CONFIG: WithSpringConfig = {
-  ...motion.spring.responsive,
+  ...spring.responsive,
   overshootClamping: true,
 };
 

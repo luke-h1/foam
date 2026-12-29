@@ -79,10 +79,6 @@ export function LiveStreamVideoPane({
       >
         {shouldRenderStreamPlayer ? (
           <StreamPlayer
-            height='100%'
-            width='100%'
-            autoplay
-            muted={false}
             {...{
               ref: playerRef,
               channel: resolvedChannelLogin,
@@ -133,7 +129,7 @@ export function LiveStreamVideoPane({
 const styles = StyleSheet.create({
   videoContainer: {
     alignItems: 'center',
-    backgroundColor: theme.colorBlack,
+    backgroundColor: theme.color.background,
     justifyContent: 'center',
     position: 'absolute',
     zIndex: 2,

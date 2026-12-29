@@ -7,12 +7,11 @@ export const SHEET_CHROME = {
   sectionTitleHeight: 26,
   messageActions: 196,
   messageActionsMinHeight: 360,
-  userCard: 232,
+  userCard: 216,
   recentMessagesSection: 64,
   recentMessageLine: 30,
-  assetPreview: 126,
+  assetPreview: 96,
   assetPreviewMinHeight: 420,
-  emoteActions: 88,
 } as const;
 
 export const CHAT_SETTINGS_SHEET_DETENT = 0.9;

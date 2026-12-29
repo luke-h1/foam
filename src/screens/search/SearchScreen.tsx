@@ -244,7 +244,6 @@ function SearchResultsEmpty({
         style={styles.listEmpty}
         iconName='exclamationmark.triangle'
         heading="Couldn't search"
-        content='Check your connection and try again.'
         button='Try again'
         buttonOnPress={onRetry}
       />
@@ -257,7 +256,6 @@ function SearchResultsEmpty({
         style={styles.listEmpty}
         iconName='magnifyingglass'
         heading={`No ${selectedFilter} for "${query}"`}
-        content='Check the spelling, or try a shorter search.'
       />
     );
   }
@@ -353,11 +351,11 @@ const styles = StyleSheet.create({
     paddingVertical: theme.space8,
   },
   resultsList: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   separator: {
-    backgroundColor: theme.color.border.dark,
+    backgroundColor: theme.color.border,
     height: StyleSheet.hairlineWidth,
     marginStart: RESULT_SEPARATOR_INSET,
   },

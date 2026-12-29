@@ -16,13 +16,18 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 
 import { theme } from '@app/styles/themes';
+import type { UserBlockList } from '@app/types/twitch/user';
 
-import type { BlockedUsersDataListProps } from './BlockedUsersDataList.types';
+interface BlockedUsersDataListProps {
+  data: UserBlockList[];
+  onRefresh: () => Promise<void>;
+  onUnblock: (user: UserBlockList) => void;
+}
 
 export function BlockedUsersDataList({
   data,
   onRefresh,
-  onUnblockDirect,
+  onUnblock,
 }: BlockedUsersDataListProps) {
   const insets = useSafeAreaInsets();
 
@@ -30,7 +35,7 @@ export function BlockedUsersDataList({
     for (const index of indices) {
       const user = data[index];
       if (user) {
-        onUnblockDirect(user.user_id);
+        onUnblock(user);
       }
     }
   };
@@ -48,28 +53,21 @@ export function BlockedUsersDataList({
           }),
         ]}
       >
-        <Section
-          title='Blocked Accounts'
-          footer={
-            <NativeText>
-              Unblocking restores normal Twitch interactions for that account.
-            </NativeText>
-          }
-        >
+        <Section footer={<NativeText>Swipe left to unblock</NativeText>}>
           <List.ForEach onDelete={handleDelete}>
             {data.map(user => (
               <VStack key={user.user_id} alignment='leading' spacing={2}>
                 <NativeText
                   modifiers={[
-                    foregroundStyle(theme.color.text.dark),
-                    font({ textStyle: 'body', weight: 'semibold' }),
+                    foregroundStyle(theme.color.text),
+                    font({ textStyle: 'body' }),
                   ]}
                 >
                   {user.display_name}
                 </NativeText>
                 <NativeText
                   modifiers={[
-                    foregroundStyle(theme.color.textSecondary.dark),
+                    foregroundStyle(theme.color.textSecondary),
                     font({ textStyle: 'footnote' }),
                   ]}
                 >

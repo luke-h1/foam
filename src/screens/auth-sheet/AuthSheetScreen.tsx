@@ -5,8 +5,6 @@ import { router } from 'expo-router';
 
 import { ActionButton } from '@app/components/action-button/ActionButton';
 import { Button } from '@app/components/button/Button';
-import { Image } from '@app/components/image/Image';
-import { SymbolView, type SymbolViewProps } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
 import { useTwitchSignIn } from '@app/hooks/use-twitch-sign-in';
 import { theme } from '@app/styles/themes';
@@ -26,12 +24,6 @@ function handleDismiss() {
   router.back();
 }
 
-const BENEFITS = [
-  { icon: 'person.2', label: 'Your followed channels' },
-  { icon: 'bubble.left.and.bubble.right', label: 'Chat' },
-  { icon: 'face.smiling', label: 'Emotes from 7TV, BTTV and FFZ' },
-] satisfies { icon: SymbolViewProps['name']; label: string }[];
-
 export function AuthSheetScreen() {
   const { isPromptingAuth, isSignInReady, startSignIn } = useTwitchSignIn({
     onSuccess: handleAuthSuccess,
@@ -40,7 +32,7 @@ export function AuthSheetScreen() {
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.container}>
       <View style={styles.sheetHeader}>
-        <Button label='Cancel' onPress={handleDismiss} hitSlop={10}>
+        <Button label='Cancel' onPress={handleDismiss}>
           <Text type='body' color='accent'>
             Cancel
           </Text>
@@ -48,33 +40,9 @@ export function AuthSheetScreen() {
       </View>
 
       <View style={styles.content}>
-        <View style={styles.header}>
-          <Image
-            source={require('../../../assets/app-icon/app-icon-production.png')}
-            style={styles.appIcon}
-            contentFit='cover'
-          />
-          <Text type='title2' align='center'>
-            Sign in with Twitch
-          </Text>
-          <Text type='subhead' color='gray.textLow' align='center'>
-            See the channels you follow and get involved with chat
-          </Text>
-        </View>
-
-        <View style={styles.benefits}>
-          {BENEFITS.map(benefit => (
-            <View key={benefit.label} style={styles.benefit}>
-              <SymbolView
-                name={benefit.icon}
-                size={18}
-                tintColor={theme.color.textSecondary.dark}
-              />
-              <Text type='callout'>{benefit.label}</Text>
-            </View>
-          ))}
-        </View>
-
+        <Text type='title' align='center' accessibilityRole='header'>
+          Sign in with Twitch
+        </Text>
         <ActionButton
           title='Continue with Twitch'
           variant='brand'
@@ -89,42 +57,22 @@ export function AuthSheetScreen() {
 }
 
 const styles = StyleSheet.create({
-  appIcon: {
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.lg,
-    height: 64,
-    marginBottom: theme.space8,
-    width: 64,
-  },
-  benefit: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: theme.space12,
-  },
-  benefits: {
-    alignSelf: 'center',
-    gap: theme.space12,
-  },
   container: {
-    backgroundColor: theme.color.surface.dark,
+    backgroundColor: theme.color.surface,
   },
   content: {
     alignSelf: 'center',
-    gap: theme.space28,
+    gap: theme.space24,
     maxWidth: 520,
-    paddingBottom: theme.space36,
-    paddingHorizontal: theme.space20,
+    paddingBottom: theme.space16,
+    paddingHorizontal: theme.space16,
     paddingTop: theme.space8,
     width: '100%',
-  },
-  header: {
-    alignItems: 'center',
-    gap: theme.space8,
   },
   sheetHeader: {
     alignItems: 'center',
     flexDirection: 'row',
-    minHeight: 44,
+    minHeight: theme.touchTarget,
     paddingHorizontal: theme.space16,
     paddingTop: theme.space12,
   },

@@ -38,7 +38,7 @@ function changelogVideoHtml(url: string): string {
     .replaceAll('"', '&quot;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;');
-  return `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/><style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:100%;height:100%;background:#000;overflow:hidden}video{width:100%;height:100%;object-fit:cover}</style></head><body><video src="${escaped}" autoplay muted loop playsinline></video></body></html>`;
+  return `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/><style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:100%;height:100%;background:${theme.color.background};overflow:hidden}video{width:100%;height:100%;object-fit:cover}</style></head><body><video src="${escaped}" autoplay muted loop playsinline></video></body></html>`;
 }
 
 function ListNotes({ item }: { item: ChangelogListItem }) {
@@ -48,7 +48,7 @@ function ListNotes({ item }: { item: ChangelogListItem }) {
       verticalArrangement={{ spacedBy: 8 }}
     >
       <Text
-        color={theme.color.text.dark}
+        color={theme.color.text}
         style={{ typography: 'titleLarge', fontWeight: '700' }}
       >
         {item.title}
@@ -57,14 +57,14 @@ function ListNotes({ item }: { item: ChangelogListItem }) {
         <ListItem
           key={`${row.title}-${row.description}`}
           colors={{
-            containerColor: theme.color.menu.cardActive,
-            contentColor: theme.color.text.dark,
-            supportingContentColor: theme.color.textSecondary.dark,
+            containerColor: theme.color.surface,
+            contentColor: theme.color.text,
+            supportingContentColor: theme.color.textSecondary,
           }}
         >
           <ListItem.HeadlineContent>
             <Text
-              color={theme.color.text.dark}
+              color={theme.color.text}
               style={{ typography: 'titleMedium', fontWeight: '600' }}
             >
               {row.title}
@@ -72,7 +72,7 @@ function ListNotes({ item }: { item: ChangelogListItem }) {
           </ListItem.HeadlineContent>
           <ListItem.SupportingContent>
             <Text
-              color={theme.color.textSecondary.dark}
+              color={theme.color.textSecondary}
               style={{ typography: 'bodyMedium' }}
             >
               {row.description}
@@ -115,13 +115,13 @@ function MediaNotes({ item }: { item: ChangelogMediaItem }) {
         </RNHostView>
       ) : null}
       <Text
-        color={theme.color.text.dark}
+        color={theme.color.text}
         style={{ typography: 'titleLarge', fontWeight: '700' }}
       >
         {item.title}
       </Text>
       <Text
-        color={theme.color.textSecondary.dark}
+        color={theme.color.textSecondary}
         style={{ typography: 'bodyMedium' }}
       >
         {item.description}
@@ -134,7 +134,7 @@ function VersionNotes({ notes }: { notes: ChangelogVersionNotes }) {
   return (
     <Column modifiers={[fillMaxWidth()]} verticalArrangement={{ spacedBy: 12 }}>
       <Text
-        color={theme.color.textSecondary.dark}
+        color={theme.color.textSecondary}
         style={{ typography: 'labelLarge', fontWeight: '600' }}
       >
         {notes.version}
@@ -174,8 +174,8 @@ export function ChangelogAndroidHost() {
       />
       <FoamComposeHost pointerEvents='box-none' style={styles.host}>
         <ModalBottomSheet
-          containerColor={theme.color.menu.background}
-          contentColor={theme.color.text.dark}
+          containerColor={theme.color.surface}
+          contentColor={theme.color.text}
           onDismissRequest={dismissChangelogAndroid}
           showDragHandle
         >
@@ -195,14 +195,14 @@ export function ChangelogAndroidHost() {
             </LazyColumn>
             <Button
               colors={{
-                containerColor: theme.color.menu.cardActive,
-                contentColor: theme.color.text.dark,
+                containerColor: theme.color.surfaceElevated,
+                contentColor: theme.color.text,
               }}
               modifiers={[fillMaxWidth()]}
               onClick={dismissChangelogAndroid}
             >
               <Text
-                color={theme.color.text.dark}
+                color={theme.color.text}
                 style={{ typography: 'titleMedium', fontWeight: '600' }}
               >
                 {doneLabel}
@@ -220,11 +220,11 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
   },
   scrim: {
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    backgroundColor: theme.color.scrim,
   },
   mediaFrame: {
     borderCurve: 'continuous',
-    borderRadius: 16,
+    borderRadius: theme.radius.lg,
     height: 180,
     overflow: 'hidden',
     width: '100%',

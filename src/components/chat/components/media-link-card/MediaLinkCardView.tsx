@@ -14,7 +14,6 @@ interface MediaLinkCardViewProps {
   isPending: boolean;
   isTwitchClip: boolean;
   mediaImageFit: 'contain' | 'cover';
-  mediaLabel: string;
   mediaMeta: string;
   onPress?: () => void;
   thumbnail: string | undefined;
@@ -25,7 +24,6 @@ export function MediaLinkCardView({
   isPending,
   isTwitchClip,
   mediaImageFit,
-  mediaLabel,
   mediaMeta,
   onPress,
   thumbnail,
@@ -34,10 +32,10 @@ export function MediaLinkCardView({
   if (isPending && !thumbnail) {
     return (
       <View style={[styles.mediaContainer, styles.mediaCard]}>
-        <Skeleton shimmer={false} style={styles.mediaThumbnailFrame} />
+        <Skeleton style={styles.mediaThumbnailFrame} />
         <View style={styles.mediaInfo}>
-          <Skeleton shimmer={false} style={styles.mediaTitleSkeleton} />
-          <Skeleton shimmer={false} style={styles.mediaMetaSkeleton} />
+          <Skeleton style={styles.mediaTitleSkeleton} />
+          <Skeleton style={styles.mediaMetaSkeleton} />
         </View>
       </View>
     );
@@ -60,7 +58,7 @@ export function MediaLinkCardView({
               <SymbolView
                 name='play.tv.fill'
                 size={16}
-                tintColor={theme.colorPlum}
+                tintColor={theme.color.textSecondary}
               />
             ) : (
               <BrandIcon name='stv' size='sm' />
@@ -72,24 +70,12 @@ export function MediaLinkCardView({
             <SymbolView
               name='play.fill'
               size={10}
-              tintColor={theme.colorWhite}
+              tintColor={theme.color.text}
             />
           </View>
         ) : null}
       </View>
       <View style={styles.mediaInfo}>
-        <View style={styles.mediaEyebrowRow}>
-          {isTwitchClip ? (
-            <SymbolView
-              name='play.tv.fill'
-              size={12}
-              tintColor={theme.colorPlum}
-            />
-          ) : (
-            <BrandIcon name='stv' size='xs' />
-          )}
-          <ChatText style={styles.mediaEyebrow}>{mediaLabel}</ChatText>
-        </View>
         <ChatText
           ellipsizeMode='tail'
           numberOfLines={1}

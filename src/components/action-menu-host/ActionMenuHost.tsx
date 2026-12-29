@@ -24,7 +24,7 @@ export function ActionMenuHost() {
     <Modal transparent animationType='fade' onRequestClose={dismissActionMenu}>
       <Pressable style={styles.backdrop} onPress={dismissActionMenu}>
         <Pressable style={styles.sheet}>
-          <Text type='body' color='gray.textLow' style={styles.title}>
+          <Text type='body' color='textSecondary' style={styles.title}>
             {options.title}
           </Text>
           {options.actions.map(action => (
@@ -37,7 +37,7 @@ export function ActionMenuHost() {
                 action.onPress();
               }}
             >
-              <Text weight='semibold' color='gray'>
+              <Text weight='semibold' color='text'>
                 {action.label}
               </Text>
             </Pressable>
@@ -47,7 +47,7 @@ export function ActionMenuHost() {
             style={styles.row}
             onPress={dismissActionMenu}
           >
-            <Text weight='semibold' color='gray.textLow'>
+            <Text weight='semibold' color='textSecondary'>
               Cancel
             </Text>
           </Pressable>
@@ -59,18 +59,18 @@ export function ActionMenuHost() {
 
 const styles = StyleSheet.create({
   backdrop: {
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: theme.color.scrim,
     flex: 1,
     justifyContent: 'flex-end',
   },
   row: {
     alignItems: 'center',
-    borderTopColor: theme.colorBorderSecondary,
+    borderTopColor: theme.color.border,
     borderTopWidth: StyleSheet.hairlineWidth,
     paddingVertical: theme.space16,
   },
   sheet: {
-    backgroundColor: theme.color.menu.background,
+    backgroundColor: theme.color.surface,
     borderTopLeftRadius: theme.radius.lg,
     borderTopRightRadius: theme.radius.lg,
     paddingHorizontal: theme.space16,

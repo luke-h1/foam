@@ -2,12 +2,11 @@ import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { MessageTokenLine } from '@app/components/chat/components/message-token-line/MessageTokenLine';
+import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import { theme } from '@app/styles/themes';
 import type { MessageToken } from '@app/types/chat/messageToken';
 
 import { PaintedUsername } from '../chat-message/cosmetic-username/PaintedUsername';
-
-const PREVIEW_LINE_HEIGHT = 22;
 
 const PREVIEW_MAX_LINES = 3;
 
@@ -26,8 +25,8 @@ export const MessageActionPreview = memo(function MessageActionPreview({
     <View style={styles.previewCard}>
       <MessageTokenLine
         tokens={message}
+        emoteSize={sizeStyles.body.lineHeight}
         style={styles.previewLines}
-        textStyle={styles.previewText}
       >
         {username ? (
           <PaintedUsername
@@ -35,7 +34,7 @@ export const MessageActionPreview = memo(function MessageActionPreview({
             {...{
               username,
               fallbackColor: usernameColor,
-              usernameTextStyle: styles.previewUsername,
+              usernameTextStyle: sizeStyles.body,
             }}
           />
         ) : null}
@@ -46,23 +45,16 @@ export const MessageActionPreview = memo(function MessageActionPreview({
 
 const styles = StyleSheet.create({
   previewLines: {
-    maxHeight: PREVIEW_MAX_LINES * PREVIEW_LINE_HEIGHT,
+    maxHeight: PREVIEW_MAX_LINES * sizeStyles.body.lineHeight,
     overflow: 'hidden',
   },
   previewCard: {
-    backgroundColor: theme.color.surfaceElevated.dark,
+    backgroundColor: theme.color.surfaceElevated,
     borderCurve: 'continuous',
     borderRadius: theme.radius.lg,
     gap: theme.space8,
     marginBottom: theme.space24,
     paddingHorizontal: theme.space16,
     paddingVertical: theme.space12,
-  },
-  previewText: {
-    lineHeight: PREVIEW_LINE_HEIGHT,
-  },
-  previewUsername: {
-    fontSize: theme.fontSize16,
-    lineHeight: PREVIEW_LINE_HEIGHT,
   },
 });

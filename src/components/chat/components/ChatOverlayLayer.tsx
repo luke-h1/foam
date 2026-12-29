@@ -1,12 +1,8 @@
 import { memo } from 'react';
 
-import { useChatOverlayActions } from '@app/components/chat/hooks/use-chat-interaction-handlers';
 import { useChatOverlayHandlers } from '@app/components/chat/hooks/use-chat-overlay-handlers';
 import { resolveModTarget } from '@app/components/chat/util/mod-commands/resolveModTarget';
-import {
-  closeChatEmoteActions,
-  openChatUserActions,
-} from '@app/store/chat/actions/chat-overlays';
+import { openChatUserActions } from '@app/store/chat/actions/chat-overlays';
 import { getUserMessageColor } from '@app/store/chat/actions/message-color-index';
 import { useChatOverlayState } from '@app/store/chat/react/overlay-selectors';
 import type { MessageActionData } from '@app/store/chat/types/chat-press-data';
@@ -20,7 +16,6 @@ import { ActionSheet } from './action-sheet/ActionSheet';
 import { AssetPreviewSheet } from './asset-preview-sheet/AssetPreviewSheet';
 import { ChatDebugLogRecorder } from './ChatDebugLogRecorder';
 import { ChattersSheet } from './chatters-sheet/ChattersSheet';
-import { EmoteActionSheet } from './emote-action-sheet/EmoteActionSheet';
 import { EmoteSheet } from './emote-sheet/EmoteSheet';
 import type { EmotePickerItem } from './emote-sheet/util/emoteSheetTypes';
 import { SavedPhrasesSheet } from './saved-phrases-sheet/SavedPhrasesSheet';
@@ -45,9 +40,7 @@ export interface ChatOverlayLayerProps {
   hidePhraseFromView: (phrase?: string) => void;
   hideUserFromView: (username?: string) => void;
   onAppendMention: (username: string) => void;
-  onClearChatCache: () => void;
-  onClearImageCache: () => void;
-  onClearSevenTvCosmeticsCache: () => void;
+  onClearCache: () => void;
   onInsertEmote: (item: EmotePickerItem) => void;
   onInsertPhrase: (text: string) => void;
   onPinMessage: (message: MessageActionData<'usernotice'>) => void;
@@ -71,9 +64,7 @@ export const ChatOverlayLayer = memo(function ChatOverlayLayer({
   hidePhraseFromView,
   hideUserFromView,
   onAppendMention,
-  onClearChatCache,
-  onClearImageCache,
-  onClearSevenTvCosmeticsCache,
+  onClearCache,
   onInsertEmote,
   onInsertPhrase,
   onPinMessage,
@@ -93,14 +84,11 @@ export const ChatOverlayLayer = memo(function ChatOverlayLayer({
     isSettingsSheetMounted,
     selectedBadge,
     selectedEmote,
-    selectedEmoteAction,
     selectedMessage,
     selectedUser,
   } = useChatOverlayState(channelId);
 
   const chatDebugTools = usePreference('chatDebugTools');
-  const disableEmoteAnimations = usePreference('disableEmoteAnimations');
-  const { handleEmotePress } = useChatOverlayActions(channelId);
 
   const {
     handleActionSheetBanUser,
@@ -176,9 +164,7 @@ export const ChatOverlayLayer = memo(function ChatOverlayLayer({
 
       {isSettingsSheetMounted ? (
         <SettingsSheet
-          onClearChatCache={onClearChatCache}
-          onClearImageCache={onClearImageCache}
-          onClearSevenTvCosmeticsCache={onClearSevenTvCosmeticsCache}
+          onClearCache={onClearCache}
           onDismiss={handleSettingsSheetDidDismiss}
           onOpenChatters={handleOpenChatters}
           onOpenMessageSearch={handleOpenMessageSearch}
@@ -215,15 +201,6 @@ export const ChatOverlayLayer = memo(function ChatOverlayLayer({
           kind='emote'
           asset={selectedEmote}
           onDismiss={handleCloseSelectedEmote}
-        />
-      ) : null}
-
-      {selectedEmoteAction ? (
-        <EmoteActionSheet
-          disableAnimations={disableEmoteAnimations}
-          onDismiss={() => closeChatEmoteActions(channelId)}
-          onPress={handleEmotePress}
-          token={selectedEmoteAction}
         />
       ) : null}
 

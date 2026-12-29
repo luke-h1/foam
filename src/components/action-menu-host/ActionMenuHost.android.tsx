@@ -43,8 +43,8 @@ export function ActionMenuHost() {
       />
       <FoamComposeHost pointerEvents='box-none' style={StyleSheet.absoluteFill}>
         <ModalBottomSheet
-          containerColor={theme.color.menu.background}
-          contentColor={theme.color.text.dark}
+          containerColor={theme.color.surface}
+          contentColor={theme.color.text}
           onDismissRequest={dismissActionMenu}
           showDragHandle
           skipPartiallyExpanded
@@ -55,7 +55,7 @@ export function ActionMenuHost() {
             verticalArrangement={{ spacedBy: 8 }}
           >
             <Text
-              color={theme.color.textSecondary.dark}
+              color={theme.color.textSecondary}
               style={{ typography: 'titleSmall', textAlign: 'center' }}
             >
               {options.title}
@@ -64,12 +64,12 @@ export function ActionMenuHost() {
               {options.actions.map((action, index) => (
                 <Fragment key={action.label}>
                   {index > 0 ? (
-                    <HorizontalDivider color={theme.color.menu.border} />
+                    <HorizontalDivider color={theme.color.border} />
                   ) : null}
                   <ListItem
                     colors={{
-                      containerColor: theme.color.menu.cardActive,
-                      contentColor: theme.color.text.dark,
+                      containerColor: theme.color.surface,
+                      contentColor: theme.color.text,
                     }}
                     modifiers={[
                       clickable(() => {
@@ -80,7 +80,7 @@ export function ActionMenuHost() {
                   >
                     <ListItem.HeadlineContent>
                       <Text
-                        color={theme.color.text.dark}
+                        color={theme.color.text}
                         style={{ typography: 'titleMedium', fontWeight: '600' }}
                       >
                         {action.label}
@@ -91,12 +91,12 @@ export function ActionMenuHost() {
               ))}
             </Column>
             <TextButton
-              colors={{ contentColor: theme.color.textSecondary.dark }}
+              colors={{ contentColor: theme.color.textSecondary }}
               modifiers={[fillMaxWidth(), paddingAll(4)]}
               onClick={dismissActionMenu}
             >
               <Text
-                color={theme.color.textSecondary.dark}
+                color={theme.color.textSecondary}
                 style={{ typography: 'titleMedium', fontWeight: '600' }}
               >
                 Cancel
@@ -111,6 +111,6 @@ export function ActionMenuHost() {
 
 const styles = StyleSheet.create({
   scrim: {
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    backgroundColor: theme.color.scrim,
   },
 });

@@ -104,7 +104,7 @@ export function StackedMessageLine({
       {bodyFlowsInline ? (
         <ChatRowText
           style={getChatRowTextStyle(
-            'muted',
+            'default',
             textStyles.body,
             bodyEmoteLineStyle,
           )}

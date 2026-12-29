@@ -117,7 +117,7 @@ export function useChatOverlayHandlers({
       }
 
       showActionMenu({
-        title: `Timeout ${target}`,
+        title: `Time out ${target}`,
         actions: TIMEOUT_DURATION_OPTIONS.map(option => ({
           label: option.label,
           onPress: () => {
@@ -146,7 +146,7 @@ export function useChatOverlayHandlers({
 
     copyWithToast(
       replaceEmotesWithText(selectedMessage.message),
-      'Copied to clipboard',
+      'Message copied',
     );
   }, [selectedMessage]);
 
@@ -180,7 +180,7 @@ export function useChatOverlayHandlers({
           error,
           channel_id: channelId,
         });
-        toast.error('Moderation action failed');
+        toast.error("Couldn't delete message. Try again.");
       });
   }, [channelId, currentUserId, selectedMessage?.messageData.message_id]);
 
@@ -216,7 +216,7 @@ export function useChatOverlayHandlers({
       return;
     }
 
-    copyWithToast(selectedUser.username, 'Copied username');
+    copyWithToast(selectedUser.username, 'Name copied');
   }, [selectedUser]);
 
   const handleHideSelectedUser = useCallback(() => {
@@ -305,7 +305,7 @@ export function useChatOverlayHandlers({
                   }
                 })
                 .catch(() => {
-                  toast.error('Could not block user');
+                  toast.error("Couldn't block user. Try again.");
                 });
             },
           },

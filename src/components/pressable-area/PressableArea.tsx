@@ -9,6 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { pressAnimation } from '@app/styles/motion';
+import { theme } from '@app/styles/themes';
 
 import type { PressableAreaProps } from './PressableArea.types';
 
@@ -34,7 +35,7 @@ export function PressableArea({
           backgroundColor: interpolateColor(
             pressed.get(),
             [0, 1],
-            ['rgba(255, 255, 255, 0)', 'rgba(255, 255, 255, 0.08)'],
+            ['transparent', theme.color.fill],
           ),
         }
       : { opacity: interpolate(pressed.get(), [0, 1], [1, 0.75]) },

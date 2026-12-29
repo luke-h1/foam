@@ -100,7 +100,9 @@ describe('FollowingScreen', () => {
   test('shows sign-in empty state when not authenticated', () => {
     renderFollowingScreen({ loggedIn: false });
 
-    expect(screen.getByText('Your followed streams')).toBeOnTheScreen();
+    expect(
+      screen.getByText('Sign in to see followed channels'),
+    ).toBeOnTheScreen();
 
     expect(screen.getByText('Sign in')).toBeOnTheScreen();
   });
@@ -150,7 +152,19 @@ describe('FollowingScreen', () => {
   test('shows empty state when no followed streams', async () => {
     renderFollowingScreen({ loggedIn: true });
 
-    expect(await screen.findByText('No one is live')).toBeOnTheScreen();
+    expect(await screen.findByText('No followed channels')).toBeOnTheScreen();
+
+    expect(screen.getByText('Browse')).toBeOnTheScreen();
+  });
+
+  test('shows an error instead of an empty state when followed channels fail', async () => {
+    twitchService.getFollowedChannels.mockRejectedValue(new Error('network'));
+
+    renderFollowingScreen({ loggedIn: true });
+
+    expect(
+      await screen.findByText("Couldn't load followed channels"),
+    ).toBeOnTheScreen();
   });
 
   test('renders offline followed channels below live streams', async () => {
@@ -211,10 +225,8 @@ describe('FollowingScreen', () => {
 
     expect(screen.getByText(/^Offline/)).toBeOnTheScreen();
 
-    expect(
-      screen.getByText('Nobody you follow is live right now.'),
-    ).toBeOnTheScreen();
+    expect(screen.getByText('No one is live')).toBeOnTheScreen();
 
-    expect(screen.queryByText('No one is live')).not.toBeOnTheScreen();
+    expect(screen.queryByText('No followed channels')).not.toBeOnTheScreen();
   });
 });

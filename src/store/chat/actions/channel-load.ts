@@ -153,7 +153,7 @@ function notifyProviderLoadFailures(
       hadCache
         ? `Couldn't load emotes and badges from ${failedProviders.join(
             ', ',
-          )}. Using cached ones.`
+          )}. Using saved ones.`
         : `Couldn't load emotes and badges from ${failedProviders.join(', ')}`,
       getPreferences().chatTimestampFormat,
     ),
@@ -763,7 +763,7 @@ const loadChannelResourcesInternal = async (
     addMessage(
       createSystemMessage(
         channelId,
-        "Couldn't load channel emotes and badges. Try refreshing.",
+        "Couldn't load emotes and badges. Reload them in chat settings.",
         getPreferences().chatTimestampFormat,
       ),
     );
@@ -833,6 +833,7 @@ export const clearCache = (channelId: string) => {
     }
   });
 
+  clearChannelPersonalEmotes(channelId);
   clearGlobalResourceCache();
   invalidateCosmeticsCache();
 };

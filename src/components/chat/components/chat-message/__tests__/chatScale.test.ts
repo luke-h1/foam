@@ -179,7 +179,7 @@ describe('getChatTextStyles', () => {
       },
       large: {
         borderLeftWidth: 2,
-        marginVertical: 2,
+        marginVertical: 3,
         paddingHorizontal: 9,
         paddingVertical: 5,
       },

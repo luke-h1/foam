@@ -112,7 +112,7 @@ export const chatStoryDecorator = (Story: () => ReactNode) => (
   <ScrollView
     style={{
       flex: 1,
-      backgroundColor: theme.color.background.dark,
+      backgroundColor: theme.color.background,
       padding: 8,
     }}
   >

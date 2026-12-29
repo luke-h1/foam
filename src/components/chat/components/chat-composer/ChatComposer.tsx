@@ -21,12 +21,6 @@ import { useChatComposerController } from './hooks/use-chat-composer-controller'
 import { UserSuggestionRail } from './UserSuggestionRail';
 import { buildComposerOverflowActions } from './util/buildComposerOverflowActions';
 
-/**
- * 40% alpha: the highlight stays translucent under the glyphs while the caret
- * and handles take the solid accent, matching iOS's derived pair.
- */
-const SELECTION_HIGHLIGHT_ALPHA = '66';
-
 function ChatComposerComponent({
   onChangeText,
   onSubmit,
@@ -167,9 +161,9 @@ function ChatComposerComponent({
               accessibilityLabel='Send a message'
               accessibilityHint={placeholderText}
               returnKeyType='send'
-              cursorColor={theme.colorPrimary}
-              selectionColor={`${theme.colorPrimary}${SELECTION_HIGHLIGHT_ALPHA}`}
-              selectionHandleColor={theme.colorPrimary}
+              cursorColor={theme.color.accent}
+              selectionColor={theme.color.textSelection}
+              selectionHandleColor={theme.color.accent}
               style={styles.input}
               submitBehavior='blurAndSubmit'
               /**
@@ -207,7 +201,7 @@ function ChatComposerComponent({
               <SymbolView
                 name='face.smiling'
                 size={22}
-                tintColor={theme.colorGreyHoverAlpha}
+                tintColor={theme.color.textSecondary}
               />
             </PressableScale>
           ) : null}
@@ -219,8 +213,8 @@ function ChatComposerComponent({
               styles.submitButton,
               {
                 backgroundColor: submitEnabled
-                  ? theme.colorPrimary
-                  : theme.darkActiveContent,
+                  ? theme.color.accent
+                  : theme.color.fill,
               },
             ]}
             accessibilityLabel='Send message'
@@ -232,7 +226,7 @@ function ChatComposerComponent({
               name='arrow.up'
               size={20}
               tintColor={
-                submitEnabled ? theme.colorWhite : theme.colorGreyHoverAlpha
+                submitEnabled ? theme.color.onAccent : theme.color.textSecondary
               }
             />
           </PressableScale>

@@ -100,7 +100,7 @@ function EmoteCellComponent({
         style={[styles.emoteCell, { height: cellSize, width: cellSize }]}
       >
         <Text
-          type='callout'
+          type='body'
           style={[styles.emojiText, { fontSize: innerSize * 0.84 }]}
         >
           {item}

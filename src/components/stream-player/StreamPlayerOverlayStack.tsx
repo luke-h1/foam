@@ -2,8 +2,9 @@ import { Platform } from 'react-native';
 import type { ComponentProps } from 'react';
 
 import { ControlsOverlay } from './ControlsOverlay';
+import { DebugErrorOverlay } from './DebugErrorOverlay';
 import { StandaloneOverlayBackButton } from './StandaloneOverlayBackButton';
-import { DebugErrorOverlay, TouchBlockOverlay } from './StreamPlayerOverlays';
+import { TouchBlockOverlay } from './TouchBlockOverlay';
 import type { PlayerHttpError } from './types';
 import { PIP_ENABLED } from './util/pipFeature';
 
@@ -22,7 +23,6 @@ interface StreamPlayerOverlayStackProps {
   onDismissHttpError: () => void;
   onMutePress: () => void;
   onPlayPausePress: () => void;
-  onRefresh: (() => void) | undefined;
   onSharePress: ComponentProps<typeof ControlsOverlay>['onSharePress'];
   onSleepTimerPress: ComponentProps<
     typeof ControlsOverlay
@@ -52,7 +52,6 @@ export function StreamPlayerOverlayStack({
   onDismissHttpError,
   onMutePress,
   onPlayPausePress,
-  onRefresh,
   onSharePress,
   onSleepTimerPress,
   onVideoAreaLayout,
@@ -105,7 +104,6 @@ export function StreamPlayerOverlayStack({
               PIP_ENABLED && Platform.OS === 'ios' && !clip
                 ? togglePictureInPicture
                 : undefined,
-            onRefresh,
             onSharePress,
             onSleepTimerPress,
             paused,

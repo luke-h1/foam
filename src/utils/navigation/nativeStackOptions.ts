@@ -10,11 +10,9 @@ export const nativeStackScreenOptions = {
   headerTransparent: isIOS,
   headerLargeTitleShadowVisible: false,
   headerShadowVisible: false,
-  headerTintColor: theme.colorWhite,
-  headerStyle: isIOS
-    ? undefined
-    : { backgroundColor: theme.color.background.dark },
-  contentStyle: { backgroundColor: theme.color.background.dark },
+  headerTintColor: theme.color.text,
+  headerStyle: isIOS ? undefined : { backgroundColor: theme.color.background },
+  contentStyle: { backgroundColor: theme.color.background },
 } as const;
 
 export const nativeStackTabRootScreenOptions = {

@@ -145,10 +145,7 @@ describe('PaintedUsername with a decoded texture', () => {
       expect(queryByTestId('masked-view')).not.toBeOnTheScreen();
 
       expect(
-        hasVisibleUsernameInColor(
-          getAllByText('TestUser:'),
-          theme.color.text.dark,
-        ),
+        hasVisibleUsernameInColor(getAllByText('TestUser:'), theme.color.text),
       ).toBe(true);
     });
 

@@ -10,6 +10,7 @@ import {
 } from '@testing-library/react-native';
 
 import { MESSAGE_LONG_PRESS_DELAY_MS } from '@app/components/chat/components/chat-message/hooks/use-chat-row-long-press';
+import { CHAT_NOTICE_ACCENTS } from '@app/components/chat/util/chatNoticeAccents';
 import { isRowTouchHeld } from '@app/components/chat/util/chatRowTouchHold';
 import {
   chatOverlays$,
@@ -17,7 +18,6 @@ import {
 } from '@app/store/chat/observables/chat-overlays';
 import { chatStore$ } from '@app/store/chat/observables/chat-store';
 import { preferences$ } from '@app/store/preference-store';
-import { theme } from '@app/styles/themes';
 import type { ChatMessageType } from '@app/types/chat/chatMessage';
 import { createUserStateTags } from '@app/types/chat/irc-tags/__fixtures__/user-state-tags.fixture';
 import type { UserStateTags } from '@app/types/chat/irc-tags/userstate';
@@ -532,7 +532,7 @@ describe('ChatRow', () => {
       });
     });
 
-    test('a long press on an emote opens the channel emote action sheet', () => {
+    test('a long press on an emote opens the emote preview sheet', () => {
       chatOverlays$.set(createEmptyChatOverlayState('chan-1'));
 
       const emoteData: MessageToken<'emote'> = {
@@ -565,11 +565,11 @@ describe('ChatRow', () => {
       expect({
         channelId: chatOverlays$.channelId.peek(),
         longPressCalls: mockOnMessageLongPress.mock.calls.length,
-        selectedEmoteAction: chatOverlays$.selectedEmoteAction.peek(),
+        selectedEmote: chatOverlays$.selectedEmote.peek(),
       }).toEqual({
         channelId: 'chan-1',
         longPressCalls: 0,
-        selectedEmoteAction: emoteData,
+        selectedEmote: emoteData,
       });
 
       chatOverlays$.set(createEmptyChatOverlayState(''));
@@ -822,7 +822,7 @@ describe('ChatRow', () => {
     );
 
     expect(getByTestId('chat-message')).toHaveStyle({
-      borderLeftColor: theme.colorViolet,
+      borderLeftColor: CHAT_NOTICE_ACCENTS.ownMention,
       borderLeftWidth: 2,
     });
   });

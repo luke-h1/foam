@@ -64,7 +64,6 @@ export const Image = function Image({
   transition = 0,
   source,
   cachePolicy,
-  cacheToFile = true,
   cacheVariant = 'image',
   recyclingKey,
   trackLoadContext,
@@ -85,7 +84,6 @@ export const Image = function Image({
     shouldUseFileCache,
     url,
   } = useFileCachedSource({
-    cacheToFile,
     cacheVariant,
     descriptor,
     source,

@@ -1,6 +1,5 @@
-import { type FC, memo, useCallback, useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { type FC, memo, useCallback, useMemo, useRef } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
@@ -11,25 +10,24 @@ import {
   type FlashListRef,
   type ListRenderItem,
 } from '@app/components/flash-list/FlashList';
-import { IconButton } from '@app/components/icon-button/IconButton';
+import { HeaderShareButton } from '@app/components/header-share-button/HeaderShareButton';
 import { Image } from '@app/components/image/Image';
 import { LiveStreamCard } from '@app/components/live-stream-card/LiveStreamCard';
-import { LiveStreamCardSkeletons } from '@app/components/live-stream-card/LiveStreamCardSkeleton';
+import { LiveStreamListSkeleton } from '@app/components/live-stream-card/LiveStreamCardSkeleton';
 import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
 import { Skeleton } from '@app/components/ui/skeleton/Skeleton';
 import { Text } from '@app/components/ui/text/Text';
 import { useStreamProfilePictures } from '@app/hooks/queries/use-stream-profile-pictures';
 import { useFlattenedInfiniteQuery } from '@app/hooks/use-flattened-infinite-query';
 import { useInfiniteQueryLoadMore } from '@app/hooks/use-infinite-query-load-more';
+import { usePullToRefresh } from '@app/hooks/use-pull-to-refresh';
 import { useScrollToTop } from '@app/hooks/use-scroll-to-top';
+import { useSideInsetContentStyle } from '@app/hooks/use-side-inset-content-style';
 import {
   categoryQueryOptions,
   streamsByCategoryInfiniteQueryOptions,
 } from '@app/lib/react-query/queries/twitch';
-import {
-  type StreamListLayout,
-  usePreference,
-} from '@app/store/preference-store';
+import { usePreference } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 import type { Category } from '@app/types/twitch/category';
 import type { TwitchStream } from '@app/types/twitch/stream';
@@ -57,12 +55,12 @@ const CategoryStreamsHeader = memo(function CategoryStreamsHeader({
         containerStyle={styles.boxArt}
       />
       <View style={styles.heroText}>
-        <Text type='title1' numberOfLines={3}>
+        <Text type='title' numberOfLines={3}>
           {category.name}
         </Text>
         <Text
           type='subhead'
-          color='gray.textLow'
+          color='textSecondary'
           tabular
           testID='category-viewer-count'
         >
@@ -73,41 +71,13 @@ const CategoryStreamsHeader = memo(function CategoryStreamsHeader({
   );
 });
 
-function CategorySkeleton({ layout }: { layout: StreamListLayout }) {
-  return (
-    <ScrollView
-      contentInsetAdjustmentBehavior='automatic'
-      scrollEnabled={false}
-      style={styles.container}
-    >
-      <View style={styles.hero}>
-        <Skeleton style={styles.boxArt} />
-        <View style={styles.heroText}>
-          <Skeleton style={styles.titleSkeleton} />
-          <Skeleton style={styles.metaSkeleton} />
-        </View>
-      </View>
-      <LiveStreamCardSkeletons layout={layout} />
-    </ScrollView>
-  );
-}
-
 interface CategoryScreenProps {
   id: string;
 }
 
 export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
   const flashListRef = useRef<FlashListRef<TwitchStream>>(null);
-  const insets = useSafeAreaInsets();
-
-  const listContentStyle = useMemo(
-    () => ({
-      paddingBottom: theme.space20,
-      paddingLeft: insets.left,
-      paddingRight: insets.right,
-    }),
-    [insets.left, insets.right],
-  );
+  const listContentStyle = useSideInsetContentStyle(styles.listContent);
   const streamListLayout = usePreference('browseListLayout');
 
   useScrollToTop(flashListRef);
@@ -147,12 +117,7 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
     [allStreams],
   );
 
-  const [isRefreshing, setIsRefreshing] = useState(false);
-
-  const handleRefresh = useCallback(async () => {
-    setIsRefreshing(true);
-    await refetch().finally(() => setIsRefreshing(false));
-  }, [refetch]);
+  const { onRefresh, refreshing } = usePullToRefresh(refetch);
 
   const handleRetry = useCallback(() => {
     void refetchCategory();
@@ -173,12 +138,7 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
 
   const headerRight = useCallback(
     () => (
-      <IconButton
-        icon={{ type: 'symbol', name: 'square.and.arrow.up', size: 18 }}
-        label={`Share ${category?.name}`}
-        onPress={handleShare}
-        size='2xl'
-      />
+      <HeaderShareButton name={category?.name ?? ''} onPress={handleShare} />
     ),
     [category?.name, handleShare],
   );
@@ -195,7 +155,20 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
   );
 
   if (isCategoryLoading || isLoadingStreams || (!streams && !isErrorStreams)) {
-    return <CategorySkeleton layout={streamListLayout} />;
+    return (
+      <LiveStreamListSkeleton
+        layout={streamListLayout}
+        header={
+          <View style={styles.hero}>
+            <Skeleton style={styles.boxArt} />
+            <View style={styles.heroText}>
+              <Skeleton style={styles.titleSkeleton} />
+              <Skeleton style={styles.metaSkeleton} />
+            </View>
+          </View>
+        }
+      />
+    );
   }
 
   if (isCategoryError || isErrorStreams) {
@@ -203,7 +176,6 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
       <EmptyState
         iconName='exclamationmark.triangle'
         heading="Couldn't load this category"
-        content='Check your connection and try again.'
         button='Try again'
         buttonOnPress={handleRetry}
       />
@@ -212,11 +184,7 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
 
   if (!category) {
     return (
-      <EmptyState
-        iconName='square.grid.2x2'
-        heading='Category not found'
-        content='This category may have been renamed or removed.'
-      />
+      <EmptyState iconName='square.grid.2x2' heading='Category not found' />
     );
   }
 
@@ -224,10 +192,9 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
     return (
       <EmptyState
         iconName='moon.zzz'
-        heading='Nobody is live'
-        content={`No one is streaming ${category.name} right now.`}
+        heading={`No one is live in ${category.name}`}
         button='Refresh'
-        buttonOnPress={handleRefresh}
+        buttonOnPress={onRefresh}
       />
     );
   }
@@ -257,8 +224,8 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
         }
         onEndReachedThreshold={0.3}
         onEndReached={handleLoadMore}
-        refreshing={isRefreshing}
-        onRefresh={handleRefresh}
+        refreshing={refreshing}
+        onRefresh={onRefresh}
       />
     </View>
   );
@@ -266,14 +233,17 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
+  },
+  listContent: {
+    paddingBottom: theme.space16,
   },
   hero: {
     alignItems: 'flex-end',
     flexDirection: 'row',
     gap: theme.space16,
-    paddingBottom: theme.space20,
+    paddingBottom: theme.space16,
     paddingHorizontal: theme.space16,
     paddingTop: theme.space8,
   },

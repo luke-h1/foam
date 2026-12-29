@@ -29,7 +29,11 @@ export const CheermoteToken = memo(
     return (
       <View
         testID='cheermote-container'
-        style={[styles.container, isModerated && styles.moderated]}
+        style={[
+          styles.container,
+          textStyles.stackGap,
+          isModerated && styles.moderated,
+        ]}
       >
         <ChatInlineImage
           sourceUrl={sourceUrl}
@@ -52,7 +56,6 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 2,
   },
   fallbackText: {
     opacity: 0.8,

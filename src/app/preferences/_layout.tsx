@@ -7,7 +7,7 @@ export default function PreferencesLayout() {
     <Stack screenOptions={nativeStackScreenOptions}>
       <Stack.Screen
         name='blocked-users'
-        options={{ title: 'Blocked Users', headerBackTitle: 'Profile' }}
+        options={{ title: 'Blocked users', headerBackTitle: 'Profile' }}
       />
     </Stack>
   );

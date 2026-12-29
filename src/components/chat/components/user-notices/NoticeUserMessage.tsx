@@ -49,7 +49,7 @@ function NoticeUserMessageComponent({
           case 'stvEmoteLink':
           case 'twitchClip':
             return (
-              <ChatText key={key} color='gray.text' style={textStyles.body}>
+              <ChatText key={key} color='text' style={textStyles.body}>
                 {token.content}
               </ChatText>
             );

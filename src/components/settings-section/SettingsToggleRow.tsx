@@ -5,18 +5,18 @@ import type { SettingsToggleRowProps } from '@app/components/settings-section/Se
 import { Switch } from '@app/components/switch/Switch';
 
 export function SettingsToggleRow({
-  onValueChange,
+  title,
   value,
-  ...rowProps
+  onValueChange,
 }: SettingsToggleRowProps) {
   return (
     <SettingsRow
-      {...rowProps}
+      title={title}
       // oxlint-disable-next-line react-doctor/jsx-no-jsx-as-prop -- the React Compiler memoizes this element
       trailing={
         <View>
           <Switch
-            accessibilityLabel={rowProps.title}
+            accessibilityLabel={title}
             value={value}
             onValueChange={onValueChange}
           />

@@ -87,7 +87,7 @@ export const ChatInputSection = memo(
 
 const styles = StyleSheet.create({
   composerShell: {
-    backgroundColor: theme.colorBlack,
+    backgroundColor: theme.color.background,
     overflow: 'visible',
     paddingHorizontal: COMPOSER_PADDING.horizontal,
     paddingTop: Platform.select({ ios: theme.space4, default: 0 }),
@@ -100,15 +100,14 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     flexDirection: 'row',
     gap: COMPOSER_ROW_GAP,
-    paddingTop: Platform.select({ ios: 0, default: 4 }),
+    paddingTop: Platform.select({ ios: 0, default: theme.space4 }),
   },
   swipeHandle: {
     alignSelf: 'center',
-    backgroundColor: theme.colorGreyHoverAlpha,
+    backgroundColor: theme.color.textSecondary,
     borderCurve: 'continuous',
-    borderRadius: 999,
+    borderRadius: theme.radius.full,
     height: 4,
-    marginBottom: 2,
     opacity: 0.5,
     width: 34,
   },

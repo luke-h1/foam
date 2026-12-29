@@ -74,7 +74,7 @@ function MediaLinkCardComponent({
 
   const isTwitchClip = type === 'twitchClip';
 
-  const { mediaImageFit, mediaLabel, mediaMeta, thumbnail, title } =
+  const { mediaImageFit, mediaMeta, thumbnail, title } =
     getMediaLinkCardContent({
       fallbackThumbnail,
       sevenTvEmote: sevenTvEmote.data,
@@ -99,7 +99,6 @@ function MediaLinkCardComponent({
       isPending={isPending}
       isTwitchClip={isTwitchClip}
       mediaImageFit={mediaImageFit}
-      mediaLabel={mediaLabel}
       mediaMeta={mediaMeta}
       onPress={openClip}
       thumbnail={thumbnail}

@@ -517,7 +517,7 @@ describe('AuthContext', () => {
     });
 
     expect(jest.mocked(toast.error).mock.calls).toEqual([
-      ["Couldn't authenticate with twitch"],
+      ["Couldn't sign in. Try again."],
     ]);
 
     expect(result.current.signInId).toBe(0);

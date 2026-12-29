@@ -22,7 +22,7 @@ export function PaintedUsernameDropShadowLayer({
   return (
     <ChatRowText
       pointerEvents='none'
-      style={getChatRowTextStyleForProp('muted', [
+      style={getChatRowTextStyleForProp('default', [
         styles.shadowText,
         maskTextStyle,
         {

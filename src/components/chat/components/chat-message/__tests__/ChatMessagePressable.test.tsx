@@ -9,6 +9,7 @@ import {
 } from '@testing-library/react-native';
 
 import { ChatMessagePressable } from '@app/components/chat/components/chat-message/ChatMessagePressable';
+import { theme } from '@app/styles/themes';
 
 function touchAt(pageX: number, pageY: number) {
   return { nativeEvent: { pageX, pageY } };
@@ -71,7 +72,7 @@ describe('ChatMessagePressable', () => {
       backgroundColor: pressedStyle.backgroundColor,
       padding: pressedStyle.padding,
     }).toEqual({
-      backgroundColor: 'rgba(153, 153, 153, 0.24)',
+      backgroundColor: theme.color.ripple,
       padding: 2,
     });
 
@@ -83,7 +84,7 @@ describe('ChatMessagePressable', () => {
           screen.getByTestId('target').props['style'],
         ) ?? {}
       ).backgroundColor,
-    ).toEqual('rgba(153, 153, 153, 0.24)');
+    ).toEqual(theme.color.ripple);
 
     act(() => {
       jest.advanceTimersByTime(130);
@@ -133,58 +134,11 @@ describe('ChatMessagePressable', () => {
     expect(screen.getByTestId('target').props['style']).toEqual(undefined);
   });
 
-  test('a long press fires onLongPress and swallows the press', () => {
-    jest.useFakeTimers();
-    const onPress = jest.fn();
-    const onLongPress = jest.fn();
-
-    render(
-      <ChatMessagePressable
-        onLongPress={onLongPress}
-        onPress={onPress}
-        testID='target'
-      >
-        <Text>badge</Text>
-      </ChatMessagePressable>,
-    );
-
-    const target = screen.getByTestId('target');
-
-    fireEvent(target, 'responderGrant', touchAt(10, 10));
-    jest.advanceTimersByTime(500);
-    fireEvent(target, 'responderRelease', touchAt(10, 10));
-
-    expect(onLongPress).toHaveBeenCalledTimes(1);
-
-    expect(onPress).not.toHaveBeenCalled();
-  });
-
-  test('a disabled target does not take the touch', async () => {
+  test('screen readers activate through an accessibility action', () => {
     const onPress = jest.fn();
 
     render(
-      <ChatMessagePressable disabled onPress={onPress} testID='target'>
-        <Text>badge</Text>
-      </ChatMessagePressable>,
-    );
-
-    await userEvent.press(screen.getByTestId('target'));
-
-    expect(onPress).not.toHaveBeenCalled();
-
-    expect(screen.getByRole('button')).toBeDisabled();
-  });
-
-  test('screen readers activate and long-press through accessibility actions', () => {
-    const onPress = jest.fn();
-    const onLongPress = jest.fn();
-
-    render(
-      <ChatMessagePressable
-        onPress={onPress}
-        onLongPress={onLongPress}
-        testID='target'
-      >
+      <ChatMessagePressable onPress={onPress} testID='target'>
         <Text>badge</Text>
       </ChatMessagePressable>,
     );
@@ -194,18 +148,10 @@ describe('ChatMessagePressable', () => {
     fireEvent(target, 'accessibilityAction', {
       nativeEvent: { actionName: 'activate' },
     });
-    fireEvent(target, 'accessibilityAction', {
-      nativeEvent: { actionName: 'longpress' },
-    });
 
     expect({
       actions: target.props['accessibilityActions'],
-      longPresses: onLongPress.mock.calls.length,
       presses: onPress.mock.calls.length,
-    }).toEqual({
-      actions: [{ name: 'activate' }, { name: 'longpress' }],
-      longPresses: 1,
-      presses: 1,
-    });
+    }).toEqual({ actions: [{ name: 'activate' }], presses: 1 });
   });
 });

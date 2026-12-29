@@ -1,4 +1,4 @@
-import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import * as Clipboard from 'expo-clipboard';
 import { toast } from 'sonner-native';
@@ -18,10 +18,9 @@ interface ChatDebugSectionData {
 
 interface ChatDebugSectionProps {
   build: () => ChatDebugSectionData;
-  style?: StyleProp<ViewStyle>;
 }
 
-export function ChatDebugSection({ build, style }: ChatDebugSectionProps) {
+export function ChatDebugSection({ build }: ChatDebugSectionProps) {
   const chatDebugTools = usePreference('chatDebugTools');
   const data = isDevToolsEnabled && chatDebugTools ? build() : null;
 
@@ -37,13 +36,13 @@ export function ChatDebugSection({ build, style }: ChatDebugSectionProps) {
       : payloadJson;
     Clipboard.setStringAsync(clipboardPayload)
       .then(() => toast.success('Debug info copied'))
-      .catch(() => toast.error('Could not copy debug info'));
+      .catch(() => toast.error("Couldn't copy debug info"));
   };
 
   return (
-    <View style={[styles.card, style]} testID='chat-debug-section'>
+    <View style={styles.card} testID='chat-debug-section'>
       <View style={styles.headerRow}>
-        <Text type='callout' style={styles.title} weight='semibold'>
+        <Text type='caption' color='textSecondary' weight='semibold'>
           Debug
         </Text>
         <Button
@@ -54,31 +53,31 @@ export function ChatDebugSection({ build, style }: ChatDebugSectionProps) {
           <SymbolView
             name='doc.on.doc'
             size={13}
-            tintColor={theme.color.textSecondary.dark}
+            tintColor={theme.color.textSecondary}
           />
         </Button>
       </View>
 
-      <Text type='callout' selectable style={styles.mono} variant='mono'>
+      <Text type='caption' color='textSecondary' selectable variant='mono'>
         {payloadJson}
       </Text>
 
       {data.ircLines ? (
         <>
-          <Text type='callout' style={styles.subheading} weight='semibold'>
+          <Text type='caption' color='textSecondary' weight='semibold'>
             Raw IRC lines
           </Text>
           {data.ircLines.length === 0 ? (
-            <Text type='callout' style={styles.empty}>
-              No captured IRC lines for this user
+            <Text type='caption' color='textSecondary'>
+              No captured IRC lines
             </Text>
           ) : (
             data.ircLines.map(entry => (
               <Text
-                type='callout'
+                type='caption'
+                color='textSecondary'
                 key={`${entry.receivedAt}_${entry.line}`}
                 selectable
-                style={styles.mono}
                 variant='mono'
               >
                 {entry.dropped ? '[DROPPED] ' : ''}
@@ -94,7 +93,7 @@ export function ChatDebugSection({ build, style }: ChatDebugSectionProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: theme.color.fill,
     borderCurve: 'continuous',
     borderRadius: theme.radius.lg,
     gap: theme.space8,
@@ -102,38 +101,13 @@ const styles = StyleSheet.create({
   },
   copyButton: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.09)',
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.full,
-    height: 26,
     justifyContent: 'center',
-    width: 26,
-  },
-  empty: {
-    color: theme.color.textSecondary.dark,
-    fontSize: theme.fontSize12,
+    minHeight: 28,
+    minWidth: 28,
   },
   headerRow: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
-  },
-  mono: {
-    color: theme.color.textSecondary.dark,
-    fontSize: theme.fontSize11,
-    lineHeight: theme.fontSize11 * 1.45,
-  },
-  subheading: {
-    color: theme.color.textSecondary.dark,
-    fontSize: theme.fontSize11,
-    letterSpacing: 0.2,
-    marginTop: theme.space4,
-    textTransform: 'uppercase',
-  },
-  title: {
-    color: theme.color.textSecondary.dark,
-    fontSize: theme.fontSize11,
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
   },
 });

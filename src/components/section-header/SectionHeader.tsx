@@ -21,17 +21,17 @@ export function SectionHeader({
 }: SectionHeaderProps) {
   return (
     <View style={[styles.header, style]} accessibilityRole='header'>
-      <Text type='title3' numberOfLines={1} style={styles.title}>
+      <Text type='title' numberOfLines={1} style={styles.title}>
         {title}
         {detail ? (
-          <Text type='title3' weight='normal' color='gray.textLow' tabular>
+          <Text type='title' weight='normal' color='textSecondary' tabular>
             {`  ${detail}`}
           </Text>
         ) : null}
       </Text>
 
       {actionLabel && onActionPress ? (
-        <PressableArea onPress={onActionPress} hitSlop={12}>
+        <PressableArea onPress={onActionPress} hitSlop={theme.space12}>
           <Text type='subhead' color='accent'>
             {actionLabel}
           </Text>

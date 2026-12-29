@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingBottom: theme.space16,
-    paddingHorizontal: 6,
+    paddingHorizontal: theme.space8,
   },
   image: {
     aspectRatio: IMAGE_ASPECT_RATIO,

@@ -44,7 +44,7 @@ function ButtonComponent({
   };
 
   const androidRipple =
-    process.env.EXPO_OS === 'android' ? theme.colorRipple : undefined;
+    process.env.EXPO_OS === 'android' ? theme.color.ripple : undefined;
 
   const resolvedRipple = rippleColor ?? androidRipple;
 

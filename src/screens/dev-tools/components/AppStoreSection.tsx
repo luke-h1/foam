@@ -1,40 +1,41 @@
 import { useState } from 'react';
 
-import * as AC from '@bacons/apple-colors';
 import * as Application from 'expo-application';
 
-import * as Form from '@app/components/form/Form';
+import { SettingsLinkRow } from '@app/components/settings-section/SettingsLinkRow';
+import { SettingsSection } from '@app/components/settings-section/SettingsSection';
 import { getStoreUrlAsync } from '@app/utils/app-update/getStoreUrlAsync';
 import { openLinkInBrowser } from '@app/utils/browser/openLinkInBrowser';
 
 export function AppStoreSection() {
-  const [canOpenStore, setCanOpenStore] = useState<boolean>(true);
+  const [canOpenStore, setCanOpenStore] = useState(true);
 
   if (process.env.EXPO_OS === 'web') {
     return null;
   }
 
+  const handlePress = async () => {
+    const appStoreLink = await getStoreUrlAsync();
+    setCanOpenStore(Boolean(appStoreLink));
+
+    if (appStoreLink) {
+      openLinkInBrowser(appStoreLink);
+    }
+  };
+
   return (
-    <Form.Section
+    <SettingsSection
       title={process.env.EXPO_OS === 'ios' ? 'App Store' : 'Play Store'}
     >
-      <Form.Text
-        hint={`${Application.nativeApplicationVersion} (${Application.nativeBuildVersion})`}
-        onPress={async () => {
-          const appStoreLink = await getStoreUrlAsync();
-          setCanOpenStore(!!appStoreLink);
-
-          if (appStoreLink) {
-            openLinkInBrowser(appStoreLink);
-          }
-        }}
-        style={{ color: AC.systemBlue }}
-      >
-        {canOpenStore ? 'Check for app updates' : 'App not available'}
-      </Form.Text>
-      <Form.Text hint={Application.applicationId}>
-        {process.env.EXPO_OS === 'ios' ? 'Bundle ID' : 'App ID'}
-      </Form.Text>
-    </Form.Section>
+      <SettingsLinkRow
+        title={canOpenStore ? 'Check for app updates' : 'App not available'}
+        value={`${Application.nativeApplicationVersion} (${Application.nativeBuildVersion})`}
+        onPress={() => void handlePress()}
+      />
+      <SettingsLinkRow
+        title={process.env.EXPO_OS === 'ios' ? 'Bundle ID' : 'App ID'}
+        value={Application.applicationId ?? 'Unknown'}
+      />
+    </SettingsSection>
   );
 }

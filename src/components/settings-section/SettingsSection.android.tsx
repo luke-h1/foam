@@ -19,9 +19,9 @@ import {
 
 import { FoamComposeHost } from '@app/components/compose-host/FoamComposeHost';
 import { SettingsLinkRow } from '@app/components/settings-section/SettingsLinkRow';
+import { SettingsPickerRow } from '@app/components/settings-section/SettingsPickerRow';
 import { SettingsRow } from '@app/components/settings-section/SettingsRow';
 import type { SettingsSectionProps } from '@app/components/settings-section/SettingsSection.types';
-import { SettingsSegmentedRow } from '@app/components/settings-section/SettingsSegmentedRow';
 import { SettingsToggleRow } from '@app/components/settings-section/SettingsToggleRow';
 import { theme } from '@app/styles/themes';
 
@@ -31,7 +31,7 @@ function isComposeRow(element: ReactNode): boolean {
     (element.type === SettingsRow ||
       element.type === SettingsLinkRow ||
       element.type === SettingsToggleRow ||
-      element.type === SettingsSegmentedRow)
+      element.type === SettingsPickerRow)
   );
 }
 
@@ -39,10 +39,8 @@ export function SettingsSection({
   title,
   footer,
   children,
-  cardColor,
 }: SettingsSectionProps) {
   const rows = Children.toArray(children).filter(isValidElement);
-  const groupColor = cardColor ?? theme.color.surfaceNeutral.dark;
 
   return (
     <FoamComposeHost matchContents={{ vertical: true }} style={styles.host}>
@@ -52,7 +50,7 @@ export function SettingsSection({
       >
         {title ? (
           <Text
-            color={theme.color.textSecondary.dark}
+            color={theme.color.textSecondary}
             modifiers={[padding(16, 0, 16, 0)]}
             style={{ typography: 'labelMedium', fontWeight: '600' }}
           >
@@ -63,14 +61,14 @@ export function SettingsSection({
           modifiers={[
             fillMaxWidth(),
             clip(Shapes.RoundedCorner(theme.radius.lg)),
-            background(groupColor),
+            background(theme.color.surface),
           ]}
         >
           {rows.map((row, index) => (
             <Fragment key={row.key}>
               {index > 0 ? (
                 <HorizontalDivider
-                  color={theme.colorBorderSecondary}
+                  color={theme.color.border}
                   modifiers={[padding(16, 0, 0, 0)]}
                   thickness={StyleSheet.hairlineWidth}
                 />
@@ -86,9 +84,13 @@ export function SettingsSection({
           ))}
         </Column>
         {footer ? (
-          <RNHostView matchContents={{ vertical: true }}>
-            <View style={styles.footer}>{footer}</View>
-          </RNHostView>
+          <Text
+            color={theme.color.textSecondary}
+            modifiers={[padding(16, 0, 16, 0)]}
+            style={{ typography: 'bodySmall' }}
+          >
+            {footer}
+          </Text>
         ) : null}
       </Column>
     </FoamComposeHost>
@@ -96,11 +98,6 @@ export function SettingsSection({
 }
 
 const styles = StyleSheet.create({
-  footer: {
-    paddingHorizontal: theme.space16,
-    paddingTop: theme.space4,
-    width: '100%',
-  },
   host: {
     marginBottom: theme.space24,
   },

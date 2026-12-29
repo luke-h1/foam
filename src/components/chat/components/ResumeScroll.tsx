@@ -31,16 +31,12 @@ function ResumeScrollComponent({ onScrollToBottom }: ResumeScrollProps) {
         onPress={onScrollToBottom}
         haptic='light'
       >
-        <SymbolView
-          name='arrow.down'
-          size={16}
-          tintColor={theme.colorAmberAlpha}
-        />
-        <Text type='callout' style={styles.resumeText}>
+        <SymbolView name='arrow.down' size={16} tintColor={theme.color.text} />
+        <Text type='caption' weight='semibold'>
           Jump to latest
         </Text>
         {unreadCount > 0 && (
-          <Text type='callout' style={styles.resumeCount}>
+          <Text type='caption' weight='bold'>
             {' '}
             {unreadCount}
           </Text>
@@ -55,29 +51,21 @@ export const ResumeScroll = memo(ResumeScrollComponent);
 const styles = StyleSheet.create({
   resumeButton: {
     alignItems: 'center',
-    backgroundColor: theme.color.background.darkAltAlpha,
-    borderColor: theme.colorBorderSecondary,
+    backgroundColor: theme.color.surface,
+    borderColor: theme.color.border,
     borderCurve: 'continuous',
     borderRadius: theme.radius.xl,
     borderWidth: 1,
     boxShadow: theme.elevation.floating,
     flexDirection: 'row',
     gap: theme.space8,
-    paddingHorizontal: theme.space20,
+    paddingHorizontal: theme.space16,
     paddingVertical: theme.space12,
   },
   resumeButtonContainer: {
     alignSelf: 'center',
-    bottom: theme.space20,
+    bottom: theme.space16,
     position: 'absolute',
     zIndex: 10,
-  },
-  resumeCount: {
-    fontSize: theme.fontSize12,
-    fontWeight: '700',
-  },
-  resumeText: {
-    fontSize: theme.fontSize12,
-    fontWeight: '600',
   },
 });

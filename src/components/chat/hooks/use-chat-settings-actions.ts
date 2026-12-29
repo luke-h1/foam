@@ -22,11 +22,6 @@ export interface UseChatSettingsActionsOptions {
   scrollToBottom: () => void;
 }
 
-function handleClearSevenTvCosmeticsCache() {
-  resetChannelSession('clear-cosmetics');
-  logger.chat.info('7TV cosmetic cache cleared successfully');
-}
-
 export function useChatSettingsActions({
   channelId,
   channelName,
@@ -40,21 +35,19 @@ export function useChatSettingsActions({
   const refetchEmotesRef = useSyncRef(refetchEmotes);
   const reprocessAllMessagesRef = useSyncRef(reprocessAllMessages);
 
-  const handleClearChatCache = useCallback(() => {
+  const handleClearCache = useCallback(() => {
     clearCache(channelId);
-    logger.chat.info('Chat cache cleared successfully');
-  }, [channelId]);
+    resetChannelSession('clear-cosmetics');
 
-  const handleClearImageCache = useCallback(() => {
     void (async () => {
       try {
         await clearImageCache();
-        logger.chat.info('Image cache cleared successfully');
+        logger.chat.info('Chat cache cleared successfully');
       } catch (error) {
         logger.chat.error('Failed to clear image cache:', error);
       }
     })();
-  }, []);
+  }, [channelId]);
 
   const handleResumeScrollToBottom = useCallback(() => {
     forceFlush();
@@ -65,7 +58,7 @@ export function useChatSettingsActions({
     addMessage(
       createSystemMessage(
         channelNameRef.current,
-        'Refreshed emotes and badges',
+        'Reloaded emotes and badges',
         getPreferences().chatTimestampFormat,
       ),
     );
@@ -87,9 +80,7 @@ export function useChatSettingsActions({
   }, [announceRefresh, channelId, refetchEmotesRef, reprocessAllMessagesRef]);
 
   return {
-    handleClearChatCache,
-    handleClearImageCache,
-    handleClearSevenTvCosmeticsCache,
+    handleClearCache,
     handleRefreshEmotesAndBadges,
     handleResumeScrollToBottom,
     handleSettingsReconnect: reconnect,

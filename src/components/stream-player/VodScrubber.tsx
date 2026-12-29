@@ -200,7 +200,7 @@ export function VodScrubber({
 
   return (
     <View style={styles.row}>
-      <Text style={styles.time} tabular>
+      <Text type='caption' weight='semibold' tabular>
         {formatClockDuration(shownSeconds)}
       </Text>
 
@@ -231,7 +231,7 @@ export function VodScrubber({
         </View>
       </GestureDetector>
 
-      <Text style={styles.time} tabular>
+      <Text type='caption' weight='semibold' tabular>
         {formatClockDuration(Math.floor(duration))}
       </Text>
     </View>
@@ -240,7 +240,7 @@ export function VodScrubber({
 
 const styles = StyleSheet.create({
   fill: {
-    backgroundColor: theme.colorPrimary,
+    backgroundColor: theme.color.accent,
     height: '100%',
     transformOrigin: 'left',
     width: '100%',
@@ -251,20 +251,15 @@ const styles = StyleSheet.create({
     gap: theme.space8,
   },
   thumb: {
-    backgroundColor: theme.colorWhite,
+    backgroundColor: theme.color.text,
     borderRadius: theme.radius.full,
     boxShadow: theme.elevation.floating,
     height: THUMB_SIZE,
     position: 'absolute',
     width: THUMB_SIZE,
   },
-  time: {
-    color: theme.colorWhite,
-    fontSize: theme.fontSize12,
-    fontWeight: '600',
-    opacity: 0.88,
-  },
   track: {
+    // oxlint-disable-next-line local/no-hardcoded-color -- the track must show over any video frame
     backgroundColor: 'rgba(255, 255, 255, 0.32)',
     borderRadius: theme.radius.full,
     height: 4,
@@ -273,7 +268,7 @@ const styles = StyleSheet.create({
   },
   trackHitArea: {
     flex: 1,
-    height: 28,
+    height: theme.space24,
     justifyContent: 'center',
   },
 });

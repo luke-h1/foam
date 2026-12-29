@@ -32,6 +32,7 @@ import { clearMessages } from '../actions/messages';
 import {
   clearPersonalEmotesCache,
   getUserPersonalEmotes,
+  refreshUserPersonalEmotes,
 } from '../actions/personal-emotes';
 import {
   switchSevenTvEmoteSet,
@@ -631,7 +632,7 @@ describe('loadChannelResources cache fallback', () => {
 
     expect(text).toContain('FFZ');
 
-    expect(text).toContain('. Using cached ones.');
+    expect(text).toContain('. Using saved ones.');
   });
 
   test('posts a system message when stale badge refresh requests reject', async () => {
@@ -669,7 +670,7 @@ describe('loadChannelResources cache fallback', () => {
 
     expect(text).toContain('FFZ');
 
-    expect(text).toContain('. Using cached ones.');
+    expect(text).toContain('. Using saved ones.');
   });
 
   test('posts no system message when every provider fetch succeeds', async () => {
@@ -702,6 +703,20 @@ describe('loadChannelResources cache fallback', () => {
     expect(
       chatStore$.persisted.channelCaches.peek()[channelId],
     ).toBeUndefined();
+  });
+
+  test('clearCache drops the personal emotes of the channel', async () => {
+    const emote = sevenTvEmote('personal-emote');
+
+    mockGetPersonalEmoteSet.mockResolvedValueOnce([emote]);
+
+    await refreshUserPersonalEmotes('viewer-1', channelId);
+
+    expect(getUserPersonalEmotes('viewer-1', channelId)).toEqual([emote]);
+
+    clearCache(channelId);
+
+    expect(getUserPersonalEmotes('viewer-1', channelId)).toEqual([]);
   });
 });
 

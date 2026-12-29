@@ -12,15 +12,11 @@ const { PreferenceListEditor } = jest.requireActual<
 >('../PreferenceListEditor.tsx');
 
 const COPY: PreferenceListCopy = {
-  placeholder: 'Add a term…',
-  emptyIcon: 'text.badge.xmark',
+  placeholder: 'Add a term',
+  emptyIcon: 'nosign',
   emptyTitle: 'No terms',
-  emptySubtitle: 'Add one above.',
   duplicateMessage: 'Already added',
-  removeTitle: 'Remove term',
-  removeMessage: term => `Remove "${term}"?`,
-  itemNoun: { one: 'term', other: 'terms' },
-  footerNote: 'Kept on this device.',
+  footer: 'Kept on this device.',
 };
 
 const identity = (term: string) => term;
@@ -103,12 +99,9 @@ describe('PreferenceListEditor', () => {
 
     render(<TermsEditor initialItems={['kappa', 'pog']} />);
 
-    fireEvent.press(screen.getAllByLabelText('Remove term')[0]!);
+    fireEvent.press(screen.getByLabelText('Remove kappa'));
 
-    expect(alertSpy.mock.calls[0]?.slice(0, 2)).toEqual([
-      'Remove term',
-      'Remove "kappa"?',
-    ]);
+    expect(alertSpy.mock.calls[0]?.[0]).toBe('Remove "kappa"?');
 
     expect(latestItems).toEqual(['pog']);
 

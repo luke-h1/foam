@@ -22,7 +22,6 @@ import type { SearchHistoryProps } from './SearchHistory.types';
 
 const SWIPE_THRESHOLD = -80;
 const DELETE_THRESHOLD = -150;
-const HISTORY_ROW_HEIGHT = 44;
 
 const ACTION_WIDTH = 88;
 
@@ -40,7 +39,7 @@ function SwipeableHistoryItem({
   onDelete,
 }: SwipeableHistoryItemProps) {
   const translateX = useSharedValue(0);
-  const itemHeight = useSharedValue(HISTORY_ROW_HEIGHT);
+  const itemHeight = useSharedValue<number>(theme.touchTarget);
   const opacity = useSharedValue(1);
 
   const handleDelete = useCallback(() => {
@@ -123,7 +122,7 @@ function SwipeableHistoryItem({
           <PressableArea
             onPress={handleDelete}
             style={styles.deleteActionButton}
-            hitSlop={8}
+            hitSlop={theme.space8}
           >
             <Animated.View
               style={[styles.deleteActionContent, animatedDeleteContentStyle]}
@@ -131,9 +130,9 @@ function SwipeableHistoryItem({
               <SymbolView
                 name='trash.fill'
                 size={20}
-                tintColor={theme.colorWhite}
+                tintColor={theme.color.text}
               />
-              <Text style={styles.deleteActionLabel} weight='semibold'>
+              <Text type='caption' weight='semibold'>
                 Delete
               </Text>
             </Animated.View>
@@ -144,7 +143,7 @@ function SwipeableHistoryItem({
           <Animated.View style={[styles.historyItem, animatedRowStyle]}>
             <SymbolView
               name='clock'
-              tintColor={theme.color.textSecondary.dark}
+              tintColor={theme.color.textSecondary}
               size={16}
             />
             <Text style={styles.query} numberOfLines={1}>
@@ -152,7 +151,7 @@ function SwipeableHistoryItem({
             </Text>
             <SymbolView
               name='arrow.up.left'
-              tintColor={theme.color.textSecondary.dark}
+              tintColor={theme.color.textSecondary}
               size={16}
             />
           </Animated.View>
@@ -171,24 +170,17 @@ export function SearchHistory({
   onSelectItem,
 }: SearchHistoryProps) {
   const handleClearAll = useCallback(() => {
-    Alert.alert(
-      'Clear Search History',
-      'This removes all your recent searches.',
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
+    Alert.alert('Clear recent searches?', undefined, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Clear',
+        style: 'destructive',
+        onPress: () => {
+          impact('medium');
+          onClearAll();
         },
-        {
-          text: 'Clear All',
-          style: 'destructive',
-          onPress: () => {
-            impact('medium');
-            onClearAll();
-          },
-        },
-      ],
-    );
+      },
+    ]);
   }, [onClearAll]);
 
   if (history.length === 0) {
@@ -221,7 +213,7 @@ export function SearchHistory({
 const styles = StyleSheet.create({
   deleteAction: {
     alignItems: 'flex-end',
-    backgroundColor: theme.colorRed,
+    backgroundColor: theme.color.red,
     bottom: 0,
     justifyContent: 'center',
     overflow: 'hidden',
@@ -240,23 +232,19 @@ const styles = StyleSheet.create({
     gap: theme.space4,
     justifyContent: 'center',
   },
-  deleteActionLabel: {
-    color: theme.colorWhite,
-    fontSize: 12,
-  },
   header: {
     paddingTop: theme.space8,
   },
   historyItem: {
     alignItems: 'center',
-    backgroundColor: theme.color.backgroundSecondary.dark,
+    backgroundColor: theme.color.surface,
     flexDirection: 'row',
     gap: theme.space12,
-    height: HISTORY_ROW_HEIGHT,
+    height: theme.touchTarget,
     paddingHorizontal: theme.space16,
   },
   historyList: {
-    backgroundColor: theme.colorBorderSecondary,
+    backgroundColor: theme.color.border,
     borderRadius: theme.radius.md,
     borderCurve: 'continuous',
     gap: StyleSheet.hairlineWidth,
@@ -268,11 +256,10 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   query: {
-    color: theme.color.text.dark,
     flex: 1,
     minWidth: 0,
   },
   wrapper: {
-    paddingTop: theme.space20,
+    paddingTop: theme.space16,
   },
 });

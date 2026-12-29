@@ -126,7 +126,7 @@ describe('useChatIrcHandlers', () => {
     });
 
     expect(storedMessages()).toEqual<StoredMessageSummary[]>([
-      { sender: 'System', content: "Connected to foam's room" },
+      { sender: 'System', content: 'Connected to foam' },
     ]);
   });
 
@@ -417,7 +417,7 @@ describe('useChatIrcHandlers', () => {
     });
 
     expect(addedSystemMessageContents()).toEqual([
-      'Chat modes active: slow mode (30s), followers-only (10m)',
+      'Chat modes: slow mode (30s), followers-only (10m)',
     ]);
   });
 
@@ -435,8 +435,8 @@ describe('useChatIrcHandlers', () => {
     });
 
     expect(addedSystemMessageContents()).toEqual([
-      'Emote-only mode enabled',
-      'Slow mode disabled',
+      'Emote-only mode on',
+      'Slow mode off',
     ]);
   });
 
@@ -458,7 +458,7 @@ describe('useChatIrcHandlers', () => {
     });
 
     expect(addedSystemMessageContents()).toEqual([
-      'Chat modes active: slow mode (30s)',
+      'Chat modes: slow mode (30s)',
     ]);
   });
 
@@ -533,7 +533,7 @@ describe('useChatIrcHandlers', () => {
     });
 
     expect(addedSystemMessageContents()).toEqual([
-      'Chat modes active: slow mode (30s)',
+      'Chat modes: slow mode (30s)',
     ]);
   });
 });

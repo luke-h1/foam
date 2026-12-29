@@ -1,25 +1,28 @@
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import type { ReactElement } from 'react';
 
 import { Skeleton } from '@app/components/ui/skeleton/Skeleton';
 import { sizeStyles } from '@app/components/ui/text/Text.styles';
+import { useSideInsetContentStyle } from '@app/hooks/use-side-inset-content-style';
 import type { StreamListLayout } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 
 import { COMPACT_THUMBNAIL_WIDTH } from './util/thumbnailSizes';
 
-const CALLOUT_LINE_HEIGHT = sizeStyles.callout.lineHeight;
+const BODY_LINE_HEIGHT = sizeStyles.body.lineHeight;
 const SUBHEAD_LINE_HEIGHT = sizeStyles.subhead.lineHeight;
 const FOOTNOTE_LINE_HEIGHT = sizeStyles.footnote.lineHeight;
-const LINE_GAP = 2;
 
 function getSkeletonRowHeight(layout: StreamListLayout, width: number) {
   const titleLines = layout === 'media' ? 1 : 2;
 
   const textHeight =
-    CALLOUT_LINE_HEIGHT +
-    SUBHEAD_LINE_HEIGHT * titleLines +
-    FOOTNOTE_LINE_HEIGHT +
-    LINE_GAP * (titleLines + 1);
+    BODY_LINE_HEIGHT + SUBHEAD_LINE_HEIGHT * titleLines + FOOTNOTE_LINE_HEIGHT;
 
   if (layout === 'media') {
     const imageHeight = ((width - theme.space16 * 2) * 9) / 16;
@@ -32,20 +35,31 @@ function getSkeletonRowHeight(layout: StreamListLayout, width: number) {
   );
 }
 
-export function LiveStreamCardSkeletons({
-  layout,
-}: {
+interface LiveStreamListSkeletonProps {
+  header?: ReactElement;
   layout: StreamListLayout;
-}) {
+}
+
+export function LiveStreamListSkeleton({
+  header,
+  layout,
+}: LiveStreamListSkeletonProps) {
   const { height, width } = useWindowDimensions();
   const count = Math.ceil(height / getSkeletonRowHeight(layout, width));
+  const contentContainerStyle = useSideInsetContentStyle(styles.content);
 
   return (
-    <>
+    <ScrollView
+      contentInsetAdjustmentBehavior='automatic'
+      scrollEnabled={false}
+      contentContainerStyle={contentContainerStyle}
+      style={styles.container}
+    >
+      {header}
       {Array.from({ length: count }, (_, index) => (
         <LiveStreamCardSkeleton key={index} layout={layout} />
       ))}
-    </>
+    </ScrollView>
   );
 }
 
@@ -73,7 +87,7 @@ function LiveStreamCardSkeleton({ layout }: { layout: StreamListLayout }) {
 function TextLines({ titleLines }: { titleLines: 1 | 2 }) {
   return (
     <View style={styles.details}>
-      <View style={styles.calloutLine}>
+      <View style={styles.nameLine}>
         <Skeleton style={styles.name} />
       </View>
       <View style={styles.subheadLine}>
@@ -92,6 +106,13 @@ function TextLines({ titleLines }: { titleLines: 1 | 2 }) {
 }
 
 const styles = StyleSheet.create({
+  container: {
+    backgroundColor: theme.color.background,
+    flex: 1,
+  },
+  content: {
+    paddingBottom: theme.space16,
+  },
   row: {
     alignItems: 'flex-start',
     flexDirection: 'row',
@@ -107,11 +128,10 @@ const styles = StyleSheet.create({
   },
   details: {
     flex: 1,
-    gap: LINE_GAP,
     minWidth: 0,
   },
-  calloutLine: {
-    height: CALLOUT_LINE_HEIGHT,
+  nameLine: {
+    height: BODY_LINE_HEIGHT,
     justifyContent: 'center',
   },
   subheadLine: {

@@ -94,7 +94,7 @@ describe('useTwitchSignIn', () => {
 
     expect(loginWithTwitch.mock.calls).toEqual([[authResult]]);
 
-    expect(jest.mocked(toast.success).mock.calls).toEqual([['Logged in']]);
+    expect(jest.mocked(toast.success).mock.calls).toEqual([['Signed in']]);
   });
 
   test('shows no toast and does not call onSuccess when the user cancels', async () => {

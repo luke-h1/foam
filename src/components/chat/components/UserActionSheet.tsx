@@ -29,6 +29,7 @@ import {
 import { SettingsSection } from '@app/components/settings-section/SettingsSection';
 import { SymbolView, type SymbolViewProps } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
+import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import {
   getChatDebugIrcLinesForLogin,
   getChatDebugUserSnapshot,
@@ -60,8 +61,6 @@ interface UserActionSheetProps extends UsernamePressData {
 }
 
 const MAX_RECENT_USER_MESSAGES = 5;
-
-const RECENT_MESSAGE_LINE_HEIGHT = 24;
 
 const RECENT_MESSAGE_MAX_LINES = 2;
 
@@ -180,13 +179,13 @@ function QuickActions({ actions }: { actions: QuickAction[] }) {
               size={20}
               weight='medium'
               tintColor={
-                action.active ? theme.colorWhite : theme.color.text.dark
+                action.active ? theme.color.onAccent : theme.color.text
               }
             />
           </View>
           <Text
             type='caption'
-            color='gray.textLow'
+            color='textSecondary'
             align='center'
             numberOfLines={1}
           >
@@ -325,10 +324,7 @@ function UserActionSheetComponent({
           showsVerticalScrollIndicator={false}
         >
           {recentMessages.length > 0 ? (
-            <SettingsSection
-              title='Recent messages'
-              cardColor={theme.color.surfaceElevated.dark}
-            >
+            <SettingsSection title='Recent messages'>
               <View style={styles.recentMessages}>
                 {recentMessages.map(message => (
                   <MessageTokenLine
@@ -376,39 +372,38 @@ const styles = StyleSheet.create({
   quickAction: {
     alignItems: 'center',
     flex: 1,
-    gap: 6,
+    gap: theme.space4,
   },
   quickActionCircle: {
     alignItems: 'center',
-    backgroundColor: theme.color.surfaceElevated.dark,
+    backgroundColor: theme.color.surfaceElevated,
     borderRadius: theme.radius.full,
-    height: 50,
+    height: 48,
     justifyContent: 'center',
-    width: 50,
+    width: 48,
   },
   quickActionCircleActive: {
-    backgroundColor: theme.color.accent.dark,
+    backgroundColor: theme.color.accent,
   },
   quickActions: {
     flexDirection: 'row',
     gap: theme.space8,
   },
   recentMessages: {
-    gap: 4,
+    gap: theme.space4,
     paddingHorizontal: theme.space16,
     paddingVertical: theme.space12,
   },
   recentMessage: {
-    maxHeight: RECENT_MESSAGE_MAX_LINES * RECENT_MESSAGE_LINE_HEIGHT,
+    maxHeight: RECENT_MESSAGE_MAX_LINES * sizeStyles.footnote.lineHeight,
     overflow: 'hidden',
   },
   recentMessageText: {
-    color: theme.color.text.dark,
-    fontSize: theme.fontSize14,
-    lineHeight: RECENT_MESSAGE_LINE_HEIGHT,
+    color: theme.color.text,
+    ...sizeStyles.footnote,
   },
   recentMessageTimestamp: {
-    color: theme.color.textSecondary.dark,
-    fontSize: theme.fontSize12,
+    color: theme.color.textSecondary,
+    ...sizeStyles.caption,
   },
 });

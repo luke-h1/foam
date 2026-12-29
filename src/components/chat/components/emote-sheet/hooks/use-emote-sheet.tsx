@@ -26,11 +26,13 @@ import {
   flattenProviderSets,
 } from '@app/components/chat/components/emote-sheet/util/emoteMenuData';
 import { emoteSheetAnimationBudget } from '@app/components/chat/components/emote-sheet/util/emoteSheetAnimationBudget';
+import { EMOTE_CELL_GAP } from '@app/components/chat/components/emote-sheet/util/emoteSheetLayout';
 import { emoteSheetScrollActivity } from '@app/components/chat/components/emote-sheet/util/emoteSheetScrollActivity';
 import type { EmotePickerItem } from '@app/components/chat/components/emote-sheet/util/emoteSheetTypes';
 import { prefetchEmotePickerImages } from '@app/components/chat/components/emote-sheet/util/prefetchEmotePickerImages';
 import { useAuthContext } from '@app/context/AuthContext';
 import { useCurrentEmoteData } from '@app/store/chat/react/selectors';
+import { theme } from '@app/styles/themes';
 import type { SanitisedEmote } from '@app/types/emote';
 
 const EMPTY_PROVIDERS: EmoteMenuProvider[] = [];
@@ -171,16 +173,22 @@ export function useEmoteSheet({
     ? sevenTvPersonalEmotes[user.id]
     : undefined;
 
-  const gridWidth = Math.max(0, sheetWidth - 16 * 2 - horizontalInset);
+  const gridWidth = Math.max(
+    0,
+    sheetWidth - theme.space16 * 2 - horizontalInset,
+  );
 
   const columns = Math.max(
     4,
-    Math.min(8, Math.floor((gridWidth + 4) / (38 + 4))),
+    Math.min(
+      8,
+      Math.floor((gridWidth + EMOTE_CELL_GAP) / (38 + EMOTE_CELL_GAP)),
+    ),
   );
 
   const cellSize = Math.min(
     50,
-    Math.max(38, (gridWidth - 4 * (columns - 1)) / columns),
+    Math.max(38, (gridWidth - EMOTE_CELL_GAP * (columns - 1)) / columns),
   );
 
   useEffect(() => {

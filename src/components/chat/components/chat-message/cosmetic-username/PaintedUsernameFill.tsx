@@ -38,7 +38,7 @@ export function PaintedUsernameFill({
         <PaintLayerBackground key={key} layer={layer} layerIndex={layerIndex} />
       ))}
       <ChatRowText
-        style={getChatRowTextStyleForProp('muted', [
+        style={getChatRowTextStyleForProp('default', [
           textStyle,
           styles.hiddenText,
         ])}

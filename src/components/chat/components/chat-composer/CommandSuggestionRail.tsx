@@ -4,7 +4,6 @@ import type { SlashCommandDefinition } from '@app/components/chat/util/slash-com
 
 import { CommandSuggestionItem } from './components/CommandSuggestionItem';
 import { SuggestionRail } from './components/SuggestionRail';
-import { SUGGESTION_ITEM_WIDTH } from './constants';
 import { useCommandSuggestions } from './hooks/use-command-suggestions';
 
 interface CommandSuggestionRailProps {
@@ -28,12 +27,11 @@ export function CommandSuggestionRail({
 
   return (
     <SuggestionRail
-      estimatedItemSize={SUGGESTION_ITEM_WIDTH.command}
+      estimatedItemSize={96}
       Item={CommandSuggestionItem}
       items={filteredCommands}
       keyExtractor={getCommandKey}
       onSelect={onSelect}
-      title='Commands'
     />
   );
 }

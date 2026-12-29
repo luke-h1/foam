@@ -6,7 +6,7 @@ import type { PaintedUsernameSkiaProps } from './PaintedUsernameSkia.types';
 
 export function PaintedUsernameSkia({
   username,
-  fallbackColor = theme.color.text.dark,
+  fallbackColor = theme.color.text,
   fontSize,
   lineHeight,
   strikethrough = false,

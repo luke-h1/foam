@@ -9,6 +9,7 @@ import {
 import { Button, type ButtonProps } from '@app/components/button/Button';
 import { type SFSymbol, SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
+import type { TextColor } from '@app/components/ui/text/Text.types';
 import { theme } from '@app/styles/themes';
 
 type ActionButtonVariant = 'primary' | 'secondary' | 'plain' | 'brand';
@@ -17,7 +18,7 @@ type ActionButtonSize = 'regular' | 'small';
 
 export interface ActionButtonProps extends Pick<
   ButtonProps,
-  'onPress' | 'haptic'
+  'onPress' | 'haptic' | 'testID'
 > {
   title: string;
   variant?: ActionButtonVariant;
@@ -29,14 +30,14 @@ export interface ActionButtonProps extends Pick<
 }
 
 const variantColors = {
-  primary: { background: theme.color.accent.dark, label: theme.colorWhite },
-  secondary: {
-    background: theme.color.surfaceElevated.dark,
-    label: theme.color.text.dark,
-  },
-  plain: { background: 'transparent', label: theme.color.accent.dark },
-  brand: { background: theme.color.brand.twitch, label: theme.colorWhite },
-} satisfies Record<ActionButtonVariant, { background: string; label: string }>;
+  primary: { background: theme.color.accent, label: 'onAccent' },
+  secondary: { background: theme.color.surfaceElevated, label: 'text' },
+  plain: { background: 'transparent', label: 'accent' },
+  brand: { background: theme.color.twitch, label: 'onAccent' },
+} satisfies Record<
+  ActionButtonVariant,
+  { background: string; label: TextColor }
+>;
 
 /**
  * Pill-shaped action button. Use `primary` for the main action on a screen,
@@ -52,9 +53,11 @@ export function ActionButton({
   disabled = false,
   onPress,
   haptic,
+  testID,
   style,
 }: ActionButtonProps) {
-  const colors = variantColors[variant];
+  const { background, label } = variantColors[variant];
+  const labelColor = theme.color[label];
   const isInactive = disabled || loading;
 
   return (
@@ -65,18 +68,18 @@ export function ActionButton({
       style={[
         styles.base,
         size === 'small' ? styles.small : styles.regular,
-        { backgroundColor: colors.background },
+        { backgroundColor: background },
         disabled ? styles.disabled : null,
         style,
       ]}
-      {...{ haptic, onPress }}
+      {...{ haptic, onPress, testID }}
     >
       <View style={[styles.content, loading ? styles.hidden : null]}>
         {icon ? (
           <SymbolView
             name={icon}
             size={size === 'small' ? 15 : 17}
-            tintColor={colors.label}
+            tintColor={labelColor}
             weight='semibold'
           />
         ) : null}
@@ -85,17 +88,14 @@ export function ActionButton({
           type={size === 'small' ? 'subhead' : 'headline'}
           weight='semibold'
           numberOfLines={1}
-          style={{ color: colors.label }}
+          color={label}
         >
           {title}
         </Text>
       </View>
 
       {loading ? (
-        <ActivityIndicator
-          color={colors.label}
-          style={StyleSheet.absoluteFill}
-        />
+        <ActivityIndicator color={labelColor} style={StyleSheet.absoluteFill} />
       ) : null}
     </Button>
   );

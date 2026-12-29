@@ -1,5 +1,6 @@
 import { use, useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   Platform,
   ScrollView,
   type SectionListData,
@@ -36,7 +37,6 @@ import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
 import { Text } from '@app/components/ui/text/Text';
 import { sevenTvBadgesQueryOptions } from '@app/lib/react-query/queries/emotes';
 import { ChannelField } from '@app/screens/settings/components/ChannelField';
-import { EmoteBadgeViewerLoader } from '@app/screens/settings/components/EmoteBadgeViewerLoader';
 import {
   type ChannelEmoteResources,
   useChannelEmoteResources,
@@ -166,19 +166,13 @@ function EmotesTab({ channelResources, onSelectEmote }: EmotesTabProps) {
   if (isLoading) {
     return (
       <View style={styles.centered}>
-        <EmoteBadgeViewerLoader />
+        <ActivityIndicator size='large' color={theme.color.textSecondary} />
       </View>
     );
   }
 
   if (providers.length === 0) {
-    return (
-      <EmptyState
-        iconName='face.smiling'
-        heading='No emotes found'
-        content='Emote sets load from Twitch, 7TV, BTTV and FFZ. Check your connection.'
-      />
-    );
+    return <EmptyState iconName='face.smiling' heading='No emotes' />;
   }
 
   return (
@@ -210,7 +204,7 @@ function EmotesTab({ channelResources, onSelectEmote }: EmotesTabProps) {
         indicatorStyle={Platform.OS === 'ios' ? 'white' : undefined}
         contentContainerStyle={[
           styles.emoteListContent,
-          { paddingBottom: bottomInset + theme.space36 },
+          { paddingBottom: bottomInset + theme.space32 },
         ]}
         style={styles.flex}
       />
@@ -335,19 +329,13 @@ function BadgesTab({ channelBadges, onSelectBadge }: BadgesTabProps) {
   if (twitchLoading || (badges.length === 0 && sevenTvLoading)) {
     return (
       <View style={styles.centered}>
-        <EmoteBadgeViewerLoader />
+        <ActivityIndicator size='large' color={theme.color.textSecondary} />
       </View>
     );
   }
 
   if (badges.length === 0) {
-    return (
-      <EmptyState
-        iconName='checkmark.seal'
-        heading='No badges found'
-        content='Global badges load from Twitch and 7TV. Check your connection.'
-      />
-    );
+    return <EmptyState iconName='checkmark.seal' heading='No badges' />;
   }
 
   return (
@@ -362,7 +350,7 @@ function BadgesTab({ channelBadges, onSelectBadge }: BadgesTabProps) {
       indicatorStyle={Platform.OS === 'ios' ? 'white' : undefined}
       contentContainerStyle={[
         styles.badgeListContent,
-        { paddingBottom: bottomInset + theme.space36 },
+        { paddingBottom: bottomInset + theme.space32 },
       ]}
       style={styles.flex}
     />
@@ -470,22 +458,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.space16,
   },
   badgeSectionHeader: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     paddingBottom: theme.space8,
     paddingHorizontal: theme.space16,
     paddingTop: theme.space12,
   },
   badgeSectionTitle: {
-    color: theme.color.text.dark,
+    color: theme.color.text,
   },
   centered: {
     alignItems: 'center',
     flex: 1,
     justifyContent: 'center',
-    paddingHorizontal: theme.space28,
+    paddingHorizontal: theme.space24,
   },
   container: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   emoteListContent: {

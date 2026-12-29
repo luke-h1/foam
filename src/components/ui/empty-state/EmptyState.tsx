@@ -1,31 +1,13 @@
-import {
-  Platform,
-  type StyleProp,
-  StyleSheet,
-  View,
-  type ViewStyle,
-} from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
-
-import { ContentUnavailableView, Host } from '@expo/ui/swift-ui';
+import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { ActionButton } from '@app/components/action-button/ActionButton';
 import { type SFSymbol, SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
-import { motion } from '@app/styles/motion';
 import { theme } from '@app/styles/themes';
-
-/**
- * ContentUnavailableView is iOS 17+; its native body is empty on iOS 16, so
- * earlier versions keep the JS layout.
- */
-const supportsContentUnavailableView =
-  Platform.OS === 'ios' && Number.parseInt(String(Platform.Version), 10) >= 17;
 
 export interface EmptyStateProps {
   heading: string;
-  content?: string;
-  iconName?: SFSymbol;
+  iconName: SFSymbol;
   button?: string;
   buttonOnPress?: () => void;
   style?: StyleProp<ViewStyle>;
@@ -33,69 +15,25 @@ export interface EmptyStateProps {
 
 export function EmptyState({
   heading,
-  content,
-  iconName = 'tv',
+  iconName,
   button,
   buttonOnPress,
   style,
 }: EmptyStateProps) {
-  const action =
-    button && buttonOnPress ? (
-      <ActionButton
-        title={button}
-        size='small'
-        onPress={buttonOnPress}
-        style={styles.action}
-      />
-    ) : null;
-
-  if (supportsContentUnavailableView) {
-    return (
-      <Animated.View
-        entering={FadeIn.duration(motion.medium)}
-        style={[styles.container, style]}
-      >
-        <Host style={styles.iosHost}>
-          <ContentUnavailableView
-            title={heading}
-            systemImage={iconName}
-            {...(content !== undefined ? { description: content } : {})}
-          />
-        </Host>
-        {action}
-      </Animated.View>
-    );
-  }
-
   return (
-    <Animated.View
-      entering={FadeIn.duration(motion.medium)}
-      style={[styles.container, style]}
-    >
-      <View style={styles.body}>
-        <SymbolView
-          name={iconName}
-          size={44}
-          tintColor={theme.color.textSecondary.dark}
-        />
-
-        <Text type='title3' align='center' style={styles.heading}>
-          {heading}
-        </Text>
-
-        {content ? (
-          <Text
-            type='subhead'
-            align='center'
-            color='gray.textLow'
-            style={styles.content}
-          >
-            {content}
-          </Text>
-        ) : null}
-      </View>
-      {action}
-    </Animated.View>
+    <View style={[styles.container, style]}>
+      <SymbolView
+        name={iconName}
+        size={44}
+        tintColor={theme.color.textSecondary}
+      />
+      <Text type='title' align='center'>
+        {heading}
+      </Text>
+      {button && buttonOnPress ? (
+        <ActionButton title={button} size='small' onPress={buttonOnPress} />
+      ) : null}
+    </View>
   );
 }
 
@@ -103,25 +41,9 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     flex: 1,
+    gap: theme.space16,
     justifyContent: 'center',
-    paddingBottom: theme.space44,
-    paddingHorizontal: theme.space28,
-  },
-  body: {
-    alignItems: 'center',
-    maxWidth: 360,
-  },
-  heading: {
-    marginTop: theme.space16,
-  },
-  content: {
-    marginTop: theme.space8,
-  },
-  action: {
-    marginTop: theme.space20,
-  },
-  iosHost: {
-    alignSelf: 'stretch',
-    flex: 1,
+    paddingBottom: theme.space48,
+    paddingHorizontal: theme.space24,
   },
 });

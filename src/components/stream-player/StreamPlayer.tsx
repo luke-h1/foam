@@ -51,7 +51,6 @@ export const StreamPlayer = memo(function StreamPlayer({
   channel,
   clip,
   deferOverlayUntilUserUnmute = false,
-  height,
   isLandscape = false,
   muted: initialMuted = false,
   onBackPress,
@@ -60,7 +59,6 @@ export const StreamPlayer = memo(function StreamPlayer({
   onPlaybackLatencyChange,
   onPlay,
   onReady,
-  onRefresh,
   onSharePress,
   onSleepTimerPress,
   onVideoAreaPress,
@@ -71,7 +69,6 @@ export const StreamPlayer = memo(function StreamPlayer({
   sleepTimerActive,
   streamInfo,
   video,
-  width,
   ref,
 }: StreamPlayerProps) {
   // Twitch always accepts its own domain as embed `parent`; a blank or invalid
@@ -276,7 +273,6 @@ export const StreamPlayer = memo(function StreamPlayer({
     playbackRate,
     playerState,
     playerStatus,
-    resetPlayerStatus,
     seekTo,
     setMuted,
     setPlaybackRate,
@@ -367,11 +363,6 @@ export const StreamPlayer = memo(function StreamPlayer({
       }
     : undefined;
 
-  const handleRefresh = useCallback(() => {
-    resetPlayerStatus();
-    onRefresh?.();
-  }, [onRefresh, resetPlayerStatus]);
-
   const handleMutePress = useCallback(() => {
     setMuted(!playerState.muted);
   }, [playerState.muted, setMuted]);
@@ -420,7 +411,6 @@ export const StreamPlayer = memo(function StreamPlayer({
       onLayout={handlePlayerLayout}
       style={[
         styles.container,
-        { width: width ?? '100%', height: height ?? '100%' },
         layoutNudge !== 0 && { paddingBottom: layoutNudge },
         hasContentGate && styles.containerScrollable,
       ]}
@@ -475,7 +465,6 @@ export const StreamPlayer = memo(function StreamPlayer({
         onDismissHttpError={() => setLastHttpError(null)}
         onMutePress={handleMutePress}
         onPlayPausePress={handlePlayPause}
-        onRefresh={onRefresh ? handleRefresh : undefined}
         onSharePress={onSharePress}
         onSleepTimerPress={onSleepTimerPress}
         onVideoAreaLayout={handleVideoAreaLayout}
@@ -501,9 +490,11 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   container: {
-    backgroundColor: theme.colorBlack,
+    backgroundColor: theme.color.background,
+    height: '100%',
     overflow: 'hidden',
     position: 'relative',
+    width: '100%',
   },
   containerScrollable: {
     overflow: 'visible',

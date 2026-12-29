@@ -1,20 +1,14 @@
 import { useImperativeHandle, useRef } from 'react';
-import {
-  StyleSheet,
-  TextInput,
-  type TextInputInstance,
-  View,
-} from 'react-native';
-import { Pressable } from 'react-native-gesture-handler';
+import { StyleSheet, type TextInputInstance, View } from 'react-native';
 
-import { SymbolView } from '@app/components/ui/icon/Icon';
+import { SearchField } from '@app/components/ui/search-field/SearchField';
 import { theme } from '@app/styles/themes';
 
 import type { SearchInputBarProps } from './types';
 
 export function SearchInputBar({
   ref,
-  placeholder,
+  placeholder = 'Search',
   value,
   onCancel,
   onChangeText,
@@ -29,74 +23,25 @@ export function SearchInputBar({
     blur: () => inputRef.current?.blur(),
   }));
 
-  const hasValue = value.length > 0;
-
   return (
     <View style={styles.wrap}>
-      <SymbolView
-        name='magnifyingglass'
-        style={styles.icon}
-        tintColor={theme.color.textSecondary.dark}
-      />
-      <TextInput
+      <SearchField
         ref={inputRef}
-        autoCapitalize='none'
-        autoComplete='off'
-        autoCorrect={false}
-        onChangeText={onChangeText}
-        onSubmitEditing={event => onSubmit(event.nativeEvent.text)}
         placeholder={placeholder}
-        placeholderTextColor={theme.color.textSecondary.dark}
-        returnKeyType='search'
-        style={styles.input}
         testID='search-input'
         value={value}
+        onChangeText={onChangeText}
+        onClear={onCancel}
+        onSubmitEditing={event => onSubmit(event.nativeEvent.text)}
       />
-      {hasValue && (
-        <Pressable
-          accessibilityRole='button'
-          accessibilityLabel='Clear search'
-          onPress={onCancel}
-          style={styles.clearButton}
-        >
-          <SymbolView name='xmark' tintColor={theme.color.text.dark} />
-        </Pressable>
-      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  clearButton: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(120, 120, 128, 0.24)',
-    borderRadius: theme.radius.full,
-    height: 22,
-    justifyContent: 'center',
-    width: 22,
-  },
-  icon: {
-    color: theme.color.textSecondary.dark,
-    opacity: 0.7,
-  },
-  input: {
-    color: theme.color.text.dark,
-    flex: 1,
-    fontSize: theme.fontSize16,
-    fontWeight: '400',
-    height: 40,
-    paddingVertical: 0,
-  },
   wrap: {
-    alignItems: 'center',
-    backgroundColor: theme.colorSurfaceAlpha,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.md,
-    flexDirection: 'row',
-    gap: theme.space8,
     marginBottom: theme.space4,
     marginHorizontal: theme.space16,
     marginTop: theme.space8,
-    paddingHorizontal: theme.space12,
   },
 });

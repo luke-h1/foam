@@ -115,13 +115,13 @@ export function useTwitchSignIn(options: UseTwitchSignInOptions = {}) {
       responseType: nextResponse.type,
     });
 
-    toast.success('Logged in');
+    toast.success('Signed in');
     await onSuccess?.();
   };
 
   const startSignIn = async () => {
     if (!request) {
-      toast.error('Twitch sign-in is not ready yet');
+      toast.error("Couldn't start sign-in. Try again.");
       return;
     }
 
@@ -174,7 +174,7 @@ export function useTwitchSignIn(options: UseTwitchSignInOptions = {}) {
         error,
         action: 'prompt_failed',
       });
-      toast.error('Twitch sign-in failed. Please try again.');
+      toast.error("Couldn't sign in. Try again.");
     }
 
     endPrompt();

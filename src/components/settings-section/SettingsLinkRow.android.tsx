@@ -10,7 +10,6 @@ import { theme } from '@app/styles/themes';
 
 export function SettingsLinkRow({
   title,
-  subtitle,
   icon,
   value,
   onPress,
@@ -22,7 +21,7 @@ export function SettingsLinkRow({
       modifiers={onPress ? [clickable(onPress, { indication: true })] : []}
     >
       <SettingsRowLeading {...{ icon, danger }} />
-      <SettingsRowText {...{ title, subtitle, danger }} />
+      <SettingsRowText {...{ title, danger }} />
       {value || onPress ? (
         <ListItem.TrailingContent>
           <Row
@@ -31,7 +30,7 @@ export function SettingsLinkRow({
           >
             {value ? (
               <Text
-                color={theme.color.textSecondary.dark}
+                color={theme.color.textSecondary}
                 style={{ typography: 'bodyMedium', fontWeight: '600' }}
               >
                 {value}
@@ -42,7 +41,7 @@ export function SettingsLinkRow({
                 <SymbolView
                   name='chevron.right'
                   size={18}
-                  tintColor={theme.colorGreyHoverAlpha}
+                  tintColor={theme.color.textSecondary}
                 />
               </RNHostView>
             ) : null}

@@ -27,7 +27,7 @@ export function TextToken({
     return (
       <ChatRowText
         style={getChatRowTextStyle(
-          'muted',
+          'default',
           textStyles.link,
           isModerated && styles.moderatedMessageText,
         )}
@@ -40,7 +40,7 @@ export function TextToken({
   return (
     <ChatRowText
       style={getChatRowTextStyle(
-        'text',
+        'default',
         textStyles.body,
         textColor ? getChatColorStyle(textColor) : null,
         isModerated && styles.moderatedMessageText,

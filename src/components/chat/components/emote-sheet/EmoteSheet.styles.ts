@@ -2,6 +2,8 @@ import { StyleSheet } from 'react-native';
 
 import { theme } from '@app/styles/themes';
 
+import { EMOTE_CELL_GAP } from './util/emoteSheetLayout';
+
 export const emoteSheetStyles = StyleSheet.create({
   body: {
     flex: 1,
@@ -12,8 +14,8 @@ export const emoteSheetStyles = StyleSheet.create({
   },
   categoryBar: {
     alignItems: 'center',
-    backgroundColor: theme.color.surface.dark,
-    borderTopColor: theme.color.border.dark,
+    backgroundColor: theme.color.surface,
+    borderTopColor: theme.color.border,
     borderTopWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     overflow: 'hidden',
@@ -27,7 +29,7 @@ export const emoteSheetStyles = StyleSheet.create({
   },
   container: {
     alignSelf: 'stretch',
-    backgroundColor: theme.color.surface.dark,
+    backgroundColor: theme.color.surface,
     flex: 1,
     minHeight: 0,
     overflow: 'hidden',
@@ -41,32 +43,15 @@ export const emoteSheetStyles = StyleSheet.create({
     borderCurve: 'continuous',
     borderRadius: theme.radius.sm,
     justifyContent: 'center',
-    padding: 3,
   },
   emoteRow: {
     flexDirection: 'row',
-    gap: 4,
+    gap: EMOTE_CELL_GAP,
     justifyContent: 'flex-start',
-    paddingVertical: 2,
-  },
-  emptyState: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: theme.space28,
-    paddingTop: theme.space56,
-  },
-  emptyStateBody: {
-    color: theme.color.textSecondary.dark,
-    fontSize: theme.fontSize14,
-    marginTop: theme.space12,
-    textAlign: 'center',
-  },
-  emptyStateTitle: {
-    fontSize: theme.fontSize18,
-    fontWeight: '700',
+    paddingVertical: EMOTE_CELL_GAP / 2,
   },
   header: {
-    backgroundColor: theme.color.surface.dark,
+    backgroundColor: theme.color.surface,
     overflow: 'hidden',
     paddingBottom: theme.space8,
     position: 'relative',
@@ -80,8 +65,8 @@ export const emoteSheetStyles = StyleSheet.create({
     flex: 1,
   },
   listContent: {
-    paddingBottom: theme.space36,
-    paddingHorizontal: 16,
+    paddingBottom: theme.space32,
+    paddingHorizontal: theme.space16,
     paddingTop: theme.space4,
   },
   placeholderContent: {
@@ -118,18 +103,13 @@ export const emoteSheetStyles = StyleSheet.create({
     position: 'relative',
   },
   providerChipActive: {
-    backgroundColor: theme.color.surfaceElevated.dark,
+    backgroundColor: theme.color.surfaceElevated,
     minWidth: 88,
     paddingHorizontal: theme.space16,
   },
   providerChipIcon: {
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  providerChipTitle: {
-    color: theme.color.text.dark,
-    fontSize: theme.fontSize12,
-    fontWeight: '600',
   },
   searchContainer: {
     justifyContent: 'center',
@@ -141,52 +121,6 @@ export const emoteSheetStyles = StyleSheet.create({
     marginTop: 0,
     minWidth: 160,
     paddingLeft: 0,
-  },
-  searchRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-  },
-  searchInputWrap: {
-    alignItems: 'center',
-    /**
-     * UISearchTextField dark-mode fill.
-     */
-    backgroundColor: 'rgba(118, 118, 128, 0.24)',
-    borderCurve: 'continuous',
-    borderRadius: 10,
-    flex: 1,
-    flexDirection: 'row',
-    gap: theme.space8,
-    minHeight: 36,
-    paddingHorizontal: theme.space8,
-  },
-  searchInput: {
-    backgroundColor: 'transparent',
-    borderColor: 'transparent',
-    borderWidth: 0,
-    color: theme.color.text.dark,
-    flex: 1,
-    fontSize: theme.fontSize16,
-    fontWeight: '400',
-    height: 36,
-    minHeight: 36,
-    paddingHorizontal: 0,
-  },
-  searchIcon: {
-    color: theme.color.textSecondary.dark,
-    opacity: 0.7,
-  },
-  searchClearButton: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(120, 120, 128, 0.24)',
-    borderRadius: 999,
-    height: 22,
-    justifyContent: 'center',
-    width: 22,
-  },
-  searchClearButtonHidden: {
-    opacity: 0,
-    pointerEvents: 'none',
   },
   setHeader: {
     alignItems: 'center',
@@ -200,27 +134,12 @@ export const emoteSheetStyles = StyleSheet.create({
   },
   setHeaderIcon: {
     alignItems: 'center',
-    borderRadius: 4,
     height: 24,
     justifyContent: 'center',
     width: 24,
   },
   setHeaderTitle: {
-    color: theme.color.textSecondary.dark,
     flex: 1,
-    fontSize: theme.fontSize14,
-    fontWeight: '600',
-  },
-  setRailAvatar: {
-    borderRadius: 12,
-    height: 24,
-    width: 24,
-  },
-  setRailAvatarContainer: {
-    borderRadius: 12,
-    height: 24,
-    overflow: 'hidden',
-    width: 24,
   },
   setRailButton: {
     alignItems: 'center',
@@ -233,18 +152,6 @@ export const emoteSheetStyles = StyleSheet.create({
     paddingHorizontal: theme.space8,
   },
   setRailButtonActive: {
-    backgroundColor: theme.color.surfaceElevated.dark,
-  },
-  setRailEmoji: {
-    fontSize: theme.fontSize16,
-  },
-  setRailLabel: {
-    color: theme.color.textSecondary.dark,
-    fontSize: theme.fontSize12,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-  setRailLabelActive: {
-    color: theme.color.text.dark,
+    backgroundColor: theme.color.surfaceElevated,
   },
 });

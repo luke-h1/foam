@@ -49,11 +49,11 @@ export function getErrorTitle(category: ErrorCategory): string {
 export function getFriendlyErrorMessage(category: ErrorCategory): string {
   switch (category) {
     case 'network':
-      return 'Foam could not reach Twitch. Check your connection, then try again.';
+      return "Foam couldn't reach Twitch. Check your connection, then try again.";
     case 'blocked':
       return 'Your network blocked Foam from signing in. Try another network or turn off your VPN, then try again.';
     case 'bad-response':
-      return 'A service sent Foam a response it could not read. Try again in a few minutes.';
+      return "A service sent Foam a response it couldn't read. Try again in a few minutes.";
     case 'crash':
       return 'Reset or restart the app. If the problem continues, send feedback.';
   }

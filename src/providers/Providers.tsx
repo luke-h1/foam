@@ -15,12 +15,11 @@ import { ActionMenuHost } from '@app/components/action-menu-host/ActionMenuHost'
 import { ChangelogAndroidHost } from '@app/components/changelog/ChangelogAndroidHost';
 import { ErrorBoundary } from '@app/components/error-boundary/ErrorBoundary';
 import { GlobalErrorGate } from '@app/components/global-error-gate/GlobalErrorGate';
-import { MediaPermissionHost } from '@app/components/media-permission-host/MediaPermissionHost';
 import { OfflineBanner } from '@app/components/offline-banner/OfflineBanner';
 import { ShakeToReport } from '@app/components/shake-to-report/ShakeToReport';
 import { AuthContextProvider } from '@app/context/AuthContext';
 import { QueryProvider } from '@app/lib/react-query/QueryProvider';
-import { motion, pressAnimation } from '@app/styles/motion';
+import { pressAnimation, pressMinScale } from '@app/styles/motion';
 import { toastStyle } from '@app/styles/toast';
 
 import { AnalyticsProvider } from './AnalyticsProvider';
@@ -65,12 +64,11 @@ export function Providers({ children }: PropsWithChildren) {
                     <PressablesConfig
                       animationType='timing'
                       animationConfig={pressAnimation}
-                      config={{ minScale: motion.pressMinScale }}
+                      config={{ minScale: pressMinScale }}
                     >
                       {children}
                       <ActionMenuHost />
                       <ChangelogAndroidHost />
-                      <MediaPermissionHost />
                     </PressablesConfig>
                   </QueryProviderWithDevTools>
                 </AnalyticsProvider>

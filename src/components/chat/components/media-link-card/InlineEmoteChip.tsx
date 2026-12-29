@@ -21,8 +21,8 @@ export function InlineEmoteChip({
   if (isPending) {
     return (
       <View style={styles.inlineChip}>
-        <Skeleton shimmer={false} style={styles.inlineThumbnail} />
-        <Skeleton shimmer={false} style={styles.inlineTitleSkeleton} />
+        <Skeleton style={styles.inlineThumbnail} />
+        <Skeleton style={styles.inlineTitleSkeleton} />
       </View>
     );
   }

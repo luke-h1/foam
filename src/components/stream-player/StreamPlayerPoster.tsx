@@ -1,5 +1,5 @@
 import { memo, useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -10,7 +10,6 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { theme } from '@app/styles/themes';
 
 import { Image } from '../image/Image';
-import { LoadingState } from '../loading-state/LoadingState';
 
 interface StreamPlayerPosterProps {
   /**
@@ -73,7 +72,11 @@ export const StreamPlayerPoster = memo(function StreamPlayerPoster({
         />
       ) : null}
       <View style={styles.scrim} />
-      <LoadingState style={styles.spinner} />
+      <ActivityIndicator
+        color={theme.color.text}
+        size='large'
+        testID='loading-state'
+      />
     </Animated.View>
   );
 });
@@ -81,7 +84,7 @@ export const StreamPlayerPoster = memo(function StreamPlayerPoster({
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    backgroundColor: theme.colorBlack,
+    backgroundColor: theme.color.background,
     justifyContent: 'center',
   },
   image: {
@@ -90,10 +93,6 @@ const styles = StyleSheet.create({
   },
   scrim: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(0,0,0,0.4)',
-  },
-  spinner: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: 'transparent',
+    backgroundColor: theme.color.scrim,
   },
 });

@@ -2,44 +2,13 @@ import { type StyleProp, StyleSheet, type TextStyle } from 'react-native';
 
 import { getChatTextStyle } from '@app/components/chat/components/chat-text/util/chatTextStyle';
 
-export type ChatRowTextTone = 'muted' | 'text' | 'tabular';
+export type ChatRowTextTone = 'default' | 'tabular';
 
 export type ChatRowTextPart = TextStyle | false | null | undefined;
 
 const toneStyles = {
-  muted: getChatTextStyle({
-    align: 'left',
-    color: 'gray',
-    contrast: undefined,
-    highContrast: undefined,
-    italic: undefined,
-    tabular: undefined,
-    type: 'callout',
-    variant: 'default',
-    weight: 'normal',
-  }),
-  text: getChatTextStyle({
-    align: 'left',
-    color: 'gray.text',
-    contrast: undefined,
-    highContrast: undefined,
-    italic: undefined,
-    tabular: undefined,
-    type: 'callout',
-    variant: 'default',
-    weight: 'normal',
-  }),
-  tabular: getChatTextStyle({
-    align: 'left',
-    color: 'gray',
-    contrast: undefined,
-    highContrast: undefined,
-    italic: undefined,
-    tabular: true,
-    type: 'callout',
-    variant: 'default',
-    weight: 'normal',
-  }),
+  default: getChatTextStyle({}),
+  tabular: getChatTextStyle({ tabular: true }),
 } satisfies Record<ChatRowTextTone, TextStyle>;
 
 interface RowTextStyleNode {
@@ -48,8 +17,7 @@ interface RowTextStyleNode {
 }
 
 const toneRoots = {
-  muted: {},
-  text: {},
+  default: {},
   tabular: {},
 } satisfies Record<ChatRowTextTone, RowTextStyleNode>;
 

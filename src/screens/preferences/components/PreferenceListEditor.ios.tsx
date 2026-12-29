@@ -13,9 +13,12 @@ import {
   useNativeState,
 } from '@expo/ui/swift-ui';
 import {
+  accessibilityAddTraits,
+  accessibilityLabel,
   autocorrectionDisabled,
   buttonStyle,
   foregroundStyle,
+  frame,
   listStyle,
   onSubmit,
   submitLabel,
@@ -25,7 +28,6 @@ import {
 import { theme } from '@app/styles/themes';
 
 import { usePreferenceListEditor } from '../hooks/use-preference-list-editor';
-import { formatPreferenceListFooter } from '../util/preferenceList';
 import type { PreferenceListEditorProps } from '../util/preferenceListTypes';
 
 const TERM_INPUT_MODIFIERS = [
@@ -47,7 +49,7 @@ function NativeItemContent({
       {color ? (
         <NativeImage systemName='circle.fill' color={color} size={12} />
       ) : null}
-      <SwiftText modifiers={[foregroundStyle(theme.color.text.dark)]}>
+      <SwiftText modifiers={[foregroundStyle(theme.color.text)]}>
         {text}
       </SwiftText>
       <Spacer />
@@ -87,7 +89,7 @@ export function PreferenceListEditor<Item>(
   return (
     <Host style={styles.screen} colorScheme='dark'>
       <List modifiers={[listStyle('insetGrouped')]}>
-        <Section>
+        <Section footer={<SwiftText>{copy.footer}</SwiftText>}>
           <TextField
             text={inputText}
             placeholder={copy.placeholder}
@@ -100,18 +102,30 @@ export function PreferenceListEditor<Item>(
             ]}
           />
           {colorPicker ? (
-            <HStack spacing={theme.space12}>
-              {colorPicker.colors.map(color => (
+            <HStack>
+              {colorPicker.colors.map(({ name, value }) => (
                 <NativeImage
-                  key={color}
+                  key={value}
                   systemName={
-                    color === colorPicker.selected
+                    value === colorPicker.selected
                       ? 'checkmark.circle.fill'
                       : 'circle.fill'
                   }
-                  color={color}
+                  color={value}
                   size={28}
-                  onPress={() => colorPicker.onSelect(color)}
+                  onPress={() => colorPicker.onSelect(value)}
+                  modifiers={[
+                    frame({
+                      width: theme.touchTarget,
+                      height: theme.touchTarget,
+                    }),
+                    accessibilityLabel(name),
+                    accessibilityAddTraits(
+                      value === colorPicker.selected
+                        ? ['isButton', 'isSelected']
+                        : ['isButton'],
+                    ),
+                  ]}
                 />
               ))}
               <Spacer />
@@ -119,13 +133,7 @@ export function PreferenceListEditor<Item>(
           ) : null}
         </Section>
         {items.length > 0 ? (
-          <Section
-            footer={
-              <SwiftText>
-                {formatPreferenceListFooter(items.length, copy)}
-              </SwiftText>
-            }
-          >
+          <Section>
             <List.ForEach onDelete={handleDeleteByIndex}>
               {items.map(item =>
                 startEditing ? (
@@ -153,11 +161,9 @@ export function PreferenceListEditor<Item>(
             </List.ForEach>
           </Section>
         ) : (
-          <Section title={copy.emptyTitle}>
-            <SwiftText
-              modifiers={[foregroundStyle(theme.color.textSecondary.dark)]}
-            >
-              {copy.emptySubtitle}
+          <Section>
+            <SwiftText modifiers={[foregroundStyle(theme.color.textSecondary)]}>
+              {copy.emptyTitle}
             </SwiftText>
           </Section>
         )}
@@ -168,7 +174,7 @@ export function PreferenceListEditor<Item>(
 
 const styles = StyleSheet.create({
   screen: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
 });

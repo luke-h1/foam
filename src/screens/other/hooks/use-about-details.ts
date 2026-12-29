@@ -11,6 +11,6 @@ export function useAboutDetails() {
     statusPageUrl: config.statusPageUrl.value,
     version: Application.nativeApplicationVersion ?? 'Unknown',
     build: Application.nativeBuildVersion ?? 'Unknown',
-    otaLabel: Updates.updateId ?? 'Embedded',
+    otaLabel: Updates.updateId ?? 'None',
   };
 }

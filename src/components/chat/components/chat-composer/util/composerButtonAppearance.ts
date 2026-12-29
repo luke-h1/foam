@@ -18,7 +18,6 @@ interface ComposerButtonAppearanceOptions {
   disabled?: boolean;
   label?: string;
   prominent?: boolean;
-  prominentColor: string;
   quiet?: boolean;
   size: number;
 }
@@ -27,7 +26,6 @@ export function composerButtonAppearance({
   disabled,
   label,
   prominent,
-  prominentColor,
   quiet,
   size,
 }: ComposerButtonAppearanceOptions) {
@@ -43,32 +41,25 @@ export function composerButtonAppearance({
     resolvedButtonStyle = prominent && !disabled ? 'bordered' : 'plain';
   }
 
-  let iconColor: string;
-
-  if (disabled) {
-    iconColor = 'rgba(255,255,255,0.36)';
-  } else if (prominent) {
-    iconColor = theme.colorWhite;
-  } else if (quiet) {
-    iconColor = 'rgba(255,255,255,0.45)';
-  } else {
-    iconColor = 'rgba(255,255,255,0.86)';
-  }
+  const iconColor =
+    disabled || quiet ? theme.color.textSecondary : theme.color.text;
 
   let resolvedBackground: string;
 
   if (quiet) {
     resolvedBackground = 'transparent';
   } else if (prominent && !disabled) {
-    resolvedBackground = liquidGlassAvailable ? 'transparent' : prominentColor;
+    resolvedBackground = liquidGlassAvailable
+      ? 'transparent'
+      : theme.color.accent;
   } else if (liquidGlassAvailable) {
     resolvedBackground = 'transparent';
   } else {
-    resolvedBackground = 'rgba(255,255,255,0.12)';
+    resolvedBackground = theme.color.surfaceElevated;
   }
 
   const buttonModifiers: ViewModifier[] = [
-    tint(prominent && !disabled ? prominentColor : iconColor),
+    tint(prominent && !disabled ? theme.color.accent : iconColor),
     buttonStyle(resolvedButtonStyle),
 
     frame({ width: size, height: size }),
@@ -84,11 +75,11 @@ export function composerButtonAppearance({
   const iconInset = liquidGlassAvailable || quiet;
 
   const iconModifiers: ViewModifier[] = [
-    padding({ vertical: 6, horizontal: 0 }),
+    padding({ vertical: theme.space4, horizontal: 0 }),
     clipShape('circle'),
     padding({
-      horizontal: iconInset ? 0 : 12,
-      vertical: iconInset ? 0 : 8,
+      horizontal: iconInset ? 0 : theme.space12,
+      vertical: iconInset ? 0 : theme.space8,
     }),
   ];
 

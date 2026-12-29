@@ -161,7 +161,7 @@ function LiveStreamCardComponent({
   const metaLabel = context ? `${context} · ${uptime}` : uptime;
 
   const meta = (
-    <Text type='footnote' color='gray.textLow' tabular numberOfLines={1}>
+    <Text type='footnote' color='textSecondary' tabular numberOfLines={1}>
       {metaLabel}
     </Text>
   );
@@ -170,7 +170,7 @@ function LiveStreamCardComponent({
     <PressableArea
       accessibilityLabel={`${stream.game_name} category`}
       onPress={handleCategoryPress}
-      hitSlop={6}
+      hitSlop={theme.space8}
       style={styles.inlineButton}
     >
       {meta}
@@ -206,16 +206,16 @@ function LiveStreamCardComponent({
             accessibilityLabel={`${stream.user_name}'s profile`}
             onPress={handleStreamerPress}
             onPressIn={handleStreamerPressIn}
-            hitSlop={8}
+            hitSlop={theme.space8}
           >
             <Avatar uri={profilePicture} name={stream.user_name} size={36} />
           </PressableArea>
 
           <View style={styles.details}>
-            <Text type='callout' weight='semibold' numberOfLines={1}>
+            <Text type='body' weight='semibold' numberOfLines={1}>
               {stream.user_name}
             </Text>
-            <Text type='subhead' color='gray.textLow' numberOfLines={1}>
+            <Text type='subhead' color='textSecondary' numberOfLines={1}>
               {stream.title}
             </Text>
             {metaLine}
@@ -240,15 +240,15 @@ function LiveStreamCardComponent({
               accessibilityLabel={`${stream.user_name}'s profile`}
               onPress={handleStreamerPress}
               onPressIn={handleStreamerPressIn}
-              hitSlop={8}
+              hitSlop={theme.space8}
               style={styles.inlineButton}
             >
-              <Text type='callout' weight='semibold' numberOfLines={1}>
+              <Text type='body' weight='semibold' numberOfLines={1}>
                 {stream.user_name}
               </Text>
             </PressableArea>
 
-            <Text type='subhead' color='gray.textLow' numberOfLines={2}>
+            <Text type='subhead' color='textSecondary' numberOfLines={2}>
               {stream.title}
             </Text>
 
@@ -308,7 +308,6 @@ const styles = StyleSheet.create({
   },
   details: {
     flex: 1,
-    gap: 2,
     minWidth: 0,
   },
   inlineButton: {

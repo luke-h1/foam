@@ -52,9 +52,7 @@ function firstPaint(paints: PaintData[]): PaintData {
 function ComparisonRow({ paint }: { paint: PaintData }) {
   return (
     <View style={{ gap: 4, paddingBottom: 16 }}>
-      <ChatText color='gray.textLow' type='subhead'>
-        {paint.name}
-      </ChatText>
+      <ChatText color='textSecondary'>{paint.name}</ChatText>
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <View style={{ flex: 1 }}>
           <PaintedUsername
@@ -83,9 +81,7 @@ const moderatedUsernameTextStyle = [
 function ModeratedComparisonRow({ paint }: { paint: PaintData }) {
   return (
     <View style={{ gap: 4, paddingBottom: 16 }}>
-      <ChatText color='gray.textLow' type='subhead'>
-        {paint.name}
-      </ChatText>
+      <ChatText color='textSecondary'>{paint.name}</ChatText>
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <View style={{ flex: 1 }}>
           <PaintedUsernameHostedLayers
@@ -122,13 +118,7 @@ function ColumnHeaders() {
   return (
     <View style={{ flexDirection: 'row', gap: 12, paddingBottom: 12 }}>
       {['Current', 'Skia POC', 'WebView POC'].map(label => (
-        <ChatText
-          key={label}
-          color='gray.text'
-          type='subhead'
-          weight='bold'
-          style={{ flex: 1 }}
-        >
+        <ChatText key={label} color='text' weight='bold' style={{ flex: 1 }}>
           {label}
         </ChatText>
       ))}
@@ -170,13 +160,7 @@ function ModeratedColumnHeaders() {
   return (
     <View style={{ flexDirection: 'row', gap: 12, paddingBottom: 12 }}>
       {['Hosted, moderated', 'Skia, moderated', 'Skia'].map(label => (
-        <ChatText
-          key={label}
-          color='gray.text'
-          type='subhead'
-          weight='bold'
-          style={{ flex: 1 }}
-        >
+        <ChatText key={label} color='text' weight='bold' style={{ flex: 1 }}>
           {label}
         </ChatText>
       ))}

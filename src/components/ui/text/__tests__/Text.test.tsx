@@ -4,10 +4,7 @@ import { render, screen } from '@testing-library/react-native';
 
 import { Text } from '@app/components/ui/text/Text';
 
-type FontResolution = Pick<
-  TextStyle,
-  'fontFamily' | 'fontStyle' | 'fontWeight'
->;
+type FontResolution = Pick<TextStyle, 'fontFamily' | 'fontWeight'>;
 
 function getFontResolution(text: string): FontResolution {
   const flat =
@@ -15,7 +12,6 @@ function getFontResolution(text: string): FontResolution {
 
   return {
     fontFamily: flat.fontFamily,
-    fontStyle: flat.fontStyle,
     fontWeight: flat.fontWeight,
   };
 }
@@ -26,22 +22,7 @@ describe('Text', () => {
 
     expect(getFontResolution('title')).toEqual<FontResolution>({
       fontFamily: undefined,
-      fontStyle: 'normal',
       fontWeight: '700',
-    });
-  });
-
-  test('maps the weight and italic props to the system font', () => {
-    render(
-      <Text weight='semibold' italic>
-        emphasis
-      </Text>,
-    );
-
-    expect(getFontResolution('emphasis')).toEqual<FontResolution>({
-      fontFamily: undefined,
-      fontStyle: 'italic',
-      fontWeight: '600',
     });
   });
 
@@ -54,7 +35,6 @@ describe('Text', () => {
 
     expect(getFontResolution('custom family')).toEqual<FontResolution>({
       fontFamily: 'monospace',
-      fontStyle: 'normal',
       fontWeight: '600',
     });
   });
@@ -68,7 +48,6 @@ describe('Text', () => {
 
     expect(getFontResolution('mono')).toEqual<FontResolution>({
       fontFamily: 'Menlo',
-      fontStyle: 'normal',
       fontWeight: '600',
     });
   });

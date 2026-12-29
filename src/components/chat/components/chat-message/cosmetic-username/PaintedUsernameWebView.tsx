@@ -17,7 +17,7 @@ interface MeasuredUsernameSize {
 export function PaintedUsernameWebView({
   username,
   paint,
-  fallbackColor = theme.color.text.dark,
+  fallbackColor = theme.color.text,
   fontSize = chatLineMetrics.comfortable.fontSize,
   lineHeight = chatLineMetrics.comfortable.lineHeight,
 }: PaintedUsernameWebViewProps) {

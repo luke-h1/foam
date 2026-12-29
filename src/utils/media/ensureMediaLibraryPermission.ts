@@ -2,8 +2,6 @@ import { Alert, Linking } from 'react-native';
 
 import * as MediaLibrary from 'expo-media-library';
 
-import { MEDIA_PERMISSION_PROMPT } from '@app/utils/media/constants';
-
 export async function ensureMediaLibraryPermission(): Promise<boolean> {
   const { granted } = await MediaLibrary.requestPermissionsAsync();
 
@@ -11,21 +9,18 @@ export async function ensureMediaLibraryPermission(): Promise<boolean> {
     return true;
   }
 
-  const { title, message, cancelLabel, settingsLabel } =
-    MEDIA_PERMISSION_PROMPT;
-
   return new Promise(resolve => {
     Alert.alert(
-      title,
-      message,
+      "Couldn't save to your photos",
+      'Allow photo access in Settings.',
       [
         {
-          text: cancelLabel,
+          text: 'Cancel',
           style: 'cancel',
           onPress: () => resolve(false),
         },
         {
-          text: settingsLabel,
+          text: 'Open Settings',
           onPress: () => {
             void Linking.openSettings();
             resolve(false);

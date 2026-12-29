@@ -7,7 +7,6 @@ function createHandlers() {
     onCreateClipPress: jest.fn(),
     onPipPress: jest.fn(),
     onPlaybackRateChange: jest.fn(),
-    onRefresh: jest.fn(),
     onSharePress: jest.fn(),
     onSleepTimerPress: jest.fn(),
   };
@@ -18,7 +17,6 @@ function callsOf(handlers: ReturnType<typeof createHandlers>) {
     onCreateClipPress: handlers.onCreateClipPress.mock.calls,
     onPipPress: handlers.onPipPress.mock.calls,
     onPlaybackRateChange: handlers.onPlaybackRateChange.mock.calls,
-    onRefresh: handlers.onRefresh.mock.calls,
     onSharePress: handlers.onSharePress.mock.calls,
     onSleepTimerPress: handlers.onSleepTimerPress.mock.calls,
   };
@@ -28,7 +26,6 @@ const NO_CALLS = {
   onCreateClipPress: [],
   onPipPress: [],
   onPlaybackRateChange: [],
-  onRefresh: [],
   onSharePress: [],
   onSleepTimerPress: [],
 };
@@ -64,7 +61,6 @@ describe('buildOverlaySecondaryActions', () => {
       });
 
       expect(actions).toEqual<MenuAction[]>([
-        { id: 'refresh', title: 'Refresh', image: 'arrow.clockwise' },
         {
           id: 'speed',
           title: 'Speed',
@@ -136,10 +132,6 @@ describe('buildOverlaySecondaryActions', () => {
 
     test('a speed the menu does not offer', () => {
       expect(select('speed-9')).toEqual(NO_CALLS);
-    });
-
-    test('refresh', () => {
-      expect(select('refresh')).toEqual({ ...NO_CALLS, onRefresh: [[]] });
     });
 
     test('picture in picture', () => {

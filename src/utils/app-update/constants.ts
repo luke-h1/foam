@@ -11,10 +11,10 @@ export const OTA_UPDATES_ACTIVE =
   Constants.executionEnvironment !== ExecutionEnvironment.StoreClient;
 
 export const OTA_RELOAD_SCREEN_OPTIONS = {
-  backgroundColor: theme.color.background.dark,
+  backgroundColor: theme.color.background,
   fade: true,
   spinner: {
-    color: theme.colorPrimary,
+    color: theme.color.accent,
     size: 'large' as const,
   },
 } satisfies ReloadScreenOptions;

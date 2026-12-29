@@ -98,7 +98,7 @@ export async function executeModCommand(
         moderatorId,
         command.patch,
       );
-      return `${command.label} applied`;
+      return command.label;
     }
     case 'shield': {
       await twitchService.updateShieldMode(
@@ -106,7 +106,7 @@ export async function executeModCommand(
         moderatorId,
         command.active,
       );
-      return command.active ? 'Shield mode enabled' : 'Shield mode disabled';
+      return command.active ? 'Shield mode on' : 'Shield mode off';
     }
   }
 }

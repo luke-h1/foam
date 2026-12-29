@@ -15,14 +15,11 @@ import type { ChatMessagePressableProps } from './ChatMessagePressable.types';
 function ChatMessagePressableComponent({
   accessibilityLabel,
   children,
-  disabled,
-  hitSlop = CHAT_PRESS_HIT_SLOP,
-  onLongPress,
   onPress,
   style,
   testID,
 }: ChatMessagePressableProps) {
-  if (!onPress && !onLongPress) {
+  if (!onPress) {
     return (
       <View style={style} testID={testID}>
         {children}
@@ -34,9 +31,7 @@ function ChatMessagePressableComponent({
     <Pressable
       accessibilityLabel={accessibilityLabel}
       accessibilityRole='button'
-      disabled={disabled}
-      hitSlop={hitSlop}
-      onLongPress={onLongPress}
+      hitSlop={CHAT_PRESS_HIT_SLOP}
       onPress={onPress}
       style={({ pressed }) => (pressed ? [style, chatPressedStyle] : style)}
       testID={testID}

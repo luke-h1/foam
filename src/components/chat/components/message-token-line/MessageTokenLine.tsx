@@ -10,6 +10,7 @@ import type { ReactNode } from 'react';
 
 import { Image } from '@app/components/image/Image';
 import { Text } from '@app/components/ui/text/Text';
+import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import { usePreference } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
 import type { MessageToken } from '@app/types/chat/messageToken';
@@ -64,7 +65,7 @@ function renderMessagePart(
 interface MessageTokenLineProps {
   tokens: MessageToken[];
   children?: ReactNode;
-  emoteSize?: number;
+  emoteSize: number;
   textStyle?: StyleProp<TextStyle>;
   style?: StyleProp<ViewStyle>;
 }
@@ -72,7 +73,7 @@ interface MessageTokenLineProps {
 export function MessageTokenLine({
   tokens,
   children,
-  emoteSize = 24,
+  emoteSize,
   textStyle,
   style,
 }: MessageTokenLineProps) {
@@ -80,7 +81,7 @@ export function MessageTokenLine({
   const partKeyCounts = new Map<string, number>();
   const emoteStyle = {
     height: emoteSize,
-    marginHorizontal: 2,
+    marginHorizontal: theme.space4 / 2,
     width: emoteSize,
   };
   const resolvedTextStyle = [styles.text, textStyle];
@@ -110,8 +111,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   text: {
-    color: theme.color.text.dark,
-    fontSize: theme.fontSize16,
-    lineHeight: 22,
+    color: theme.color.text,
+    ...sizeStyles.body,
   },
 });

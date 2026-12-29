@@ -23,11 +23,11 @@ export function DebugErrorOverlay({
       <Text color='red' weight='semibold'>
         HTTP {error.statusCode}
       </Text>
-      <Text color='gray.contrast' type='subhead' numberOfLines={3}>
+      <Text color='text' type='subhead' numberOfLines={3}>
         {error.url}
       </Text>
       <Button onPress={onDismiss} style={styles.debugDismissButton}>
-        <Text color='gray.contrast' type='subhead'>
+        <Text color='text' type='subhead'>
           Dismiss
         </Text>
       </Button>
@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     marginTop: theme.space8,
   },
   debugErrorOverlay: {
-    backgroundColor: theme.colorBlackActiveContent,
+    backgroundColor: theme.color.surfaceElevated,
     left: theme.space12,
     maxWidth: '95%',
     padding: theme.space12,

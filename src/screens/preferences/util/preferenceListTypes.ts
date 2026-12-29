@@ -4,16 +4,17 @@ export interface PreferenceListCopy {
   placeholder: string;
   emptyIcon: SFSymbol;
   emptyTitle: string;
-  emptySubtitle: string;
   duplicateMessage: string;
-  removeTitle: string;
-  removeMessage: (text: string) => string;
-  itemNoun: { one: string; other: string };
-  footerNote: string;
+  footer: string;
+}
+
+export interface PreferenceListColor {
+  name: string;
+  value: string;
 }
 
 export interface PreferenceListColorPicker {
-  colors: readonly string[];
+  colors: readonly PreferenceListColor[];
   selected: string;
   onSelect: (color: string) => void;
 }

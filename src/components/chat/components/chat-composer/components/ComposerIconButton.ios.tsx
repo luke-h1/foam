@@ -8,8 +8,6 @@ import {
 } from '@expo/ui/swift-ui';
 import type { SFSymbol } from 'sf-symbols-typescript';
 
-import { theme } from '@app/styles/themes';
-
 import { composerButtonAppearance } from '../util/composerButtonAppearance';
 import { COMPOSER_CONTROL_SIZE } from '../util/composerSizing';
 
@@ -20,7 +18,6 @@ interface ComposerIconButtonProps {
   label?: string;
   onPress: () => void;
   prominent?: boolean;
-  prominentColor?: string;
   quiet?: boolean;
   size?: number;
 }
@@ -32,7 +29,6 @@ export function ComposerIconButton({
   label,
   onPress,
   prominent,
-  prominentColor = theme.colorViolet,
   quiet,
   size = COMPOSER_CONTROL_SIZE,
 }: ComposerIconButtonProps) {
@@ -41,7 +37,6 @@ export function ComposerIconButton({
       disabled,
       label,
       prominent,
-      prominentColor,
       quiet,
       size,
     });

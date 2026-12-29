@@ -28,14 +28,14 @@ export const StreamerCard = memo(function StreamerCard({ stream }: Props) {
           <Text type='body' weight='semibold' numberOfLines={1}>
             {stream.display_name}
           </Text>
-          {isLive && <LiveBadge tone='tinted' />}
+          {isLive && <LiveBadge style={styles.liveBadge} />}
         </View>
         {stream.game_name ? (
-          <Text type='subhead' color='gray.textLow' numberOfLines={1}>
+          <Text type='subhead' color='textSecondary' numberOfLines={1}>
             {stream.game_name}
           </Text>
         ) : (
-          <Text type='subhead' color='gray.textLow' numberOfLines={1}>
+          <Text type='subhead' color='textSecondary' numberOfLines={1}>
             {isLive ? 'Streaming' : 'Offline'}
           </Text>
         )}
@@ -43,8 +43,6 @@ export const StreamerCard = memo(function StreamerCard({ stream }: Props) {
     </View>
   );
 });
-
-StreamerCard.displayName = 'StreamerCard';
 
 const styles = StyleSheet.create({
   avatar: {
@@ -62,7 +60,9 @@ const styles = StyleSheet.create({
   },
   info: {
     flex: 1,
-    gap: 2,
+  },
+  liveBadge: {
+    backgroundColor: theme.color.redSurface,
   },
   nameRow: {
     alignItems: 'center',

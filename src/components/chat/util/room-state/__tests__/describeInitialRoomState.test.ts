@@ -12,7 +12,7 @@ describe('describeInitialRoomState', () => {
         ...emptyRoomState,
         emoteOnly: true,
       }),
-    ).toBe('Chat modes active: emote-only');
+    ).toBe('Chat modes: emote-only');
   });
 
   test('describes multiple active modes', () => {
@@ -25,7 +25,7 @@ describe('describeInitialRoomState', () => {
         subsOnly: true,
       }),
     ).toBe(
-      'Chat modes active: emote-only, subscribers-only, unique-chat, slow mode (30s), followers-only (5m)',
+      'Chat modes: emote-only, subscribers-only, unique-chat, slow mode (30s), followers-only (5m)',
     );
   });
 
@@ -35,6 +35,6 @@ describe('describeInitialRoomState', () => {
         ...emptyRoomState,
         followersOnlyMinutes: 0,
       }),
-    ).toBe('Chat modes active: followers-only');
+    ).toBe('Chat modes: followers-only');
   });
 });

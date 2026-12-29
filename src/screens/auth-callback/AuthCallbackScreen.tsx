@@ -1,10 +1,9 @@
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { useLinkingURL } from 'expo-linking';
 import { router } from 'expo-router';
 
-import { LoadingState } from '@app/components/loading-state/LoadingState';
 import { Text } from '@app/components/ui/text/Text';
 import { useAuthContext } from '@app/context/AuthContext';
 import { completeAuthWithCallbackUrl } from '@app/context/authLinking';
@@ -50,9 +49,13 @@ export function AuthCallbackScreen() {
 
   return (
     <View style={styles.container}>
-      <LoadingState style={styles.spinner} />
-      <Text type='headline' color='gray' align='center'>
-        Completing sign in…
+      <ActivityIndicator
+        color={theme.color.text}
+        size='large'
+        testID='loading-state'
+      />
+      <Text type='headline' align='center'>
+        Signing in…
       </Text>
     </View>
   );
@@ -61,12 +64,9 @@ export function AuthCallbackScreen() {
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    backgroundColor: theme.colorBlack,
+    backgroundColor: theme.color.background,
     flex: 1,
+    gap: theme.space16,
     justifyContent: 'center',
-  },
-  spinner: {
-    flex: 0,
-    marginBottom: theme.space8,
   },
 });

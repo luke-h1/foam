@@ -7,7 +7,6 @@ import {
 } from 'react';
 
 import type { SlashCommandDefinition } from '@app/components/chat/util/slash-command-definitions/types';
-import type { InputSelection } from '@app/components/ui/input/Input.types';
 import { impact } from '@app/lib/haptics';
 import type { ChatUser } from '@app/types/chat/chatMessage';
 import type { SanitisedEmote } from '@app/types/emote';
@@ -56,9 +55,9 @@ export function useChatComposerController({
   const textRef = useRef('');
   const [cursorPosition, setCursorPosition] = useState(0);
 
-  const [selection, setSelection] = useState<InputSelection | undefined>(
-    undefined,
-  );
+  const [selection, setSelection] = useState<
+    { start: number; end: number } | undefined
+  >(undefined);
 
   const [isFocused, setIsFocused] = useState(false);
   const [lastSentMessage, setLastSentMessage] = useState('');
@@ -127,11 +126,13 @@ export function useChatComposerController({
   }, []);
 
   const handleSubmit = useCallback(() => {
-    if (!submitEnabled) {
+    const latestLength = messageLength(textRef.current) + reservedCharacters;
+
+    if (!canSend || latestLength > MAX_MESSAGE_LENGTH) {
       return;
     }
 
-    const sent = text.trim();
+    const sent = textRef.current.trim();
 
     if (sent) {
       setLastSentMessage(sent);
@@ -140,7 +141,7 @@ export function useChatComposerController({
     impact('light');
     onSubmit?.();
     blurInput();
-  }, [blurInput, onSubmit, submitEnabled, text]);
+  }, [blurInput, canSend, onSubmit, reservedCharacters]);
 
   const recallLastMessage = useCallback(() => {
     if (!lastSentMessage) {

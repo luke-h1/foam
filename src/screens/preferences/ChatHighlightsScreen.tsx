@@ -1,3 +1,4 @@
+/* oxlint-disable local/no-hardcoded-color -- the user picks one of these colours */
 import { useState } from 'react';
 
 import { updatePreferences, usePreference } from '@app/store/preference-store';
@@ -10,32 +11,27 @@ import { createPreferenceItemId } from './util/preferenceList';
 import type { PreferenceListCopy } from './util/preferenceListTypes';
 
 const HIGHLIGHT_COLORS = [
-  theme.colorPrimary,
-  theme.colorBlue,
-  theme.colorViolet,
-  theme.colorAmber,
-  theme.colorOrange,
-  theme.colorRed,
+  { name: 'Blue', value: theme.color.accent },
+  { name: 'Sky', value: '#38BDF8' },
+  { name: 'Violet', value: '#A78BFA' },
+  { name: 'Yellow', value: '#FBBF24' },
+  { name: 'Orange', value: '#FB923C' },
+  { name: 'Red', value: theme.color.red },
 ] as const;
 
 const HIGHLIGHTS_COPY: PreferenceListCopy = {
-  placeholder: 'Add a phrase to highlight…',
+  placeholder: 'Add a phrase',
   emptyIcon: 'highlighter',
-  emptyTitle: 'No highlights',
-  emptySubtitle:
-    'Messages with a highlighted phrase get a color tint. They also buzz when mention feedback is on.',
-  duplicateMessage: 'That phrase is already highlighted',
-  removeTitle: 'Remove highlight',
-  removeMessage: phrase => `Stop highlighting messages containing "${phrase}"?`,
-  itemNoun: { one: 'phrase', other: 'phrases' },
-  footerNote: 'Matching messages are tinted in chat.',
+  emptyTitle: 'No highlighted phrases',
+  duplicateMessage: 'Already highlighted',
+  footer: 'Chat tints messages that contain these phrases.',
 };
 
 export function ChatHighlightsScreen() {
   const customHighlights = usePreference('customHighlights');
 
   const [selectedColor, setSelectedColor] = useState<string>(
-    HIGHLIGHT_COLORS[0],
+    HIGHLIGHT_COLORS[0].value,
   );
 
   return (

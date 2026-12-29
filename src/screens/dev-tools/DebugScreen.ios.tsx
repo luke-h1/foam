@@ -14,8 +14,6 @@ import {
   textInputAutocapitalization,
 } from '@expo/ui/swift-ui/modifiers';
 
-import { NAMESPACE } from '@app/lib/storage';
-
 import { PaintRendererSection } from './components/PaintRendererSection';
 import { useDebugScreenState } from './hooks/use-debug-screen-state';
 
@@ -38,25 +36,18 @@ export function DebugScreen() {
   return (
     <Host style={styles.host}>
       <Form>
-        <Section
-          title='Storage'
-          footer={<NativeText>{`Wipe ${NAMESPACE}`}</NativeText>}
-        >
+        <Section title='Storage'>
           <Toggle
+            label='RQ DevTools'
             isOn={reactQueryEnabled}
             onIsOnChange={handleToggleReactQueryDebug}
-          >
-            <NativeText>RQ DevTools</NativeText>
-            <NativeText>Shows React Query debugger</NativeText>
-          </Toggle>
+          />
           <NativeButton
             label='Copy storage state'
-            systemImage='doc.on.doc'
             onPress={() => void handleCopyStorageState()}
           />
           <NativeButton
             label='Clear storage'
-            systemImage='trash'
             // oxlint-disable-next-line jsx-a11y/aria-role, react-doctor/aria-role -- SwiftUI Button role, not ARIA
             role='destructive'
             onPress={handleClearDebugStorage}
@@ -65,9 +56,9 @@ export function DebugScreen() {
 
         <PaintRendererSection />
 
-        <Section title='Username → ID'>
+        <Section title='Username to ID'>
           <TextField
-            placeholder='username'
+            placeholder='Username'
             onTextChange={setUsername}
             modifiers={[
               autocorrectionDisabled(true),
@@ -76,7 +67,6 @@ export function DebugScreen() {
           />
           <NativeButton
             label='Copy user ID'
-            systemImage='number'
             onPress={() => void handleConvertUsername()}
           />
         </Section>
@@ -87,13 +77,12 @@ export function DebugScreen() {
             <NativeText>
               {accessToken
                 ? `${tokenKind} · …${accessToken.slice(-16)}`
-                : 'No token available'}
+                : 'No token'}
             </NativeText>
           }
         >
           <NativeButton
             label='Copy access token'
-            systemImage='key'
             onPress={() => void handleCopyToken()}
           />
         </Section>
@@ -102,23 +91,19 @@ export function DebugScreen() {
           title='Join channel'
           footer={
             user ? (
-              <NativeText>{`logged in as ${user.display_name}`}</NativeText>
+              <NativeText>{`Signed in as ${user.display_name}`}</NativeText>
             ) : undefined
           }
         >
           <TextField
-            placeholder='channel'
+            placeholder='Channel'
             onTextChange={setChannelName}
             modifiers={[
               autocorrectionDisabled(true),
               textInputAutocapitalization('never'),
             ]}
           />
-          <NativeButton
-            label='Join channel'
-            systemImage='arrow.right.circle'
-            onPress={handleJoinChannel}
-          />
+          <NativeButton label='Join channel' onPress={handleJoinChannel} />
         </Section>
       </Form>
     </Host>

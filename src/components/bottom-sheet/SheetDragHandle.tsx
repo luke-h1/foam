@@ -1,5 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
+import { theme } from '@app/styles/themes';
+
 /**
  * `@expo/ui` never renders `handleComponent` on iOS/Android and its handle
  * style props do nothing, so hide the native grabber and draw this instead.
@@ -14,16 +16,17 @@ export function SheetDragHandle() {
 
 const styles = StyleSheet.create({
   pill: {
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
-    borderRadius: 2.5,
+    backgroundColor: theme.color.textSecondary,
+    borderCurve: 'continuous',
+    borderRadius: theme.radius.full,
     height: 5,
+    opacity: 0.5,
     width: 36,
   },
   row: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingBottom: 8,
-    paddingTop: 8,
+    paddingVertical: theme.space8,
     width: '100%',
   },
 });

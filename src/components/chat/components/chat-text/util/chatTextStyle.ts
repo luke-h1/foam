@@ -1,66 +1,37 @@
 import type { TextStyle } from 'react-native';
 
-import {
-  monoFontFamily,
-  sizeStyles,
-  weightMap,
-} from '@app/components/ui/text/Text.styles';
-import type {
-  TextProps,
-  TextType,
-  TextVariant,
-  TextWeight,
-} from '@app/components/ui/text/Text.types';
-import { resolveThemeColor } from '@app/styles/themes';
+import { weightMap } from '@app/components/ui/text/Text.styles';
+import type { TextColor, TextWeight } from '@app/components/ui/text/Text.types';
+import { theme } from '@app/styles/themes';
 
 const TABULAR_FONT_VARIANT: TextStyle['fontVariant'] = ['tabular-nums'];
 
-interface ResolveChatTextStyleOptions {
-  align: NonNullable<TextProps['align']>;
-  color: NonNullable<TextProps['color']>;
-  contrast: boolean | undefined;
-  highContrast: boolean | undefined;
-  italic: boolean | undefined;
-  tabular: boolean | undefined;
-  type: TextType;
-  variant: TextVariant;
-  weight: TextWeight;
+interface ChatTextStyleOptions {
+  color?: TextColor;
+  tabular?: boolean;
+  weight?: TextWeight;
 }
 
 function buildChatTextStyle({
-  align,
-  color,
-  contrast,
-  highContrast,
-  italic,
+  color = 'text',
   tabular,
-  type,
-  variant,
-  weight,
-}: ResolveChatTextStyleOptions): TextStyle {
-  const effectiveContrast =
-    contrast === undefined ? color === 'gray' : contrast;
-
+  weight = 'normal',
+}: ChatTextStyleOptions): TextStyle {
   return {
-    ...sizeStyles[type],
-    color: resolveThemeColor(color, {
-      contrast: effectiveContrast,
-      highContrast,
-    }),
-    fontFamily: variant === 'mono' ? monoFontFamily : undefined,
-    fontStyle: italic ? 'italic' : 'normal',
+    color: theme.color[color],
+    fontSize: theme.fontScale(16),
+    fontStyle: 'normal',
     fontVariant: tabular ? TABULAR_FONT_VARIANT : undefined,
     fontWeight: weightMap[weight],
-    textAlign: align,
+    lineHeight: theme.fontScale(21),
+    textAlign: 'left',
   };
 }
 
 const chatTextStyleCache = new Map<string, TextStyle>();
 
-export function getChatTextStyle(
-  options: ResolveChatTextStyleOptions,
-): TextStyle {
-  const key = `${options.type}|${options.variant}|${options.weight}|${options.color}|${options.contrast}|${options.highContrast}|${options.italic ? 1 : 0}|${options.tabular ? 1 : 0}|${options.align}`;
+export function getChatTextStyle(options: ChatTextStyleOptions): TextStyle {
+  const key = `${options.color}|${options.weight}|${options.tabular ? 1 : 0}`;
 
   const cached = chatTextStyleCache.get(key);
 

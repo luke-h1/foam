@@ -48,16 +48,6 @@ export function FeedbackScreen() {
   );
 
   const handleSubmit = () => {
-    if (trimmedMessage.length === 0) {
-      notification('error');
-      toast.error('Enter a message first.');
-      return;
-    }
-
-    if (submitting) {
-      return;
-    }
-
     setSubmitting(true);
 
     try {
@@ -69,7 +59,7 @@ export function FeedbackScreen() {
       });
 
       notification('success');
-      toast.success('Feedback sent. Thank you.');
+      toast.success('Feedback sent');
 
       handleDismiss();
     } catch {
@@ -85,7 +75,6 @@ export function FeedbackScreen() {
         <Button
           label='Cancel'
           onPress={handleDismiss}
-          hitSlop={10}
           style={styles.headerSide}
         >
           <Text type='body' color='accent'>
@@ -105,7 +94,6 @@ export function FeedbackScreen() {
           haptic='light'
           disabled={!canSubmit}
           onPress={handleSubmit}
-          hitSlop={10}
           style={[styles.headerSide, styles.headerSideEnd]}
         >
           <Text
@@ -113,7 +101,7 @@ export function FeedbackScreen() {
             color='accent'
             style={canSubmit ? null : styles.sendDisabled}
           >
-            {submitting ? 'Sending…' : 'Send'}
+            Send
           </Text>
         </Button>
       </View>
@@ -124,11 +112,6 @@ export function FeedbackScreen() {
           keyboardShouldPersistTaps='handled'
           indicatorStyle='white'
         >
-          <Text type='subhead' color='gray.textLow'>
-            Found a bug or have an idea? Tell us and it goes straight to the
-            team.
-          </Text>
-
           <SegmentedControl
             currentIndex={selectedTypeIndex < 0 ? 0 : selectedTypeIndex}
             items={FEEDBACK_TYPES.map(option => ({
@@ -142,53 +125,30 @@ export function FeedbackScreen() {
             }}
           />
 
-          <View style={styles.field}>
-            <Text
-              type='footnote'
-              weight='semibold'
-              color='gray.textLow'
-              style={styles.fieldLabel}
-            >
-              Message
-            </Text>
-            <Input
-              autoCapitalize='sentences'
-              autoCorrect
-              multiline
-              onChangeText={setMessage}
-              placeholder={
-                type === 'bug'
-                  ? 'What went wrong, and what were you doing?'
-                  : 'What would make Foam better?'
-              }
-              placeholderTextColor={theme.color.textFaint.dark}
-              style={[styles.input, styles.messageInput]}
-              value={message}
-            />
-          </View>
+          <Input
+            accessibilityLabel='Message'
+            autoCapitalize='sentences'
+            autoCorrect
+            multiline
+            onChangeText={setMessage}
+            placeholder={
+              type === 'bug' ? 'What went wrong?' : 'What should Foam do?'
+            }
+            style={styles.messageInput}
+            value={message}
+          />
 
-          <View style={styles.field}>
-            <Text
-              type='footnote'
-              weight='semibold'
-              color='gray.textLow'
-              style={styles.fieldLabel}
-            >
-              Email (optional)
-            </Text>
-            <Input
-              autoCapitalize='none'
-              autoComplete='email'
-              autoCorrect={false}
-              inputMode='email'
-              keyboardType='email-address'
-              onChangeText={setEmail}
-              placeholder='you@example.com, so we can follow up'
-              placeholderTextColor={theme.color.textFaint.dark}
-              style={styles.input}
-              value={email}
-            />
-          </View>
+          <Input
+            accessibilityLabel='Email, optional'
+            autoCapitalize='none'
+            autoComplete='email'
+            autoCorrect={false}
+            inputMode='email'
+            keyboardType='email-address'
+            onChangeText={setEmail}
+            placeholder='Email (optional)'
+            value={email}
+          />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -197,20 +157,14 @@ export function FeedbackScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: theme.color.surface.dark,
+    backgroundColor: theme.color.surface,
     flex: 1,
   },
   content: {
-    gap: theme.space20,
+    gap: theme.space16,
     paddingBottom: theme.space24,
     paddingHorizontal: theme.space16,
     paddingTop: theme.space16,
-  },
-  field: {
-    gap: theme.space8,
-  },
-  fieldLabel: {
-    paddingHorizontal: theme.space4,
   },
   flex: {
     flex: 1,
@@ -224,27 +178,17 @@ const styles = StyleSheet.create({
   headerTitle: {
     flex: 1,
   },
-  input: {
-    backgroundColor: theme.color.surfaceElevated.dark,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.md,
-    borderWidth: 0,
-    color: theme.color.text.dark,
-    fontSize: theme.fontSize16,
-    paddingHorizontal: theme.space16,
-    paddingVertical: theme.space12,
-  },
   messageInput: {
     minHeight: 132,
     textAlignVertical: 'top',
   },
   sendDisabled: {
-    opacity: 0.35,
+    opacity: 0.4,
   },
   sheetHeader: {
     alignItems: 'center',
     flexDirection: 'row',
-    minHeight: 44,
+    minHeight: theme.touchTarget,
     paddingHorizontal: theme.space16,
     paddingTop: theme.space12,
   },

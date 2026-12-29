@@ -1,5 +1,5 @@
 import { memo, useCallback } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChatSheet } from '@app/components/chat/components/sheet/ChatSheet';
@@ -13,36 +13,29 @@ import { SettingsLinkRow } from '@app/components/settings-section/SettingsLinkRo
 import { SettingsSection } from '@app/components/settings-section/SettingsSection';
 import { SettingsToggleRow } from '@app/components/settings-section/SettingsToggleRow';
 import {
-  CONTEXT_TOGGLE_ROWS,
   DENSITY_OPTIONS,
+  MESSAGE_TOGGLES,
 } from '@app/constants/chat-preferences';
 import { updatePreferences, usePreference } from '@app/store/preference-store';
 import { requestLiveSync } from '@app/store/stream/live-sync-bus';
 import { theme } from '@app/styles/themes';
 
 export interface SettingsSheetProps {
-  onClearChatCache?: () => void;
-  onClearImageCache?: () => void;
-  onClearSevenTvCosmeticsCache?: () => void;
+  onClearCache: () => void;
   onDismiss: () => void;
-  onOpenChatters?: () => void;
-  onOpenMessageSearch?: () => void;
-  onOpenSavedPhrases?: () => void;
-  onRefetchEmotes?: () => void;
-  onReconnect?: () => void;
+  onOpenChatters: () => void;
+  onOpenMessageSearch: () => void;
+  onOpenSavedPhrases: () => void;
+  onRefetchEmotes: () => void;
+  onReconnect: () => void;
 }
 
-function ContextToggleRow({
-  row,
-}: {
-  row: (typeof CONTEXT_TOGGLE_ROWS)[number];
-}) {
+function MessageToggleRow({ row }: { row: (typeof MESSAGE_TOGGLES)[number] }) {
   const value = usePreference(row.key);
 
   return (
     <SettingsToggleRow
       title={row.label}
-      icon={row}
       value={value}
       onValueChange={next => updatePreferences({ [row.key]: next })}
     />
@@ -60,9 +53,7 @@ const SettingsSheetComponent = ({
   onOpenMessageSearch,
   onOpenSavedPhrases,
   onRefetchEmotes,
-  onClearChatCache,
-  onClearImageCache,
-  onClearSevenTvCosmeticsCache,
+  onClearCache,
   onReconnect,
 }: SettingsSheetProps) => {
   const chatDensity = usePreference('chatDensity');
@@ -83,26 +74,22 @@ const SettingsSheetComponent = ({
 
   const handleOpenSavedPhrases = useCallback(() => {
     requestClose();
-    onOpenSavedPhrases?.();
+    onOpenSavedPhrases();
   }, [requestClose, onOpenSavedPhrases]);
 
   const handleClearCache = () =>
-    runAndClose(() => {
-      onClearChatCache?.();
-      onClearImageCache?.();
-      onClearSevenTvCosmeticsCache?.();
-    });
-
-  const hasActions = Boolean(
-    onOpenChatters ||
-    onOpenMessageSearch ||
-    onOpenSavedPhrases ||
-    onRefetchEmotes,
-  );
-
-  const hasStorage = Boolean(
-    onClearChatCache || onClearImageCache || onClearSevenTvCosmeticsCache,
-  );
+    Alert.alert(
+      'Clear cache?',
+      'Cached emotes, badges, 7TV cosmetics and images download again when needed.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Clear',
+          style: 'destructive',
+          onPress: () => runAndClose(onClearCache),
+        },
+      ],
+    );
 
   return (
     <ChatSheet
@@ -133,61 +120,32 @@ const SettingsSheetComponent = ({
           ]}
           showsVerticalScrollIndicator={false}
         >
-          {hasActions ? (
-            <SettingsSection
-              title='Actions'
-              cardColor={theme.color.surfaceElevated.dark}
-            >
-              {onOpenMessageSearch ? (
-                <SettingsLinkRow
-                  title='Search messages'
-                  icon={{ icon: 'magnifyingglass' }}
-                  onPress={onOpenMessageSearch}
-                />
-              ) : null}
-              {onOpenChatters ? (
-                <SettingsLinkRow
-                  title='View chatters'
-                  icon={{ icon: 'person.2' }}
-                  onPress={onOpenChatters}
-                />
-              ) : null}
-              {onOpenSavedPhrases ? (
-                <SettingsLinkRow
-                  title='Saved phrases'
-                  icon={{ icon: 'text.bubble' }}
-                  onPress={handleOpenSavedPhrases}
-                />
-              ) : null}
-              {onRefetchEmotes ? (
-                <SettingsLinkRow
-                  title='Reload emotes and badges'
-                  icon={{ icon: 'arrow.clockwise' }}
-                  onPress={() => runAndClose(onRefetchEmotes)}
-                />
-              ) : null}
-            </SettingsSection>
-          ) : null}
+          <SettingsSection>
+            <SettingsLinkRow
+              title='Search messages'
+              onPress={onOpenMessageSearch}
+            />
+            <SettingsLinkRow title='Chatters' onPress={onOpenChatters} />
+            <SettingsLinkRow
+              title='Saved phrases'
+              onPress={handleOpenSavedPhrases}
+            />
+          </SettingsSection>
 
-          <SettingsSection
-            title='Appearance'
-            cardColor={theme.color.surfaceElevated.dark}
-          >
+          <SettingsSection title='Appearance'>
             <SettingsLinkRow
               title='Density'
-              icon={{ icon: 'text.alignleft' }}
               value={
                 DENSITY_OPTIONS.find(option => option.value === chatDensity)
                   ?.label
               }
               onPress={handleToggleDensity}
             />
-            {CONTEXT_TOGGLE_ROWS.map(row => (
-              <ContextToggleRow key={row.key} row={row} />
+            {MESSAGE_TOGGLES.map(row => (
+              <MessageToggleRow key={row.key} row={row} />
             ))}
             <SettingsToggleRow
-              title='Show joins and parts'
-              icon={{ icon: 'person.badge.plus' }}
+              title='Joins and parts'
               value={showJoinPartMessages}
               onValueChange={value =>
                 updatePreferences({ showJoinPartMessages: value })
@@ -195,38 +153,25 @@ const SettingsSheetComponent = ({
             />
           </SettingsSection>
 
-          <SettingsSection
-            title='Connection'
-            cardColor={theme.color.surfaceElevated.dark}
-          >
+          <SettingsSection>
             <SettingsLinkRow
               title='Sync to live'
-              subtitle='Jump to the live edge'
-              icon={{ icon: 'forward.end.fill' }}
               onPress={() => runAndClose(requestLiveSync)}
             />
-            {onReconnect ? (
-              <SettingsLinkRow
-                title='Reconnect'
-                icon={{ icon: 'wifi' }}
-                onPress={() => runAndClose(onReconnect)}
-              />
-            ) : null}
+            <SettingsLinkRow
+              title='Reconnect'
+              onPress={() => runAndClose(onReconnect)}
+            />
+            <SettingsLinkRow
+              title='Reload emotes and badges'
+              onPress={() => runAndClose(onRefetchEmotes)}
+            />
+            <SettingsLinkRow
+              title='Clear cache'
+              onPress={handleClearCache}
+              danger
+            />
           </SettingsSection>
-
-          {hasStorage ? (
-            <SettingsSection
-              title='Storage'
-              cardColor={theme.color.surfaceElevated.dark}
-            >
-              <SettingsLinkRow
-                title='Clear cache'
-                icon={{ icon: 'trash' }}
-                onPress={handleClearCache}
-                danger
-              />
-            </SettingsSection>
-          ) : null}
         </ScrollView>
       </View>
     </ChatSheet>

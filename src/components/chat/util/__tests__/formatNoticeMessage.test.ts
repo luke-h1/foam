@@ -10,12 +10,12 @@ describe('formatNoticeMessage', () => {
     [
       'msg_bad_characters',
       'Your message was not sent because it contained too many unprocessable characters.',
-      'Your message contained unsupported characters.',
+      'Your message has unsupported characters.',
     ],
     [
       'msg_channel_blocked',
       'Your message was not sent because your account is not in good standing in this channel.',
-      'Your account cannot chat in this channel right now.',
+      "You can't chat in this channel right now.",
     ],
     [
       'msg_channel_suspended',
@@ -25,37 +25,37 @@ describe('formatNoticeMessage', () => {
     [
       'msg_duplicate',
       'Your message was not sent because it is identical to the previous one you sent, less than 30 seconds ago.',
-      'Duplicate message blocked.',
+      'You already sent that message.',
     ],
     [
       'msg_emoteonly',
       'This room is in emote-only mode.',
-      'Emote-only mode is enabled.',
+      'Emote-only mode is on.',
     ],
     [
       'msg_followersonly',
       'This room is in 10 minute followers-only mode. Follow channel to join the community!',
-      'Followers-only mode is enabled. Follow to chat.',
+      'Followers-only mode is on. Follow to chat.',
     ],
     [
       'msg_followersonly_followed',
       'This room is in 10 minute followers-only mode. You have been following for 5 minutes. Continue following to chat!',
-      'Followers-only mode is enabled. Keep following to chat.',
+      'Followers-only mode is on. Keep following to chat.',
     ],
     [
       'msg_followersonly_zero',
       'This room is in followers-only mode. Follow channel to join the community!',
-      'Followers-only mode is enabled. Follow to chat.',
+      'Followers-only mode is on. Follow to chat.',
     ],
     [
       'msg_r9k',
       'This room is in unique-chat mode and the message you attempted to send is not unique.',
-      'Unique-chat blocked your message.',
+      'Unique-chat mode is on. Send something different.',
     ],
     [
       'msg_ratelimit',
       'Your message was not sent because you are sending messages too quickly.',
-      'You are sending messages too quickly.',
+      'You are sending messages too fast. Wait a moment.',
     ],
     [
       'msg_rejected',
@@ -75,17 +75,17 @@ describe('formatNoticeMessage', () => {
     [
       'msg_slowmode',
       'This room is in slow mode and you are sending messages too quickly. You will be able to talk again in 3 seconds.',
-      'Slow mode is enabled (3s remaining).',
+      'Slow mode is on. Wait 3s.',
     ],
     [
       'msg_slowmode',
       'This room is in slow mode.',
-      'Slow mode is enabled. Wait before sending another message.',
+      'Slow mode is on. Wait before you send again.',
     ],
     [
       'msg_subsonly',
       'This room is in subscribers only mode.',
-      'Subscribers-only mode is enabled.',
+      'Subscribers-only mode is on.',
     ],
     [
       'msg_suspended',
@@ -95,7 +95,7 @@ describe('formatNoticeMessage', () => {
     [
       'msg_timedout',
       'You are timed out for 587 more seconds.',
-      'You are timed out (587s remaining).',
+      'You are timed out for 587s.',
     ],
     ['msg_timedout', 'You are timed out.', 'You are timed out.'],
     [

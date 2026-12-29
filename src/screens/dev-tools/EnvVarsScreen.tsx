@@ -1,21 +1,20 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
 
-import * as AC from '@bacons/apple-colors';
 import * as Clipboard from 'expo-clipboard';
 
-import { BodyScrollView } from '@app/components/body-scroll-view/BodyScrollView';
-import { Button } from '@app/components/button/Button';
-import { SymbolView } from '@app/components/ui/icon/Icon';
-import { Text } from '@app/components/ui/text/Text';
+import { PressableArea } from '@app/components/pressable-area/PressableArea';
+import { SettingsRow } from '@app/components/settings-section/SettingsRow';
+import { SettingsScreen } from '@app/components/settings-section/SettingsScreen';
+import { SettingsSection } from '@app/components/settings-section/SettingsSection';
 import { impact, selection } from '@app/lib/haptics';
-import { theme } from '@app/styles/themes';
 
-type EnvVar = {
+import { ValueRow } from './components/ValueRow';
+
+interface EnvVar {
   key: string;
   value: string | undefined;
   secret?: boolean;
-};
+}
 
 /**
  * Only vars statically referenced as `process.env.EXPO_PUBLIC_*` are inlined at build time, and `process.env` is not iterable at runtime, so the list is written out. Non-`EXPO_PUBLIC_` `.env` entries never reach the app.
@@ -97,13 +96,16 @@ function maskValue(value: string): string {
   return `${value.slice(0, 4)}${'•'.repeat(value.length - 6)}${value.slice(-2)}`;
 }
 
+function getDisplayValue({ value, secret }: EnvVar, revealed: boolean): string {
+  if (!value) {
+    return 'undefined';
+  }
+
+  return secret && !revealed ? maskValue(value) : value;
+}
+
 export function EnvVarsScreen() {
   const [revealed, setRevealed] = useState(false);
-  const envVars = ENV_VARS;
-
-  const setCount = envVars.filter(
-    v => v.value != null && v.value !== '',
-  ).length;
 
   const toggleReveal = () => {
     selection();
@@ -111,162 +113,31 @@ export function EnvVarsScreen() {
   };
 
   return (
-    <BodyScrollView
-      contentInsetAdjustmentBehavior='automatic'
-      contentContainerStyle={styles.contentContainer}
-    >
-      <View style={styles.section}>
-        <Button onPress={toggleReveal} style={styles.revealButton}>
-          <SymbolView
-            name={revealed ? 'eye.slash' : 'eye'}
-            size={16}
-            tintColor='#fff'
-          />
-          <Text type='body' weight='semibold' style={styles.buttonText}>
-            {revealed ? 'Hide secrets' : 'Reveal secrets'}
-          </Text>
-        </Button>
-        <Text type='subhead' color='gray.textLow' style={styles.note}>
-          Only variables referenced as EXPO_PUBLIC_* are inlined into the app
-          bundle. Other .env entries (AWS keys, GitHub tokens) never reach the
-          app. Tap a row to copy its value.
-        </Text>
-      </View>
+    <SettingsScreen>
+      <SettingsSection>
+        <SettingsRow
+          title={revealed ? 'Hide secrets' : 'Reveal secrets'}
+          onPress={toggleReveal}
+        />
+      </SettingsSection>
 
-      <View style={styles.section}>
-        <Text
-          type='subhead'
-          weight='semibold'
-          color='gray.textLow'
-          style={styles.sectionTitle}
-        >
-          {`${setCount} of ${envVars.length} set`.toUpperCase()}
-        </Text>
-        <View style={styles.card}>
-          {envVars.map((entry, index) => {
-            const isLast = index === envVars.length - 1;
-            const isSet = entry.value != null && entry.value !== '';
-            const raw = entry.value == null ? '' : String(entry.value);
-
-            let display = raw;
-
-            if (!isSet) {
-              display = 'undefined';
-            } else if (entry.secret && !revealed) {
-              display = maskValue(raw);
-            }
-
-            return (
-              <Pressable
-                key={entry.key}
-                onPress={() => {
-                  void copyEnvVar(entry);
-                }}
-                disabled={!isSet}
-                style={[styles.item, !isLast && styles.itemBorder]}
-              >
-                <View style={styles.keyRow}>
-                  <SymbolView
-                    name={isSet ? 'checkmark.circle.fill' : 'circle.dashed'}
-                    size={14}
-                    tintColor={isSet ? AC.systemGreen : AC.systemGray}
-                  />
-                  <Text type='body' weight='semibold' style={styles.keyText}>
-                    {entry.key}
-                  </Text>
-                  {entry.secret ? (
-                    <SymbolView
-                      name='lock.fill'
-                      size={11}
-                      tintColor={AC.systemOrange}
-                    />
-                  ) : null}
-                </View>
-                <View style={[styles.valueBox, !isSet && styles.valueBoxEmpty]}>
-                  <Text
-                    variant='mono'
-                    style={[styles.valueText, !isSet && styles.valueTextEmpty]}
-                  >
-                    {display}
-                  </Text>
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
-      </View>
-    </BodyScrollView>
+      <SettingsSection
+        title={`${ENV_VARS.filter(entry => entry.value).length} of ${ENV_VARS.length} set`}
+        footer='Tap a value to copy it. Only EXPO_PUBLIC_ variables reach the app.'
+      >
+        {ENV_VARS.map(entry => (
+          <PressableArea
+            key={entry.key}
+            accessibilityRole='button'
+            disabled={!entry.value}
+            onPress={() => void copyEnvVar(entry)}
+          >
+            <ValueRow title={entry.key}>
+              {getDisplayValue(entry, revealed)}
+            </ValueRow>
+          </PressableArea>
+        ))}
+      </SettingsSection>
+    </SettingsScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  buttonText: {
-    color: '#fff',
-  },
-  card: {
-    backgroundColor: theme.darkActiveContent,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.lg,
-    overflow: 'hidden',
-  },
-  contentContainer: {
-    gap: theme.space28,
-    padding: theme.space20,
-    paddingBottom: 100,
-  },
-  item: {
-    gap: theme.space8,
-    padding: theme.space16,
-  },
-  itemBorder: {
-    borderBottomColor: theme.colorBorderSecondary,
-    borderBottomWidth: 1,
-  },
-  keyRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 8,
-  },
-  keyText: {
-    flexShrink: 1,
-  },
-  note: {
-    marginLeft: theme.space8,
-  },
-  revealButton: {
-    alignItems: 'center',
-    backgroundColor: theme.colorBlue,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.lg,
-    flexDirection: 'row',
-    gap: 8,
-    justifyContent: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-  },
-  section: {
-    gap: theme.space12,
-  },
-  sectionTitle: {
-    letterSpacing: 0.5,
-    marginLeft: theme.space8,
-  },
-  valueBox: {
-    backgroundColor: theme.color.background.darkAltAlpha,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.md,
-    padding: theme.space12,
-  },
-  valueBoxEmpty: {
-    opacity: 0.6,
-  },
-  valueText: {
-    color: theme.colorPrimary,
-    fontSize: 12,
-    lineHeight: 18,
-  },
-  valueTextEmpty: {
-    color: theme.color.textSecondary.dark,
-    fontStyle: 'italic',
-  },
-});

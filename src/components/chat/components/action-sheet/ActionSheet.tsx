@@ -51,11 +51,11 @@ interface ActionSheetProps {
   canModerateUser?: boolean;
 }
 
-type MessageActionSection = {
+interface MessageActionSection {
   key: string;
   title?: string;
   rows: SheetAction[];
-};
+}
 
 function buildMessageActionSections(
   props: ActionSheetProps,
@@ -211,10 +211,7 @@ function ActionSheetComponent(props: ActionSheetProps) {
           { maxHeight: sheetHeight - theme.space16 },
         ]}
       >
-        <SheetHeader
-          title={username ? `Message from ${username}` : 'Message'}
-          onClose={requestClose}
-        />
+        <SheetHeader title='Message' onClose={requestClose} />
 
         <ScrollView
           nestedScrollEnabled

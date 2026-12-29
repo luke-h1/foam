@@ -16,9 +16,9 @@ describe('getOverlayLayout', () => {
   test('landscape clears the safe area', () => {
     expect(getOverlayLayout(NOTCH_INSETS, true)).toEqual({
       bottomOffset: 33,
-      edgePadding: 20,
+      edgePadding: 16,
       headerTopOffset: 8,
-      edgePaddingStyle: { paddingHorizontal: 20 },
+      edgePaddingStyle: { paddingHorizontal: 16 },
       isPortrait: false,
     });
   });
@@ -26,9 +26,9 @@ describe('getOverlayLayout', () => {
   test('landscape clears a top inset', () => {
     expect(getOverlayLayout({ ...NOTCH_INSETS, top: 59 }, true)).toEqual({
       bottomOffset: 33,
-      edgePadding: 20,
+      edgePadding: 16,
       headerTopOffset: 67,
-      edgePaddingStyle: { paddingHorizontal: 20 },
+      edgePaddingStyle: { paddingHorizontal: 16 },
       isPortrait: false,
     });
   });
@@ -38,9 +38,9 @@ describe('getOverlayLayout', () => {
       getOverlayLayout({ bottom: 0, left: 0, right: 0, top: 0 }, true),
     ).toEqual({
       bottomOffset: 12,
-      edgePadding: 20,
+      edgePadding: 16,
       headerTopOffset: 8,
-      edgePaddingStyle: { paddingHorizontal: 20 },
+      edgePaddingStyle: { paddingHorizontal: 16 },
       isPortrait: false,
     });
   });

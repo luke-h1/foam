@@ -1,50 +1,41 @@
-import * as AppleColors from '@bacons/apple-colors';
 import * as Updates from 'expo-updates';
 
-import * as Form from '@app/components/form/Form';
-import { SymbolView } from '@app/components/ui/icon/Icon';
-
-function booleanHint(value: boolean) {
-  return value ? (
-    <SymbolView
-      name='checkmark.circle.fill'
-      tintColor={AppleColors.systemGreen}
-    />
-  ) : (
-    <SymbolView name='slash.circle' tintColor={AppleColors.systemGray} />
-  );
-}
+import { SettingsLinkRow } from '@app/components/settings-section/SettingsLinkRow';
+import { SettingsSection } from '@app/components/settings-section/SettingsSection';
 
 export function OTASection() {
   return (
-    <Form.Section title='Current Update'>
-      <Form.Text hint={Updates.runtimeVersion}>Runtime version</Form.Text>
-      <Form.Text hint={Updates.channel || 'unknown'}>Channel</Form.Text>
-      <Form.Text
-        hint={
+    <SettingsSection title='Current update'>
+      <SettingsLinkRow
+        title='Runtime version'
+        value={Updates.runtimeVersion ?? 'Unknown'}
+      />
+      <SettingsLinkRow title='Channel' value={Updates.channel || 'Unknown'} />
+      <SettingsLinkRow
+        title='Created'
+        value={
           Updates.createdAt?.toLocaleString('en-US', {
             timeZoneName: 'short',
           }) ?? 'Unknown'
         }
-      >
-        Created
-      </Form.Text>
-      <Form.Text hint={booleanHint(Updates.isEmbeddedLaunch)}>
-        Embedded
-      </Form.Text>
-      <Form.Text hint={booleanHint(Updates.isEmergencyLaunch)}>
-        Emergency Launch
-      </Form.Text>
-      <Form.Text
-        hint={
+      />
+      <SettingsLinkRow
+        title='Embedded'
+        value={Updates.isEmbeddedLaunch ? 'Yes' : 'No'}
+      />
+      <SettingsLinkRow
+        title='Emergency launch'
+        value={Updates.isEmergencyLaunch ? 'Yes' : 'No'}
+      />
+      <SettingsLinkRow
+        title='Launch duration'
+        value={
           Updates.launchDuration
-            ? `${String(Updates.launchDuration?.toFixed(0))}ms`
-            : 'unknown'
+            ? `${Updates.launchDuration.toFixed(0)} ms`
+            : 'Unknown'
         }
-      >
-        Launch Duration
-      </Form.Text>
-      <Form.Text hint={Updates.updateId ?? '[none]'}>ID</Form.Text>
-    </Form.Section>
+      />
+      <SettingsLinkRow title='ID' value={Updates.updateId ?? 'None'} />
+    </SettingsSection>
   );
 }

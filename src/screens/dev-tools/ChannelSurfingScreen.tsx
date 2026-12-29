@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import {
   channel,
@@ -11,7 +11,10 @@ import {
   updateId,
 } from 'expo-updates';
 
-import { Button } from '@app/components/button/Button';
+import { ActionButton } from '@app/components/action-button/ActionButton';
+import { SettingsLinkRow } from '@app/components/settings-section/SettingsLinkRow';
+import { SettingsScreen } from '@app/components/settings-section/SettingsScreen';
+import { SettingsSection } from '@app/components/settings-section/SettingsSection';
 import { Input } from '@app/components/ui/input/Input';
 import { Text } from '@app/components/ui/text/Text';
 import { theme } from '@app/styles/themes';
@@ -86,112 +89,47 @@ export function ChannelSurfingScreen() {
   }, []);
 
   return (
-    <View style={styles.container}>
-      <ScrollView
-        contentInsetAdjustmentBehavior='automatic'
-        contentContainerStyle={styles.content}
-      >
-        <View style={styles.info}>
-          <Row label='Current channel' value={channel || 'unknown'} />
-          <Row label='Runtime version' value={runtimeVersion ?? 'unknown'} />
-          <Row label='Update ID' value={updateId ?? 'embedded'} />
-        </View>
+    <SettingsScreen>
+      <SettingsSection>
+        <SettingsLinkRow title='Channel' value={channel || 'Unknown'} />
+        <SettingsLinkRow
+          title='Runtime version'
+          value={runtimeVersion ?? 'Unknown'}
+        />
+        <SettingsLinkRow title='Update ID' value={updateId ?? 'Embedded'} />
+      </SettingsSection>
 
-        <Text color='gray.textLow' style={styles.hint} type='body'>
-          {
-            'Enter the channel (or branch mapped to a channel) you want to load. For PR previews this is typically pr-<number>.'
-          }
-        </Text>
-
+      <View style={styles.actions}>
         <Input
           autoCapitalize='none'
           autoCorrect={false}
           editable={!busy}
-          placeholder='e.g. pr-579'
+          placeholder='Channel, for example pr-579'
           value={channelInput}
           onChangeText={setChannelInput}
         />
-
-        <View style={styles.actions}>
-          <Button disabled={busy} onPress={surf} style={styles.primaryBtn}>
-            <Text type='body' weight='semibold' style={styles.primaryBtnText}>
-              {busy ? 'Loading…' : 'Surf to channel'}
-            </Text>
-          </Button>
-          <Button disabled={busy} onPress={reset} style={styles.secondaryBtn}>
-            <Text type='body' weight='semibold' color='red.accent'>
-              Reset to build channel
-            </Text>
-          </Button>
-        </View>
-
-        <Text color='gray.textLow' style={styles.footnote} type='subhead'>
-          A bad update on the chosen channel can leave the app unable to start.
-          If that happens, force-quit and reopen - the build channel is restored
-          on next launch via the embedded bundle.
+        <ActionButton
+          title='Load channel'
+          loading={busy}
+          onPress={() => void surf()}
+        />
+        <ActionButton
+          title='Reset channel'
+          variant='plain'
+          disabled={busy}
+          onPress={reset}
+        />
+        <Text color='textSecondary' type='footnote'>
+          If an update stops the app from starting, force quit and open it
+          again. It goes back to the build channel.
         </Text>
-      </ScrollView>
-    </View>
-  );
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.row}>
-      <Text color='gray.textLow' type='body'>
-        {label}
-      </Text>
-      <Text type='body'>{value}</Text>
-    </View>
+      </View>
+    </SettingsScreen>
   );
 }
 
 const styles = StyleSheet.create({
   actions: {
     gap: theme.space12,
-    marginTop: theme.space16,
-  },
-  container: {
-    backgroundColor: theme.color.background.dark,
-    flex: 1,
-  },
-  content: {
-    paddingBottom: theme.space56,
-    paddingHorizontal: theme.space20,
-    paddingTop: theme.space16,
-  },
-  footnote: {
-    marginTop: theme.space20,
-  },
-  hint: {
-    marginTop: theme.space20,
-  },
-  info: {
-    backgroundColor: theme.color.background.darkAlt,
-    borderRadius: theme.space12,
-    marginTop: theme.space16,
-    padding: theme.space16,
-  },
-  primaryBtn: {
-    alignItems: 'center',
-    backgroundColor: theme.colorBlue,
-    borderCurve: 'continuous',
-    borderRadius: theme.radius.md,
-    justifyContent: 'center',
-    paddingHorizontal: theme.space20,
-    paddingVertical: theme.space12,
-  },
-  primaryBtnText: {
-    color: '#fff',
-  },
-  secondaryBtn: {
-    alignItems: 'center',
-    paddingHorizontal: theme.space16,
-    paddingVertical: theme.space12,
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: theme.space4,
   },
 });

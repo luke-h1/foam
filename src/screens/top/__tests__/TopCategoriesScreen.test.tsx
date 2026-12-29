@@ -34,9 +34,7 @@ describe('TopCategoriesScreen', () => {
 
     render(<TopCategoriesScreen header={<></>} />);
 
-    expect(
-      await screen.findByText('No categories right now'),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText('No categories')).toBeOnTheScreen();
   });
 
   test('renders multiple categories', async () => {

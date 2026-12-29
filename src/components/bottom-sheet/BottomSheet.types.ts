@@ -5,7 +5,6 @@ import type { BottomSheetHandle } from './util/bottomSheetHandle';
 export type SnapPoint = { fraction: number } | { height: number } | 'full';
 
 export interface BottomSheetProps extends PropsWithChildren {
-  backgroundColor?: string;
   enableFixedSnapPoints?: boolean;
   isPresented: boolean;
   onDismiss: () => void;

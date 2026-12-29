@@ -1,14 +1,7 @@
-import { type ReactElement, type RefObject, useCallback, useRef } from 'react';
-import {
-  type StyleProp,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { type ReactElement, useRef } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useObservable, useSelector } from '@legendapp/state/react';
 import type { ListRenderItem } from '@shopify/flash-list';
 import { useInfiniteQuery } from '@tanstack/react-query';
 
@@ -20,6 +13,7 @@ import {
 } from '@app/components/flash-list/FlashList';
 import { useFlattenedInfiniteQuery } from '@app/hooks/use-flattened-infinite-query';
 import { useInfiniteQueryLoadMore } from '@app/hooks/use-infinite-query-load-more';
+import { usePullToRefresh } from '@app/hooks/use-pull-to-refresh';
 import { useRefetchOnForeground } from '@app/hooks/use-refetch-on-foreground';
 import { useScrollToTop } from '@app/hooks/use-scroll-to-top';
 import { useSideInsetContentStyle } from '@app/hooks/use-side-inset-content-style';
@@ -30,9 +24,7 @@ import type { Category } from '@app/types/twitch/category';
 import { TopSceneMessage } from './components/TopSceneMessage';
 import { getCategoryGridColumns } from './util/getCategoryGridColumns';
 
-const SKELETON_COUNT = 9;
-const SKELETON_DATA = Array.from({ length: SKELETON_COUNT });
-const TOP_CATEGORY_SKELETON_KEY_PREFIX = 'skeleton-';
+const SKELETON_DATA = Array.from({ length: 9 });
 
 const renderTopCategoryItem: ListRenderItem<Category> = ({ item }) => (
   <CategoryCard category={item} />
@@ -43,8 +35,6 @@ const renderTopCategorySkeletonItem: ListRenderItem<unknown> = () => (
 );
 
 export function TopCategoriesScreen({ header }: { header: ReactElement }) {
-  const refreshing$ = useObservable(false);
-  const refreshing = useSelector(refreshing$);
   const listRef = useRef<FlashListRef<Category>>(null);
   const { width: windowWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -79,11 +69,7 @@ export function TopCategoriesScreen({ header }: { header: ReactElement }) {
     isFetchingNextPage,
   });
 
-  const onRefresh = useCallback(async () => {
-    refreshing$.set(true);
-    await refetch();
-    refreshing$.set(false);
-  }, [refetch, refreshing$]);
+  const { onRefresh, refreshing } = usePullToRefresh(refetch);
 
   const allCategories = useFlattenedInfiniteQuery(categories?.pages);
   const showSkeleton = isLoading || (isFetching && allCategories.length === 0);
@@ -100,7 +86,7 @@ export function TopCategoriesScreen({ header }: { header: ReactElement }) {
         getItemType={() => 'category-skeleton'}
         contentInsetAdjustmentBehavior='automatic'
         data={SKELETON_DATA}
-        keyExtractor={(_, idx) => `${TOP_CATEGORY_SKELETON_KEY_PREFIX}${idx}`}
+        keyExtractor={(_, idx) => `skeleton-${idx}`}
         numColumns={numColumns}
         renderItem={renderTopCategorySkeletonItem}
         contentContainerStyle={contentContainerStyle}
@@ -114,9 +100,8 @@ export function TopCategoriesScreen({ header }: { header: ReactElement }) {
         header={header}
         iconName='exclamationmark.triangle'
         heading="Couldn't load categories"
-        content='Check your connection and try again.'
         button='Try again'
-        buttonOnPress={() => void onRefresh()}
+        buttonOnPress={onRefresh}
       />
     );
   }
@@ -126,58 +111,19 @@ export function TopCategoriesScreen({ header }: { header: ReactElement }) {
       <TopSceneMessage
         header={header}
         iconName='square.grid.2x2'
-        heading='No categories right now'
-        content='Twitch returned no top categories. Refresh to try again.'
+        heading='No categories'
         button='Refresh'
-        buttonOnPress={() => void onRefresh()}
+        buttonOnPress={onRefresh}
       />
     );
   }
 
   return (
-    <TopCategoriesList
-      allCategories={allCategories}
-      header={gridHeader}
-      listRef={listRef}
-      numColumns={numColumns}
-      onEndReached={handleLoadMore}
-      onRefresh={onRefresh}
-      refreshing={refreshing}
-      renderTopCategoryItem={renderTopCategoryItem}
-      contentContainerStyle={contentContainerStyle}
-    />
-  );
-}
-
-interface TopCategoriesListProps {
-  allCategories: Category[];
-  header: ReactElement;
-  listRef: RefObject<FlashListRef<Category> | null>;
-  numColumns: number;
-  onEndReached: () => void;
-  onRefresh: () => void;
-  refreshing: boolean;
-  renderTopCategoryItem: ListRenderItem<Category>;
-  contentContainerStyle: StyleProp<ViewStyle>;
-}
-
-function TopCategoriesList({
-  allCategories,
-  header,
-  listRef,
-  numColumns,
-  onEndReached,
-  onRefresh,
-  refreshing,
-  renderTopCategoryItem,
-  contentContainerStyle,
-}: TopCategoriesListProps) {
-  return (
     <FlashList<Category>
       style={styles.wrapper}
       testID='top-categories-list'
       ref={listRef}
-      ListHeaderComponent={header}
+      ListHeaderComponent={gridHeader}
       data={allCategories}
       numColumns={numColumns}
       contentInsetAdjustmentBehavior='automatic'
@@ -185,7 +131,7 @@ function TopCategoriesList({
       contentContainerStyle={contentContainerStyle}
       renderItem={renderTopCategoryItem}
       keyExtractor={item => item.id}
-      onEndReached={onEndReached}
+      onEndReached={handleLoadMore}
       onEndReachedThreshold={0.4}
       onRefresh={onRefresh}
       refreshing={refreshing}
@@ -193,19 +139,17 @@ function TopCategoriesList({
   );
 }
 
-const GRID_PADDING = 10;
-
 const styles = StyleSheet.create({
   gridHeader: {
     marginBottom: theme.space8,
-    marginHorizontal: -GRID_PADDING,
+    marginHorizontal: -theme.space8,
   },
   listContent: {
-    paddingBottom: theme.space20,
-    paddingHorizontal: GRID_PADDING,
+    paddingBottom: theme.space16,
+    paddingHorizontal: theme.space8,
   },
   wrapper: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
 });

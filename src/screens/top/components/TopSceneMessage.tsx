@@ -26,7 +26,7 @@ export function TopSceneMessage({ header, ...message }: TopSceneMessageProps) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
   content: {

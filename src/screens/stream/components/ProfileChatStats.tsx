@@ -1,6 +1,5 @@
 import { SettingsLinkRow } from '@app/components/settings-section/SettingsLinkRow';
 import { SettingsSection } from '@app/components/settings-section/SettingsSection';
-import { Text } from '@app/components/ui/text/Text';
 import type { StreamElementsChatStats } from '@app/types/streamelements/stats';
 import { formatViewCountCompact } from '@app/utils/string/formatViewCount';
 
@@ -24,14 +23,7 @@ export function ProfileChatStats({
   const topEmote = getTopChatEmote(stats);
 
   return (
-    <SettingsSection
-      title='Chat'
-      footer={
-        <Text type='footnote' color='gray.textLow'>
-          Chat stats from StreamElements
-        </Text>
-      }
-    >
+    <SettingsSection title='Chat' footer='From StreamElements'>
       <SettingsLinkRow
         title='Messages'
         value={formatViewCountCompact(stats.totalMessages)}

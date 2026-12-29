@@ -201,7 +201,7 @@ function PaintBitmapCanvas({
 export function PaintedUsernameSkia({
   username,
   paint,
-  fallbackColor = theme.color.text.dark,
+  fallbackColor = theme.color.text,
   fontSize = chatLineMetrics.comfortable.fontSize,
   lineHeight,
   strikethrough = false,
@@ -258,7 +258,7 @@ export function PaintedUsernameSkia({
   ) {
     return (
       <ChatRowText
-        style={getChatRowTextStyleForProp('muted', {
+        style={getChatRowTextStyleForProp('default', {
           ...chatLineMetrics.comfortable,
           fontSize,
           lineHeight: lineHeight ?? chatLineMetrics.comfortable.lineHeight,

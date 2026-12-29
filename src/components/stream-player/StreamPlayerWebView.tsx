@@ -197,7 +197,7 @@ export const StreamPlayerWebView = memo(function StreamPlayerWebView({
 
 const styles = StyleSheet.create({
   webView: {
-    backgroundColor: theme.colorBlack,
+    backgroundColor: theme.color.background,
     flex: 1,
     height: '100%',
     width: '100%',

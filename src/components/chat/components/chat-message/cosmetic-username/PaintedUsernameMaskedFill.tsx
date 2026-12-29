@@ -22,7 +22,7 @@ export function PaintedUsernameMaskedFill({
   return (
     <View style={styles.root}>
       <ChatRowText
-        style={getChatRowTextStyleForProp('muted', [
+        style={getChatRowTextStyleForProp('default', [
           maskTextStyle,
           getChatColorStyle(fallbackColor),
         ])}
@@ -34,7 +34,7 @@ export function PaintedUsernameMaskedFill({
         maskElement={
           <View style={styles.maskContainer}>
             <ChatRowText
-              style={getChatRowTextStyleForProp('muted', [
+              style={getChatRowTextStyleForProp('default', [
                 maskTextStyle,
                 styles.maskGlyph,
               ])}

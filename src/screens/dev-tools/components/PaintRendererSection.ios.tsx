@@ -22,13 +22,9 @@ export function PaintRendererSection() {
   }
 
   return (
-    <Section
-      title='7TV Paint Renderer'
-      footer={<NativeText>{PAINT_RENDERER_HELP}</NativeText>}
-    >
+    <Section footer={<NativeText>{PAINT_RENDERER_HELP}</NativeText>}>
       <Picker
-        label='7TV Paint Renderer'
-        systemImage='paintbrush.fill'
+        label='7TV paint renderer'
         selection={sevenTvPaintRenderer}
         onSelectionChange={value =>
           isPaintRenderer(value)

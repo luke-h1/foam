@@ -7,8 +7,6 @@ import { SettingsRowLeading } from '@app/components/settings-section/components/
 import { SettingsRowText } from '@app/components/settings-section/components/SettingsRowText.android';
 import { listItemColors } from '@app/components/settings-section/constants';
 import type { SettingsRowProps } from '@app/components/settings-section/SettingsSection.types';
-import { SymbolView } from '@app/components/ui/icon/Icon';
-import { theme } from '@app/styles/themes';
 
 function getRowModifiers(
   onPress: (() => void) | undefined,
@@ -23,13 +21,11 @@ function getRowModifiers(
 
 export function SettingsRow({
   title,
-  subtitle,
   icon,
   trailing,
   onPress,
   danger,
   disabled,
-  chevron = true,
 }: SettingsRowProps) {
   return (
     <ListItem
@@ -37,19 +33,11 @@ export function SettingsRow({
       modifiers={getRowModifiers(onPress, disabled)}
     >
       <SettingsRowLeading {...{ icon, danger }} />
-      <SettingsRowText {...{ title, subtitle, danger }} />
-      {trailing || (onPress && chevron) ? (
+      <SettingsRowText {...{ title, danger }} />
+      {trailing ? (
         <ListItem.TrailingContent>
           <RNHostView matchContents>
-            {trailing ? (
-              <View>{trailing}</View>
-            ) : (
-              <SymbolView
-                name='chevron.right'
-                size={18}
-                tintColor={theme.colorGreyHoverAlpha}
-              />
-            )}
+            <View>{trailing}</View>
           </RNHostView>
         </ListItem.TrailingContent>
       ) : null}

@@ -5,15 +5,11 @@ import { PreferenceListEditor } from './components/PreferenceListEditor';
 import type { PreferenceListCopy } from './util/preferenceListTypes';
 
 const BLOCKED_TERMS_COPY: PreferenceListCopy = {
-  placeholder: 'Add a term to block…',
-  emptyIcon: 'text.badge.xmark',
+  placeholder: 'Add a term',
+  emptyIcon: 'nosign',
   emptyTitle: 'No blocked terms',
-  emptySubtitle: 'Chat hides messages that contain a blocked word or phrase.',
-  duplicateMessage: 'That term is already blocked',
-  removeTitle: 'Remove blocked term',
-  removeMessage: term => `Remove "${term}" from your blocked terms?`,
-  itemNoun: { one: 'term', other: 'terms' },
-  footerNote: 'Chat hides messages that contain these.',
+  duplicateMessage: 'Already blocked',
+  footer: 'Chat hides messages that contain these terms.',
 };
 
 const identity = (term: string) => term;

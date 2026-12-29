@@ -17,7 +17,6 @@ import {
 import { FlashList } from '@app/components/flash-list/FlashList';
 import { PressableArea } from '@app/components/pressable-area/PressableArea';
 import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
-import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
 import { type SavedPhrase, usePreference } from '@app/store/preference-store';
 import { theme } from '@app/styles/themes';
@@ -41,14 +40,7 @@ function SavedPhraseRow({
       onPress={() => onSelect(phrase.text)}
     >
       <View style={styles.row}>
-        <Text type='callout' style={styles.phraseText} numberOfLines={2}>
-          {phrase.text}
-        </Text>
-        <SymbolView
-          name='arrow.up.left'
-          size={15}
-          tintColor={theme.color.textSecondary.dark}
-        />
+        <Text numberOfLines={2}>{phrase.text}</Text>
       </View>
     </PressableArea>
   );
@@ -135,8 +127,7 @@ const SavedPhrasesSheetComponent = ({
         {phrases.length === 0 ? (
           <EmptyState
             iconName='text.bubble'
-            heading='No saved phrases yet'
-            content='Save phrases you type often. Tap one to insert it.'
+            heading='No saved phrases'
             button='Add a phrase'
             buttonOnPress={handleManage}
           />
@@ -167,18 +158,9 @@ const styles = StyleSheet.create({
   listContent: {
     paddingTop: theme.space4,
   },
-  phraseText: {
-    color: theme.color.text.dark,
-    flex: 1,
-    fontSize: theme.fontSize16,
-    lineHeight: 21,
-    minWidth: 0,
-  },
   row: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: theme.space12,
-    minHeight: 50,
+    justifyContent: 'center',
+    minHeight: theme.touchTarget,
     paddingHorizontal: theme.space16,
     paddingVertical: theme.space12,
   },

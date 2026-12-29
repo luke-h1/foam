@@ -14,13 +14,13 @@ import { LegendList } from '@legendapp/list/react-native';
 
 import { getSheetSideInsets } from '@app/components/bottom-sheet/util/getSheetSideInsets';
 import { useEmoteSheet } from '@app/components/chat/components/emote-sheet/hooks/use-emote-sheet';
-import { Text } from '@app/components/ui/text/Text';
+import { EmptyState } from '@app/components/ui/empty-state/EmptyState';
+import { SearchField } from '@app/components/ui/search-field/SearchField';
 import { theme } from '@app/styles/themes';
 
 import { ChatSheet } from '../sheet/ChatSheet';
 import { useChatSheet } from '../sheet/hooks/use-chat-sheet';
 import type { ChatSheetLayout } from '../sheet/util/chatSheetLayout';
-import { EmoteSearchFilter } from './EmoteSearchFilter';
 import { emoteSheetStyles as styles } from './EmoteSheet.styles';
 import { renderSetRailItem } from './EmoteSheetSetRailItem';
 import { ProviderChip } from './ProviderChip';
@@ -100,9 +100,9 @@ export function EmoteSheet({ onDismiss, onEmoteSelect }: EmoteSheetProps) {
     () => [
       styles.listContent,
       {
-        paddingBottom: theme.space36 + (hasSetRail ? 0 : bottomInset),
-        paddingLeft: 16 + leftInset,
-        paddingRight: 16 + rightInset,
+        paddingBottom: theme.space32 + (hasSetRail ? 0 : bottomInset),
+        paddingLeft: theme.space16 + leftInset,
+        paddingRight: theme.space16 + rightInset,
       },
     ],
     [hasSetRail, bottomInset, leftInset, rightInset],
@@ -152,33 +152,24 @@ export function EmoteSheet({ onDismiss, onEmoteSelect }: EmoteSheetProps) {
               isLandscape && styles.searchContainerLandscape,
             ]}
           >
-            <View style={styles.searchRow}>
-              <EmoteSearchFilter
-                placeholder='Search emotes'
-                onChange={sheet.handleSearchChange}
-                rightOnPress={sheet.handleClearSearch}
-                value={sheet.searchQuery}
-              />
-            </View>
+            <SearchField
+              placeholder='Search emotes'
+              value={sheet.searchQuery}
+              onChangeText={sheet.handleSearchChange}
+              onClear={sheet.handleClearSearch}
+            />
           </View>
         </View>
 
         {sheet.showPlaceholder ? (
           <View style={styles.placeholderContent}>
-            <ActivityIndicator size='large' color={theme.color.text.dark} />
+            <ActivityIndicator size='large' color={theme.color.text} />
           </View>
         ) : (
           <>
             <View style={styles.body}>
               {sheet.showEmpty ? (
-                <View style={styles.emptyState}>
-                  <Text type='callout' style={styles.emptyStateTitle}>
-                    No emotes found
-                  </Text>
-                  <Text type='callout' style={styles.emptyStateBody}>
-                    Try a shorter filter or switch providers.
-                  </Text>
-                </View>
+                <EmptyState iconName='magnifyingglass' heading='No emotes' />
               ) : (
                 <LegendList
                   ref={emoteListRef}

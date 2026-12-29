@@ -25,8 +25,6 @@ import { theme } from '@app/styles/themes';
 
 import type { SearchHistoryProps } from './SearchHistory.types';
 
-const SECONDARY = theme.color.textSecondary.dark;
-
 const MAX_VISIBLE = 8;
 
 export function SearchHistory({
@@ -36,14 +34,10 @@ export function SearchHistory({
   onSelectItem,
 }: SearchHistoryProps) {
   const handleClearAll = useCallback(() => {
-    Alert.alert(
-      'Clear Search History',
-      'This removes all your recent searches.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Clear All', style: 'destructive', onPress: onClearAll },
-      ],
-    );
+    Alert.alert('Clear recent searches?', undefined, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Clear', style: 'destructive', onPress: onClearAll },
+    ]);
   }, [onClearAll]);
 
   const handleDelete = useCallback(
@@ -77,20 +71,20 @@ export function SearchHistory({
               <Text
                 modifiers={[
                   font({ textStyle: 'footnote', weight: 'semibold' }),
-                  foregroundStyle(SECONDARY),
+                  foregroundStyle(theme.color.textSecondary),
                 ]}
               >
-                RECENT SEARCHES
+                Recent
               </Text>
               <Spacer />
               <Button onPress={handleClearAll}>
                 <Text
                   modifiers={[
                     font({ textStyle: 'footnote' }),
-                    foregroundStyle(theme.colorRed),
+                    foregroundStyle(theme.color.red),
                   ]}
                 >
-                  Clear All
+                  Clear
                 </Text>
               </Button>
             </HStack>
@@ -104,19 +98,23 @@ export function SearchHistory({
                 onPress={() => onSelectItem(query)}
                 modifiers={[
                   buttonStyle('plain'),
-                  listRowBackground(theme.color.background.dark),
+                  listRowBackground(theme.color.background),
                 ]}
               >
-                <HStack spacing={12}>
-                  <Image systemName='clock' size={16} color={SECONDARY} />
-                  <Text modifiers={[foregroundStyle(theme.color.text.dark)]}>
+                <HStack spacing={theme.space12}>
+                  <Image
+                    systemName='clock'
+                    size={16}
+                    color={theme.color.textSecondary}
+                  />
+                  <Text modifiers={[foregroundStyle(theme.color.text)]}>
                     {query}
                   </Text>
                   <Spacer />
                   <Image
                     systemName='arrow.up.left'
                     size={13}
-                    color={SECONDARY}
+                    color={theme.color.textSecondary}
                   />
                 </HStack>
               </Button>
@@ -130,7 +128,7 @@ export function SearchHistory({
 
 const styles = StyleSheet.create({
   host: {
-    backgroundColor: theme.color.background.dark,
+    backgroundColor: theme.color.background,
     flex: 1,
   },
 });

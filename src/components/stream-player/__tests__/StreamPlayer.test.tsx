@@ -231,13 +231,11 @@ describe('StreamPlayer component messaging', () => {
       <StreamPlayer
         autoplay={false}
         channel='cohhcarnage'
-        height={200}
         muted
         onPlaybackLatencyChange={onPlaybackLatencyChange}
         onPlay={onPlay}
         onReady={onReady}
         showOverlayControls={false}
-        width={300}
       />,
     );
 
@@ -298,13 +296,7 @@ describe('StreamPlayer component messaging', () => {
     jest.useFakeTimers();
 
     render(
-      <StreamPlayer
-        channel='cohhcarnage'
-        height={200}
-        muted
-        showOverlayControls={false}
-        width={300}
-      />,
+      <StreamPlayer channel='cohhcarnage' muted showOverlayControls={false} />,
     );
 
     sendPlayerMessage({ type: 'pause' });
@@ -328,10 +320,8 @@ describe('StreamPlayer component messaging', () => {
       <StreamPlayer
         ref={playerRef}
         channel='cohhcarnage'
-        height={200}
         muted
         showOverlayControls={false}
-        width={300}
       />,
     );
 
@@ -357,11 +347,9 @@ describe('StreamPlayer component messaging', () => {
     render(
       <StreamPlayer
         channel='cohhcarnage'
-        height={200}
         muted
         onWebViewLoaded={onWebViewLoaded}
         showOverlayControls={false}
-        width={300}
       />,
     );
 
@@ -406,10 +394,8 @@ describe('StreamPlayer component messaging', () => {
     render(
       <StreamPlayer
         channel='cohhcarnage'
-        height={200}
         muted={false}
         onWebViewLoaded={onWebViewLoaded}
-        width={300}
       />,
     );
 
@@ -458,10 +444,8 @@ describe('StreamPlayer component messaging', () => {
     render(
       <StreamPlayer
         clip='AnimatedOptimisticWasabiVoteNay'
-        height={200}
         muted={false}
         onWebViewLoaded={onWebViewLoaded}
-        width={300}
       />,
     );
 
@@ -503,10 +487,8 @@ describe('StreamPlayer component messaging', () => {
         <StreamPlayer
           ref={playerRef}
           channel='cohhcarnage'
-          height={200}
           muted
           showOverlayControls={false}
-          width={300}
         />,
       );
 
@@ -530,14 +512,7 @@ describe('StreamPlayer component messaging', () => {
     test('gives the tag of the view that holds the WebView', () => {
       const playerRef = createRef<StreamPlayerRef>();
 
-      render(
-        <StreamPlayer
-          ref={playerRef}
-          channel='cohhcarnage'
-          height={200}
-          width={300}
-        />,
-      );
+      render(<StreamPlayer ref={playerRef} channel='cohhcarnage' />);
 
       expect(playerRef.current?.getContainerTag()).toBe(42);
     });
@@ -553,10 +528,8 @@ describe('StreamPlayer component messaging', () => {
         <StreamPlayer
           ref={playerRef}
           channel='cohhcarnage'
-          height={200}
           muted
           showOverlayControls={false}
-          width={300}
         />,
       );
 
@@ -574,13 +547,7 @@ describe('StreamPlayer component messaging', () => {
     jest.useFakeTimers();
 
     const { toJSON } = render(
-      <StreamPlayer
-        channel='cohhcarnage'
-        height={200}
-        muted
-        showOverlayControls={false}
-        width={300}
-      />,
+      <StreamPlayer channel='cohhcarnage' muted showOverlayControls={false} />,
     );
 
     emitWebViewLoadEnd('https://player.twitch.tv/?channel=cohhcarnage');
@@ -608,13 +575,7 @@ describe('StreamPlayer component messaging', () => {
 
   test('keeps external auth windows inside the current WebView', () => {
     render(
-      <StreamPlayer
-        channel='cohhcarnage'
-        height={200}
-        muted
-        showOverlayControls={false}
-        width={300}
-      />,
+      <StreamPlayer channel='cohhcarnage' muted showOverlayControls={false} />,
     );
 
     expect(latestWebViewProps().setSupportMultipleWindows).toEqual(false);
@@ -624,13 +585,7 @@ describe('StreamPlayer component messaging', () => {
 
   test('blocks only the app deep-link scheme, allowing all web navigation', () => {
     render(
-      <StreamPlayer
-        channel='cohhcarnage'
-        height={200}
-        muted
-        showOverlayControls={false}
-        width={300}
-      />,
+      <StreamPlayer channel='cohhcarnage' muted showOverlayControls={false} />,
     );
 
     const { onShouldStartLoadWithRequest } = latestWebViewProps();
@@ -659,13 +614,7 @@ describe('StreamPlayer component messaging', () => {
     jest.useFakeTimers();
 
     const { getByLabelText, queryByText } = render(
-      <StreamPlayer
-        height={200}
-        muted
-        showOverlayControls
-        video='2946314423'
-        width={300}
-      />,
+      <StreamPlayer muted showOverlayControls video='2946314423' />,
     );
 
     sendPlayerMessage({ type: 'ready' });
@@ -679,13 +628,7 @@ describe('StreamPlayer component messaging', () => {
     jest.useFakeTimers();
 
     const { getByLabelText, queryByLabelText } = render(
-      <StreamPlayer
-        height={200}
-        muted
-        showOverlayControls
-        video='2946314423'
-        width={300}
-      />,
+      <StreamPlayer muted showOverlayControls video='2946314423' />,
     );
 
     sendPlayerMessage({ type: 'ready' });
@@ -709,13 +652,7 @@ describe('StreamPlayer component messaging', () => {
     jest.useFakeTimers();
 
     const { queryByLabelText, rerender } = render(
-      <StreamPlayer
-        height={200}
-        muted
-        showOverlayControls
-        video='2946314423'
-        width={300}
-      />,
+      <StreamPlayer muted showOverlayControls video='2946314423' />,
     );
 
     sendPlayerMessage({ type: 'ready' });
@@ -724,15 +661,7 @@ describe('StreamPlayer component messaging', () => {
       payload: { currentTime: 65, duration: 3600 },
     });
 
-    rerender(
-      <StreamPlayer
-        height={200}
-        muted
-        showOverlayControls
-        video='1111111111'
-        width={300}
-      />,
-    );
+    rerender(<StreamPlayer muted showOverlayControls video='1111111111' />);
 
     sendPlayerMessage({ type: 'ready' });
 
@@ -743,13 +672,7 @@ describe('StreamPlayer component messaging', () => {
     jest.useFakeTimers();
 
     const { getByLabelText } = render(
-      <StreamPlayer
-        height={200}
-        muted
-        showOverlayControls
-        video='2946314423'
-        width={300}
-      />,
+      <StreamPlayer muted showOverlayControls video='2946314423' />,
     );
 
     sendPlayerMessage({ type: 'ready' });
@@ -785,13 +708,7 @@ describe('StreamPlayer component messaging', () => {
 
   test('keeps the hidden overlay at its last shown position and skips from the live one', () => {
     const { getByLabelText } = render(
-      <StreamPlayer
-        height={200}
-        muted
-        showOverlayControls
-        video='2946314423'
-        width={300}
-      />,
+      <StreamPlayer muted showOverlayControls video='2946314423' />,
     );
 
     sendPlayerMessage({ type: 'ready' });

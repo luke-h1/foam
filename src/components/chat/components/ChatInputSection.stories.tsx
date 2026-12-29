@@ -45,7 +45,7 @@ function StoryStage({ children }: { children: React.ReactNode }) {
   return (
     <View
       style={{
-        backgroundColor: theme.colorBlack,
+        backgroundColor: theme.color.background,
         flex: 1,
         justifyContent: 'flex-end',
       }}

@@ -135,44 +135,29 @@ describe('useChatSettingsActions', () => {
     clearMessages();
   });
 
-  test('clearing the chat cache drops only the active channel cache', () => {
+  test('clearing the cache drops the active channel cache, every cosmetic binding and the image cache', async () => {
     const { hook } = renderSettingsActions();
 
     act(() => {
-      hook.result.current.handleClearChatCache();
+      hook.result.current.handleClearCache();
     });
 
     expect(readChatCaches()).toEqual<ChatCacheState>({
       channelStamps: {
         'channel-2': { badgesLastUpdated: 4000, lastUpdated: 3000 },
       },
-      cosmeticsVersionBumps: 1,
+      cosmeticsVersionBumps: 2,
       currentChannelId: null,
-      userBadgeIds: { 'viewer-1': 'badge-1' },
-      userPaintIds: { 'viewer-1': 'paint-1' },
-    });
-  });
-
-  test('clearing the 7TV cosmetics cache drops every paint and badge binding', () => {
-    const { hook } = renderSettingsActions();
-
-    act(() => {
-      hook.result.current.handleClearSevenTvCosmeticsCache();
-    });
-
-    expect(readChatCaches()).toEqual<ChatCacheState>({
-      channelStamps: {
-        'channel-1': { badgesLastUpdated: 2000, lastUpdated: 1000 },
-        'channel-2': { badgesLastUpdated: 4000, lastUpdated: 3000 },
-      },
-      cosmeticsVersionBumps: 1,
-      currentChannelId: 'channel-1',
       userBadgeIds: {},
       userPaintIds: {},
     });
+
+    await waitFor(() => {
+      expect(mockClearImageCache).toHaveBeenCalledTimes(1);
+    });
   });
 
-  test('clearing the 7TV cosmetics cache lets every user fetch cosmetics again', async () => {
+  test('clearing the cache lets every user fetch cosmetics again', async () => {
     const get7tvUserId = jest
       .spyOn(sevenTvService, 'get7tvUserId')
       .mockResolvedValue('');
@@ -184,7 +169,7 @@ describe('useChatSettingsActions', () => {
     await fetchUserCosmetics('viewer-2');
 
     act(() => {
-      hook.result.current.handleClearSevenTvCosmeticsCache();
+      hook.result.current.handleClearCache();
     });
 
     await fetchUserCosmetics('viewer-2');
@@ -192,18 +177,6 @@ describe('useChatSettingsActions', () => {
     expect(get7tvUserId.mock.calls).toEqual([['viewer-2'], ['viewer-2']]);
 
     get7tvUserId.mockRestore();
-  });
-
-  test('clearing the image cache clears the image cache once', async () => {
-    const { hook } = renderSettingsActions();
-
-    act(() => {
-      hook.result.current.handleClearImageCache();
-    });
-
-    await waitFor(() => {
-      expect(mockClearImageCache).toHaveBeenCalledTimes(1);
-    });
   });
 
   test('resume scroll flushes buffered chat before scrolling to the latest message', () => {
@@ -249,7 +222,7 @@ describe('useChatSettingsActions', () => {
       userPaintIds: {},
     });
 
-    expect(systemMessageContents()).toEqual(['Refreshed emotes and badges']);
+    expect(systemMessageContents()).toEqual(['Reloaded emotes and badges']);
   });
 });
 

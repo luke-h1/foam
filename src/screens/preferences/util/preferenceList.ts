@@ -1,5 +1,3 @@
-import type { PreferenceListCopy } from './preferenceListTypes';
-
 export type PreferenceListSaveResult =
   | 'added'
   | 'duplicate'
@@ -60,11 +58,4 @@ export function savePreferenceListItem<Item>({
   }
 
   return { result: 'added', items: [...items, createItem(text)] };
-}
-
-export function formatPreferenceListFooter(
-  count: number,
-  { itemNoun, footerNote }: PreferenceListCopy,
-): string {
-  return `${count} ${count === 1 ? itemNoun.one : itemNoun.other} · ${footerNote}`;
 }

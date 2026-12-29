@@ -8,25 +8,25 @@ describe('SettingsToggleRow', () => {
 
     const { getByLabelText, rerender } = render(
       <SettingsToggleRow
-        title='Show Jump Pill'
+        title='Jump to latest button'
         value
         onValueChange={onValueChange}
       />,
     );
 
-    expect(getByLabelText('Show Jump Pill')).toHaveAccessibilityState({
+    expect(getByLabelText('Jump to latest button')).toHaveAccessibilityState({
       checked: true,
     });
 
     rerender(
       <SettingsToggleRow
-        title='Show Jump Pill'
+        title='Jump to latest button'
         value={false}
         onValueChange={onValueChange}
       />,
     );
 
-    expect(getByLabelText('Show Jump Pill')).toHaveAccessibilityState({
+    expect(getByLabelText('Jump to latest button')).toHaveAccessibilityState({
       checked: false,
     });
   });

@@ -2,25 +2,12 @@ import { memo } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { BrandIcon } from '@app/components/brand-icon/BrandIcon';
-import type { BrandIconName } from '@app/components/brand-icon/util/brandIconRegistry';
 import { isBrandIcon } from '@app/components/brand-icon/util/isBrandIcon';
 import type { EmoteMenuIcon as EmoteMenuIconType } from '@app/components/chat/components/emote-sheet/util/emoteMenuData';
 import { Image } from '@app/components/image/Image';
 import { SymbolView } from '@app/components/ui/icon/Icon';
 import { Text } from '@app/components/ui/text/Text';
 import { theme } from '@app/styles/themes';
-
-type ProviderAccentIcon = BrandIconName | 'ffz' | 'twitch';
-
-const PROVIDER_ACCENT_COLORS = {
-  twitch: theme.colorPlum,
-  stv: theme.colorWhite,
-  ffz: theme.colorPrimary,
-  bttv: theme.colorOrange,
-} satisfies Record<ProviderAccentIcon, string>;
-
-const getProviderAccentColor = (icon: ProviderAccentIcon) =>
-  PROVIDER_ACCENT_COLORS[icon];
 
 interface EmoteMenuIconProps {
   fallbackLabel?: string;
@@ -46,22 +33,15 @@ function EmoteMenuIconComponent({
   }
 
   if (icon.startsWith('emoji:')) {
-    return (
-      <Text type='callout' style={styles.emojiIconText}>
-        {icon.slice(6)}
-      </Text>
-    );
+    return <Text>{icon.slice(6)}</Text>;
   }
 
   if (icon === 'ffz') {
     return (
       <Text
-        type='callout'
-        style={[
-          styles.fallbackIconLabel,
-          styles.ffzTextIcon,
-          isActive && styles.ffzTextIconActive,
-        ]}
+        type='caption'
+        weight='bold'
+        color={isActive ? 'text' : 'textSecondary'}
       >
         FFZ
       </Text>
@@ -73,9 +53,7 @@ function EmoteMenuIconComponent({
       <SymbolView
         name='play.tv.fill'
         size={16}
-        tintColor={
-          isActive ? theme.color.text.dark : getProviderAccentColor(icon)
-        }
+        tintColor={isActive ? theme.color.text : theme.color.textSecondary}
       />
     );
   }
@@ -85,13 +63,13 @@ function EmoteMenuIconComponent({
       <BrandIcon
         name={icon}
         size='sm'
-        color={isActive ? theme.color.text.dark : getProviderAccentColor(icon)}
+        color={isActive ? theme.color.text : theme.color.textSecondary}
       />
     );
   }
 
   return fallbackLabel ? (
-    <Text type='callout' style={styles.fallbackIconLabel}>
+    <Text type='caption' weight='bold'>
       {fallbackLabel}
     </Text>
   ) : null;
@@ -101,30 +79,16 @@ export const EmoteMenuIcon = memo(EmoteMenuIconComponent);
 
 const styles = StyleSheet.create({
   avatarIcon: {
-    borderRadius: 12,
     borderCurve: 'continuous',
+    borderRadius: theme.radius.full,
     height: 24,
     width: 24,
   },
   avatarIconContainer: {
-    borderRadius: 12,
     borderCurve: 'continuous',
+    borderRadius: theme.radius.full,
     height: 24,
     overflow: 'hidden',
     width: 24,
-  },
-  emojiIconText: {
-    fontSize: 16,
-  },
-  fallbackIconLabel: {
-    color: theme.color.text.dark,
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  ffzTextIcon: {
-    color: theme.colorPrimary,
-  },
-  ffzTextIconActive: {
-    color: theme.color.text.dark,
   },
 });

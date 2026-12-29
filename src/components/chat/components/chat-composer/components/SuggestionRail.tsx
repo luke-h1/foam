@@ -7,13 +7,13 @@ import {
   type LegendListRenderItemProps,
 } from '@legendapp/list/react-native';
 
-import { SUGGESTION_LIST_CONTENT_STYLE } from '../constants';
+import { theme } from '@app/styles/themes';
+
 import {
   suggestionRailEntering,
   suggestionRailExiting,
 } from '../util/suggestionRailAnimations';
 import type { SuggestionItemProps } from './SuggestionRail.types';
-import { SuggestionRailChrome } from './SuggestionRailChrome';
 
 interface SuggestionListExtra<T> {
   Item: ComponentType<SuggestionItemProps<T>>;
@@ -35,7 +35,6 @@ interface SuggestionRailProps<T> {
   items: T[];
   keyExtractor: (item: T) => string;
   onSelect: (item: T) => void;
-  title: string;
 }
 
 export function SuggestionRail<T>({
@@ -44,7 +43,6 @@ export function SuggestionRail<T>({
   items,
   keyExtractor,
   onSelect,
-  title,
 }: SuggestionRailProps<T>) {
   const extraData = useMemo<SuggestionListExtra<T>>(
     () => ({ Item, onSelect }),
@@ -61,30 +59,31 @@ export function SuggestionRail<T>({
       entering={suggestionRailEntering}
       exiting={suggestionRailExiting}
     >
-      <SuggestionRailChrome title={title}>
-        <LegendList
-          data={items}
-          horizontal
-          estimatedItemSize={estimatedItemSize}
-          keyExtractor={keyExtractor}
-          keyboardShouldPersistTaps='handled'
-          extraData={extraData}
-          renderItem={renderSuggestionItem}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={SUGGESTION_LIST_CONTENT_STYLE}
-        />
-      </SuggestionRailChrome>
+      <LegendList
+        data={items}
+        horizontal
+        estimatedItemSize={estimatedItemSize}
+        keyExtractor={keyExtractor}
+        keyboardShouldPersistTaps='handled'
+        extraData={extraData}
+        renderItem={renderSuggestionItem}
+        showsHorizontalScrollIndicator={false}
+      />
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   rail: {
+    alignSelf: 'flex-start',
+    backgroundColor: theme.color.surface,
+    borderCurve: 'continuous',
+    borderRadius: theme.radius.md,
     bottom: '100%',
-    left: 0,
-    paddingBottom: 6,
+    marginBottom: theme.space8,
+    maxWidth: '100%',
+    overflow: 'hidden',
     position: 'absolute',
-    right: 0,
     zIndex: 2,
   },
 });

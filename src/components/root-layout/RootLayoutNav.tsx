@@ -17,13 +17,21 @@ const navigationTheme = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
-    background: theme.color.background.dark,
-    border: theme.color.border.dark,
-    card: theme.color.background.dark,
-    primary: theme.colorPrimary,
-    text: theme.color.text.dark,
+    background: theme.color.background,
+    border: theme.color.border,
+    card: theme.color.background,
+    primary: theme.color.accent,
+    text: theme.color.text,
   },
 };
+
+const formSheetOptions = {
+  presentation: 'formSheet',
+  sheetGrabberVisible: true,
+  sheetAllowedDetents: 'fitToContents',
+  sheetCornerRadius: theme.radius.xl,
+  contentStyle: { backgroundColor: theme.color.surface },
+} as const;
 
 const rootStackScreens = ['chat', 'auth', 'preferences', 'dev-tools'] as const;
 
@@ -43,7 +51,7 @@ export function RootLayoutNav() {
             headerShown: false,
             statusBarStyle: 'light',
             contentStyle: {
-              backgroundColor: theme.color.background.dark,
+              backgroundColor: theme.color.background,
             },
           }}
         >
@@ -90,41 +98,11 @@ export function RootLayoutNav() {
               fullScreenGestureEnabled: true,
             }}
           />
-          <Stack.Screen
-            name='streams/clip/[id]'
-            options={{
-              presentation: 'formSheet',
-              sheetGrabberVisible: true,
-              sheetAllowedDetents: 'fitToContents',
-              sheetCornerRadius: theme.radius.xl,
-              contentStyle: {
-                backgroundColor: theme.color.surface.dark,
-              },
-            }}
-          />
-          <Stack.Screen
-            name='auth-sheet'
-            options={{
-              presentation: 'formSheet',
-              sheetGrabberVisible: true,
-              sheetAllowedDetents: 'fitToContents',
-              sheetCornerRadius: theme.radius.xl,
-              contentStyle: {
-                backgroundColor: theme.color.surface.dark,
-              },
-            }}
-          />
+          <Stack.Screen name='streams/clip/[id]' options={formSheetOptions} />
+          <Stack.Screen name='auth-sheet' options={formSheetOptions} />
           <Stack.Screen
             name='feedback'
-            options={{
-              presentation: 'formSheet',
-              sheetGrabberVisible: true,
-              sheetAllowedDetents: [0.85],
-              sheetCornerRadius: theme.radius.xl,
-              contentStyle: {
-                backgroundColor: theme.color.surface.dark,
-              },
-            }}
+            options={{ ...formSheetOptions, sheetAllowedDetents: [0.85] }}
           />
         </Stack>
       </Providers>

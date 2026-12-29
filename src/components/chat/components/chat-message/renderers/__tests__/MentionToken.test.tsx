@@ -10,7 +10,7 @@ import { registerMentionLogin } from '@app/utils/chat/resolve-mention-login/regi
 
 import { MentionToken } from '../MentionToken';
 
-const baseRowTextStyle = getChatRowTextStyle('text');
+const baseRowTextStyle = getChatRowTextStyle('default');
 
 afterEach(() => {
   clearMentionIndexes();

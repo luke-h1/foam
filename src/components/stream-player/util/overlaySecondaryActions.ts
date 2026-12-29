@@ -7,7 +7,6 @@ export interface OverlaySecondaryActionsOptions {
   onCreateClipPress?: () => void;
   onPipPress?: () => void;
   onPlaybackRateChange?: (rate: VodPlaybackRate) => void;
-  onRefresh?: () => void;
   onSharePress?: () => void;
   onSleepTimerPress?: () => void;
   pipActive?: boolean;
@@ -40,7 +39,6 @@ export function buildOverlaySecondaryActions({
   onCreateClipPress,
   onPipPress,
   onPlaybackRateChange,
-  onRefresh,
   onSharePress,
   onSleepTimerPress,
   pipActive,
@@ -61,8 +59,6 @@ export function buildOverlaySecondaryActions({
     actions.push(action);
     handlers.set(action.id, onSelect);
   };
-
-  add({ id: 'refresh', title: 'Refresh', image: 'arrow.clockwise' }, onRefresh);
 
   if (onPlaybackRateChange && playbackRate !== undefined) {
     const subactions: MenuAction[] = [];

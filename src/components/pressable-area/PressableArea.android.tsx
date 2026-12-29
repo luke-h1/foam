@@ -15,7 +15,7 @@ export function PressableArea({
   return (
     <Pressable
       accessibilityRole='button'
-      android_ripple={android_ripple ?? { color: theme.colorRipple }}
+      android_ripple={android_ripple ?? { color: theme.color.ripple }}
       {...rest}
       {...(ref !== undefined ? { ref } : {})}
     >

@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 
+import { sizeStyles } from '@app/components/ui/text/Text.styles';
 import { theme } from '@app/styles/themes';
 
 import {
@@ -22,7 +23,7 @@ export const chatComposerStyles = StyleSheet.create({
   },
   pill: {
     alignItems: 'flex-end',
-    backgroundColor: theme.darkActiveContent,
+    backgroundColor: theme.color.fill,
     borderColor: 'transparent',
     borderCurve: 'continuous',
     borderRadius: COMPOSER_CONTROL_RADIUS,
@@ -31,10 +32,10 @@ export const chatComposerStyles = StyleSheet.create({
     flexDirection: 'row',
     minHeight: COMPOSER_INPUT_MIN_HEIGHT,
     minWidth: 0,
-    paddingRight: 6,
+    paddingRight: theme.space8,
   },
   pillOverLimit: {
-    borderColor: theme.colorRed,
+    borderColor: theme.color.red,
   },
   inputWrapper: {
     flex: 1,
@@ -58,30 +59,30 @@ export const chatComposerStyles = StyleSheet.create({
   },
   characterCount: {
     alignSelf: 'flex-end',
-    color: theme.color.textSecondary.dark,
+    color: theme.color.textSecondary,
     fontVariant: ['tabular-nums'],
     paddingBottom: theme.space4,
     paddingHorizontal: theme.space12,
   },
   characterCountOverLimit: {
-    color: theme.colorRed,
+    color: theme.color.red,
   },
   input: {
     backgroundColor: 'transparent',
     borderWidth: 0,
-    color: theme.color.text.dark,
-    fontSize: 16,
+    color: theme.color.text,
+    fontSize: sizeStyles.body.fontSize,
     maxHeight: 120,
     minHeight: COMPOSER_INPUT_MIN_HEIGHT - 2,
     paddingHorizontal: theme.space16,
-    paddingVertical: 12,
+    paddingVertical: theme.space12,
   },
   placeholder: {
-    color: theme.color.textSecondary.dark,
-    fontSize: 16,
+    color: theme.color.textSecondary,
+    fontSize: sizeStyles.body.fontSize,
     left: theme.space16,
     position: 'absolute',
     right: theme.space16,
-    top: 12,
+    top: theme.space12,
   },
 });

@@ -9,8 +9,6 @@ import {
 } from '@expo/ui/swift-ui';
 import { disabled as disabledModifier } from '@expo/ui/swift-ui/modifiers';
 
-import { theme } from '@app/styles/themes';
-
 import { composerButtonAppearance } from '../util/composerButtonAppearance';
 import { COMPOSER_CONTROL_SIZE } from '../util/composerSizing';
 import type { ComposerOverflowButtonProps } from './ComposerOverflowButton.types';
@@ -26,7 +24,6 @@ export function ComposerOverflowButton({
   const { buttonModifiers, iconColor, iconModifiers } =
     composerButtonAppearance({
       label: 'More options',
-      prominentColor: theme.colorViolet,
       size: COMPOSER_CONTROL_SIZE,
     });
 

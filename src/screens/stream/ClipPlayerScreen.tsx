@@ -21,7 +21,6 @@ export function ClipPlayerScreen({ id }: ClipPlayerScreenProps) {
         <EmptyState
           iconName='scissors'
           heading='Clip not found'
-          content='This link does not point to a clip.'
           button='Close'
           buttonOnPress={goBackOrHome}
         />
@@ -37,13 +36,7 @@ export function ClipPlayerScreen({ id }: ClipPlayerScreenProps) {
       ]}
     >
       <View style={styles.player}>
-        <StreamPlayer
-          clip={id}
-          autoplay
-          muted={false}
-          height='100%'
-          width='100%'
-        />
+        <StreamPlayer clip={id} />
       </View>
 
       <View style={styles.actions}>
@@ -78,15 +71,15 @@ const styles = StyleSheet.create({
     paddingTop: theme.space16,
   },
   container: {
-    backgroundColor: theme.color.surface.dark,
-    paddingTop: theme.space28,
+    backgroundColor: theme.color.surface,
+    paddingTop: theme.space24,
   },
   notFound: {
     height: 320,
   },
   player: {
     aspectRatio: 16 / 9,
-    backgroundColor: theme.colorBlack,
+    backgroundColor: theme.color.background,
     width: '100%',
   },
 });
