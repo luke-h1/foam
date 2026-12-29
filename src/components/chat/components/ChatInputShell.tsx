@@ -101,6 +101,7 @@ export const ChatInputShell = memo(function ChatInputShell({
   const [initialDraft] = useState(() => getChatDraft(draftKey));
   const [draft, setDraft] = useState(initialDraft);
   const [isFocused, setIsFocused] = useState(false);
+  const [isOpenWithoutKeyboard, setIsOpenWithoutKeyboard] = useState(false);
   const { messageInput, replyTo } = draft;
   const messageInputRef = useRef(messageInput);
   const isAuthenticated = Boolean(user?.id && user.login);
@@ -116,9 +117,15 @@ export const ChatInputShell = memo(function ChatInputShell({
     setDraft(prev => ({ ...prev, messageInput: text }));
   }, []);
 
+  const handleFocusChange = useCallback((nextIsFocused: boolean) => {
+    setIsFocused(nextIsFocused);
+    setIsOpenWithoutKeyboard(false);
+  }, []);
+
   const writeComposerText = useCallback((next: string) => {
     messageInputRef.current = next;
     chatInputRef.current?.setText(next);
+    setIsOpenWithoutKeyboard(true);
   }, []);
 
   const handleImageUploaded = useCallback(
@@ -131,17 +138,17 @@ export const ChatInputShell = memo(function ChatInputShell({
   const { isUploading: isUploadingImage, pickAndUpload } =
     useChatImageUpload(handleImageUploaded);
 
+  const hasDraft = messageInput.length > 0 || replyTo !== null;
+
   const isWriting =
-    isFocused ||
-    messageInput.length > 0 ||
-    replyTo !== null ||
-    isUploadingImage;
+    isFocused || isUploadingImage || (isOpenWithoutKeyboard && hasDraft);
 
   useEffect(() => {
     setChatDraft(draftKey, draft);
   }, [draft, draftKey]);
 
   useEffect(() => {
+    // react-doctor-disable-next-line react-doctor/no-pass-live-state-to-parent, react-doctor/no-prop-callback-in-effect -- runs only when writing starts or stops, not on each keystroke
     onWritingChange?.(isWriting);
 
     return () => onWritingChange?.(false);
@@ -314,6 +321,7 @@ export const ChatInputShell = memo(function ChatInputShell({
         }
 
         setDraft(prev => ({ ...prev, replyTo: nextReplyTo }));
+        setIsOpenWithoutKeyboard(true);
       },
     }),
     [handleClearReply, isAuthenticated, writeComposerText],
@@ -354,7 +362,7 @@ export const ChatInputShell = memo(function ChatInputShell({
           messageInput,
           onChangeText: handleComposerTextChange,
           onSubmit: handleSendMessage,
-          onFocusChange: setIsFocused,
+          onFocusChange: handleFocusChange,
           onOpenEmoteSheet,
           onOpenSettingsSheet,
           onAttachImage: isShortLandscapeWindow ? undefined : handleAttachImage,
