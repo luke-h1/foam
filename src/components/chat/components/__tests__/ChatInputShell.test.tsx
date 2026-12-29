@@ -3,7 +3,8 @@ import { TextInput as MockTextInput } from 'react-native';
 import * as keyboardControllerModule from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { act, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
 
 import * as useChatImageUploadModule from '@app/components/chat/hooks/use-chat-image-upload';
 import * as chatUserStateModule from '@app/components/chat/util/chat-user-state';
@@ -140,11 +141,13 @@ describe('ChatInputShell', () => {
   test('signed out, chat on its own shows a sign-in button and chat settings', () => {
     renderShell({ user: undefined });
 
-    expect(mockChatComposer).not.toHaveBeenCalled();
+    fireEvent.press(screen.getByLabelText('Sign in to chat'));
 
-    expect(screen.getByLabelText('Sign in to chat')).toBeTruthy();
+    expect(jest.mocked(router.push).mock.calls).toEqual([['/auth-sheet']]);
 
     expect(screen.getByLabelText('Chat settings')).toBeTruthy();
+
+    expect(mockChatComposer).not.toHaveBeenCalled();
   });
 
   test('signed out, chat under the channel tabs shows no second sign-in button', () => {

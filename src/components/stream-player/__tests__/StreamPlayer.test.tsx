@@ -413,7 +413,11 @@ describe('StreamPlayer component messaging', () => {
 
     expect(onMutedChange.mock.calls).toEqual([[true]]);
 
+    const mountCount = mockWebViewMountCount;
+
     rerender(renderPlayer('cohhcarnage', true));
+
+    expect(mockWebViewMountCount).toBe(mountCount);
 
     expect(latestWebViewProps().source).toEqual({
       uri: 'https://player.twitch.tv/?channel=cohhcarnage&muted=false&parent=www.twitch.tv',
