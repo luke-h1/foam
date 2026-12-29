@@ -161,7 +161,12 @@ describe('ChatInputShell', () => {
   test('the composer hides when the keyboard closes and keeps the draft', () => {
     const onWritingChange = jest.fn();
 
-    renderShell({ idleHeight: 60, onWritingChange, user: createTestUser() });
+    renderShell({
+      channelId: '788',
+      idleHeight: 60,
+      onWritingChange,
+      user: createTestUser(),
+    });
 
     expect(screen.queryByTestId('chat-composer')).toBeNull();
 
