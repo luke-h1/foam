@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     marginTop: theme.space8,
   },
   debugErrorOverlay: {
-    backgroundColor: theme.color.fill,
+    backgroundColor: theme.color.surfaceElevated,
     left: theme.space12,
     maxWidth: '95%',
     padding: theme.space12,

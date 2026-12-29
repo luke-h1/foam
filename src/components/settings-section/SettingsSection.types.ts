@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { AccessibilityValue } from 'react-native';
 
 import type { SFSymbol } from 'sf-symbols-typescript';
 
@@ -22,6 +23,7 @@ export interface SettingsSectionProps {
 
 export interface SettingsRowProps {
   title: string;
+  accessibilityValue?: AccessibilityValue;
   icon?: SFSymbol;
   trailing?: ReactNode;
   onPress?: () => void;

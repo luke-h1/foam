@@ -8,6 +8,7 @@ import { theme } from '@app/styles/themes';
 
 export function SettingsRow({
   title,
+  accessibilityValue,
   icon,
   trailing,
   onPress,
@@ -38,6 +39,7 @@ export function SettingsRow({
     <PressableArea
       accessibilityLabel={title}
       accessibilityRole='button'
+      {...(accessibilityValue ? { accessibilityValue } : {})}
       {...(disabled ? { accessibilityState: { disabled }, disabled } : {})}
       onPress={onPress}
     >

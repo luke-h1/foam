@@ -32,6 +32,7 @@ export function SettingsLinkRow({
         </View>
       }
       {...{ onPress }}
+      {...(value ? { accessibilityValue: { text: value } } : {})}
     />
   );
 }
