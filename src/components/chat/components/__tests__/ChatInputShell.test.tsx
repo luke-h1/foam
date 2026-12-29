@@ -19,6 +19,7 @@ import type { UserInfoResponse } from '@app/types/twitch/user';
 
 import * as chatComposerModule from '../chat-composer/ChatComposer';
 import type { ChatComposerProps } from '../chat-composer/ChatComposer.types';
+import * as composerDismissGestureModule from '../chat-composer/hooks/use-composer-dismiss-gesture';
 import { ChatInputShell, type ChatInputShellHandle } from '../ChatInputShell';
 
 const mockChatComposer = jest.fn((_props: ChatComposerProps) => {});
@@ -48,6 +49,11 @@ Object.defineProperty(chatComposerModule, 'ChatComposer', {
 jest
   .spyOn(keyboardControllerModule.KeyboardController, 'dismiss')
   .mockResolvedValue(undefined);
+
+const composerDismissGesture = jest.spyOn(
+  composerDismissGestureModule,
+  'useComposerDismissGesture',
+);
 
 jest.spyOn(chatUserStateModule, 'getChatUserState').mockReturnValue({});
 
@@ -233,6 +239,32 @@ describe('ChatInputShell', () => {
     act(() => shellRef.current?.clearReply());
 
     expect(screen.queryByTestId('chat-composer')).toBeNull();
+  });
+
+  test('dragging the composer down without the keyboard hides it and keeps the reply', () => {
+    const shellRef = createRef<ChatInputShellHandle>();
+
+    renderShell({
+      channelId: '792',
+      idleHeight: 60,
+      shellRef,
+      user: createTestUser(),
+    });
+
+    act(() => {
+      shellRef.current?.setReplyTo({
+        messageId: 'parent-1',
+        username: 'Streamer',
+        message: 'hi',
+        login: 'streamer',
+      });
+    });
+
+    act(() => composerDismissGesture.mock.lastCall?.[0]?.());
+
+    expect(screen.queryByTestId('chat-composer')).toBeNull();
+
+    expect(latestComposerProps().placeholder).toBe('Reply to Streamer');
   });
 
   test('an emote picked after the keyboard closes opens the composer', () => {

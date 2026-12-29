@@ -9,18 +9,20 @@ import { useComposerDismissGesture } from './use-composer-dismiss-gesture';
 interface UseChatInputSectionStateOptions {
   channelName: string;
   messageInput: string;
+  onDismiss?: () => void;
   replyTo: ReplyToData | null;
 }
 
 export function useChatInputSectionState({
   channelName,
   messageInput,
+  onDismiss,
   replyTo,
 }: UseChatInputSectionStateOptions) {
   const insets = useSafeAreaInsets();
 
   const { composerAnimatedStyle, composerGesture } =
-    useComposerDismissGesture();
+    useComposerDismissGesture(onDismiss);
 
   return {
     canSend: messageInput.trim().length > 0,

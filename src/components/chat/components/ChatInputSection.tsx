@@ -22,6 +22,7 @@ export const ChatInputSection = memo(
     onChangeText,
     onSubmit,
     onFocusChange,
+    onDismiss,
     onOpenEmoteSheet,
     onOpenSettingsSheet,
     onAttachImage,
@@ -38,7 +39,12 @@ export const ChatInputSection = memo(
       inputPlaceholder,
       insets,
       reservedCharacters,
-    } = useChatInputSectionState({ channelName, messageInput, replyTo });
+    } = useChatInputSectionState({
+      channelName,
+      messageInput,
+      onDismiss,
+      replyTo,
+    });
 
     return (
       <View style={styles.wrapper} testID='chat-input-bar'>

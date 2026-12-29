@@ -17,6 +17,7 @@ export interface ChatInputSectionProps {
   onChangeText: (text: string) => void;
   onSubmit: () => void;
   onFocusChange?: (isFocused: boolean) => void;
+  onDismiss?: () => void;
   onOpenEmoteSheet: () => void;
   onOpenSettingsSheet: () => void;
   onAttachImage?: () => void;

@@ -363,6 +363,7 @@ export const ChatInputShell = memo(function ChatInputShell({
           onChangeText: handleComposerTextChange,
           onSubmit: handleSendMessage,
           onFocusChange: handleFocusChange,
+          onDismiss: () => setIsOpenWithoutKeyboard(false),
           onOpenEmoteSheet,
           onOpenSettingsSheet,
           onAttachImage: isShortLandscapeWindow ? undefined : handleAttachImage,
