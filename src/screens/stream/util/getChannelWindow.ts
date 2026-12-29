@@ -13,9 +13,11 @@ export function getChannelWindow(streams: TwitchStream[], login: string) {
   ];
 
   const index = channels.findIndex(channel => channel.user_login === login);
-  const lastStart = Math.max(0, channels.length - MAX_CHANNELS);
+  const isListed = index !== -1;
+  const size = isListed ? MAX_CHANNELS : MAX_CHANNELS - 1;
+  const lastStart = Math.max(0, channels.length - size);
 
   const start = Math.min(Math.max(0, index - MAX_CHANNELS / 2), lastStart);
 
-  return channels.slice(start, start + MAX_CHANNELS);
+  return channels.slice(start, start + size);
 }

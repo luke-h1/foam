@@ -25,17 +25,17 @@ describe('getChannelWindow', () => {
   });
 
   test.each([
-    { first: 'channel0', last: 'channel39', login: 'channel0' },
-    { first: 'channel30', last: 'channel69', login: 'channel50' },
-    { first: 'channel60', last: 'channel99', login: 'channel99' },
-    { first: 'channel0', last: 'channel39', login: 'notlisted' },
-  ])('takes the 40 channels around $login', ({ first, last, login }) => {
+    { count: 40, first: 'channel0', last: 'channel39', login: 'channel0' },
+    { count: 40, first: 'channel30', last: 'channel69', login: 'channel50' },
+    { count: 40, first: 'channel60', last: 'channel99', login: 'channel99' },
+    { count: 39, first: 'channel0', last: 'channel38', login: 'notlisted' },
+  ])('takes $count channels around $login', ({ count, first, last, login }) => {
     const logins = windowLogins(login);
 
     expect({
       count: logins.length,
       first: logins.at(0),
       last: logins.at(-1),
-    }).toEqual({ count: 40, first, last });
+    }).toEqual({ count, first, last });
   });
 });
