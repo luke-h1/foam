@@ -203,6 +203,40 @@ describe('useChatComposerController', () => {
     expect(result.current.showEmoteRail).toBe(false);
   });
 
+  test('submits the text typed since the last render', () => {
+    const { result, onSubmit } = renderController();
+    const beforeTyping = result.current;
+
+    act(() => {
+      beforeTyping.handleChangeText('hello chat');
+      beforeTyping.handleSubmit();
+    });
+
+    act(() => {
+      result.current.handleChangeText('');
+    });
+
+    act(() => {
+      result.current.recallLastMessage();
+    });
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+
+    expect(result.current.text).toBe('hello chat');
+  });
+
+  test('blocks text typed since the last render when it is too long', () => {
+    const { result, onSubmit } = renderController();
+    const beforeTyping = result.current;
+
+    act(() => {
+      beforeTyping.handleChangeText('a'.repeat(501));
+      beforeTyping.handleSubmit();
+    });
+
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   test('records nothing when the parent has disabled sending', () => {
     const { result } = renderController({ canSend: false });
 

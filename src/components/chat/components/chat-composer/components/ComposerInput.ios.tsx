@@ -79,18 +79,20 @@ export function ComposerInput({
   const latestText = useRef(initialValue);
   const nativeText = useNativeState(initialValue);
   const nativeSelection = useNativeState({ start: 0, end: 0 });
+  const onChangeTextRef = useSyncRef(onChangeText);
   const onSubmitRef = useSyncRef(onSubmitText);
   const instanceId = useId();
 
   useLayoutEffect(() => {
     registerIosInputSubmitHandler(instanceId, () => {
       latestText.current = nativeText.value;
+      onChangeTextRef.current(nativeText.value);
       onSubmitRef.current();
       void ref.current?.blur();
     });
 
     return () => unregisterIosInputSubmitHandler(instanceId);
-  }, [instanceId, nativeText, onSubmitRef, ref]);
+  }, [instanceId, nativeText, onChangeTextRef, onSubmitRef, ref]);
 
   useLayoutEffect(() => {
     if (value === latestText.current) {

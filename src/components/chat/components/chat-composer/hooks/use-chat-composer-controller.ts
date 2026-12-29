@@ -126,11 +126,13 @@ export function useChatComposerController({
   }, []);
 
   const handleSubmit = useCallback(() => {
-    if (!submitEnabled) {
+    const latestLength = messageLength(textRef.current) + reservedCharacters;
+
+    if (!canSend || latestLength > MAX_MESSAGE_LENGTH) {
       return;
     }
 
-    const sent = text.trim();
+    const sent = textRef.current.trim();
 
     if (sent) {
       setLastSentMessage(sent);
@@ -139,7 +141,7 @@ export function useChatComposerController({
     impact('light');
     onSubmit?.();
     blurInput();
-  }, [blurInput, onSubmit, submitEnabled, text]);
+  }, [blurInput, canSend, onSubmit, reservedCharacters]);
 
   const recallLastMessage = useCallback(() => {
     if (!lastSentMessage) {
