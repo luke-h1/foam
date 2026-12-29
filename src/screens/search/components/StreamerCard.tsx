@@ -28,7 +28,7 @@ export const StreamerCard = memo(function StreamerCard({ stream }: Props) {
           <Text type='body' weight='semibold' numberOfLines={1}>
             {stream.display_name}
           </Text>
-          {isLive && <LiveBadge />}
+          {isLive && <LiveBadge style={styles.liveBadge} />}
         </View>
         {stream.game_name ? (
           <Text type='subhead' color='textSecondary' numberOfLines={1}>
@@ -60,6 +60,9 @@ const styles = StyleSheet.create({
   },
   info: {
     flex: 1,
+  },
+  liveBadge: {
+    backgroundColor: theme.color.redSurface,
   },
   nameRow: {
     alignItems: 'center',

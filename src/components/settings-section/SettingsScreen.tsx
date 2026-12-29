@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { ScrollView, type ScrollViewInstance } from 'react-native';
+import { Platform, ScrollView, type ScrollViewInstance } from 'react-native';
 import type { PropsWithChildren } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,6 +8,7 @@ import { theme } from '@app/styles/themes';
 
 export function SettingsScreen({ children }: PropsWithChildren) {
   const insets = useSafeAreaInsets();
+  const androidBottomInset = Platform.OS === 'android' ? insets.bottom : 0;
   const scrollRef = useRef<ScrollViewInstance>(null);
 
   useScrollToTop(scrollRef);
@@ -16,9 +17,10 @@ export function SettingsScreen({ children }: PropsWithChildren) {
     <ScrollView
       ref={scrollRef}
       contentInsetAdjustmentBehavior='automatic'
+      // oxlint-disable-next-line react-doctor/rn-scrollview-dynamic-padding -- the inset changes only when the device rotates
       contentContainerStyle={{
         padding: theme.space16,
-        paddingBottom: insets.bottom + theme.space48,
+        paddingBottom: theme.space48 + androidBottomInset,
       }}
       indicatorStyle='white'
       keyboardDismissMode='on-drag'

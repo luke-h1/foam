@@ -92,8 +92,8 @@ export const styles = StyleSheet.create({
     borderLeftWidth: CHAT_SURFACE_COLORS.accentBarWidth,
   },
   highlightedReplyTargetContainer: {
-    backgroundColor: theme.color.fill,
-    borderLeftColor: theme.color.border,
+    backgroundColor: CHAT_SURFACE_COLORS.pressed,
+    borderLeftColor: theme.color.textSecondary,
     borderLeftWidth: CHAT_SURFACE_COLORS.accentBarWidth,
   },
   mentionHighlighted: {
