@@ -11,6 +11,7 @@ import { watchEmotePickerImages } from '@app/components/chat/components/emote-sh
 import { useChatEmoteLoader } from '@app/components/chat/hooks/use-chat-emote-loader';
 import {
   createLoggedInAuthContextValue,
+  createLoggedOutAuthContextValue,
   createTestUser,
 } from '@app/context/__tests__/__fixtures__/auth-context.fixture';
 import { AuthContextTestProvider } from '@app/context/AuthContext';
@@ -126,6 +127,17 @@ describe('useChatEmoteLoader', () => {
   });
 
   describe('watchEmotePickerImages', () => {
+    let controller: AbortController;
+
+    beforeEach(() => {
+      controller = new AbortController();
+      chatStore$.currentChannelId.set('channel-1');
+    });
+
+    afterEach(() => {
+      controller.abort();
+    });
+
     const waitForIdle = () =>
       new Promise<void>(resolve => {
         runWhenIdle(resolve);
@@ -133,9 +145,7 @@ describe('useChatEmoteLoader', () => {
 
     test('personal emotes when 7TV is disabled', async () => {
       const previous = preferences$.show7TvEmotes.peek();
-      const controller = new AbortController();
       const twitchUrl = 'https://cdn.example.test/twitch-only.webp';
-      chatStore$.currentChannelId.set('channel-1');
 
       chatStore$.persisted.globalCaches.twitchGlobalEmotes.set([
         createTwitchEmote({ id: 'twitch-only', url: twitchUrl }),
@@ -144,6 +154,7 @@ describe('useChatEmoteLoader', () => {
       jest
         .mocked(sevenTvService.getPersonalEmoteSet)
         .mockResolvedValueOnce([channelEmote]);
+
       await fetchUserPersonalEmotes('viewer-id', 'channel-1');
       preferences$.show7TvEmotes.set(false);
 
@@ -153,29 +164,19 @@ describe('useChatEmoteLoader', () => {
 
         expect(prefetch.mock.calls).toEqual([[[twitchUrl], 'disk']]);
       } finally {
-        controller.abort();
         preferences$.show7TvEmotes.set(previous);
       }
     });
 
     test('a channel switch before idle', async () => {
-      const controller = new AbortController();
-      chatStore$.currentChannelId.set('channel-1');
+      watchEmotePickerImages('channel-1', 'viewer-id', controller.signal);
+      chatStore$.currentChannelId.set('channel-2');
+      await waitForIdle();
 
-      try {
-        watchEmotePickerImages('channel-1', 'viewer-id', controller.signal);
-        chatStore$.currentChannelId.set('channel-2');
-        await waitForIdle();
-
-        expect(prefetch.mock.calls).toEqual([]);
-      } finally {
-        controller.abort();
-      }
+      expect(prefetch.mock.calls).toEqual([]);
     });
 
     test('an abort before idle and a later profile update', async () => {
-      const controller = new AbortController();
-      chatStore$.currentChannelId.set('channel-1');
       watchEmotePickerImages('channel-1', 'viewer-id', controller.signal);
       controller.abort();
       channelCache()?.twitchSubscriberChannelProfiles.set({});
@@ -185,18 +186,12 @@ describe('useChatEmoteLoader', () => {
     });
 
     test('a channel with no providers', async () => {
-      const controller = new AbortController();
-      chatStore$.currentChannelId.set('channel-1');
       chatStore$.persisted.channelCaches.set({});
 
-      try {
-        watchEmotePickerImages('channel-1', 'viewer-id', controller.signal);
-        await waitForIdle();
+      watchEmotePickerImages('channel-1', 'viewer-id', controller.signal);
+      await waitForIdle();
 
-        expect(prefetch.mock.calls).toEqual([]);
-      } finally {
-        controller.abort();
-      }
+      expect(prefetch.mock.calls).toEqual([]);
     });
   });
 
@@ -330,12 +325,7 @@ describe('useChatEmoteLoader', () => {
       createTwitchEmote({ url: twitch }),
     ]);
 
-    const { unmount } = renderHook(
-      () => useChatEmoteLoader({ channelId: 'channel-1' }),
-      {
-        wrapper: SignedInWrapper,
-      },
-    );
+    const { unmount } = renderLoader();
 
     try {
       await waitFor(() => expect(prefetchedUrls()).toContain(animated));
@@ -356,49 +346,83 @@ describe('useChatEmoteLoader', () => {
     }
   });
 
-  test('warms the new account personal emotes on the same channel', async () => {
-    let viewer = 'viewer-id';
+  test.each(['active', 'inactive'])(
+    'refreshes personal and subscriber emotes when the account changes while the channel is %s',
+    async state => {
+      let viewer: string | undefined = 'viewer-id';
 
-    function Viewer({ children }: { children: ReactNode }) {
-      const auth = createLoggedInAuthContextValue({
-        user: createTestUser({ id: viewer }),
-      });
-      return (
-        <AuthContextTestProvider {...auth}>{children}</AuthContextTestProvider>
+      function Viewer({ children }: { children: ReactNode }) {
+        const auth = viewer
+          ? createLoggedInAuthContextValue({
+              user: createTestUser({ id: viewer }),
+            })
+          : createLoggedOutAuthContextValue();
+
+        return (
+          <AuthContextTestProvider {...auth}>
+            {children}
+          </AuthContextTestProvider>
+        );
+      }
+
+      const personalUrl = (id: string) =>
+        `https://cdn.example.test/${state}/${id}.webp`;
+
+      jest
+        .mocked(sevenTvService.getPersonalEmoteSet)
+        .mockImplementation(async id => [
+          createSevenTvEmote({
+            id,
+            image_variants: { animated: { '2x': personalUrl(id) } },
+          }),
+        ]);
+
+      jest
+        .mocked(twitchEmoteService.getSubscriberEmotes)
+        .mockResolvedValue([createTwitchEmote({ id: 'new-sub' })]);
+
+      const { rerender } = renderHook(
+        (channelId: string) => useChatEmoteLoader({ channelId }),
+        { initialProps: 'channel-1', wrapper: Viewer },
       );
-    }
 
-    jest
-      .mocked(sevenTvService.getPersonalEmoteSet)
-      .mockImplementation(async id => [
-        createSevenTvEmote({
-          id,
-          image_variants: {
-            animated: { '2x': `https://cdn.example.test/${id}.webp` },
-          },
-        }),
-      ]);
+      await waitFor(() =>
+        expect(prefetchedUrls()).toContain(personalUrl('viewer-id')),
+      );
 
-    const { rerender } = renderHook(
-      () => useChatEmoteLoader({ channelId: 'channel-1' }),
-      {
-        wrapper: Viewer,
-      },
-    );
+      if (state === 'inactive') {
+        rerender('');
+      }
 
-    await waitFor(() =>
-      expect(prefetchedUrls()).toContain(
-        'https://cdn.example.test/viewer-id.webp',
-      ),
-    );
-    viewer = 'new-viewer';
-    rerender(undefined);
-    await waitFor(() =>
-      expect(prefetchedUrls()).toContain(
-        'https://cdn.example.test/new-viewer.webp',
-      ),
-    );
-  });
+      viewer = 'new-viewer';
+
+      if (state === 'inactive') {
+        rerender('');
+      }
+
+      rerender('channel-1');
+      await waitFor(() =>
+        expect(prefetchedUrls()).toContain(personalUrl('new-viewer')),
+      );
+
+      expect(
+        channelCache()
+          ?.twitchSubscriberEmotes.peek()
+          .map(emote => emote.id),
+      ).toEqual(['new-sub']);
+
+      viewer = undefined;
+      rerender('channel-1');
+
+      await waitFor(() =>
+        expect(channelCache()?.twitchSubscriberEmotes.peek()).toEqual([]),
+      );
+
+      expect(
+        channelCache()?.twitchSubscriberEmotesUserId.peek(),
+      ).toBeUndefined();
+    },
+  );
 
   test('does not load without a channel id', () => {
     const { result } = renderHook(() => useChatEmoteLoader({ channelId: '' }), {

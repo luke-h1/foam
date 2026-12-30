@@ -10,7 +10,6 @@ import { useSelector } from '@legendapp/state/react';
 
 import { watchEmotePickerImages } from '@app/components/chat/components/emote-sheet/util/prefetchEmotePickerImages';
 import { useAuthContext } from '@app/context/AuthContext';
-import { useSyncRef } from '@app/hooks/use-sync-ref';
 import { ensureChannelCacheHydrated } from '@app/store/chat/actions/channel-cache-hydration';
 import {
   abortCurrentLoad,
@@ -48,7 +47,6 @@ export const useChatEmoteLoader = ({
   channelId: string;
 }): UseChatEmoteLoaderResult => {
   const userId = useAuthContext().user?.id;
-  const lastUserId = useRef(userId);
   const [status, setStatus] = useState<EmoteLoadingStatus>('idle');
   const isMountedRef = useRef(true);
   const currentChannelRef = useRef<string | null>(null);
@@ -171,8 +169,6 @@ export const useChatEmoteLoader = ({
     await loadEmotes(true);
   }, [loadEmotes]);
 
-  const loadEmotesRef = useSyncRef(loadEmotes);
-
   const cosmeticsCacheVersion = useSelector(() =>
     chatStore$.cosmeticsCacheVersion.get(),
   );
@@ -202,26 +198,19 @@ export const useChatEmoteLoader = ({
       (cacheCleared ||
         (currentChannelRef.current === channelId && !hasChannelCache));
 
-    const shouldLoad =
-      shouldForceRefresh ||
-      currentChannelRef.current !== channelId ||
-      lastUserId.current !== userId;
-
-    lastUserId.current = userId;
-
     currentChannelRef.current = shouldForceRefresh
       ? null
       : currentChannelRef.current;
 
-    if (isActive && shouldLoad) {
-      void loadEmotesRef.current(shouldForceRefresh);
+    if (isActive) {
+      void loadEmotes(shouldForceRefresh);
     }
 
     return () => {
       isMountedRef.current = false;
       abortCurrentLoad();
     };
-  }, [channelId, cosmeticsCacheVersion, loadEmotesRef, userId]);
+  }, [channelId, cosmeticsCacheVersion, loadEmotes]);
 
   const sevenTvEmoteSetId = getSevenTvEmoteSetId(channelId) ?? undefined;
 

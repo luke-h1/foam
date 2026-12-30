@@ -565,8 +565,18 @@ const loadChannelResourcesInternal = async (
 
   try {
     ensureChannelCacheHydrated(channelId);
-    const caches = chatStore$.persisted.channelCaches.peek();
-    const existingCache = caches?.[channelId];
+    const channelCache = chatStore$.persisted.channelCaches[channelId];
+    const owner = channelCache?.twitchSubscriberEmotesUserId.peek();
+
+    if (owner && owner !== twitchUserId) {
+      channelCache?.assign({
+        twitchSubscriberEmotes: [],
+        twitchSubscriberEmotesUserId: undefined,
+        twitchSubscriberChannelProfiles: {},
+      });
+    }
+
+    const existingCache = channelCache?.peek();
     const existingGlobalCache = chatStore$.persisted.globalCaches.peek();
 
     const plan = planChannelRefresh({
