@@ -47,7 +47,8 @@ export const useChatEmoteLoader = ({
 }: {
   channelId: string;
 }): UseChatEmoteLoaderResult => {
-  const { user } = useAuthContext();
+  const userId = useAuthContext().user?.id;
+  const lastUserId = useRef(userId);
   const [status, setStatus] = useState<EmoteLoadingStatus>('idle');
   const isMountedRef = useRef(true);
   const currentChannelRef = useRef<string | null>(null);
@@ -90,7 +91,7 @@ export const useChatEmoteLoader = ({
           channelId,
           forceRefresh,
           signal,
-          twitchUserId: user?.id,
+          twitchUserId: userId,
         });
 
         if (signal.aborted && isMountedRef.current) {
@@ -118,14 +119,8 @@ export const useChatEmoteLoader = ({
         currentChannelRef.current = channelId;
         logger.chat.info('✅ Emote load completed', { channelId });
 
-        const emoteData = getCurrentEmoteData(channelId);
-
-        if (!emoteData) {
-          return;
-        }
-
-        if (user?.id) {
-          watchEmotePickerImages(channelId, user.id, signal);
+        if (userId) {
+          watchEmotePickerImages(channelId, userId, signal);
         }
 
         runWhenIdle(() => {
@@ -136,6 +131,8 @@ export const useChatEmoteLoader = ({
           ) {
             return;
           }
+
+          const emoteData = getCurrentEmoteData(channelId);
 
           const preloadOptions = {
             disableAnimations: getPreferences().disableEmoteAnimations,
@@ -167,7 +164,7 @@ export const useChatEmoteLoader = ({
         }
       }
     },
-    [channelId, user],
+    [channelId, userId],
   );
 
   const refetch = useCallback(async () => {
@@ -205,14 +202,18 @@ export const useChatEmoteLoader = ({
       (cacheCleared ||
         (currentChannelRef.current === channelId && !hasChannelCache));
 
-    const isNewChannel =
-      shouldForceRefresh || currentChannelRef.current !== channelId;
+    const shouldLoad =
+      shouldForceRefresh ||
+      currentChannelRef.current !== channelId ||
+      lastUserId.current !== userId;
+
+    lastUserId.current = userId;
 
     currentChannelRef.current = shouldForceRefresh
       ? null
       : currentChannelRef.current;
 
-    if (isActive && isNewChannel) {
+    if (isActive && shouldLoad) {
       void loadEmotesRef.current(shouldForceRefresh);
     }
 
@@ -220,7 +221,7 @@ export const useChatEmoteLoader = ({
       isMountedRef.current = false;
       abortCurrentLoad();
     };
-  }, [channelId, cosmeticsCacheVersion, loadEmotesRef]);
+  }, [channelId, cosmeticsCacheVersion, loadEmotesRef, userId]);
 
   const sevenTvEmoteSetId = getSevenTvEmoteSetId(channelId) ?? undefined;
 

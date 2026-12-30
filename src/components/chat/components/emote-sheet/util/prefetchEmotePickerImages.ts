@@ -7,7 +7,7 @@ import {
 import { getCurrentEmoteData } from '@app/store/chat/actions/channel-load';
 import { getChannelPersonalEmotes } from '@app/store/chat/actions/personal-emotes';
 import { chatStore$ } from '@app/store/chat/observables/chat-store';
-import { getPreferences } from '@app/store/preference-store';
+import { getPreferences, preferences$ } from '@app/store/preference-store';
 import type { SanitisedEmote } from '@app/types/emote';
 import { chunk } from '@app/utils/collection/chunk';
 import { runWhenIdle } from '@app/utils/runWhenIdle';
@@ -18,6 +18,8 @@ import {
 } from './emoteMenuData';
 import { getEmotePickerDisplayUrl } from './emotePickerDisplayUrl';
 
+export const MAX_PICKER_COLUMNS = 8;
+const PROVIDER_WARMUP_ROWS = 4;
 const BATCH_SIZE = 4;
 
 export async function prefetchEmotePickerImages(
@@ -28,8 +30,7 @@ export async function prefetchEmotePickerImages(
     return;
   }
 
-  const urls: string[] = [];
-  const seen = new Set<string>();
+  const urls = new Set<string>();
   const { disableEmoteAnimations } = getPreferences();
 
   for (const emote of emotes) {
@@ -39,17 +40,15 @@ export async function prefetchEmotePickerImages(
       !url ||
       url.startsWith('data:') ||
       url.startsWith('file://') ||
-      seen.has(url) ||
       !needsEmotePrefetch(url)
     ) {
       continue;
     }
 
-    seen.add(url);
-    urls.push(url);
+    urls.add(url);
   }
 
-  for (const batch of chunk(urls, BATCH_SIZE)) {
+  for (const batch of chunk([...urls], BATCH_SIZE)) {
     if (signal?.aborted) {
       return;
     }
@@ -65,8 +64,10 @@ export async function prefetchEmotePickerImages(
 
 export function takeProviderEmotes(
   provider: EmoteMenuProvider,
-  limit: number,
+  columns: number,
+  isActive = false,
 ): SanitisedEmote[] {
+  const limit = columns * PROVIDER_WARMUP_ROWS * (isActive ? 3 : 1);
   const emotes: SanitisedEmote[] = [];
 
   for (const set of provider.sets) {
@@ -95,23 +96,29 @@ export function watchEmotePickerImages(
     () => {
       chatStore$.personalEmotesVersion.get();
 
+      const cache$ = chatStore$.persisted.channelCaches[channelId];
+
       return {
         personal: getChannelPersonalEmotes(channelId)[userId],
-        profiles:
-          chatStore$.persisted.channelCaches[
-            channelId
-          ]?.twitchSubscriberChannelProfiles.get(),
+        show7TvEmotes: preferences$.show7TvEmotes.get(),
+        showTwitchEmotes: preferences$.showTwitchEmotes.get(),
+        showBttvEmotes: preferences$.showBttvEmotes.get(),
+        showFFzEmotes: preferences$.showFFzEmotes.get(),
+        disableEmoteAnimations: preferences$.disableEmoteAnimations.get(),
+        profiles: cache$?.twitchSubscriberChannelProfiles.get(),
       };
     },
     ({ value, previous }) => {
-      if (!value) {
-        return;
-      }
-
       if (
-        previous &&
-        previous.personal === value.personal &&
-        previous.profiles === value.profiles
+        !value ||
+        (previous &&
+          previous.show7TvEmotes === value.show7TvEmotes &&
+          previous.showTwitchEmotes === value.showTwitchEmotes &&
+          previous.showBttvEmotes === value.showBttvEmotes &&
+          previous.showFFzEmotes === value.showFFzEmotes &&
+          previous.disableEmoteAnimations === value.disableEmoteAnimations &&
+          previous.personal === value.personal &&
+          previous.profiles === value.profiles)
       ) {
         return;
       }
@@ -128,15 +135,17 @@ export function watchEmotePickerImages(
 
         const [first] = buildEmoteMenuProviders({
           ...getCurrentEmoteData(channelId),
-          sevenTvPersonalEmotes: getPreferences().show7TvEmotes
+          sevenTvPersonalEmotes: value.show7TvEmotes
             ? value.personal
             : undefined,
           twitchSubscriberChannelProfiles: value.profiles,
         });
 
         if (first) {
-          // Four rows at the widest grid.
-          void prefetchEmotePickerImages(takeProviderEmotes(first, 32), signal);
+          void prefetchEmotePickerImages(
+            takeProviderEmotes(first, MAX_PICKER_COLUMNS),
+            signal,
+          );
         }
       });
     },

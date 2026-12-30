@@ -30,6 +30,7 @@ import { EMOTE_CELL_GAP } from '@app/components/chat/components/emote-sheet/util
 import { emoteSheetScrollActivity } from '@app/components/chat/components/emote-sheet/util/emoteSheetScrollActivity';
 import type { EmotePickerItem } from '@app/components/chat/components/emote-sheet/util/emoteSheetTypes';
 import {
+  MAX_PICKER_COLUMNS,
   prefetchEmotePickerImages,
   takeProviderEmotes,
 } from '@app/components/chat/components/emote-sheet/util/prefetchEmotePickerImages';
@@ -40,7 +41,6 @@ import { theme } from '@app/styles/themes';
 const EMPTY_PROVIDERS: EmoteMenuProvider[] = [];
 
 const EMOTE_WARMUP_DELAY_MS = 250;
-const PROVIDER_WARMUP_ROWS = 4;
 
 const EMOTE_SHEET_VIEWABILITY_CONFIG = {
   itemVisiblePercentThreshold: 10,
@@ -94,14 +94,9 @@ async function warmProviderImages({
       return;
     }
 
-    const rows =
-      provider.id === warmupProviderId
-        ? PROVIDER_WARMUP_ROWS * 3
-        : PROVIDER_WARMUP_ROWS;
-
     // oxlint-disable-next-line react-doctor/async-await-in-loop -- serialize providers so background prefetch never floods the download queue
     await prefetchEmotePickerImages(
-      takeProviderEmotes(provider, columns * rows),
+      takeProviderEmotes(provider, columns, provider.id === warmupProviderId),
       signal,
     );
   }
@@ -162,7 +157,7 @@ export function useEmoteSheet({
   const columns = Math.max(
     4,
     Math.min(
-      8,
+      MAX_PICKER_COLUMNS,
       Math.floor((gridWidth + EMOTE_CELL_GAP) / (38 + EMOTE_CELL_GAP)),
     ),
   );
