@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { Image } from 'expo-image';
 
 import {
   createSevenTvEmote,
@@ -129,6 +130,36 @@ describe('useChatEmoteLoader', () => {
     expect(mockPreloadGlobalEmotes).toHaveBeenCalledTimes(1);
 
     expect(preloadedChannelEmoteIds()).toEqual([['channel-7tv']]);
+  });
+
+  test('prefetches the first 32 picker images before the menu opens', async () => {
+    const prefetch = jest.mocked(Image.prefetch).mockResolvedValue(true);
+
+    const emotes = Array.from({ length: 40 }, (_, index) =>
+      createSevenTvEmote({
+        id: String(index),
+        image_variants: {
+          animated: {
+            '2x': `https://cdn.example.test/${index}/2x.webp`,
+            '3x': `https://cdn.example.test/${index}/3x.webp`,
+          },
+        },
+      }),
+    );
+
+    channelCache()?.sevenTvChannelEmotes.set(emotes);
+
+    renderHook(() => useChatEmoteLoader({ channelId: 'channel-1' }), {
+      wrapper: SignedInWrapper,
+    });
+
+    await waitFor(() => {
+      expect(prefetch.mock.calls.flatMap(([urls]) => urls)).toEqual(
+        emotes
+          .slice(0, 32)
+          .map(emote => emote.image_variants?.animated?.['2x']),
+      );
+    });
   });
 
   test('does not load without a channel id', () => {

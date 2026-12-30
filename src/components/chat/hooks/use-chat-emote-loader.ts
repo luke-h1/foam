@@ -8,6 +8,7 @@ import {
 
 import { useSelector } from '@legendapp/state/react';
 
+import { prefetchInitialEmotePickerImages } from '@app/components/chat/components/emote-sheet/util/prefetchEmotePickerImages';
 import { useAuthContext } from '@app/context/AuthContext';
 import { useSyncRef } from '@app/hooks/use-sync-ref';
 import { ensureChannelCacheHydrated } from '@app/store/chat/actions/channel-cache-hydration';
@@ -17,6 +18,7 @@ import {
   loadChannelResources,
   startChannelLoadAbort,
 } from '@app/store/chat/actions/channel-load';
+import { getUserPersonalEmotes } from '@app/store/chat/actions/personal-emotes';
 import { getSevenTvEmoteSetId } from '@app/store/chat/actions/seven-tv-channel-lifecycle';
 import { chatStore$ } from '@app/store/chat/observables/chat-store';
 import { getPreferences } from '@app/store/preference-store';
@@ -125,15 +127,31 @@ export const useChatEmoteLoader = ({
 
         runWhenIdle(() => {
           if (
+            signal.aborted ||
             !isMountedRef.current ||
             currentChannelRef.current !== channelId
           ) {
             return;
           }
 
-          const preloadOptions = {
-            disableAnimations: getPreferences().disableEmoteAnimations,
-          };
+          const { disableEmoteAnimations, show7TvEmotes } = getPreferences();
+          const preloadOptions = { disableAnimations: disableEmoteAnimations };
+
+          if (user?.id) {
+            void prefetchInitialEmotePickerImages(
+              {
+                ...emoteData,
+                sevenTvPersonalEmotes: show7TvEmotes
+                  ? getUserPersonalEmotes(user.id, channelId)
+                  : undefined,
+                twitchSubscriberChannelProfiles:
+                  chatStore$.persisted.channelCaches[
+                    channelId
+                  ]?.twitchSubscriberChannelProfiles.peek(),
+              },
+              signal,
+            );
+          }
 
           void Promise.all([
             preloadGlobalEmotes(emoteData, preloadOptions),

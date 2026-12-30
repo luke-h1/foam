@@ -1,12 +1,18 @@
 import { getPreferences } from '@app/store/preference-store';
 import type { SanitisedEmote } from '@app/types/emote';
 import { chunk } from '@app/utils/collection/chunk';
-import { prefetchToDisk } from '@app/utils/image/prefetchToDisk';
+import {
+  needsEmotePrefetch,
+  prefetchEmoteBatch,
+} from '@app/utils/image/prefetchEmoteBatch';
 
+import {
+  buildEmoteMenuProviders,
+  type EmoteMenuDataInput,
+  type EmoteMenuProvider,
+} from './emoteMenuData';
 import { getEmotePickerDisplayUrl } from './emotePickerDisplayUrl';
 
-const prefetched = new Set<string>();
-const MAX_TRACKED = 1500;
 const BATCH_SIZE = 4;
 
 export async function prefetchEmotePickerImages(
@@ -29,7 +35,7 @@ export async function prefetchEmotePickerImages(
       url.startsWith('data:') ||
       url.startsWith('file://') ||
       seen.has(url) ||
-      prefetched.has(url)
+      !needsEmotePrefetch(url)
     ) {
       continue;
     }
@@ -45,20 +51,42 @@ export async function prefetchEmotePickerImages(
 
     try {
       // oxlint-disable-next-line react-doctor/async-await-in-loop -- batches are intentionally sequential to avoid a network flood
-      const warmed = await prefetchToDisk(batch);
-      if (warmed) {
-        batch.forEach(url => prefetched.add(url));
-      }
+      await prefetchEmoteBatch(batch);
     } catch {
       // retry on a later warmup pass
     }
   }
+}
 
-  if (prefetched.size > MAX_TRACKED) {
-    const excess = Array.from(prefetched).slice(
-      0,
-      prefetched.size - MAX_TRACKED,
-    );
-    excess.forEach(url => prefetched.delete(url));
+export function takeProviderEmotes(
+  provider: EmoteMenuProvider,
+  limit: number,
+): SanitisedEmote[] {
+  const emotes: SanitisedEmote[] = [];
+
+  for (const set of provider.sets) {
+    for (const item of set.emotes) {
+      if (emotes.length >= limit) {
+        return emotes;
+      }
+
+      if (item instanceof Object) {
+        emotes.push(item);
+      }
+    }
+  }
+
+  return emotes;
+}
+
+export async function prefetchInitialEmotePickerImages(
+  data: EmoteMenuDataInput,
+  signal: AbortSignal,
+): Promise<void> {
+  const [first] = buildEmoteMenuProviders(data);
+
+  if (first) {
+    // Four rows at the widest grid.
+    await prefetchEmotePickerImages(takeProviderEmotes(first, 32), signal);
   }
 }

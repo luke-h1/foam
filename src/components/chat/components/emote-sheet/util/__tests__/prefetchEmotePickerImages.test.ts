@@ -1,6 +1,7 @@
 import { Image as ExpoImage } from 'expo-image';
 
 import { createMenuEmote } from '@app/components/chat/components/emote-sheet/__tests__/__fixtures__/emoteMenuData.fixture';
+import { preloadEmotes } from '@app/utils/image/preloadEmotes';
 
 import { prefetchEmotePickerImages } from '../prefetchEmotePickerImages';
 
@@ -32,6 +33,34 @@ describe('prefetchEmotePickerImages', () => {
     await prefetchEmotePickerImages([emote, emote]);
 
     expect(warmedUrls()).toEqual(['https://cdn.example.com/warm-2.webp']);
+  });
+
+  test('shares pending and completed downloads with chat rows', async () => {
+    const emote = createMenuEmote('shared', 'shared', '7TV Global');
+    const options = { disableAnimations: false };
+
+    await Promise.all([
+      prefetchEmotePickerImages([emote]),
+      preloadEmotes([emote], options),
+    ]);
+
+    await preloadEmotes([emote], options);
+
+    expect(warmedUrls()).toEqual([emote.url]);
+  });
+
+  test('stops after the current batch when the channel changes', async () => {
+    const controller = new AbortController();
+
+    const emotes = Array.from({ length: 8 }, (_, index) =>
+      createMenuEmote(`abort-${index}`, 'Wave', '7TV Global'),
+    );
+
+    const pending = prefetchEmotePickerImages(emotes, controller.signal);
+    controller.abort();
+    await pending;
+
+    expect(warmedUrls()).toEqual(emotes.slice(0, 4).map(emote => emote.url));
   });
 
   test('does nothing when the signal is already aborted', async () => {

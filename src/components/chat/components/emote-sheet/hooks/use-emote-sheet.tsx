@@ -29,11 +29,13 @@ import { emoteSheetAnimationBudget } from '@app/components/chat/components/emote
 import { EMOTE_CELL_GAP } from '@app/components/chat/components/emote-sheet/util/emoteSheetLayout';
 import { emoteSheetScrollActivity } from '@app/components/chat/components/emote-sheet/util/emoteSheetScrollActivity';
 import type { EmotePickerItem } from '@app/components/chat/components/emote-sheet/util/emoteSheetTypes';
-import { prefetchEmotePickerImages } from '@app/components/chat/components/emote-sheet/util/prefetchEmotePickerImages';
+import {
+  prefetchEmotePickerImages,
+  takeProviderEmotes,
+} from '@app/components/chat/components/emote-sheet/util/prefetchEmotePickerImages';
 import { useAuthContext } from '@app/context/AuthContext';
 import { useCurrentEmoteData } from '@app/store/chat/react/selectors';
 import { theme } from '@app/styles/themes';
-import type { SanitisedEmote } from '@app/types/emote';
 
 const EMPTY_PROVIDERS: EmoteMenuProvider[] = [];
 
@@ -103,27 +105,6 @@ async function warmProviderImages({
       signal,
     );
   }
-}
-
-function takeProviderEmotes(
-  provider: EmoteMenuProvider,
-  limit: number,
-): SanitisedEmote[] {
-  const emotes: SanitisedEmote[] = [];
-
-  for (const set of provider.sets) {
-    for (const item of set.emotes) {
-      if (emotes.length >= limit) {
-        break;
-      }
-
-      if (item instanceof Object) {
-        emotes.push(item);
-      }
-    }
-  }
-
-  return emotes;
 }
 
 interface UseEmoteSheetOptions {
