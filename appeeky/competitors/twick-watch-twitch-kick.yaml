@@ -1,20 +1,21 @@
 name: "Twick: Watch Twitch & Kick"
-pulledAt: 2026-12-16
+pulledAt: 2026-12-30
 country: us
 stores:
   app-store:
     id: "6755964690"
     title: "Twick: Watch Twitch & Kick"
     developer: SHUBHAM SHAH
-    rating: 4.59
-    ratings: 59
-    version: 2.2.5
-    updated: 2026-11-15
+    rating: 4.61
+    ratings: 61
+    version: 2.2.6
+    updated: 2026-12-17
     releaseNotes: |-
-      Twick v2.2.5 gives Picture in Picture a proper placeholder in the app and fixes bugs when switching streams and in the emote picker. Here's what changed:
+      Twick v2.2.6 is a big one. Here's what changed:
 
-      # IMPROVEMENTS
-      - While a stream plays in Picture in Picture, the player in Twick now says so instead of showing a frozen frame. Tap the Picture i…
+      # NEW
+      - Raid follow: when a streamer raids, chat shows the raid and Twick takes you to the raided channel. Turn it off in Stream Player settings.
+      - Drops: a gift button in the player shows a channel's drops, the watch time each needs and with your pro…
     description: |-
       Watch Twitch and Kick streams with the chat you actually want: 7TV, BetterTTV and FrankerFaceZ emotes, both platforms side by side, and a player built for iPhone and iPad.
 
@@ -30,105 +31,98 @@ stores:
         rank: 1
         popularity: 20
         trend: stable
-      - keyword: twitch emote chat app
-        rank: 2
+      - keyword: emotes in twitch chat iphone
+        rank: 3
         popularity: 20
-        trend: stable
-      - keyword: twitch client for iphone
-        rank: 2
+        trend: improving
+      - keyword: bttv ffz 7tv emotes mobile
+        rank: 3
         popularity: 20
-      - keyword: betterttv emotes app
+        trend: declining
+      - keyword: bttv emotes iphone
         rank: 3
         popularity: 20
         trend: stable
-      - keyword: bttv emotes ios
+      - keyword: twitch emotes keyboard iphone
         rank: 3
         popularity: 20
-      - keyword: 7tv emotes app
+      - keyword: ffz emotes twitch
+        rank: 4
+        popularity: 20
+        trend: stable
+      - keyword: twitch emotes on iphone
         rank: 4
         popularity: 20
         trend: improving
-      - keyword: twitch emote app
-        rank: 5
-        popularity: 20
-        trend: declining
-      - keyword: twitch chat with emotes
+      - keyword: bttv emotes twitch
         rank: 5
         popularity: 20
         trend: improving
+      - keyword: twitch emote chat app
+        rank: 5
+        popularity: 20
+        trend: improving
+      - keyword: best bttv emotes twitch app
+        rank: 6
+        popularity: 20
+        trend: stable
       - keyword: 7tv emotes chat
         rank: 6
         popularity: 20
-        trend: declining
-      - keyword: chat app for twitch emotes
-        rank: 6
-        popularity: 20
-        trend: stable
-      - keyword: twitch emotes for chat
-        rank: 6
-        popularity: 20
         trend: improving
-      - keyword: emote chat for twitch
-        rank: 6
-        popularity: 20
-        trend: improving
-      - keyword: foam streams chat emotes
+      - keyword: 7tv emotes twitch
         rank: 7
         popularity: 20
-        trend: declining
+        trend: stable
+      - keyword: twitch chat with emotes
+        rank: 7
+        popularity: 20
+        trend: improving
+      - keyword: foam streams
+        rank: 8
+        popularity: 20
+        trend: improving
       - keyword: twitch chat emotes
-        rank: 7
-        popularity: 20
-        trend: stable
-      - keyword: emotes for twitch chat
         rank: 8
         popularity: 20
         trend: stable
-      - keyword: animated twitch emotes app
-        rank: 9
-        popularity: 20
-        trend: stable
-      - keyword: find twitch emotes for chat
-        rank: 9
-        popularity: 20
-        trend: improving
-      - keyword: emotes app for streamers
-        rank: 10
-        popularity: 20
-        trend: stable
-      - keyword: stream chat with custom emotes
-        rank: 10
-        popularity: 20
-        trend: improving
-      - keyword: twitch fullscreen theater mode
-        rank: 10
-        popularity: 20
-      - keyword: foam streams chat
-        rank: 11
+      - keyword: foam streams chat emotes
+        rank: 8
         popularity: 20
         trend: declining
+      - keyword: twitch emote app
+        rank: 8
+        popularity: 20
+        trend: improving
+      - keyword: chat app for twitch emotes
+        rank: 8
+        popularity: 20
+        trend: improving
+      - keyword: send emotes twitch chat
+        rank: 9
+        popularity: 20
+        trend: declining
+      - keyword: twitch emotes for chat
+        rank: 9
+        popularity: 20
+        trend: stable
+      - keyword: emotes for twitch chat
+        rank: 9
+        popularity: 20
+        trend: declining
+      - keyword: emote chat for twitch
+        rank: 9
+        popularity: 20
+        trend: declining
+      - keyword: watch twitch streams
+        rank: 9
+        popularity: 20
       - keyword: foam streams and chat
-        rank: 11
+        rank: 10
         popularity: 20
-        trend: declining
-      - keyword: better twitch app
-        rank: 11
-        popularity: 20
-      - keyword: kick
-        rank: 11
-        popularity: 20
-      - keyword: streams chat emotes
-        rank: 13
+        trend: improving
+      - keyword: third party emotes twitch
+        rank: 10
         popularity: 20
         trend: improving
     yourTargets: []
-    recentReviews:
-      count: 16
-      average: 3.94
-      low:
-        - rating: 2
-          text: Decent features annoying adds. The twitch app has started to incorporate a number of these features. Also the adds are annoying for premium features. Should onl…
-        - rating: 2
-          text: No chat. Ever since the recent update you can’t see kick chat
-        - rating: 2
-          text: Why?. Can’t do anything without paying, even just to chat. Just Make it a paid app entirely at this point. Uninstalled.
