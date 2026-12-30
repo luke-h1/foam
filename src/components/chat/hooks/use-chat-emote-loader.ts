@@ -8,7 +8,7 @@ import {
 
 import { useSelector } from '@legendapp/state/react';
 
-import { watchEmotePickerImages } from '@app/components/chat/components/emote-sheet/util/prefetchEmotePickerImages';
+import { prefetchFirstProviderOnChange } from '@app/components/chat/components/emote-sheet/util/prefetchEmotePickerImages';
 import { useAuthContext } from '@app/context/AuthContext';
 import { ensureChannelCacheHydrated } from '@app/store/chat/actions/channel-cache-hydration';
 import {
@@ -118,7 +118,7 @@ export const useChatEmoteLoader = ({
         logger.chat.info('✅ Emote load completed', { channelId });
 
         if (userId) {
-          watchEmotePickerImages(channelId, userId, signal);
+          prefetchFirstProviderOnChange(channelId, userId, signal);
         }
 
         runWhenIdle(() => {

@@ -30,13 +30,14 @@ import { EMOTE_CELL_GAP } from '@app/components/chat/components/emote-sheet/util
 import { emoteSheetScrollActivity } from '@app/components/chat/components/emote-sheet/util/emoteSheetScrollActivity';
 import type { EmotePickerItem } from '@app/components/chat/components/emote-sheet/util/emoteSheetTypes';
 import {
-  MAX_PICKER_COLUMNS,
   prefetchEmotePickerImages,
-  takeProviderEmotes,
+  selectProviderEmotesForPrefetch,
 } from '@app/components/chat/components/emote-sheet/util/prefetchEmotePickerImages';
 import { useAuthContext } from '@app/context/AuthContext';
 import { useCurrentEmoteData } from '@app/store/chat/react/selectors';
 import { theme } from '@app/styles/themes';
+
+import { MAX_PICKER_COLUMNS } from '../constants';
 
 const EMPTY_PROVIDERS: EmoteMenuProvider[] = [];
 
@@ -96,7 +97,11 @@ async function warmProviderImages({
 
     // oxlint-disable-next-line react-doctor/async-await-in-loop -- serialize providers so background prefetch never floods the download queue
     await prefetchEmotePickerImages(
-      takeProviderEmotes(provider, columns, provider.id === warmupProviderId),
+      selectProviderEmotesForPrefetch(
+        provider,
+        columns,
+        provider.id === warmupProviderId,
+      ),
       signal,
     );
   }

@@ -1,7 +1,7 @@
 import { observe } from '@legendapp/state';
 
 import {
-  needsEmotePrefetch,
+  isEmotePrefetchIncomplete,
   prefetchEmoteBatch,
 } from '@app/lib/expo-image/prefetchEmoteBatch';
 import { getCurrentEmoteData } from '@app/store/chat/actions/channel-load';
@@ -12,14 +12,14 @@ import type { SanitisedEmote } from '@app/types/emote';
 import { chunk } from '@app/utils/collection/chunk';
 import { runWhenIdle } from '@app/utils/runWhenIdle';
 
+import { MAX_PICKER_COLUMNS } from '../constants';
 import {
   buildEmoteMenuProviders,
   type EmoteMenuProvider,
 } from './emoteMenuData';
 import { getEmotePickerDisplayUrl } from './emotePickerDisplayUrl';
 
-export const MAX_PICKER_COLUMNS = 8;
-const PROVIDER_WARMUP_ROWS = 4;
+const PREFETCH_ROWS_PER_PROVIDER = 4;
 const BATCH_SIZE = 4;
 
 export async function prefetchEmotePickerImages(
@@ -40,7 +40,7 @@ export async function prefetchEmotePickerImages(
       !url ||
       url.startsWith('data:') ||
       url.startsWith('file://') ||
-      !needsEmotePrefetch(url)
+      !isEmotePrefetchIncomplete(url)
     ) {
       continue;
     }
@@ -57,17 +57,18 @@ export async function prefetchEmotePickerImages(
       // oxlint-disable-next-line react-doctor/async-await-in-loop -- batches are intentionally sequential to avoid a network flood
       await prefetchEmoteBatch(batch);
     } catch {
-      // retry on a later warmup pass
+      // The picker can load these images on demand.
     }
   }
 }
 
-export function takeProviderEmotes(
+export function selectProviderEmotesForPrefetch(
   provider: EmoteMenuProvider,
   columns: number,
-  isActive = false,
+  isActiveProvider = false,
 ): SanitisedEmote[] {
-  const limit = columns * PROVIDER_WARMUP_ROWS * (isActive ? 3 : 1);
+  const limit =
+    columns * PREFETCH_ROWS_PER_PROVIDER * (isActiveProvider ? 3 : 1);
   const emotes: SanitisedEmote[] = [];
 
   for (const set of provider.sets) {
@@ -85,27 +86,27 @@ export function takeProviderEmotes(
   return emotes;
 }
 
-export function watchEmotePickerImages(
+export function prefetchFirstProviderOnChange(
   channelId: string,
   userId: string,
   signal: AbortSignal,
 ): void {
-  let idle: ReturnType<typeof runWhenIdle> | undefined;
+  let scheduledPrefetch: ReturnType<typeof runWhenIdle> | undefined;
 
-  const dispose = observe(
+  const stopWatching = observe(
     () => {
       chatStore$.personalEmotesVersion.get();
 
       const cache$ = chatStore$.persisted.channelCaches[channelId];
 
       return {
-        personal: getChannelPersonalEmotes(channelId)[userId],
+        personalEmotes: getChannelPersonalEmotes(channelId)[userId],
         show7TvEmotes: preferences$.show7TvEmotes.get(),
         showTwitchEmotes: preferences$.showTwitchEmotes.get(),
         showBttvEmotes: preferences$.showBttvEmotes.get(),
         showFFzEmotes: preferences$.showFFzEmotes.get(),
         disableEmoteAnimations: preferences$.disableEmoteAnimations.get(),
-        profiles: cache$?.twitchSubscriberChannelProfiles.get(),
+        subscriberProfiles: cache$?.twitchSubscriberChannelProfiles.get(),
       };
     },
     ({ value, previous }) => {
@@ -117,15 +118,15 @@ export function watchEmotePickerImages(
           previous.showBttvEmotes === value.showBttvEmotes &&
           previous.showFFzEmotes === value.showFFzEmotes &&
           previous.disableEmoteAnimations === value.disableEmoteAnimations &&
-          previous.personal === value.personal &&
-          previous.profiles === value.profiles)
+          previous.personalEmotes === value.personalEmotes &&
+          previous.subscriberProfiles === value.subscriberProfiles)
       ) {
         return;
       }
 
-      idle?.cancel();
+      scheduledPrefetch?.cancel();
 
-      idle = runWhenIdle(() => {
+      scheduledPrefetch = runWhenIdle(() => {
         if (
           signal.aborted ||
           chatStore$.currentChannelId.peek() !== channelId
@@ -133,17 +134,17 @@ export function watchEmotePickerImages(
           return;
         }
 
-        const [first] = buildEmoteMenuProviders({
+        const [firstProvider] = buildEmoteMenuProviders({
           ...getCurrentEmoteData(channelId),
           sevenTvPersonalEmotes: value.show7TvEmotes
-            ? value.personal
+            ? value.personalEmotes
             : undefined,
-          twitchSubscriberChannelProfiles: value.profiles,
+          twitchSubscriberChannelProfiles: value.subscriberProfiles,
         });
 
-        if (first) {
+        if (firstProvider) {
           void prefetchEmotePickerImages(
-            takeProviderEmotes(first, MAX_PICKER_COLUMNS),
+            selectProviderEmotesForPrefetch(firstProvider, MAX_PICKER_COLUMNS),
             signal,
           );
         }
@@ -154,8 +155,8 @@ export function watchEmotePickerImages(
   signal.addEventListener(
     'abort',
     () => {
-      idle?.cancel();
-      dispose();
+      scheduledPrefetch?.cancel();
+      stopWatching();
     },
     { once: true },
   );

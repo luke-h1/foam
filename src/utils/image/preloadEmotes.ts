@@ -1,5 +1,5 @@
 import {
-  needsEmotePrefetch,
+  isEmotePrefetchIncomplete,
   prefetchChatEmoteBatch,
 } from '@app/lib/expo-image/prefetchEmoteBatch';
 import type {
@@ -43,7 +43,7 @@ export async function preloadEmotes(
 ): Promise<void> {
   const toPreload = collectEmoteWarmUrls(emotes, {
     disableAnimations,
-    accept: needsEmotePrefetch,
+    accept: isEmotePrefetchIncomplete,
   });
 
   if (toPreload.length === 0) {

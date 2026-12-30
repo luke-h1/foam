@@ -1,16 +1,17 @@
 import { prefetchToDisk } from '@app/utils/image/prefetchToDisk';
+import { boundedSetAdd } from '@app/utils/object/boundedSetAdd';
 
-const pending = new Map<string, Promise<boolean>>();
-const warmed = new Set<string>();
-const MAX_TRACKED = 1500;
+const pendingPrefetchesByUrl = new Map<string, Promise<boolean>>();
+const prefetchedUrls = new Set<string>();
+const MAX_PREFETCHED_URLS = 1500;
 
-export function needsEmotePrefetch(url: string): boolean {
-  return !warmed.has(url);
+export function isEmotePrefetchIncomplete(url: string): boolean {
+  return !prefetchedUrls.has(url);
 }
 
 export async function prefetchEmoteBatch(batch: string[]): Promise<boolean> {
   const urls = batch.filter(
-    url => !pending.has(url) && needsEmotePrefetch(url),
+    url => !pendingPrefetchesByUrl.has(url) && isEmotePrefetchIncomplete(url),
   );
 
   if (!urls.length) {
@@ -18,38 +19,32 @@ export async function prefetchEmoteBatch(batch: string[]): Promise<boolean> {
   }
 
   const request = prefetchToDisk(urls);
-  urls.forEach(url => pending.set(url, request));
+  urls.forEach(url => pendingPrefetchesByUrl.set(url, request));
 
   try {
     const success = await request;
 
-    if (!success) {
-      return false;
+    if (success) {
+      urls.forEach(url =>
+        boundedSetAdd(prefetchedUrls, url, MAX_PREFETCHED_URLS),
+      );
     }
 
-    urls.forEach(url => warmed.add(url));
-
-    if (warmed.size > MAX_TRACKED) {
-      const excess = Array.from(warmed).slice(0, warmed.size - MAX_TRACKED);
-      excess.forEach(url => warmed.delete(url));
-    }
-
-    return true;
+    return success;
   } finally {
-    urls.forEach(url => pending.delete(url));
+    urls.forEach(url => pendingPrefetchesByUrl.delete(url));
   }
 }
 
 export async function prefetchChatEmoteBatch(
   batch: string[],
 ): Promise<boolean> {
-  // Give chat one attempt of its own if the picker fails.
-  const shared = batch
-    .map(url => pending.get(url))
+  const pendingPrefetches = batch
+    .map(url => pendingPrefetchesByUrl.get(url))
     .filter(request => request !== undefined);
 
-  if (shared.length) {
-    await Promise.allSettled(shared);
+  if (pendingPrefetches.length) {
+    await Promise.allSettled(pendingPrefetches);
   }
 
   return prefetchEmoteBatch(batch);

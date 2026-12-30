@@ -566,9 +566,10 @@ const loadChannelResourcesInternal = async (
   try {
     ensureChannelCacheHydrated(channelId);
     const channelCache = chatStore$.persisted.channelCaches[channelId];
-    const owner = channelCache?.twitchSubscriberEmotesUserId.peek();
+    const subscriberEmotesUserId =
+      channelCache?.twitchSubscriberEmotesUserId.peek();
 
-    if (owner && owner !== twitchUserId) {
+    if (subscriberEmotesUserId && subscriberEmotesUserId !== twitchUserId) {
       channelCache?.assign({
         twitchSubscriberEmotes: [],
         twitchSubscriberEmotesUserId: undefined,
