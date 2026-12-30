@@ -147,7 +147,7 @@ run_model() {
     else
       args+=(--sandbox workspace-write)
       if [ "$fast" = true ]; then
-        args+=(--effort low)
+        args+=(-c 'model_reasoning_effort="low"')
       fi
     fi
     codex "${args[@]}" - <<<"$prompt"

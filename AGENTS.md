@@ -61,7 +61,7 @@ The PR workflows can be run here rather than waiting on a runner.
 
 - First the cleanup passes run on the diff, in this order: `untangle-codebase`, `ponytail`, `prune-tests`, `refactor-tests`, `deslop`, `self-documented-code`, `no-comments`, `humanizer`. They edit the working tree. Commit before you run them and read the diff after.
 - Then a review panel runs in a throwaway worktree: two reviewers and a performance reviewer, read-only. A coordinator checks their findings and prints one report.
-- Use `bun run review --codex` for Codex or `--claude` for Claude Code. The script defaults to Claude when installed and falls back to Codex. Set `REVIEW_PROVIDER` to choose a default. Use `--model=ID` or `REVIEW_MODEL` to choose a model for all roles.
+- Use `bun run review --codex` for Codex or `--claude` for Claude Code. The script defaults to Claude when installed and falls back to Codex. Set `REVIEW_PROVIDER` to choose a default. Use `--model=ID` or `REVIEW_MODEL` to choose a model for all roles except Claude cleanup with `--fast`.
 - `--review-only` skips the cleanup passes. `--fast` uses low effort for Codex cleanup and Sonnet for Claude cleanup. `--skip=deslop,humanizer` drops the named passes; use the name without its slash or namespace, so `no-comments` skips `/pstack:no-comments`.
 
 `signoff` is **not** a required check - merges still gate on the GitHub workflows - so it records that the suite passed locally rather than unlocking anything. `gh signoff install` would make it required. It deliberately takes no job filter, because the status asserts that every check passed. If a job fails for a reason the change did not cause, fix it or say so explicitly; do not sign off around it.
