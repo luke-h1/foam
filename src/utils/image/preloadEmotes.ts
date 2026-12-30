@@ -1,3 +1,7 @@
+import {
+  isEmotePrefetchIncomplete,
+  prefetchChatEmoteBatch,
+} from '@app/lib/expo-image/prefetchEmoteBatch';
 import type {
   ChatResourceSliceKey,
   ChatResourceSliceRecord,
@@ -9,11 +13,7 @@ import {
   collectEmoteWarmUrls,
   orderEmotesForWarm,
 } from '@app/utils/image/emoteWarmPlan';
-import { prefetchToDisk } from '@app/utils/image/prefetchToDisk';
 import { logger } from '@app/utils/logger';
-
-const preloadedUrls = new Set<string>();
-const MAX_PRELOADED_CACHE = 500;
 
 /**
  * `prefetch` reports false-or-reject per batch, so both outcomes are reported
@@ -43,7 +43,7 @@ export async function preloadEmotes(
 ): Promise<void> {
   const toPreload = collectEmoteWarmUrls(emotes, {
     disableAnimations,
-    accept: url => !preloadedUrls.has(url),
+    accept: isEmotePrefetchIncomplete,
   });
 
   if (toPreload.length === 0) {
@@ -54,11 +54,9 @@ export async function preloadEmotes(
   for (const batch of chunk(toPreload, BATCH_SIZE)) {
     try {
       // eslint-disable-next-line react-doctor/async-await-in-loop -- batch preload is intentionally throttled
-      const warmed = await prefetchToDisk(batch);
+      const warmed = await prefetchChatEmoteBatch(batch);
 
-      if (warmed) {
-        batch.forEach(url => preloadedUrls.add(url));
-      } else {
+      if (!warmed) {
         logger.chat.warn('chat.emote.preload_skipped', {
           name: 'chat_resources_warning',
           ...describePreloadBatch(batch),
@@ -71,12 +69,6 @@ export async function preloadEmotes(
         ...describePreloadBatch(batch),
       });
     }
-  }
-
-  if (preloadedUrls.size > MAX_PRELOADED_CACHE) {
-    const urls = Array.from(preloadedUrls);
-    const toRemove = urls.slice(0, preloadedUrls.size - MAX_PRELOADED_CACHE);
-    toRemove.forEach(url => preloadedUrls.delete(url));
   }
 }
 

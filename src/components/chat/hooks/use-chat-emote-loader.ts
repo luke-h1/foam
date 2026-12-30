@@ -8,8 +8,8 @@ import {
 
 import { useSelector } from '@legendapp/state/react';
 
+import { prefetchFirstProviderOnChange } from '@app/components/chat/components/emote-sheet/util/prefetchEmotePickerImages';
 import { useAuthContext } from '@app/context/AuthContext';
-import { useSyncRef } from '@app/hooks/use-sync-ref';
 import { ensureChannelCacheHydrated } from '@app/store/chat/actions/channel-cache-hydration';
 import {
   abortCurrentLoad,
@@ -46,7 +46,7 @@ export const useChatEmoteLoader = ({
 }: {
   channelId: string;
 }): UseChatEmoteLoaderResult => {
-  const { user } = useAuthContext();
+  const userId = useAuthContext().user?.id;
   const [status, setStatus] = useState<EmoteLoadingStatus>('idle');
   const isMountedRef = useRef(true);
   const currentChannelRef = useRef<string | null>(null);
@@ -89,7 +89,7 @@ export const useChatEmoteLoader = ({
           channelId,
           forceRefresh,
           signal,
-          twitchUserId: user?.id,
+          twitchUserId: userId,
         });
 
         if (signal.aborted && isMountedRef.current) {
@@ -117,19 +117,20 @@ export const useChatEmoteLoader = ({
         currentChannelRef.current = channelId;
         logger.chat.info('✅ Emote load completed', { channelId });
 
-        const emoteData = getCurrentEmoteData(channelId);
-
-        if (!emoteData) {
-          return;
+        if (userId) {
+          prefetchFirstProviderOnChange(channelId, userId, signal);
         }
 
         runWhenIdle(() => {
           if (
+            signal.aborted ||
             !isMountedRef.current ||
             currentChannelRef.current !== channelId
           ) {
             return;
           }
+
+          const emoteData = getCurrentEmoteData(channelId);
 
           const preloadOptions = {
             disableAnimations: getPreferences().disableEmoteAnimations,
@@ -161,14 +162,12 @@ export const useChatEmoteLoader = ({
         }
       }
     },
-    [channelId, user],
+    [channelId, userId],
   );
 
   const refetch = useCallback(async () => {
     await loadEmotes(true);
   }, [loadEmotes]);
-
-  const loadEmotesRef = useSyncRef(loadEmotes);
 
   const cosmeticsCacheVersion = useSelector(() =>
     chatStore$.cosmeticsCacheVersion.get(),
@@ -199,22 +198,19 @@ export const useChatEmoteLoader = ({
       (cacheCleared ||
         (currentChannelRef.current === channelId && !hasChannelCache));
 
-    const isNewChannel =
-      shouldForceRefresh || currentChannelRef.current !== channelId;
-
     currentChannelRef.current = shouldForceRefresh
       ? null
       : currentChannelRef.current;
 
-    if (isActive && isNewChannel) {
-      void loadEmotesRef.current(shouldForceRefresh);
+    if (isActive) {
+      void loadEmotes(shouldForceRefresh);
     }
 
     return () => {
       isMountedRef.current = false;
       abortCurrentLoad();
     };
-  }, [channelId, cosmeticsCacheVersion, loadEmotesRef]);
+  }, [channelId, cosmeticsCacheVersion, loadEmotes]);
 
   const sevenTvEmoteSetId = getSevenTvEmoteSetId(channelId) ?? undefined;
 

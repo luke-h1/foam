@@ -29,16 +29,19 @@ import { emoteSheetAnimationBudget } from '@app/components/chat/components/emote
 import { EMOTE_CELL_GAP } from '@app/components/chat/components/emote-sheet/util/emoteSheetLayout';
 import { emoteSheetScrollActivity } from '@app/components/chat/components/emote-sheet/util/emoteSheetScrollActivity';
 import type { EmotePickerItem } from '@app/components/chat/components/emote-sheet/util/emoteSheetTypes';
-import { prefetchEmotePickerImages } from '@app/components/chat/components/emote-sheet/util/prefetchEmotePickerImages';
+import {
+  prefetchEmotePickerImages,
+  selectProviderEmotesForPrefetch,
+} from '@app/components/chat/components/emote-sheet/util/prefetchEmotePickerImages';
 import { useAuthContext } from '@app/context/AuthContext';
 import { useCurrentEmoteData } from '@app/store/chat/react/selectors';
 import { theme } from '@app/styles/themes';
-import type { SanitisedEmote } from '@app/types/emote';
+
+import { MAX_PICKER_COLUMNS } from '../constants';
 
 const EMPTY_PROVIDERS: EmoteMenuProvider[] = [];
 
 const EMOTE_WARMUP_DELAY_MS = 250;
-const PROVIDER_WARMUP_ROWS = 4;
 
 const EMOTE_SHEET_VIEWABILITY_CONFIG = {
   itemVisiblePercentThreshold: 10,
@@ -92,38 +95,16 @@ async function warmProviderImages({
       return;
     }
 
-    const rows =
-      provider.id === warmupProviderId
-        ? PROVIDER_WARMUP_ROWS * 3
-        : PROVIDER_WARMUP_ROWS;
-
     // oxlint-disable-next-line react-doctor/async-await-in-loop -- serialize providers so background prefetch never floods the download queue
     await prefetchEmotePickerImages(
-      takeProviderEmotes(provider, columns * rows),
+      selectProviderEmotesForPrefetch(
+        provider,
+        columns,
+        provider.id === warmupProviderId,
+      ),
       signal,
     );
   }
-}
-
-function takeProviderEmotes(
-  provider: EmoteMenuProvider,
-  limit: number,
-): SanitisedEmote[] {
-  const emotes: SanitisedEmote[] = [];
-
-  for (const set of provider.sets) {
-    for (const item of set.emotes) {
-      if (emotes.length >= limit) {
-        break;
-      }
-
-      if (item instanceof Object) {
-        emotes.push(item);
-      }
-    }
-  }
-
-  return emotes;
 }
 
 interface UseEmoteSheetOptions {
@@ -181,7 +162,7 @@ export function useEmoteSheet({
   const columns = Math.max(
     4,
     Math.min(
-      8,
+      MAX_PICKER_COLUMNS,
       Math.floor((gridWidth + EMOTE_CELL_GAP) / (38 + EMOTE_CELL_GAP)),
     ),
   );
