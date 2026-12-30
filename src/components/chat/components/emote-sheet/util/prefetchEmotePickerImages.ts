@@ -1,14 +1,19 @@
-import { getPreferences } from '@app/store/preference-store';
-import type { SanitisedEmote } from '@app/types/emote';
-import { chunk } from '@app/utils/collection/chunk';
+import { observe } from '@legendapp/state';
+
 import {
   needsEmotePrefetch,
   prefetchEmoteBatch,
-} from '@app/utils/image/prefetchEmoteBatch';
+} from '@app/lib/expo-image/prefetchEmoteBatch';
+import { getCurrentEmoteData } from '@app/store/chat/actions/channel-load';
+import { getChannelPersonalEmotes } from '@app/store/chat/actions/personal-emotes';
+import { chatStore$ } from '@app/store/chat/observables/chat-store';
+import { getPreferences } from '@app/store/preference-store';
+import type { SanitisedEmote } from '@app/types/emote';
+import { chunk } from '@app/utils/collection/chunk';
+import { runWhenIdle } from '@app/utils/runWhenIdle';
 
 import {
   buildEmoteMenuProviders,
-  type EmoteMenuDataInput,
   type EmoteMenuProvider,
 } from './emoteMenuData';
 import { getEmotePickerDisplayUrl } from './emotePickerDisplayUrl';
@@ -79,14 +84,70 @@ export function takeProviderEmotes(
   return emotes;
 }
 
-export async function prefetchInitialEmotePickerImages(
-  data: EmoteMenuDataInput,
+export function watchEmotePickerImages(
+  channelId: string,
+  userId: string,
   signal: AbortSignal,
-): Promise<void> {
-  const [first] = buildEmoteMenuProviders(data);
+): void {
+  let idle: ReturnType<typeof runWhenIdle> | undefined;
 
-  if (first) {
-    // Four rows at the widest grid.
-    await prefetchEmotePickerImages(takeProviderEmotes(first, 32), signal);
-  }
+  const dispose = observe(
+    () => {
+      chatStore$.personalEmotesVersion.get();
+
+      return {
+        personal: getChannelPersonalEmotes(channelId)[userId],
+        profiles:
+          chatStore$.persisted.channelCaches[
+            channelId
+          ]?.twitchSubscriberChannelProfiles.get(),
+      };
+    },
+    ({ value, previous }) => {
+      if (!value) {
+        return;
+      }
+
+      if (
+        previous &&
+        previous.personal === value.personal &&
+        previous.profiles === value.profiles
+      ) {
+        return;
+      }
+
+      idle?.cancel();
+
+      idle = runWhenIdle(() => {
+        if (
+          signal.aborted ||
+          chatStore$.currentChannelId.peek() !== channelId
+        ) {
+          return;
+        }
+
+        const [first] = buildEmoteMenuProviders({
+          ...getCurrentEmoteData(channelId),
+          sevenTvPersonalEmotes: getPreferences().show7TvEmotes
+            ? value.personal
+            : undefined,
+          twitchSubscriberChannelProfiles: value.profiles,
+        });
+
+        if (first) {
+          // Four rows at the widest grid.
+          void prefetchEmotePickerImages(takeProviderEmotes(first, 32), signal);
+        }
+      });
+    },
+  );
+
+  signal.addEventListener(
+    'abort',
+    () => {
+      idle?.cancel();
+      dispose();
+    },
+    { once: true },
+  );
 }

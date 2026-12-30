@@ -49,6 +49,26 @@ describe('prefetchEmotePickerImages', () => {
     expect(warmedUrls()).toEqual([emote.url]);
   });
 
+  test.each(['false', 'rejection'])(
+    'chat retries after a shared picker failure (%s)',
+    async failure => {
+      const emote = createMenuEmote(failure, 'Wave', '7TV Global');
+
+      if (failure === 'false') {
+        prefetchMock.mockResolvedValueOnce(false);
+      } else {
+        prefetchMock.mockRejectedValueOnce(new Error('offline'));
+      }
+
+      await Promise.all([
+        prefetchEmotePickerImages([emote]),
+        preloadEmotes([emote], { disableAnimations: false }),
+      ]);
+
+      expect(warmedUrls()).toEqual([emote.url, emote.url]);
+    },
+  );
+
   test('stops after the current batch when the channel changes', async () => {
     const controller = new AbortController();
 

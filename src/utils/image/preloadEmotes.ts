@@ -1,3 +1,7 @@
+import {
+  needsEmotePrefetch,
+  prefetchChatEmoteBatch,
+} from '@app/lib/expo-image/prefetchEmoteBatch';
 import type {
   ChatResourceSliceKey,
   ChatResourceSliceRecord,
@@ -9,10 +13,6 @@ import {
   collectEmoteWarmUrls,
   orderEmotesForWarm,
 } from '@app/utils/image/emoteWarmPlan';
-import {
-  needsEmotePrefetch,
-  prefetchEmoteBatch,
-} from '@app/utils/image/prefetchEmoteBatch';
 import { logger } from '@app/utils/logger';
 
 /**
@@ -54,7 +54,7 @@ export async function preloadEmotes(
   for (const batch of chunk(toPreload, BATCH_SIZE)) {
     try {
       // eslint-disable-next-line react-doctor/async-await-in-loop -- batch preload is intentionally throttled
-      const warmed = await prefetchEmoteBatch(batch);
+      const warmed = await prefetchChatEmoteBatch(batch);
 
       if (!warmed) {
         logger.chat.warn('chat.emote.preload_skipped', {

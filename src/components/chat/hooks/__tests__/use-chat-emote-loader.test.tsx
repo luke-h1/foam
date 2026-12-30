@@ -162,6 +162,65 @@ describe('useChatEmoteLoader', () => {
     });
   });
 
+  test('warms personal emotes that arrive after the channel preload', async () => {
+    const prefetch = jest.mocked(Image.prefetch);
+    const url = 'https://cdn.example.test/personal.webp';
+    const personal = createSevenTvEmote({ id: 'personal', url });
+    let finish = () => {};
+
+    jest.mocked(sevenTvService.getPersonalEmoteSet).mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          finish = () => resolve([personal]);
+        }),
+    );
+
+    renderHook(() => useChatEmoteLoader({ channelId: 'channel-1' }), {
+      wrapper: SignedInWrapper,
+    });
+
+    await waitFor(() => expect(mockPreloadChannelEmotes).toHaveBeenCalled());
+    finish();
+
+    await waitFor(() => expect(prefetch).toHaveBeenCalledWith([url], 'disk'));
+  });
+
+  test('warms the new first row when subscriber profiles change the order', async () => {
+    const prefetch = jest.mocked(Image.prefetch);
+    const cache = channelCache();
+
+    const emotes = Array.from({ length: 33 }, (_, index) =>
+      createTwitchEmote({
+        id: String(index),
+        owner_id: index === 32 ? 'last' : 'first',
+        url: `https://cdn.example.test/sub-${index}.webp`,
+      }),
+    );
+
+    jest.mocked(sevenTvService.getSanitisedEmoteSet).mockResolvedValue([]);
+    cache?.sevenTvChannelEmotes.set([]);
+    cache?.twitchSubscriberEmotes.set(emotes);
+
+    renderHook(() => useChatEmoteLoader({ channelId: 'channel-1' }), {
+      wrapper: SignedInWrapper,
+    });
+
+    await waitFor(() =>
+      expect(prefetch.mock.calls.flatMap(([urls]) => urls)).toHaveLength(32),
+    );
+
+    act(() => {
+      cache?.twitchSubscriberChannelProfiles.set({
+        last: { name: 'Alpha', profileImageUrl: '' },
+        first: { name: 'Zulu', profileImageUrl: '' },
+      });
+    });
+
+    await waitFor(() =>
+      expect(prefetch).toHaveBeenCalledWith([emotes[32]?.url], 'disk'),
+    );
+  });
+
   test('does not load without a channel id', () => {
     const { result } = renderHook(() => useChatEmoteLoader({ channelId: '' }), {
       wrapper: SignedInWrapper,
