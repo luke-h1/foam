@@ -1,5 +1,5 @@
 name: "Twick: Watch Twitch & Kick"
-pulledAt: 2026-12-30
+pulledAt: 2026-12-31
 country: us
 stores:
   app-store:
@@ -31,14 +31,10 @@ stores:
         rank: 1
         popularity: 20
         trend: stable
-      - keyword: emotes in twitch chat iphone
-        rank: 3
-        popularity: 20
-        trend: improving
       - keyword: bttv ffz 7tv emotes mobile
-        rank: 3
+        rank: 2
         popularity: 20
-        trend: declining
+        trend: stable
       - keyword: bttv emotes iphone
         rank: 3
         popularity: 20
@@ -50,79 +46,91 @@ stores:
         rank: 4
         popularity: 20
         trend: stable
+      - keyword: emotes in twitch chat iphone
+        rank: 5
+        popularity: 20
+        trend: stable
       - keyword: twitch emotes on iphone
-        rank: 4
+        rank: 5
         popularity: 20
         trend: improving
       - keyword: bttv emotes twitch
-        rank: 5
-        popularity: 20
-        trend: improving
-      - keyword: twitch emote chat app
-        rank: 5
-        popularity: 20
-        trend: improving
-      - keyword: best bttv emotes twitch app
         rank: 6
         popularity: 20
         trend: stable
-      - keyword: 7tv emotes chat
+      - keyword: twitch emote chat app
         rank: 6
         popularity: 20
-        trend: improving
+        trend: stable
+      - keyword: best bttv emotes twitch app
+        rank: 7
+        popularity: 20
+        trend: declining
       - keyword: 7tv emotes twitch
         rank: 7
         popularity: 20
-        trend: stable
+        trend: declining
       - keyword: twitch chat with emotes
         rank: 7
-        popularity: 20
-        trend: improving
-      - keyword: foam streams
-        rank: 8
         popularity: 20
         trend: improving
       - keyword: twitch chat emotes
         rank: 8
         popularity: 20
-        trend: stable
+        trend: improving
       - keyword: foam streams chat emotes
         rank: 8
         popularity: 20
         trend: declining
       - keyword: twitch emote app
-        rank: 8
-        popularity: 20
-        trend: improving
-      - keyword: chat app for twitch emotes
-        rank: 8
-        popularity: 20
-        trend: improving
-      - keyword: send emotes twitch chat
         rank: 9
         popularity: 20
         trend: declining
-      - keyword: twitch emotes for chat
-        rank: 9
-        popularity: 20
-        trend: stable
       - keyword: emotes for twitch chat
         rank: 9
         popularity: 20
-        trend: declining
+        trend: stable
+      - keyword: send emotes twitch chat
+        rank: 9
+        popularity: 20
+        trend: stable
+      - keyword: 7tv emotes chat
+        rank: 9
+        popularity: 20
+        trend: stable
       - keyword: emote chat for twitch
         rank: 9
         popularity: 20
-        trend: declining
+        trend: stable
       - keyword: watch twitch streams
         rank: 9
         popularity: 20
-      - keyword: foam streams and chat
+      - keyword: kick
         rank: 10
         popularity: 20
-        trend: improving
-      - keyword: third party emotes twitch
+        trend: stable
+      - keyword: twitch chat on mobile
         rank: 10
         popularity: 20
-        trend: improving
+      - keyword: twitch emotes for chat
+        rank: 11
+        popularity: 20
+        trend: declining
+      - keyword: watch twitch on phone
+        rank: 11
+        popularity: 20
+      - keyword: chat app for twitch emotes
+        rank: 12
+        popularity: 20
+        trend: declining
     yourTargets: []
+    recentReviews:
+      count: 16
+      average: 3.94
+      low:
+        - rating: 2
+          text: Decent features annoying adds. The twitch app has started to incorporate a number of these features. Also the adds are annoying for premium features. Should onl…
+        - rating: 2
+          text: No chat. Ever since the recent update you can’t see kick chat
+        - rating: 2
+          text: Why?. Can’t do anything without paying, even just to chat. Just Make it a paid app entirely at this point. Uninstalled.
