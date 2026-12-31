@@ -5,30 +5,38 @@ set -uo pipefail
 root=$(git rev-parse --show-toplevel 2>/dev/null) || root="$(dirname "${BASH_SOURCE[0]}")/.."
 cd "$root" || exit 1
 
-COORDINATOR_MODEL=claude-opus-5-5
-FAST_CLEANUP_MODEL=claude-sonnet-5-5
-REVIEWER_MODELS=(claude-opus-5-5 claude-sonnet-5-5)
+provider=${REVIEW_PROVIDER:-}
+model_override=${REVIEW_MODEL:-}
+fast=false
 run_on_api_credits=${RUN_ON_API_CREDITS:-false}
 
 all=false
 clean=true
 skip=","
-cleanup_model=$COORDINATOR_MODEL
 focus_words=()
 for arg in "$@"; do
   case "$arg" in
   --all) all=true ;;
   --review-only) clean=false ;;
   --skip=*) skip+="${arg#--skip=}," ;;
-  --fast) cleanup_model=$FAST_CLEANUP_MODEL ;;
+  --codex) provider=codex ;;
+  --claude) provider=claude ;;
+  --provider=*) provider=${arg#--provider=} ;;
+  --model=*) model_override=${arg#--model=} ;;
+  --fast) fast=true ;;
   --help | -h)
-    echo "Usage: scripts/review.sh [--all] [--review-only] [--skip=pass,...] [focus...]"
+    echo "Usage: scripts/review.sh [--codex|--claude] [--model=ID] [--all] [--fast] [--review-only] [--skip=pass,...] [focus...]"
     echo "  --all          work on the whole repository, not only this branch"
     echo "  --review-only  skip the cleanup passes and run only the review panel"
     echo "  --skip=a,b     skip these cleanup passes, named without the slash (deslop,humanizer)"
-    echo "  --fast         run the cleanup passes on ${FAST_CLEANUP_MODEL}; the review panel keeps its models"
+    echo "  --codex        use Codex CLI and its configured model"
+    echo "  --claude       use Claude Code with Opus and Sonnet"
+    echo "  --provider=ID  choose codex or claude (also REVIEW_PROVIDER)"
+    echo "  --model=ID     set the model for all roles (also REVIEW_MODEL). Claude --fast overrides cleanup."
+    echo "  --fast         use low effort on Codex or Sonnet on Claude for cleanup only"
+    echo "  Defaults to Claude when installed, otherwise Codex."
     echo "  A pass that has nothing to work on in the diff is skipped: no code, no tests or no prose."
-    echo "  The review panel and the coordinator run in a throwaway git worktree without the Edit, Write and NotebookEdit tools."
+    echo "  The review panel and the coordinator run in a throwaway git worktree with read-only settings."
     echo "  node_modules is shared with this checkout so they can read library source and run tests; the script checks it for writes afterwards."
     echo "  RUN_ON_API_CREDITS=true  bill the run to ANTHROPIC_API_KEY (or ANTHROPIC_API_KEY_REF) instead of the Claude subscription"
     echo "  The performance reviewer uses the reanimated-skia-performance, legend-state-best-practices and"
@@ -41,12 +49,40 @@ for arg in "$@"; do
 done
 focus="${focus_words[*]-}"
 
-if ! command -v claude >/dev/null; then
-  echo "claude not found. Install Claude Code and sign in." >&2
+if [ -z "$provider" ]; then
+  provider=claude
+  if ! command -v claude >/dev/null && [ "$run_on_api_credits" != true ]; then
+    provider=codex
+  fi
+fi
+
+case "$provider" in
+  claude)
+    COORDINATOR_MODEL=${model_override:-claude-opus-5-5}
+    second_model=${model_override:-claude-sonnet-5-5}
+    ;;
+  codex)
+    COORDINATOR_MODEL=$model_override
+    second_model=$model_override
+    ;;
+  *)
+    echo "Unknown review provider: $provider. Use codex or claude." >&2
+    exit 1
+    ;;
+esac
+
+if ! command -v "$provider" >/dev/null; then
+  echo "$provider not found. Install the CLI and sign in." >&2
   exit 1
 fi
 
-if [ "$run_on_api_credits" = true ]; then
+REVIEWER_MODELS=("$COORDINATOR_MODEL" "$second_model")
+cleanup_model=$COORDINATOR_MODEL
+if [ "$fast" = true ] && [ "$provider" = claude ]; then
+  cleanup_model=claude-sonnet-5-5
+fi
+
+if [ "$provider" = claude ] && [ "$run_on_api_credits" = true ]; then
   if [ -z "${ANTHROPIC_API_KEY:-}" ] && [ -n "${ANTHROPIC_API_KEY_REF:-}" ]; then
     ANTHROPIC_API_KEY=$(op read "$ANTHROPIC_API_KEY_REF" 2>/dev/null) || {
       echo "Could not read ${ANTHROPIC_API_KEY_REF}. Sign in with op signin." >&2
@@ -57,9 +93,6 @@ if [ "$run_on_api_credits" = true ]; then
     echo "run_on_api_credits is on. Set ANTHROPIC_API_KEY, or ANTHROPIC_API_KEY_REF to its 1Password reference." >&2
     exit 1
   fi
-  credentials=(-u CLAUDE_CODE_OAUTH_TOKEN "ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}")
-else
-  credentials=(-u ANTHROPIC_API_KEY)
 fi
 
 if [ "$all" = true ]; then
@@ -96,25 +129,46 @@ if [ "$all" = false ]; then
   review_scope="Work on the diff of this branch against ${base} (the merge base with origin/main). Your checkout is a snapshot: HEAD is one commit that holds the branch and its staged, unstaged and untracked changes, so git diff ${base} HEAD shows the whole diff. ${focus:+Focus on: ${focus}.} Leave everything outside that diff alone. If the diff is empty, say so and stop."
 fi
 
-rules="This run is unattended. Do not ask questions. The answers are in this prompt. Do not commit. Do not push. Do not move or rename a file or a folder: edit files where they are, and report a file you think is in the wrong place as open. Finish all the work in this process: do not leave a background subagent running when you stop, because the run ends when you do."
+rules="This run is unattended. Do not ask questions. The answers are in this prompt. Do not commit, push, open a pull request or post to GitHub. Do not move or rename a file or a folder: edit files where they are, and report a file you think is in the wrong place as open. Finish all the work in this process: do not leave a background subagent running when you stop, because the run ends when you do."
 
 out=$(mktemp -d "${TMPDIR:-/tmp}/review.XXXXXX")
 status=0
 
-# --print kills background agents after 600s and leaves their edits half done.
-run_claude() {
-  local model=$1 prompt=$2
-  shift 2
-  env "${credentials[@]}" \
-    CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude \
-    --print \
-    --model "$model" \
-    --permission-mode bypassPermissions \
-    --permission-prompts none \
-    "$prompt" "$@" </dev/null
-}
+run_model() {
+  local mode=$1 model=$2 prompt=$3
+  local args
+  if [ "$provider" = codex ]; then
+    args=(exec --ephemeral)
+    if [ -n "$model" ]; then
+      args+=(--model "$model")
+    fi
+    if [ "$mode" = review ]; then
+      args+=(--sandbox read-only)
+    else
+      args+=(--sandbox workspace-write)
+      if [ "$fast" = true ]; then
+        args+=(-c 'model_reasoning_effort="low"')
+      fi
+    fi
+    codex "${args[@]}" - <<<"$prompt"
+    return
+  fi
 
-read_only=(--disallowedTools Edit Write NotebookEdit)
+  args=(--print --model "$model" --permission-mode bypassPermissions --permission-prompts none)
+  if [ "$mode" = review ]; then
+    args+=(--disallowedTools Edit Write NotebookEdit)
+  fi
+  # Allow background agents to finish before Claude exits.
+  (
+    if [ "$run_on_api_credits" = true ]; then
+      export ANTHROPIC_API_KEY
+      unset CLAUDE_CODE_OAUTH_TOKEN
+    else
+      unset ANTHROPIC_API_KEY
+    fi
+    CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude "${args[@]}" <<<"$prompt"
+  )
+}
 
 sandbox=""
 # shellcheck disable=SC2329
@@ -127,6 +181,7 @@ remove_sandbox() {
 trap remove_sandbox EXIT
 
 panel_pids=()
+# shellcheck disable=SC2329
 stop_panel() {
   [ "${#panel_pids[@]}" -gt 0 ] || return 0
   kill "${panel_pids[@]}" 2>/dev/null
@@ -153,7 +208,7 @@ make_sandbox() {
 }
 
 run_read_only() {
-  (cd "$sandbox" && run_claude "$@" "${read_only[@]}")
+  (cd "$sandbox" && run_model review "$@")
 }
 
 code_files='\.(ts|tsx|js|jsx|mjs|cjs|py|go|swift|kt|kts|sh|sql)$'
@@ -187,16 +242,20 @@ step() {
 
   echo "==> ${command}"
   started=$SECONDS
-  run_claude "$cleanup_model" "${command} ${scope} ${rules} ${task}" || status=1
+  local instruction=$command
+  if [ "$provider" = codex ]; then
+    instruction="Apply the $name skill (${command#/}). Read its SKILL.md if installed. If unavailable, follow the task below directly."
+  fi
+  run_model cleanup "$cleanup_model" "${instruction} ${scope} ${rules} ${task}" || status=1
   note_time "$command" $((SECONDS - started))
 }
 
 if [ "$clean" = true ]; then
   step /untangle-codebase "$code_files" \
-    "For its first question, do Comments and Tests."
+    "Simplify comments and tests. For the first question, choose Comments and Tests."
 
   step "/ponytail full" "$code_files" \
-    "Apply it to the code the previous step wrote. Cut anything that does not need to exist."
+    "Simplify the code in scope. Cut anything that does not need to exist."
 
   step /prune-tests "$test_files" \
     "Remove tests in scope that guard no behavior. Keep a test that fails when the behavior regresses."
@@ -226,9 +285,14 @@ Write plain English. For each finding give: severity (must fix, should fix or ni
 After the findings, list under Verified what you checked and found correct, with the command or file that showed it.
 If you find nothing, say so."
 
+performance_skills="load the available skills from their SKILL.md files and follow them: react-native-best-practices"
+if [ "$provider" = claude ]; then
+  performance_skills="invoke the performance skills with the Skill tool and follow them: react-native-best-practices:react-native-best-practices"
+fi
+
 performance_task="You are the adversarial React Native performance reviewer on a review panel. ${review_scope} ${rules}
 Do not edit, create or delete any file in the repository.
-Read AGENTS.md and docs/CONTEXT.md first. Then invoke the performance skills with the Skill tool and follow them: react-native-best-practices:react-native-best-practices for app code, vercel-react-native-skills for React Native patterns, reanimated-skia-performance for Reanimated, worklets and Skia code, legend-state-best-practices for the store, legend-list-best-practices for lists, and foam-chat-performance-audit for anything under src/components/chat or src/store/chat. If a skill is not installed, say which one and carry on without it. Assume each change makes the app slower until the code proves otherwise. If nothing in scope runs in the app, say so and stop.
+Read AGENTS.md and docs/CONTEXT.md first. Then ${performance_skills} for app code, vercel-react-native-skills for React Native patterns, reanimated-skia-performance for Reanimated, worklets and Skia code, legend-state-best-practices for the store, legend-list-best-practices for lists, and foam-chat-performance-audit for anything under src/components/chat or src/store/chat. If a skill is not installed, say which one and carry on without it. Assume each change makes the app slower until the code proves otherwise. If nothing in scope runs in the app, say so and stop.
 Check these, which generic reviews miss in this repo:
 - The chat render path. Every font size, line height, emote size and row padding in a chat row must come from getChatScale or getChatTextStyles. A literal opts that surface out of density or font scale. A new hook, context or dimensions subscription inside a row runs once per visible message.
 - Per-message ingest cost. Follow one incoming message through the buffer (components/chat/util/messageBuffer), the store actions and the visible-asset hydration. Anything O(n) over the message list per message, a spread copy of the message array, or an await in that path is a finding. Message identity must come from utils/chat/message-identity, never a local key.
@@ -252,12 +316,13 @@ if ! make_sandbox; then
   exit 1
 fi
 
-echo "==> review panel: ${REVIEWER_MODELS[*]} and a performance reviewer"
+echo "==> $provider review panel: ${COORDINATOR_MODEL:-default}, ${second_model:-default} and a performance reviewer"
 panel_started=$SECONDS
 pids=()
-for model in "${REVIEWER_MODELS[@]}"; do
+for index in "${!REVIEWER_MODELS[@]}"; do
+  model=${REVIEWER_MODELS[$index]}
   run_read_only "$model" "$reviewer_task" \
-    >"$out/$model.md" 2>"$out/$model.err" &
+    >"$out/reviewer-$index.md" 2>"$out/reviewer-$index.err" &
   pids+=("$!")
 done
 run_read_only "$COORDINATOR_MODEL" "$performance_task" \
@@ -267,18 +332,18 @@ panel_pids=("${pids[@]}" "$performance_pid")
 
 reports=""
 for index in "${!REVIEWER_MODELS[@]}"; do
-  model=${REVIEWER_MODELS[$index]}
+  model=${REVIEWER_MODELS[$index]:-default}
   if wait "${pids[$index]}"; then
-    reports+="- ${model}: ${out}/${model}.md"$'\n'
+    reports+="- ${model}: ${out}/reviewer-${index}.md"$'\n'
   else
     status=1
-    echo "Reviewer ${model} failed. See ${out}/${model}.err" >&2
+    echo "Reviewer ${model} failed. See ${out}/reviewer-${index}.err" >&2
     reports+="- ${model}: failed, no report"$'\n'
   fi
 done
 
 if wait "$performance_pid"; then
-  reports+="- performance (${COORDINATOR_MODEL}): ${out}/performance.md"$'\n'
+  reports+="- performance (${COORDINATOR_MODEL:-default}): ${out}/performance.md"$'\n'
 else
   status=1
   echo "Performance reviewer failed. See ${out}/performance.err" >&2
@@ -313,10 +378,13 @@ Start each item with path:line: when it is about a place in the code. Say the pr
 
 note_time "review panel" $((SECONDS - panel_started))
 
-echo "==> coordinator: ${COORDINATOR_MODEL}"
+echo "==> coordinator: ${COORDINATOR_MODEL:-default}"
 coordinator_started=$SECONDS
-run_read_only "$COORDINATOR_MODEL" "$coordinator_task" \
-  >"$out/report.md" 2>"$out/coordinator.err" || status=1
+if ! run_read_only "$COORDINATOR_MODEL" "$coordinator_task" \
+  >"$out/report.md" 2>"$out/coordinator.err"; then
+  status=1
+  echo "Coordinator failed. See ${out}/coordinator.err" >&2
+fi
 note_time "coordinator" $((SECONDS - coordinator_started))
 
 if [ "$(git status --porcelain=v1 && git diff)" != "$tree_before" ]; then
