@@ -1,5 +1,5 @@
 name: "Twick: Watch Twitch & Kick"
-pulledAt: 2026-12-31
+pulledAt: 2027-01-01
 country: us
 stores:
   app-store:
@@ -38,91 +38,93 @@ stores:
       - keyword: bttv emotes iphone
         rank: 3
         popularity: 20
-        trend: stable
+        trend: declining
+      - keyword: twitch emote chat app
+        rank: 3
+        popularity: 20
+        trend: improving
       - keyword: twitch emotes keyboard iphone
         rank: 3
         popularity: 20
+      - keyword: emotes in twitch chat iphone
+        rank: 4
+        popularity: 20
+        trend: improving
       - keyword: ffz emotes twitch
         rank: 4
         popularity: 20
         trend: stable
-      - keyword: emotes in twitch chat iphone
+      - keyword: best bttv emotes twitch app
         rank: 5
         popularity: 20
-        trend: stable
-      - keyword: twitch emotes on iphone
+        trend: improving
+      - keyword: foam streams chat emotes
         rank: 5
         popularity: 20
         trend: improving
       - keyword: bttv emotes twitch
-        rank: 6
+        rank: 5
         popularity: 20
-        trend: stable
-      - keyword: twitch emote chat app
-        rank: 6
-        popularity: 20
-        trend: stable
-      - keyword: best bttv emotes twitch app
-        rank: 7
-        popularity: 20
-        trend: declining
-      - keyword: 7tv emotes twitch
-        rank: 7
-        popularity: 20
-        trend: declining
+        trend: improving
       - keyword: twitch chat with emotes
-        rank: 7
+        rank: 5
+        popularity: 20
+        trend: improving
+      - keyword: emote chat for twitch
+        rank: 5
+        popularity: 20
+        trend: improving
+      - keyword: 7tv emotes twitch
+        rank: 6
         popularity: 20
         trend: improving
       - keyword: twitch chat emotes
+        rank: 6
+        popularity: 20
+        trend: improving
+      - keyword: twitch emotes on iphone
+        rank: 6
+        popularity: 20
+        trend: stable
+      - keyword: twitch emote app
+        rank: 6
+        popularity: 20
+        trend: improving
+      - keyword: chat app for twitch emotes
+        rank: 6
+        popularity: 20
+        trend: improving
+      - keyword: 7tv emotes chat
+        rank: 7
+        popularity: 20
+        trend: improving
+      - keyword: send emotes twitch chat
+        rank: 7
+        popularity: 20
+        trend: improving
+      - keyword: twitch emotes for chat
+        rank: 7
+        popularity: 20
+        trend: improving
+      - keyword: emotes for twitch chat
         rank: 8
         popularity: 20
         trend: improving
-      - keyword: foam streams chat emotes
-        rank: 8
-        popularity: 20
-        trend: declining
-      - keyword: twitch emote app
+      - keyword: 7tv emotes app
         rank: 9
         popularity: 20
-        trend: declining
-      - keyword: emotes for twitch chat
+        trend: improving
+      - keyword: third party emotes twitch
         rank: 9
         popularity: 20
-        trend: stable
-      - keyword: send emotes twitch chat
-        rank: 9
-        popularity: 20
-        trend: stable
-      - keyword: 7tv emotes chat
-        rank: 9
-        popularity: 20
-        trend: stable
-      - keyword: emote chat for twitch
-        rank: 9
-        popularity: 20
-        trend: stable
+        trend: improving
       - keyword: watch twitch streams
         rank: 9
         popularity: 20
-      - keyword: kick
+      - keyword: twitch chat emotes picker
         rank: 10
         popularity: 20
-        trend: stable
-      - keyword: twitch chat on mobile
-        rank: 10
-        popularity: 20
-      - keyword: twitch emotes for chat
-        rank: 11
-        popularity: 20
-        trend: declining
-      - keyword: watch twitch on phone
-        rank: 11
-        popularity: 20
-      - keyword: chat app for twitch emotes
-        rank: 12
-        popularity: 20
-        trend: declining
+        trend: improving
     yourTargets: []
     recentReviews:
       count: 16
