@@ -246,7 +246,7 @@ jobs:
           variant: ${{ inputs.variant || 'production' }}
 
       - name: Λ Setup EAS
-        uses: expo/expo-github-action@9da89d3617bb88139671bad31b09c65714c2ee06
+        uses: expo/expo-github-action@fff17c9d151baaa36bea7a3c408ba2345fd38b7e
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
@@ -313,7 +313,7 @@ jobs:
           variant: ${{ inputs.variant || 'production' }}
 
       - name: Λ Setup EAS
-        uses: expo/expo-github-action@9da89d3617bb88139671bad31b09c65714c2ee06
+        uses: expo/expo-github-action@fff17c9d151baaa36bea7a3c408ba2345fd38b7e
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
