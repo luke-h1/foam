@@ -1,5 +1,5 @@
 name: Frosty for Twitch
-pulledAt: 2027-01-01
+pulledAt: 2027-01-02
 country: us
 stores:
   app-store:
@@ -27,27 +27,15 @@ stores:
       • Theater and fullscreen mode
       • Wa…
     ranks:
-      - keyword: bttv emotes twitch
-        rank: 1
-        popularity: 20
-        trend: stable
-      - keyword: 7tv emotes twitch
-        rank: 1
-        popularity: 20
-        trend: stable
       - keyword: bttv ffz 7tv emotes mobile
         rank: 1
         popularity: 20
         trend: stable
-      - keyword: emotes in twitch chat iphone
-        rank: 1
-        popularity: 20
-        trend: stable
-      - keyword: emotes for twitch streamers
-        rank: 1
-        popularity: 20
-        trend: stable
       - keyword: best bttv emotes twitch app
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: emotes in twitch chat iphone
         rank: 1
         popularity: 20
         trend: stable
@@ -59,23 +47,11 @@ stores:
         rank: 1
         popularity: 20
         trend: stable
+      - keyword: bttv emotes twitch
+        rank: 1
+        popularity: 20
+        trend: stable
       - keyword: bttv emotes iphone
-        rank: 1
-        popularity: 20
-        trend: stable
-      - keyword: frankerfacez emotes
-        rank: 1
-        popularity: 20
-        trend: stable
-      - keyword: 7tv emotes chat
-        rank: 1
-        popularity: 20
-        trend: stable
-      - keyword: send emotes twitch chat
-        rank: 1
-        popularity: 20
-        trend: stable
-      - keyword: twitch chat emotes
         rank: 1
         popularity: 20
         trend: stable
@@ -87,11 +63,11 @@ stores:
         rank: 1
         popularity: 20
         trend: stable
-      - keyword: 7tv emotes app
+      - keyword: 7tv emotes twitch
         rank: 1
         popularity: 20
         trend: stable
-      - keyword: twitch emotes for chat
+      - keyword: send emotes twitch chat
         rank: 1
         popularity: 20
         trend: stable
@@ -99,19 +75,7 @@ stores:
         rank: 1
         popularity: 20
         trend: stable
-      - keyword: frankerfacez emotes chat
-        rank: 1
-        popularity: 20
-        trend: improving
-      - keyword: twitch emote app
-        rank: 1
-        popularity: 20
-        trend: stable
-      - keyword: 7tv emote app
-        rank: 1
-        popularity: 20
-        trend: stable
-      - keyword: betterttv emotes app
+      - keyword: 7tv emotes app
         rank: 1
         popularity: 20
         trend: stable
@@ -119,32 +83,54 @@ stores:
         rank: 1
         popularity: 20
         trend: stable
-      - keyword: twitch emote chat app
+      - keyword: 7tv emote app
         rank: 1
         popularity: 20
         trend: stable
+      - keyword: frankerfacez emotes
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: twitch emote app
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: frankerfacez emotes chat
+        rank: 1
+        popularity: 20
+        trend: improving
       - keyword: emotes app for viewers
         rank: 1
         popularity: 20
         trend: stable
+      - keyword: chat app for twitch emotes
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: animated twitch emotes app
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: twitch chat with emotes
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: 7tv emotes chat
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: find twitch emotes for chat
+        rank: 1
+        popularity: 20
+        trend: stable
+      - keyword: animated emotes in chat
+        rank: 1
+        popularity: 20
+        trend: stable
     yourTargets:
+      - keyword: twitch emotes
+        rank: 2
       - keyword: twitch chat
         rank: 2
-      - keyword: twitch emotes
-        rank: 3
       - keyword: twitch
         rank: 16
-    recentReviews:
-      count: 50
-      average: 3.58
-      low:
-        - rating: 2
-          text: Good for emotes, bad for watching streams. Low latency mode is still about 15+ seconds behind
-        - rating: 2
-          text: latency. the chat features are great, but for video, there's a whole base 15-20 second latency at all times for any stream so it's almost unusable from a viewer…
-        - rating: 1
-          text: Updates. I get signed out every update
-        - rating: 1
-          text: Not blocking ads. Though that would be blocking ads as promised but didn’t work
-        - rating: 2
-          text: Recent Connection Issues. App has been working well for a while, but it refuses to connect to chat for the last week on iPhone, still works on iPad. Would love…

@@ -1,6 +1,6 @@
 # Reviews
 
-Pulled 2027-01-01. Written by `appeeky-spec reviews pull`; do not edit by hand.
+Pulled 2027-01-02. Written by `appeeky-spec reviews pull`; do not edit by hand.
 
 ## App Store
 
