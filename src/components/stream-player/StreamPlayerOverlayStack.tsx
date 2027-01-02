@@ -11,7 +11,7 @@ import { PIP_ENABLED } from './util/pipFeature';
 interface StreamPlayerOverlayStackProps {
   clip: string | undefined;
   controlsOpacity: ComponentProps<typeof ControlsOverlay>['opacity'];
-  controlsVisible: boolean;
+  coveredRight: number;
   isLandscape: boolean;
   isVod: boolean;
   lastHttpError: PlayerHttpError | null;
@@ -42,7 +42,7 @@ interface StreamPlayerOverlayStackProps {
 export function StreamPlayerOverlayStack({
   clip,
   controlsOpacity,
-  controlsVisible,
+  coveredRight,
   isLandscape,
   isVod,
   lastHttpError,
@@ -91,8 +91,8 @@ export function StreamPlayerOverlayStack({
       {showNativeControls && (
         <ControlsOverlay
           {...{
+            coveredRight,
             isLandscape,
-            isVisible: controlsVisible,
             isVod,
             muted,
             opacity: controlsOpacity,

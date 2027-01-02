@@ -52,6 +52,7 @@ describe('ChatInputSection', () => {
     render(
       <SafeAreaProvider initialMetrics={TEST_SAFE_AREA_METRICS}>
         <ChatInputSection
+          channelName='testchannel'
           messageInput={messageInput}
           onChangeText={jest.fn()}
           onSubmit={jest.fn()}

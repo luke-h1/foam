@@ -2,17 +2,22 @@ import {
   memo,
   type Ref,
   useCallback,
+  useEffect,
   useImperativeHandle,
   useRef,
   useState,
 } from 'react';
-import { useWindowDimensions } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { KeyboardController } from 'react-native-keyboard-controller';
 
 import { toast } from 'sonner-native';
 
 import { getChatUserState } from '@app/components/chat/util/chat-user-state';
 import { getCurrentEmoteData } from '@app/store/chat/actions/channel-load';
+import {
+  getChatDraft,
+  setChatDraft,
+} from '@app/store/chat/actions/chat-drafts';
 import { getMessageBadges } from '@app/store/chat/actions/shared-chat-badges/getMessageBadges';
 import { getPreferences } from '@app/store/preference-store';
 import type { AnyChatMessageType } from '@app/types/chat/chatMessage';
@@ -36,6 +41,7 @@ import type { ReplyToData } from './ChatInputSection.types';
 import { ChatSignInBar } from './ChatSignInBar';
 
 export interface ChatInputShellHandle {
+  focus: () => void;
   appendEmote: (emoteName: string) => void;
   appendMention: (username: string) => void;
   insertPhrase: (text: string) => void;
@@ -46,10 +52,16 @@ export interface ChatInputShellHandle {
 interface ChatInputShellProps {
   channelId: string;
   channelName: string;
+  /**
+   * The space to keep while the viewer is not writing. The composer is hidden
+   * then. Without this the composer always shows.
+   */
+  idleHeight?: number;
   isChatConnected: () => boolean;
   onOpenEmoteSheet: () => void;
   onOpenSettingsSheet: () => void;
   onRefreshCommand: () => void;
+  onWritingChange?: (isWriting: boolean) => void;
   processMessageEmotes: (
     text: string,
     userstate: ReturnType<typeof createUserStateFromTags>,
@@ -67,23 +79,15 @@ interface ChatInputShellProps {
   ref?: Ref<ChatInputShellHandle>;
 }
 
-interface ChatDraftState {
-  messageInput: string;
-  replyTo: ReplyToData | null;
-}
-
-const createEmptyDraft = (): ChatDraftState => ({
-  messageInput: '',
-  replyTo: null,
-});
-
 export const ChatInputShell = memo(function ChatInputShell({
   channelId,
   channelName,
+  idleHeight,
   isChatConnected,
   onOpenEmoteSheet,
   onOpenSettingsSheet,
   onRefreshCommand,
+  onWritingChange,
   processMessageEmotes,
   sendMessage,
   user,
@@ -93,7 +97,11 @@ export const ChatInputShell = memo(function ChatInputShell({
   const chatInputRef = useRef<ChatComposerHandle>(null);
   const { width, height } = useWindowDimensions();
   const isShortLandscapeWindow = width > height && height < 500;
-  const [draft, setDraft] = useState<ChatDraftState>(createEmptyDraft);
+  const draftKey = `${user?.id}:${channelId}`;
+  const [initialDraft] = useState(() => getChatDraft(draftKey));
+  const [draft, setDraft] = useState(initialDraft);
+  const [isFocused, setIsFocused] = useState(false);
+  const [isOpenWithoutKeyboard, setIsOpenWithoutKeyboard] = useState(false);
   const { messageInput, replyTo } = draft;
   const messageInputRef = useRef(messageInput);
   const isAuthenticated = Boolean(user?.id && user.login);
@@ -101,7 +109,7 @@ export const ChatInputShell = memo(function ChatInputShell({
   const clearDraft = useCallback(() => {
     messageInputRef.current = '';
     chatInputRef.current?.setText('');
-    setDraft(createEmptyDraft());
+    setDraft({ messageInput: '', replyTo: null });
   }, []);
 
   const handleComposerTextChange = useCallback((text: string) => {
@@ -109,9 +117,15 @@ export const ChatInputShell = memo(function ChatInputShell({
     setDraft(prev => ({ ...prev, messageInput: text }));
   }, []);
 
+  const handleFocusChange = useCallback((nextIsFocused: boolean) => {
+    setIsFocused(nextIsFocused);
+    setIsOpenWithoutKeyboard(false);
+  }, []);
+
   const writeComposerText = useCallback((next: string) => {
     messageInputRef.current = next;
     chatInputRef.current?.setText(next);
+    setIsOpenWithoutKeyboard(true);
   }, []);
 
   const handleImageUploaded = useCallback(
@@ -123,6 +137,22 @@ export const ChatInputShell = memo(function ChatInputShell({
 
   const { isUploading: isUploadingImage, pickAndUpload } =
     useChatImageUpload(handleImageUploaded);
+
+  const hasDraft = messageInput.length > 0 || replyTo !== null;
+
+  const isWriting =
+    isFocused || isUploadingImage || (isOpenWithoutKeyboard && hasDraft);
+
+  useEffect(() => {
+    setChatDraft(draftKey, draft);
+  }, [draft, draftKey]);
+
+  useEffect(() => {
+    // react-doctor-disable-next-line react-doctor/no-pass-live-state-to-parent, react-doctor/no-prop-callback-in-effect -- runs only when writing starts or stops, not on each keystroke
+    onWritingChange?.(isWriting);
+
+    return () => onWritingChange?.(false);
+  }, [isWriting, onWritingChange]);
 
   const handleAttachImage = useCallback(() => {
     void pickAndUpload();
@@ -257,6 +287,7 @@ export const ChatInputShell = memo(function ChatInputShell({
   useImperativeHandle(
     ref,
     () => ({
+      focus: () => chatInputRef.current?.focus(),
       appendEmote: (emoteName: string) => {
         if (!isAuthenticated) {
           return;
@@ -290,10 +321,15 @@ export const ChatInputShell = memo(function ChatInputShell({
         }
 
         setDraft(prev => ({ ...prev, replyTo: nextReplyTo }));
+        setIsOpenWithoutKeyboard(true);
       },
     }),
     [handleClearReply, isAuthenticated, writeComposerText],
   );
+
+  if (!isAuthenticated && idleHeight !== undefined) {
+    return <View style={{ height: idleHeight }} />;
+  }
 
   if (!isAuthenticated) {
     return (
@@ -304,21 +340,40 @@ export const ChatInputShell = memo(function ChatInputShell({
     );
   }
 
+  const isHidden = idleHeight !== undefined && !isWriting;
+
   return (
-    <ChatInputSection
-      {...{
-        messageInput,
-        onChangeText: handleComposerTextChange,
-        onSubmit: handleSendMessage,
-        onOpenEmoteSheet,
-        onOpenSettingsSheet,
-        onAttachImage: isShortLandscapeWindow ? undefined : handleAttachImage,
-        isUploadingImage,
-        replyTo,
-        onClearReply: handleClearReply,
-        inputRef: chatInputRef,
-        includeHorizontalSafeArea,
-      }}
-    />
+    // React Native flattens the plain view, which moves the native field and drops its focus.
+    <View
+      collapsable={false}
+      accessibilityElementsHidden={isHidden}
+      importantForAccessibility={isHidden ? 'no-hide-descendants' : 'auto'}
+      pointerEvents={isHidden ? 'none' : 'auto'}
+      style={
+        isHidden
+          ? { height: idleHeight, opacity: 0, overflow: 'hidden' }
+          : undefined
+      }
+    >
+      <ChatInputSection
+        {...{
+          channelName,
+          initialText: initialDraft.messageInput,
+          messageInput,
+          onChangeText: handleComposerTextChange,
+          onSubmit: handleSendMessage,
+          onFocusChange: handleFocusChange,
+          onDismiss: () => setIsOpenWithoutKeyboard(false),
+          onOpenEmoteSheet,
+          onOpenSettingsSheet,
+          onAttachImage: isShortLandscapeWindow ? undefined : handleAttachImage,
+          isUploadingImage,
+          replyTo,
+          onClearReply: handleClearReply,
+          inputRef: chatInputRef,
+          includeHorizontalSafeArea,
+        }}
+      />
+    </View>
   );
 });

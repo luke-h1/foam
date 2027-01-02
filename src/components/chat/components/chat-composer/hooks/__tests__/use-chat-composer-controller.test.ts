@@ -139,7 +139,7 @@ describe('useChatComposerController', () => {
     const { result } = renderController();
 
     act(() => {
-      result.current.setIsFocused(true);
+      result.current.handleFocusChange(true);
     });
 
     act(() => {
@@ -159,7 +159,7 @@ describe('useChatComposerController', () => {
     const { result } = renderController();
 
     act(() => {
-      result.current.setIsFocused(true);
+      result.current.handleFocusChange(true);
     });
 
     act(() => {
@@ -175,7 +175,7 @@ describe('useChatComposerController', () => {
     const { result } = renderController();
 
     act(() => {
-      result.current.setIsFocused(true);
+      result.current.handleFocusChange(true);
     });
 
     act(() => {

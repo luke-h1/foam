@@ -6,6 +6,7 @@ import {
   useImperativeHandle,
 } from 'react';
 import { AppState, StyleSheet } from 'react-native';
+import { Text } from 'react-native';
 import type { PropsWithChildren, Ref } from 'react';
 import type { ReactTestRendererJSON } from 'react-test-renderer';
 import type { AppStateStatus, ViewStyle } from 'react-native';
@@ -385,6 +386,48 @@ describe('StreamPlayer component messaging', () => {
     expect(onWebViewLoaded).toHaveBeenCalledTimes(1);
 
     expect(mockWebViewMountCount).toBe(4);
+  });
+
+  test('a mute applies from the next channel and does not reload this one', () => {
+    jest.useFakeTimers();
+    const onMutedChange = jest.fn();
+
+    const renderPlayer = (channel: string, muted: boolean) => (
+      <StreamPlayer
+        channel={channel}
+        footer={<Text>Footer</Text>}
+        muted={muted}
+        onMutedChange={onMutedChange}
+        showOverlayControls
+      />
+    );
+
+    const { getByLabelText, getByText, rerender } = render(
+      renderPlayer('cohhcarnage', false),
+    );
+
+    fireEvent(getByText('Footer'), 'touchStart');
+    sendPlayerMessage({ type: 'ready' });
+    sendPlayerMessage({ type: 'playing' });
+    fireEvent.press(getByLabelText('Mute'));
+
+    expect(onMutedChange.mock.calls).toEqual([[true]]);
+
+    const mountCount = mockWebViewMountCount;
+
+    rerender(renderPlayer('cohhcarnage', true));
+
+    expect(mockWebViewMountCount).toBe(mountCount);
+
+    expect(latestWebViewProps().source).toEqual({
+      uri: 'https://player.twitch.tv/?channel=cohhcarnage&muted=false&parent=www.twitch.tv',
+    });
+
+    rerender(renderPlayer('summit1g', true));
+
+    expect(latestWebViewProps().source).toEqual({
+      uri: 'https://player.twitch.tv/?channel=summit1g&muted=true&parent=www.twitch.tv',
+    });
   });
 
   test('loads the stock raw Twitch player URL without the control bootstrap', () => {

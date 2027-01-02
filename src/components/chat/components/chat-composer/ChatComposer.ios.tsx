@@ -20,10 +20,12 @@ import { COMPOSER_GLYPH_SIZE } from './util/composerSizing';
 function ChatComposerComponent({
   onChangeText,
   onSubmit,
+  onFocusChange,
   onPressAdd,
   onAttachImage,
   onOpenSettings,
   isUploadingImage,
+  initialText,
   placeholder,
   canSend,
   reservedCharacters,
@@ -41,7 +43,7 @@ function ChatComposerComponent({
 
   const {
     text,
-    setIsFocused,
+    handleFocusChange,
     showUserRail,
     showEmoteRail,
     showCommandRail,
@@ -61,6 +63,8 @@ function ChatComposerComponent({
   } = useChatComposerController({
     onChangeText,
     onSubmit,
+    onFocusChange,
+    initialText,
     canSend,
     reservedCharacters,
     ref,
@@ -139,11 +143,11 @@ function ChatComposerComponent({
           <View style={chatComposerStyles.inputWrapper}>
             <ComposerInput
               ref={inputRef}
-              placeholder={placeholder ?? 'Send a message...'}
+              placeholder={placeholder}
               value={text}
-              onBlur={() => setIsFocused(false)}
+              onBlur={() => handleFocusChange(false)}
               onChangeText={handleChangeText}
-              onFocus={() => setIsFocused(true)}
+              onFocus={() => handleFocusChange(true)}
               onSelectionChange={handleSelectionChange}
               onSubmit={handleSubmit}
             />
@@ -163,7 +167,7 @@ function ChatComposerComponent({
           ) : null}
         </View>
 
-        {onSubmit ? (
+        {canSend ? (
           <ComposerIconButton
             disabled={!submitEnabled}
             icon='arrow.up'

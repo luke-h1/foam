@@ -11,9 +11,13 @@ export interface ReplyToData extends OptimisticReplyTarget {
 }
 
 export interface ChatInputSectionProps {
+  channelName: string;
+  initialText?: string;
   messageInput: string;
   onChangeText: (text: string) => void;
   onSubmit: () => void;
+  onFocusChange?: (isFocused: boolean) => void;
+  onDismiss?: () => void;
   onOpenEmoteSheet: () => void;
   onOpenSettingsSheet: () => void;
   onAttachImage?: () => void;

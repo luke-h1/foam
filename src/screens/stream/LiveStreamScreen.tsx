@@ -9,9 +9,16 @@ import {
 import { StyleSheet, View } from 'react-native';
 
 import { useQuery } from '@tanstack/react-query';
-import { Stack, useIsFocused } from 'expo-router';
+import {
+  router,
+  Stack,
+  useIsFocused,
+  usePreventZoomTransitionDismissal,
+} from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
+import type { ChatHandle } from '@app/components/chat/Chat';
+import { MEDIA_THUMBNAIL_SIZE } from '@app/components/live-stream-card/util/thumbnailSizes';
 import type { StreamPlayerRef } from '@app/components/stream-player/types';
 import { useAuthContext } from '@app/context/AuthContext';
 import { useChannelPoll } from '@app/hooks/use-channel-poll';
@@ -21,23 +28,30 @@ import {
   streamQueryOptions,
   userQueryOptions,
 } from '@app/lib/react-query/queries/twitch';
+import { openChatSettingsSheet } from '@app/store/chat/actions/chat-overlays';
 import { updatePreferences, usePreference } from '@app/store/preference-store';
 import { subscribeLiveSync } from '@app/store/stream/live-sync-bus';
 import { setMeasuredVideoLatencySeconds } from '@app/store/stream/video-latency';
 import { theme } from '@app/styles/themes';
 import { normaliseChatUsername } from '@app/utils/chat/chat-usernames/normaliseChatUsername';
+import { getTwitchThumbnailUrl } from '@app/utils/twitch/getTwitchThumbnailUrl';
 
+import { ChannelLabel } from './components/ChannelLabel';
+import { ChannelSheet } from './components/ChannelSheet';
 import { LandscapeChatControls } from './components/LandscapeChatControls';
 import { LiveStreamChatPane } from './components/LiveStreamChatPane';
-import { LiveStreamDetails } from './components/LiveStreamDetails';
 import { LiveStreamVideoPane } from './components/LiveStreamVideoPane';
+import { StreamBar } from './components/StreamBar';
+import { STREAM_BAR_HEIGHT } from './constants';
+import { useChannelSelection } from './hooks/use-channel-selection';
 import { useChatConnectionReadiness } from './hooks/use-chat-connection-readiness';
+import { useLiveChannelStreams } from './hooks/use-live-channel-streams';
+import { useLiveChannels } from './hooks/use-live-channels';
 import { useLiveStreamActions } from './hooks/use-live-stream-actions';
 import { useLiveStreamAnimatedLayout } from './hooks/use-live-stream-animated-layout';
 import { useLiveStreamChatControls } from './hooks/use-live-stream-chat-controls';
 import { useLiveStreamDimensions } from './hooks/use-live-stream-dimensions';
 import { useLiveStreamOrientation } from './hooks/use-live-stream-orientation';
-import { useLiveStreamPlayerProps } from './hooks/use-live-stream-player-props';
 import { useReleaseAndGoBack } from './hooks/use-release-and-go-back';
 import { useSleepTimer } from './hooks/use-sleep-timer';
 import { useStreamPlayerScreenLifecycle } from './hooks/use-stream-player-screen-lifecycle';
@@ -51,6 +65,10 @@ import { resolveChannelIdentity } from './util/resolveChannelIdentity';
 import { showSleepTimerMenu } from './util/showSleepTimerMenu';
 
 interface LiveStreamScreenProps {
+  /**
+   * See `useLiveChannelStreams`.
+   */
+  from?: string;
   id: string;
 }
 
@@ -61,6 +79,7 @@ function handlePlaybackLatencyChange(latencySeconds: number) {
 }
 
 export const LiveStreamScreen = memo(function LiveStreamScreen({
+  from,
   id,
 }: LiveStreamScreenProps) {
   const isFocused = useIsFocused();
@@ -71,6 +90,9 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
 
   const { authState } = useAuthContext();
   const streamPlayerRef = useRef<StreamPlayerRef>(null);
+  const chatRef = useRef<ChatHandle>(null);
+  const [isWriting, setIsWriting] = useState(false);
+  const [isChannelSheetOpen, setIsChannelSheetOpen] = useState(false);
 
   useEffect(
     () => subscribeLiveSync(() => streamPlayerRef.current?.syncToLive()),
@@ -178,6 +200,9 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
   const shouldResolveChannelIdentity = isChatEnabled || isStreamEnabled;
   const shouldFetchChannelMetadata = isFocused && normalizedLogin.length > 0;
 
+  const channelStreams = useLiveChannelStreams(from, normalizedLogin);
+  const { selectChannel, settleSwipe } = useChannelSelection(normalizedLogin);
+
   const {
     data: streamData,
     isError: isStreamRequestError,
@@ -186,6 +211,9 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
   } = useQuery({
     ...streamQueryOptions(normalizedLogin),
     enabled: isStreamEnabled && shouldFetchChannelMetadata,
+    placeholderData: channelStreams.find(
+      channel => channel.user_login === normalizedLogin,
+    ),
   });
 
   const stream = streamData ?? undefined;
@@ -245,6 +273,36 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
     resolvedChannelLogin,
   } = resolveChannelIdentity({ normalizedLogin, stream, user });
 
+  const currentChannel = {
+    avatarUrl: profileImageUrl ?? stream?.profilePicture,
+    login: normalizedLogin,
+    name: broadcasterName ?? normalizedLogin,
+    stream,
+  };
+
+  const channels = useLiveChannels(channelStreams, currentChannel);
+
+  /**
+   * A swipe on the video changes the channel, so the back gesture starts on
+   * chat, or at the left edge in landscape.
+   */
+  const videoOwnsSwipe = channels.length > 1;
+
+  const backGestureTop =
+    videoOwnsSwipe && !isLandscape
+      ? portraitTopInset + videoDimensions.height
+      : undefined;
+
+  const backGestureEnd =
+    videoOwnsSwipe && isLandscape ? theme.space16 : undefined;
+
+  usePreventZoomTransitionDismissal({
+    unstable_dismissalBoundsRect: {
+      maxX: backGestureEnd,
+      minY: backGestureTop,
+    },
+  });
+
   const { onPlaybackEnded } = useStreamPlayerScreenLifecycle({
     backgroundAudioOptions: {
       artworkUrl:
@@ -285,12 +343,9 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
   const { prediction } = useChannelPrediction(predictionChannelId);
   const { poll } = useChannelPoll(predictionChannelId);
 
-  const { posterUrl, streamInfo } = useLiveStreamPlayerProps({
-    isStreamEnabled,
-    resolvedChannelLogin,
-    stream,
-    user,
-  });
+  const posterUrl = stream?.thumbnail_url
+    ? getTwitchThumbnailUrl(stream.thumbnail_url, MEDIA_THUMBNAIL_SIZE)
+    : undefined;
 
   const { canCreateClip, handleCreateClipPress, handleSharePress } =
     useLiveStreamActions({
@@ -300,16 +355,32 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
       resolvedChannelLogin,
     });
 
-  const details =
-    stream && isStreamEnabled && !isLandscape ? (
-      <LiveStreamDetails
-        category={stream.game_name}
-        login={resolvedChannelLogin}
-        name={stream.user_name}
-        profileImageUrl={profileImageUrl ?? stream.profilePicture}
-        title={stream.title}
-      />
-    ) : null;
+  const isBarOnVideo = isLandscape && isStreamEnabled;
+  const barPaddingBottom = Math.max(insets.bottom, theme.space8);
+
+  const barAreaHeight = STREAM_BAR_HEIGHT + theme.space8 + barPaddingBottom;
+
+  const isSignedIn = Boolean(authState?.isLoggedIn);
+
+  const bar = (
+    <StreamBar
+      canWrite={!isSignedIn || shouldMountChat}
+      channels={channels}
+      currentLogin={normalizedLogin}
+      isSignedIn={isSignedIn}
+      onOpenDetails={() => setIsChannelSheetOpen(true)}
+      onSelect={selectChannel}
+      onWrite={() => {
+        if (isSignedIn) {
+          chatRef.current?.startWriting();
+          return;
+        }
+
+        router.push('/auth-sheet');
+      }}
+      showWriteButton={shouldRenderChat}
+    />
+  );
 
   return (
     <View style={styles.contentContainer}>
@@ -317,6 +388,10 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
       <Stack.Screen
         options={{
           autoHideHomeIndicator: isLandscape,
+          gestureResponseDistance: {
+            end: backGestureEnd,
+            top: backGestureTop,
+          },
           orientation: screenOrientation,
         }}
       />
@@ -325,7 +400,30 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
         {...{
           animatedStyle: animatedVideoStyle,
           canCreateClip,
+          channelIndex: channels.findIndex(
+            channel => channel.login === normalizedLogin,
+          ),
+          channels,
+          coveredRight:
+            isLandscape && fullscreenChatMode === 'overlay'
+              ? effectiveChatWidth
+              : 0,
           displayName,
+          footer: (
+            <>
+              <ChannelLabel channel={currentChannel} />
+              {isBarOnVideo ? (
+                <View
+                  style={[
+                    styles.barOnVideo,
+                    { paddingBottom: barPaddingBottom },
+                  ]}
+                >
+                  {bar}
+                </View>
+              ) : null}
+            </>
+          ),
           isChannelOffline,
           isLandscape,
           isStreamUnavailable,
@@ -335,6 +433,7 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
           onPlaybackEnded,
           onPlaybackLatencyChange: handlePlaybackLatencyChange,
           onPlayerLoaded: handlePlayerLoaded,
+          onSettleSwipe: settleSwipe,
           onSharePress: handleSharePress,
           onSleepTimerPress: handleSleepTimerPress,
           onVideoAreaPress: cycleLandscapeChatMode,
@@ -344,7 +443,8 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
           resolvedChannelLogin,
           shouldRenderStreamPlayer,
           sleepTimerActive: sleepTimer.isActive,
-          streamInfo,
+          swipeExclusion: isBarOnVideo ? barAreaHeight : 0,
+          videoWidth: videoDimensions.width,
         }}
       />
 
@@ -354,27 +454,22 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
           poll={poll}
           prediction={prediction}
           animatedStyle={animatedChatStyle}
+          chatRef={chatRef}
           containerStyle={landscapeChatContainerStyle}
-          details={details}
           fullscreenChatMode={fullscreenChatMode}
+          idleComposerHeight={
+            isBarOnVideo ? insets.bottom + theme.space8 : barAreaHeight
+          }
           isLandscape={isLandscape}
           isStreamEnabled={isStreamEnabled}
+          onWritingChange={setIsWriting}
           resizeChatGesture={resizeChatGesture}
           resolvedChannelId={resolvedChannelId}
           resolvedChannelLogin={resolvedChannelLogin}
           shouldMountChat={shouldMountChat}
           shouldShowChatConnectionNotice={shouldShowChatConnectionNotice}
         />
-      ) : (
-        <View
-          style={[
-            styles.detailsWithoutChat,
-            { top: portraitTopInset + videoDimensions.height },
-          ]}
-        >
-          {details}
-        </View>
-      )}
+      ) : null}
 
       {shouldRenderLandscapeChatControls ? (
         <LandscapeChatControls
@@ -386,20 +481,69 @@ export const LiveStreamScreen = memo(function LiveStreamScreen({
           topOffset={insets.top + LANDSCAPE_CHAT_CONTROLS_TOP_OFFSET}
         />
       ) : null}
+
+      {isBarOnVideo ? null : (
+        <View
+          accessibilityElementsHidden={isWriting}
+          importantForAccessibility={isWriting ? 'no-hide-descendants' : 'auto'}
+          pointerEvents={isWriting ? 'none' : 'auto'}
+          style={[
+            styles.bar,
+            {
+              opacity: isWriting ? 0 : 1,
+              paddingBottom: barPaddingBottom,
+              paddingLeft: insets.left + theme.space12,
+              paddingRight: insets.right + theme.space12,
+            },
+          ]}
+        >
+          {bar}
+        </View>
+      )}
+
+      {isChannelSheetOpen ? (
+        <ChannelSheet
+          channels={channels}
+          current={currentChannel}
+          height={
+            isLandscape
+              ? layoutHeight * 0.9
+              : layoutHeight - portraitTopInset - videoDimensions.height
+          }
+          onDismiss={() => setIsChannelSheetOpen(false)}
+          onOpenChatSettings={
+            shouldMountChat && resolvedChannelId
+              ? () => openChatSettingsSheet(resolvedChannelId)
+              : undefined
+          }
+          onOpenProfile={() =>
+            router.push(`/streams/streamer-profile/${normalizedLogin}`)
+          }
+          onSelect={selectChannel}
+        />
+      ) : null}
     </View>
   );
 });
 
 const styles = StyleSheet.create({
+  bar: {
+    backgroundColor: theme.color.background,
+    bottom: 0,
+    left: 0,
+    paddingTop: theme.space8,
+    position: 'absolute',
+    right: 0,
+    zIndex: 2,
+  },
+  barOnVideo: {
+    backgroundColor: theme.color.scrim,
+    paddingHorizontal: theme.space16,
+  },
   contentContainer: {
     backgroundColor: theme.color.background,
     flex: 1,
     overflow: 'hidden',
     position: 'relative',
-  },
-  detailsWithoutChat: {
-    left: 0,
-    position: 'absolute',
-    right: 0,
   },
 });

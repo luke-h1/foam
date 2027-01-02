@@ -1,5 +1,5 @@
 import { StyleSheet, View, type ViewStyle } from 'react-native';
-import type { ReactNode } from 'react';
+import type { RefObject } from 'react';
 import type { StyleProp } from 'react-native';
 import {
   GestureDetector,
@@ -9,17 +9,19 @@ import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 
 import { ChannelPollCard } from '@app/components/channel-activity-card/ChannelPollCard';
 import { ChannelPredictionCard } from '@app/components/channel-activity-card/ChannelPredictionCard';
-import { Chat } from '@app/components/chat/Chat';
+import { Chat, type ChatHandle } from '@app/components/chat/Chat';
 import { Text } from '@app/components/ui/text/Text';
 import { theme } from '@app/styles/themes';
 
 import type { FullscreenChatMode } from '../types';
 
 interface ChatPaneContentProps {
-  details: ReactNode;
+  chatRef: RefObject<ChatHandle | null>;
+  idleComposerHeight: number;
   isLandscape: boolean;
   isOverlayChat: boolean;
   isStreamEnabled: boolean;
+  onWritingChange: (isWriting: boolean) => void;
   poll: React.ComponentProps<typeof ChannelPollCard>['poll'] | null;
   prediction:
     | React.ComponentProps<typeof ChannelPredictionCard>['prediction']
@@ -30,10 +32,12 @@ interface ChatPaneContentProps {
 }
 
 function ChatPaneContent({
-  details,
+  chatRef,
+  idleComposerHeight,
   isLandscape,
   isOverlayChat,
   isStreamEnabled,
+  onWritingChange,
   poll,
   prediction,
   resolvedChannelId,
@@ -47,7 +51,6 @@ function ChatPaneContent({
         isOverlayChat ? styles.overlayChatContent : null,
       ]}
     >
-      {details}
       {isStreamEnabled && prediction ? (
         <ChannelPredictionCard
           channelLogin={resolvedChannelLogin}
@@ -60,9 +63,12 @@ function ChatPaneContent({
       {shouldMountChat ? (
         <Chat
           key={resolvedChannelId}
+          ref={chatRef}
           applyTopInset={isLandscape && isStreamEnabled}
           channelId={resolvedChannelId ?? ''}
           channelName={resolvedChannelLogin}
+          idleComposerHeight={idleComposerHeight}
+          onWritingChange={onWritingChange}
           transparent={isOverlayChat}
           includeHorizontalSafeArea={!isLandscape}
         />
@@ -92,11 +98,13 @@ interface LiveStreamChatPaneProps extends Omit<
 export function LiveStreamChatPane({
   animatedResizeHandleStyle,
   animatedStyle,
+  chatRef,
   containerStyle,
-  details,
   fullscreenChatMode,
+  idleComposerHeight,
   isLandscape,
   isStreamEnabled,
+  onWritingChange,
   poll,
   prediction,
   resizeChatGesture,
@@ -116,10 +124,12 @@ export function LiveStreamChatPane({
     >
       {hasChatContent ? (
         <ChatPaneContent
-          details={details}
+          chatRef={chatRef}
+          idleComposerHeight={idleComposerHeight}
           isLandscape={isLandscape}
           isOverlayChat={isOverlayChat}
           isStreamEnabled={isStreamEnabled}
+          onWritingChange={onWritingChange}
           poll={poll}
           prediction={prediction}
           resolvedChannelId={resolvedChannelId}

@@ -1,5 +1,6 @@
-import { memo, useCallback, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
+  Keyboard,
   Text as NativeText,
   TextInput,
   type TextInputInstance,
@@ -24,17 +25,18 @@ import { buildComposerOverflowActions } from './util/buildComposerOverflowAction
 function ChatComposerComponent({
   onChangeText,
   onSubmit,
+  onFocusChange,
   onPressAdd,
   onAttachImage,
   onOpenSettings,
   isUploadingImage,
+  initialText,
   placeholder,
   canSend,
   reservedCharacters,
   ref,
 }: ChatComposerProps) {
   const inputRef = useRef<TextInputInstance>(null);
-  const placeholderText = placeholder ?? 'Send a message...';
 
   const focusInput = useCallback(() => {
     inputRef.current?.focus();
@@ -44,11 +46,18 @@ function ChatComposerComponent({
     inputRef.current?.blur();
   }, []);
 
+  // The Android back button hides the keyboard but keeps the field focused.
+  useEffect(() => {
+    const subscription = Keyboard.addListener('keyboardDidHide', blurInput);
+
+    return () => subscription.remove();
+  }, [blurInput]);
+
   const {
     text,
     selection,
     setSelection,
-    setIsFocused,
+    handleFocusChange,
     showUserRail,
     showEmoteRail,
     showCommandRail,
@@ -68,6 +77,8 @@ function ChatComposerComponent({
   } = useChatComposerController({
     onChangeText,
     onSubmit,
+    onFocusChange,
+    initialText,
     canSend,
     reservedCharacters,
     ref,
@@ -150,8 +161,8 @@ function ChatComposerComponent({
               blurOnSubmit
               multiline
               onChangeText={handleChangeText}
-              onFocus={() => setIsFocused(true)}
-              onBlur={() => setIsFocused(false)}
+              onFocus={() => handleFocusChange(true)}
+              onBlur={() => handleFocusChange(false)}
               onSelectionChange={event =>
                 handleSelectionChange(event.nativeEvent.selection.start)
               }
@@ -159,7 +170,7 @@ function ChatComposerComponent({
               selection={selection}
               value={text}
               accessibilityLabel='Send a message'
-              accessibilityHint={placeholderText}
+              accessibilityHint={placeholder}
               returnKeyType='send'
               cursorColor={theme.color.accent}
               selectionColor={theme.color.textSelection}
@@ -186,7 +197,7 @@ function ChatComposerComponent({
                 pointerEvents='none'
                 style={styles.placeholder}
               >
-                {placeholderText}
+                {placeholder}
               </NativeText>
             ) : null}
           </View>
@@ -207,7 +218,7 @@ function ChatComposerComponent({
           ) : null}
         </View>
 
-        {onSubmit ? (
+        {canSend ? (
           <PressableScale
             style={[
               styles.submitButton,

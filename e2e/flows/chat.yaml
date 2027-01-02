@@ -13,3 +13,6 @@ appId: ${APP_ID}
     visible:
       id: 'chat-sign-in-bar'
     timeout: 20000
+- extendedWaitUntil:
+    notVisible: 'Connecting to chat…'
+    timeout: 20000

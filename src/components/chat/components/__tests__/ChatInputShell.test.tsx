@@ -19,6 +19,7 @@ import type { UserInfoResponse } from '@app/types/twitch/user';
 
 import * as chatComposerModule from '../chat-composer/ChatComposer';
 import type { ChatComposerProps } from '../chat-composer/ChatComposer.types';
+import * as composerDismissGestureModule from '../chat-composer/hooks/use-composer-dismiss-gesture';
 import { ChatInputShell, type ChatInputShellHandle } from '../ChatInputShell';
 
 const mockChatComposer = jest.fn((_props: ChatComposerProps) => {});
@@ -49,6 +50,11 @@ jest
   .spyOn(keyboardControllerModule.KeyboardController, 'dismiss')
   .mockResolvedValue(undefined);
 
+const composerDismissGesture = jest.spyOn(
+  composerDismissGestureModule,
+  'useComposerDismissGesture',
+);
+
 jest.spyOn(chatUserStateModule, 'getChatUserState').mockReturnValue({});
 
 jest.spyOn(useChatImageUploadModule, 'useChatImageUpload').mockReturnValue({
@@ -76,6 +82,9 @@ function latestComposerProps(): RenderedComposerProps {
 }
 
 interface RenderShellOptions {
+  channelId?: string;
+  idleHeight?: number;
+  onWritingChange?: jest.Mock;
   onRefreshCommand?: jest.Mock;
   processMessageEmotes?: jest.Mock;
   sendMessage?: jest.Mock;
@@ -87,9 +96,11 @@ function renderShell(props: RenderShellOptions) {
   render(
     <SafeAreaProvider initialMetrics={TEST_SAFE_AREA_METRICS}>
       <ChatInputShell
-        channelId='123'
+        channelId={props.channelId ?? '123'}
         channelName='testchannel'
+        idleHeight={props.idleHeight}
         isChatConnected={() => true}
+        onWritingChange={props.onWritingChange}
         ref={props.shellRef}
         {...{
           onOpenEmoteSheet: jest.fn(),
@@ -107,7 +118,7 @@ function renderShell(props: RenderShellOptions) {
 describe('ChatInputShell', () => {
   beforeEach(() => {
     mockChatComposer.mockClear();
-    mockSetText.mockClear();
+    mockSetText.mockReset();
   });
 
   test('appending an emote after a trailing space adds no second space', () => {
@@ -133,7 +144,7 @@ describe('ChatInputShell', () => {
     expect(mockSetText.mock.calls.at(-1)?.[0]).toEqual('hello KEKW ');
   });
 
-  test('signed out, the composer is replaced by a sign-in button and chat settings', () => {
+  test('signed out, chat on its own shows a sign-in button and chat settings', () => {
     renderShell({ user: undefined });
 
     fireEvent.press(screen.getByLabelText('Sign in to chat'));
@@ -143,6 +154,166 @@ describe('ChatInputShell', () => {
     expect(screen.getByLabelText('Chat settings')).toBeTruthy();
 
     expect(mockChatComposer).not.toHaveBeenCalled();
+  });
+
+  test('signed out, chat under the channel tabs shows no second sign-in button', () => {
+    renderShell({ idleHeight: 60, user: undefined });
+
+    expect(mockChatComposer).not.toHaveBeenCalled();
+
+    expect(screen.queryByLabelText('Sign in to chat')).toBeNull();
+  });
+
+  test('the composer hides when the keyboard closes and keeps the draft', () => {
+    const onWritingChange = jest.fn();
+
+    renderShell({
+      channelId: '788',
+      idleHeight: 60,
+      onWritingChange,
+      user: createTestUser(),
+    });
+
+    expect(screen.queryByTestId('chat-composer')).toBeNull();
+
+    act(() => latestComposerProps().onFocusChange?.(true));
+
+    expect(screen.getByTestId('chat-composer')).toBeTruthy();
+
+    act(() => latestComposerProps().onChangeText('hello'));
+    act(() => latestComposerProps().onFocusChange?.(false));
+
+    expect(screen.queryByTestId('chat-composer')).toBeNull();
+
+    expect(onWritingChange.mock.calls).toEqual([
+      [false],
+      [false],
+      [true],
+      [false],
+      [false],
+    ]);
+
+    act(() => latestComposerProps().onFocusChange?.(true));
+
+    expect(screen.getByTestId('chat-composer')).toBeTruthy();
+
+    expect(latestComposerProps().canSend).toBe(true);
+  });
+
+  test('a saved draft does not open the composer', () => {
+    const onWritingChange = jest.fn();
+    const user = createTestUser();
+
+    renderShell({ channelId: '789', user });
+    act(() => latestComposerProps().onChangeText('half a thought'));
+    screen.unmount();
+
+    renderShell({ channelId: '789', idleHeight: 60, onWritingChange, user });
+
+    expect(screen.queryByTestId('chat-composer')).toBeNull();
+
+    expect(onWritingChange.mock.calls).toEqual([[false]]);
+  });
+
+  test('a reply opens the composer without the keyboard, and clearing it hides the composer', () => {
+    const shellRef = createRef<ChatInputShellHandle>();
+
+    renderShell({
+      channelId: '790',
+      idleHeight: 60,
+      shellRef,
+      user: createTestUser(),
+    });
+
+    act(() => {
+      shellRef.current?.setReplyTo({
+        messageId: 'parent-1',
+        username: 'Streamer',
+        message: 'hi',
+        login: 'streamer',
+      });
+    });
+
+    expect(screen.getByTestId('chat-composer')).toBeTruthy();
+
+    act(() => shellRef.current?.clearReply());
+
+    expect(screen.queryByTestId('chat-composer')).toBeNull();
+  });
+
+  test('dragging the composer down without the keyboard hides it and keeps the reply', () => {
+    const shellRef = createRef<ChatInputShellHandle>();
+
+    renderShell({
+      channelId: '792',
+      idleHeight: 60,
+      shellRef,
+      user: createTestUser(),
+    });
+
+    act(() => {
+      shellRef.current?.setReplyTo({
+        messageId: 'parent-1',
+        username: 'Streamer',
+        message: 'hi',
+        login: 'streamer',
+      });
+    });
+
+    act(() => composerDismissGesture.mock.lastCall?.[0]?.());
+
+    expect(screen.queryByTestId('chat-composer')).toBeNull();
+
+    expect(latestComposerProps().placeholder).toBe('Reply to Streamer');
+  });
+
+  test('an emote picked after the keyboard closes opens the composer', () => {
+    const shellRef = createRef<ChatInputShellHandle>();
+
+    mockSetText.mockImplementation(text =>
+      latestComposerProps().onChangeText(text),
+    );
+
+    renderShell({
+      channelId: '791',
+      idleHeight: 60,
+      shellRef,
+      user: createTestUser(),
+    });
+
+    act(() => latestComposerProps().onFocusChange?.(true));
+    act(() => latestComposerProps().onFocusChange?.(false));
+
+    expect(screen.queryByTestId('chat-composer')).toBeNull();
+
+    act(() => shellRef.current?.appendEmote('KEKW'));
+
+    expect(screen.getByTestId('chat-composer')).toBeTruthy();
+  });
+
+  test('a draft comes back when the viewer returns to the channel', () => {
+    const user = createTestUser();
+
+    renderShell({ user });
+    act(() => latestComposerProps().onChangeText('half a thought'));
+    screen.unmount();
+
+    renderShell({ channelId: '456', user });
+
+    expect(latestComposerProps().initialText).toBe('');
+
+    screen.unmount();
+
+    renderShell({ user });
+
+    expect(latestComposerProps().initialText).toBe('half a thought');
+
+    act(() => latestComposerProps().onChangeText(''));
+    screen.unmount();
+
+    renderShell({ user });
+
+    expect(latestComposerProps().initialText).toBe('');
   });
 
   test('/refresh with trailing text still refreshes instead of toasting usage', () => {

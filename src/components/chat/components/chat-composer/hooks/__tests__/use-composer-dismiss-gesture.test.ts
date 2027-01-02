@@ -190,8 +190,10 @@ describe('useComposerDismissGesture', () => {
     expect(mockDismiss).not.toHaveBeenCalled();
   });
 
-  test('dismisses on a fling', () => {
-    renderHook(() => useComposerDismissGesture());
+  test('dismisses on a fling and tells the caller', () => {
+    const onDismiss = jest.fn();
+
+    renderHook(() => useComposerDismissGesture(onDismiss));
 
     act(() => {
       getCallback(
@@ -204,5 +206,7 @@ describe('useComposerDismissGesture', () => {
     });
 
     expect(mockDismiss).toHaveBeenCalledTimes(1);
+
+    expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 });

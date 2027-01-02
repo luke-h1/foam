@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Directions, Gesture } from 'react-native-gesture-handler';
 import { KeyboardController } from 'react-native-keyboard-controller';
 import {
@@ -14,12 +14,13 @@ import {
   COMPOSER_DRAG_LIMIT,
 } from '../util/composerDismissConstants';
 
-function dismissComposer() {
-  void KeyboardController.dismiss();
-}
-
-export function useComposerDismissGesture() {
+export function useComposerDismissGesture(onDismiss?: () => void) {
   const composerDragOffset = useSharedValue(0);
+
+  const dismissComposer = useCallback(() => {
+    void KeyboardController.dismiss();
+    onDismiss?.();
+  }, [onDismiss]);
 
   const composerAnimatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: composerDragOffset.get() }],
@@ -59,7 +60,7 @@ export function useComposerDismissGesture() {
       });
 
     return Gesture.Simultaneous(composerPanGesture, composerFlingGesture);
-  }, [composerDragOffset]);
+  }, [composerDragOffset, dismissComposer]);
 
   return { composerAnimatedStyle, composerGesture };
 }

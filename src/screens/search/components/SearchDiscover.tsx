@@ -34,9 +34,11 @@ const ChannelItem = memo(function ChannelItem({
     <Button
       label={`${stream.user_name}, live, ${formatViewCountCompact(stream.viewer_count)} watching`}
       onPressIn={() =>
-        router.prefetch(`/streams/live-stream/${stream.user_login}`)
+        router.prefetch(`/streams/live-stream/${stream.user_login}?from=top`)
       }
-      onPress={() => router.push(`/streams/live-stream/${stream.user_login}`)}
+      onPress={() =>
+        router.push(`/streams/live-stream/${stream.user_login}?from=top`)
+      }
       style={styles.channel}
     >
       <View style={styles.avatarRing}>

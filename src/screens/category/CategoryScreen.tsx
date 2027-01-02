@@ -147,11 +147,12 @@ export const CategoryScreen: FC<CategoryScreenProps> = ({ id }) => {
     ({ item }) => (
       <LiveStreamCard
         stream={item}
+        from={id}
         layout={streamListLayout}
         showCategory={false}
       />
     ),
-    [streamListLayout],
+    [id, streamListLayout],
   );
 
   if (isCategoryLoading || isLoadingStreams || (!streams && !isErrorStreams)) {

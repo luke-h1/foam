@@ -31,6 +31,7 @@ function renderComposerActions() {
     appendMention: jest.fn(),
     insertPhrase: jest.fn(),
     clearReply: jest.fn(),
+    focus: jest.fn(),
     setReplyTo: jest.fn(),
   };
 
